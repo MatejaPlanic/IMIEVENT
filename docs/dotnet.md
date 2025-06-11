@@ -1,3 +1,5 @@
+.NET - instalacija i podešavanje
+
 - potrebne stvari
     1. .NET SDK (izaberite verziju koja vama odgovara)  -  https://dotnet.microsoft.com/en-us/download/dotnet
 

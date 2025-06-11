@@ -16,7 +16,7 @@ React Native - instalacija i podešavanje
 
     Skinite neko od dostupnih okruženja za razvoj android (Android studio --- https://developer.android.com/studio) ili ios aplikacija (u suštini nije moguće napraviti aplikaciju za ios bez MacOS ali postoje neki zaobilazni putevi o kojim će biti reči u nastavku).
 
-    Za razvoj ios aplikacija bilo bi poželjno da skinete EXPO CLI-a pomoću sledećih komande:
+    Za razvoj ios aplikacija bilo bi poželjno da skinete EXPO CLI pomoću sledećih komande:
         npm install -g expo-cli
 
     a za samo pokretanje sledeće komande:

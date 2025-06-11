@@ -1,3 +1,5 @@
+React - instalacija i podešavanje
+
 - potrebne stvari
     1. Node.js  --- https://nodejs.org/en/download
         

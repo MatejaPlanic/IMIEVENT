@@ -7,7 +7,8 @@
     2. npm (dolazi sa Node.js)
 
 
-- početak sa radom u react-u
+- početak sa radom u react-u:
+
     Skinite bilo koji editor koji podržava rad sa reactom (Visual Studio Code).
 
     Udjite u cmd (terminal ako ste na linuksu) i ukucajte sledeće komande:

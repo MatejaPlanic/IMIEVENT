@@ -8,7 +8,9 @@
 
 
 - početak sa radom u react-u
-    udjite u cmd (terminal ako ste na linuksu) i ukucajte sledeće komande:
+    Skinite bilo koji editor koji podržava rad sa reactom (Visual Studio Code).
+
+    Udjite u cmd (terminal ako ste na linuksu) i ukucajte sledeće komande:
         
         npx create-react-app moja-aplikacija  --- moja-aplikacija zamenite imenom koji želite za vašu aplikaciju
         cd moja-aplikacija  --- potrebno je ući direktno u folder vaše aplikacije

@@ -1,5 +1,7 @@
 ﻿using System;
 using MongoDB.Driver;
+using MongoDB.Bson;
+
 
 namespace DemoApp.BackEnd
 {
@@ -7,15 +9,31 @@ namespace DemoApp.BackEnd
     {
         static void Main(string[] args)
         {
-            MongoClient klijent = KonekcijaBaze.PoveziSeSaBazom();
+            MongoClient klijent = KonekcijaiRadsaBazom.PoveziSeSaBazom();
 
-            var listabazi = klijent.ListDatabases().ToList();
+                var listabazi = klijent.ListDatabases().ToList();
 
-            Console.WriteLine("Lista bazi ");
-            foreach (var baza in listabazi)
+                Console.WriteLine("Lista bazi ");
+
+                foreach (var item in listabazi)
+                {
+                    Console.WriteLine(item);
+                }
+
+
+            var baza = klijent.GetDatabase("Fudbaleri");
+
+            var fudbaler = baza.GetCollection<BsonDocument>("Fudbaler");
+
+            var sviFudbaleri = fudbaler.Find(new BsonDocument()).ToList();
+
+            Console.WriteLine("Svi fudbaleri:");
+
+            foreach(var igrac in sviFudbaleri)
             {
-                Console.WriteLine(baza);
+                Console.WriteLine(igrac);
             }
+
         }
     }
 }

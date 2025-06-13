@@ -9,30 +9,25 @@ namespace DemoApp.BackEnd
     {
         static void Main(string[] args)
         {
-            MongoClient klijent = KonekcijaiRadsaBazom.PoveziSeSaBazom();
 
-                var listabazi = klijent.ListDatabases().ToList();
-
-                Console.WriteLine("Lista bazi ");
-
-                foreach (var item in listabazi)
-                {
-                    Console.WriteLine(item);
-                }
-
-
-            var baza = klijent.GetDatabase("Fudbaleri");
-
-            var fudbaler = baza.GetCollection<BsonDocument>("Fudbaler");
-
-            var sviFudbaleri = fudbaler.Find(new BsonDocument()).ToList();
+            var sviFudbaleri = KonekcijaiRadsaBazom.DajMiSveFudbalere();  //zovemo staticku funkciju DajMiSveFudbalere kako bi dobili sva polja tabele Fudbaleri
 
             Console.WriteLine("Svi fudbaleri:");
 
-            foreach (var igrac in sviFudbaleri)
+            foreach (var igrac in sviFudbaleri)  // for petljom prolazimo kroz sve fudbalere i ispisujemo jedan po jedan
             {
-                Console.WriteLine(igrac);
+                Console.WriteLine(igrac);  // rezultat ispisa ce biti json fajlovi zato sto mongodb tako cuva podatke
             }
+
+            KonekcijaiRadsaBazom.DodajFudbalera("Mateja", "Planic", "Barselona", 50, 20);
+
+            sviFudbaleri = KonekcijaiRadsaBazom.DajMiSveFudbalere();
+
+            foreach (var igrac in sviFudbaleri)  
+            {
+                Console.WriteLine(igrac); 
+            }
+
 
         }
     }

@@ -29,7 +29,7 @@ namespace DemoApp.BackEnd
 
             Console.WriteLine("Svi fudbaleri:");
 
-            foreach(var igrac in sviFudbaleri)
+            foreach (var igrac in sviFudbaleri)
             {
                 Console.WriteLine(igrac);
             }

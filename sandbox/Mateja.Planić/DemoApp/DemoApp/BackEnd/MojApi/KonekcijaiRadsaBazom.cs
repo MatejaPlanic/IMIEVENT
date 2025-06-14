@@ -42,19 +42,19 @@ namespace DemoApp.BackEnd
             return lista;  
         }
 
-        public static void DodajFudbalera(int id,string ime,string prezime,string tim, int brGolova, int brAsistencija)
+        public static void DodajFudbalera(Fudbaler fudbaler)
         {
             var baza = _client.GetDatabase("Fudbaleri");
 
             var kolekcija = baza.GetCollection<BsonDocument>("Fudbaler");
 
             var Fudbaler = new BsonDocument{ // ovo predstavlja pravljenje novog Fudbalera (BsonDocument zato sto tako se cuvaju vrste u kolekciji)
-                {"_id",id },
-                {"ime", ime },
-                { "prezime", prezime },
-                { "tim", tim },
-                { "br_golova", brGolova },
-                { "br_asistencija", brAsistencija }
+                {"_id",fudbaler.Id },
+                {"ime", fudbaler.Ime },
+                { "prezime", fudbaler.Prezime },
+                { "tim", fudbaler.Tim },
+                { "br_golova", fudbaler.BrGolova },
+                { "br_asistencija", fudbaler.BrAsistencija }
 
             };
 

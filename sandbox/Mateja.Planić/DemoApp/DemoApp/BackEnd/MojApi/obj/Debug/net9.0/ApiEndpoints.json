@@ -8,5 +8,21 @@
     "Order": 0,
     "Parameters": [],
     "ReturnTypes": []
+  },
+  {
+    "ContainingType": "DemoApp.BackEnd.Controllers.DodajFudbaleraController",
+    "Method": "DodajFudbalera",
+    "RelativePath": "api/dodajfudbalera",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "fudbaler",
+        "Type": "DemoApp.BackEnd.Fudbaler",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
   }
 ]

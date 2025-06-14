@@ -13,7 +13,7 @@ function ListaFudbalera({ fudbaleri }: { fudbaleri: Fudbaler[] }) {
       <ul>
         {fudbaleri.map((fudbaler) => (
           <li key={fudbaler.id}>
-            {fudbaler.ime} | {fudbaler.prezime} | {fudbaler.tim} | {fudbaler.brGolova} | {fudbaler.brAsistencija}
+            {fudbaler.id} | {fudbaler.ime} | {fudbaler.prezime} | {fudbaler.tim} | {fudbaler.brGolova} | {fudbaler.brAsistencija}
           </li>
         ))}
       </ul>

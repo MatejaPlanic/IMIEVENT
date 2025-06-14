@@ -5,12 +5,23 @@ using MongoDB.Bson;
 
 namespace DemoApp.BackEnd
 {
+    public class Fudbaler
+    {
+        public string Id { get; set; }  
+        public string Ime { get; set; }
+        public string Prezime { get; set; }
+        public string Tim { get; set; }
+        public int BrGolova { get; set; }
+        public int BrAsistencija { get; set; }
+    }
+
+
     public class KonekcijaiRadsaBazom
     {
         static MongoClient _client = new MongoClient("mongodb://localhost:27017/");  // pravimo konekciju sa mongodb bazom
 
 
-       public static List<BsonDocument> DajMiSveFudbalere()
+       public static List<Fudbaler> DajMiSveFudbalere()
        {
            var baza = _client.GetDatabase("Fudbaleri");   // uzimamo bazu podataka sa nazivom Fudbaleri
 
@@ -18,7 +29,17 @@ namespace DemoApp.BackEnd
 
            var sviFudbaleri = kolekcija.Find(new BsonDocument()).ToList();  // uzimamo sva polja koja sadrzi data kolekcija i kastujemo ih u listu
 
-           return sviFudbaleri;  // vracamo listu svih fudbalera
+            var lista = sviFudbaleri.Select(doc => new Fudbaler
+            {
+                Id = doc.Contains("_id") ? doc["_id"].ToString() : "",  
+                Ime = doc.Contains("ime") ? doc["ime"].AsString : "",
+                Prezime = doc.Contains("prezime") ? doc["prezime"].AsString : "",
+                Tim = doc.Contains("tim") ? doc["tim"].AsString : "",
+                BrGolova = doc.Contains("br_golova") ? doc["br_golova"].AsInt32 : 0,
+                BrAsistencija = doc.Contains("br_asistencija") ? doc["br_asistencija"].AsInt32 : 0,
+            }).ToList();
+
+            return lista;  
         }
 
         public static void DodajFudbalera(int id,string ime,string prezime,string tim, int brGolova, int brAsistencija)

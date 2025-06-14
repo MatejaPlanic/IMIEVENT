@@ -1,0 +1,12 @@
+[
+  {
+    "ContainingType": "DemoApp.BackEnd.Controllers.FudbalController",
+    "Method": "GetFudbaleri",
+    "RelativePath": "api/dajfudbalere",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  }
+]

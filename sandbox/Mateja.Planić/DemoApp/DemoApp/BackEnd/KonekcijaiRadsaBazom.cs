@@ -56,5 +56,20 @@ namespace DemoApp.BackEnd
 
         }
 
+        public static void AzurirajFudbalera(string kriterijum, int vrednost,string kriterijumZaAzuriranje,int vrednostZaAzuriranje)
+        {
+            var baza = _client.GetDatabase("Fudbaleri");
+
+            var kolekcija = baza.GetCollection<BsonDocument>("Fudbaler");
+
+            var kriterijumAzuriranja = Builders<BsonDocument>.Filter.Eq(kriterijum, vrednost);
+
+            var azuriraj = Builders<BsonDocument>.Update.Set(kriterijumZaAzuriranje, vrednostZaAzuriranje);  // update se radi preko Builders klase zadavanjem sta azuriramo i na koju vrednost ga azuriramo
+
+            kolekcija.UpdateOne(kriterijumAzuriranja, azuriraj); // azuriranje samo jedne instance postoji i UpdateMany
+
+            Console.WriteLine("Fudbaler Azuriran");
+        }
+
     }
 }

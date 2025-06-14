@@ -30,6 +30,9 @@ namespace DemoApp.BackEnd
 
             KonekcijaiRadsaBazom.ObrisiFudbalera("_id", 11);
 
+            KonekcijaiRadsaBazom.AzurirajFudbalera("_id", 11, "br_golova", 30);
+
+
         }
     }
 }

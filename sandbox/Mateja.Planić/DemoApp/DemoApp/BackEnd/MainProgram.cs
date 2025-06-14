@@ -19,7 +19,7 @@ namespace DemoApp.BackEnd
                 Console.WriteLine(igrac);  // rezultat ispisa ce biti json fajlovi zato sto mongodb tako cuva podatke
             }
 
-            KonekcijaiRadsaBazom.DodajFudbalera("Mateja", "Planic", "Barselona", 50, 20);
+            KonekcijaiRadsaBazom.DodajFudbalera(11,"Mateja", "Planic", "Barselona", 50, 20);
 
             sviFudbaleri = KonekcijaiRadsaBazom.DajMiSveFudbalere();
 
@@ -28,6 +28,7 @@ namespace DemoApp.BackEnd
                 Console.WriteLine(igrac); 
             }
 
+            KonekcijaiRadsaBazom.ObrisiFudbalera("_id", 11);
 
         }
     }

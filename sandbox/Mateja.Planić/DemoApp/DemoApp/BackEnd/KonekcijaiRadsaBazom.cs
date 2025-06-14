@@ -21,13 +21,14 @@ namespace DemoApp.BackEnd
            return sviFudbaleri;  // vracamo listu svih fudbalera
         }
 
-        public static void DodajFudbalera(string ime,string prezime,string tim, int brGolova, int brAsistencija)
+        public static void DodajFudbalera(int id,string ime,string prezime,string tim, int brGolova, int brAsistencija)
         {
             var baza = _client.GetDatabase("Fudbaleri");
 
             var kolekcija = baza.GetCollection<BsonDocument>("Fudbaler");
 
-            var Fudbaler = new BsonDocument{
+            var Fudbaler = new BsonDocument{ // ovo predstavlja pravljenje novog Fudbalera (BsonDocument zato sto tako se cuvaju vrste u kolekciji)
+                {"_id",id },
                 {"ime", ime },
                 { "prezime", prezime },
                 { "tim", tim },
@@ -36,9 +37,23 @@ namespace DemoApp.BackEnd
 
             };
 
-            kolekcija.InsertOne(Fudbaler);
+            kolekcija.InsertOne(Fudbaler);   // InserOne dodaje samo jednu instancu u kolekciju postoji i InsertMany 
 
             Console.WriteLine("Fudbaler dodat u bazu");
+        }
+
+        public static void ObrisiFudbalera(string kriterijum, int vrednost)
+        {
+            var baza = _client.GetDatabase("Fudbaleri");
+
+            var kolekcija = baza.GetCollection<BsonDocument>("Fudbaler");
+
+            var kriterijumBrisanja = Builders<BsonDocument>.Filter.Eq(kriterijum, vrednost);  // Builders klasa za pravljenje filtera za rad sa mongodb kao upiti kod sql-a
+
+            kolekcija.DeleteOne(kriterijumBrisanja);  // brisanje samo jedne vrste koja zadovoljava kriterijum ima i DeleteMany
+
+            Console.WriteLine("Fudbaler obrisan iz baze");
+
         }
 
     }

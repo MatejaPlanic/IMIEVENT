@@ -18,12 +18,8 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 0,
           "Children": [
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
-            },
             {
               "$type": "Document",
               "DocumentIndex": 0,
@@ -32,7 +28,7 @@
               "RelativeDocumentMoniker": "DemoApp\\BackEnd\\MainProgram.cs",
               "ToolTip": "C:\\Users\\Mata\\Desktop\\softversko\\imievent\\sandbox\\Mateja.Plani\u0107\\DemoApp\\DemoApp\\BackEnd\\MainProgram.cs",
               "RelativeToolTip": "DemoApp\\BackEnd\\MainProgram.cs",
-              "ViewState": "AgIAAAYAAAAAAAAAAAAAABkAAAAqAAAAAAAAAA==",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAAAB4AAABAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-06-13T00:32:01.402Z",
               "EditorCaption": ""
@@ -45,7 +41,7 @@
               "RelativeDocumentMoniker": "DemoApp\\BackEnd\\KonekcijaiRadsaBazom.cs",
               "ToolTip": "C:\\Users\\Mata\\Desktop\\softversko\\imievent\\sandbox\\Mateja.Plani\u0107\\DemoApp\\DemoApp\\BackEnd\\KonekcijaiRadsaBazom.cs",
               "RelativeToolTip": "DemoApp\\BackEnd\\KonekcijaiRadsaBazom.cs",
-              "ViewState": "AgIAAAsAAAAAAAAAAAAQwCgAAAA3AAAAAAAAAA==",
+              "ViewState": "AgIAABsAAAAAAAAAAAAowB8AAAAeAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-06-13T00:27:11.987Z",
               "EditorCaption": ""

@@ -1,0 +1,82 @@
+[
+  {
+    "_id": 1,
+    "ime": "Luka",
+    "prezime": "Jović",
+    "tim": "Crvena Zvezda",
+    "br_golova": 12,
+    "br_asistencija": 5
+  },
+  {
+    "_id": 2,
+    "ime": "Dušan",
+    "prezime": "Tadić",
+    "tim": "Fenerbahçe",
+    "br_golova": 8,
+    "br_asistencija": 10
+  },
+  {
+    "_id": 3,
+    "ime": "Sergej",
+    "prezime": "Milinković-Savić",
+    "tim": "Al Hilal",
+    "br_golova": 5,
+    "br_asistencija": 7
+  },
+  {
+    "_id": 4,
+    "ime": "Aleksandar",
+    "prezime": "Mitrović",
+    "tim": "Al Hilal",
+    "br_golova": 20,
+    "br_asistencija": 4
+  },
+  {
+    "_id": 5,
+    "ime": "Filip",
+    "prezime": "Kostić",
+    "tim": "Juventus",
+    "br_golova": 3,
+    "br_asistencija": 11
+  },
+  {
+    "_id": 6,
+    "ime": "Nemanja",
+    "prezime": "Gudelj",
+    "tim": "Sevilla",
+    "br_golova": 1,
+    "br_asistencija": 2
+  },
+  {
+    "_id": 7,
+    "ime": "Andrija",
+    "prezime": "Živković",
+    "tim": "PAOK",
+    "br_golova": 7,
+    "br_asistencija": 5
+  },
+  {
+    "_id": 8,
+    "ime": "Savo",
+    "prezime": "Milošević",
+    "tim": "Partizan",
+    "br_golova": 15,
+    "br_asistencija": 3
+  },
+  {
+    "_id": 9,
+    "ime": "Uroš",
+    "prezime": "Račić",
+    "tim": "Sassuolo",
+    "br_golova": 2,
+    "br_asistencija": 4
+  },
+  {
+    "_id": 10,
+    "ime": "Veljko",
+    "prezime": "Birmančević",
+    "tim": "Sparta Prag",
+    "br_golova": 6,
+    "br_asistencija": 6
+  }
+]

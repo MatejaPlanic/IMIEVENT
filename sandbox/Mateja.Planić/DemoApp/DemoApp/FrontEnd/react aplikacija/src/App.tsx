@@ -33,6 +33,33 @@ function App()
     brAsistencija: 0
   });
 
+  const [igrac,setIzbrisanog] = useState({
+    id: '',
+    ime: '',
+    prezime: '',
+    tim: '',
+    brGolova: 0,
+    brAsistencija: 0
+  })
+
+  const izrisiFudbalera = () =>{
+     fetch("http://localhost:5261/api/obrisifudbalera", {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(igrac)
+    })
+    .then(res => {
+      if(res.ok) {
+        alert('Fudbaler izbrisan uspešno!');
+      } else {
+        alert('Greška prilikom brisanja fudbalera.');
+      }
+    })
+    .catch(err => alert('Greška: ' + err.message));
+  };
+
   const dodajFudbalera = () => {
     fetch("http://localhost:5261/api/dodajfudbalera", {
       method: 'POST',
@@ -58,7 +85,7 @@ function App()
 
       <div id="divInputi">
         
-        <Input fudbaler={fudbaler} setFudbaler={setFudbaler}></Input>
+        <Input fudbaler={fudbaler} setFudbaler={setFudbaler} setIgrac={setIzbrisanog}></Input>
       </div>
 
       <div id="fudbaleriDiv">
@@ -71,7 +98,7 @@ function App()
 
           <Dugme tekst="Prikazi igrace" onClick={ucitajFudbalere}></Dugme>
           <Dugme tekst="Dodaj igraca" onClick={dodajFudbalera}></Dugme>
-          <Dugme tekst="Izbrisi igraca" onClick={ucitajFudbalere}></Dugme>
+          <Dugme tekst="Izbrisi igraca" onClick={izrisiFudbalera}></Dugme>
           <Dugme tekst="Azuriraj igraca" onClick={ucitajFudbalere}></Dugme>
 
         </div>

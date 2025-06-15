@@ -63,13 +63,13 @@ namespace DemoApp.BackEnd
             Console.WriteLine("Fudbaler dodat u bazu");
         }
 
-        public static void ObrisiFudbalera(string kriterijum, int vrednost)
+        public static void ObrisiFudbalera(int vrednost)
         {
             var baza = _client.GetDatabase("Fudbaleri");
 
             var kolekcija = baza.GetCollection<BsonDocument>("Fudbaler");
 
-            var kriterijumBrisanja = Builders<BsonDocument>.Filter.Eq(kriterijum, vrednost);  // Builders klasa za pravljenje filtera za rad sa mongodb kao upiti kod sql-a
+            var kriterijumBrisanja = Builders<BsonDocument>.Filter.Eq("_id", vrednost);  // Builders klasa za pravljenje filtera za rad sa mongodb kao upiti kod sql-a
 
             kolekcija.DeleteOne(kriterijumBrisanja);  // brisanje samo jedne vrste koja zadovoljava kriterijum ima i DeleteMany
 

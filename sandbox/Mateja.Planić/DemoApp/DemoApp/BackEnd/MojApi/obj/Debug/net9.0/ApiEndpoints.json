@@ -24,5 +24,21 @@
       }
     ],
     "ReturnTypes": []
+  },
+  {
+    "ContainingType": "DemoApp.BackEnd.Controllers.ObrisiFudbaleraController",
+    "Method": "ObrisiFudbalera",
+    "RelativePath": "api/obrisifudbalera",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "fudbaler",
+        "Type": "DemoApp.BackEnd.Fudbaler",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
   }
 ]

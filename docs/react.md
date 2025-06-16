@@ -37,7 +37,7 @@
 
   function App() {
   return (
-      <DIV> Hello world </DIV>
+      <HelloWorld> </HelloWorld>
   );
   }
 

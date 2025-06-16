@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DEMOapk")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+666709d17c38705a6583a7f6473de2bcc166945c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3be3ad773ab5d4c07f3024a6fb2b6a63fe8b0858")]
 [assembly: System.Reflection.AssemblyProductAttribute("DEMOapk")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DEMOapk")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

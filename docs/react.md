@@ -37,7 +37,7 @@
 
   function App() {
   return (
-      <HelloWorld> </HelloWorld>
+     // ovde koristite HelloWorld kao ime za tag
   );
   }
 

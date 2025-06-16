@@ -1,32 +1,4 @@
-﻿## Build output
+﻿.vs/
 bin/
 obj/
-
-## User-specific files
-*.user
-*.suo
-*.userosscache
-*.sln.docstates
-
-## IDE settings
-.vscode/
-.idea/
-
-## OS files
-.DS_Store
-Thumbs.db
-
-## Packages
-node_modules/
-packages/
-
-## Logs
-*.log
-
-## Secrets
-secrets.json
-
-## Publish output
-publish/
-
-/dummp/
+*.csproj.use

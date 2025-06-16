@@ -1,0 +1,6 @@
+@DEMOapk_HostAddress = http://localhost:5283
+
+GET {{DEMOapk_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

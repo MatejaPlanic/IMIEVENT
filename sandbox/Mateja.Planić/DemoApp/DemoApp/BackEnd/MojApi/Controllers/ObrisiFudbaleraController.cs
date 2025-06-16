@@ -17,7 +17,7 @@ namespace DemoApp.BackEnd.Controllers
                 return BadRequest("Nije prosledjen fudbaler");
             try
             {
-                KonekcijaiRadsaBazom.ObrisiFudbalera(Int32.Parse(fudbaler.Id));
+                KonekcijaiRadsaBazom.ObrisiFudbalera(fudbaler.Id);
                 return Ok("Fudbaler izbrisan uspešno");
             }
             catch (Exception)

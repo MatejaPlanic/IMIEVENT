@@ -7,7 +7,7 @@ namespace DemoApp.BackEnd
 {
     public class Fudbaler
     {
-        public string Id { get; set; }  
+        public int Id { get; set; }  
         public string Ime { get; set; }
         public string Prezime { get; set; }
         public string Tim { get; set; }
@@ -31,7 +31,7 @@ namespace DemoApp.BackEnd
 
             var lista = sviFudbaleri.Select(doc => new Fudbaler
             {
-                Id = doc.Contains("_id") ? doc["_id"].ToString() : "",  
+                Id = doc.Contains("_id") ? doc["_id"].AsInt32 : 0,  
                 Ime = doc.Contains("ime") ? doc["ime"].AsString : "",
                 Prezime = doc.Contains("prezime") ? doc["prezime"].AsString : "",
                 Tim = doc.Contains("tim") ? doc["tim"].AsString : "",
@@ -77,19 +77,40 @@ namespace DemoApp.BackEnd
 
         }
 
-        public static void AzurirajFudbalera(string kriterijum, int vrednost,string kriterijumZaAzuriranje,int vrednostZaAzuriranje)
+        public static void AzurirajFudbalera(Fudbaler fudbaler)
         {
             var baza = _client.GetDatabase("Fudbaleri");
-
             var kolekcija = baza.GetCollection<BsonDocument>("Fudbaler");
 
-            var kriterijumAzuriranja = Builders<BsonDocument>.Filter.Eq(kriterijum, vrednost);
+            var filter = Builders<BsonDocument>.Filter.Eq("_id", fudbaler.Id);
 
-            var azuriraj = Builders<BsonDocument>.Update.Set(kriterijumZaAzuriranje, vrednostZaAzuriranje);  // update se radi preko Builders klase zadavanjem sta azuriramo i na koju vrednost ga azuriramo
+            var updateDefinicija = new List<UpdateDefinition<BsonDocument>>();
 
-            kolekcija.UpdateOne(kriterijumAzuriranja, azuriraj); // azuriranje samo jedne instance postoji i UpdateMany
+            if (!string.IsNullOrWhiteSpace(fudbaler.Ime))
+                updateDefinicija.Add(Builders<BsonDocument>.Update.Set("ime", fudbaler.Ime));
 
-            Console.WriteLine("Fudbaler Azuriran");
+            if (!string.IsNullOrWhiteSpace(fudbaler.Prezime))
+                updateDefinicija.Add(Builders<BsonDocument>.Update.Set("prezime", fudbaler.Prezime));
+
+            if (!string.IsNullOrWhiteSpace(fudbaler.Tim))
+                updateDefinicija.Add(Builders<BsonDocument>.Update.Set("tim", fudbaler.Tim));
+
+            if (fudbaler.BrGolova != 0)
+                updateDefinicija.Add(Builders<BsonDocument>.Update.Set("br_golova", fudbaler.BrGolova));
+
+            if (fudbaler.BrAsistencija != 0)
+                updateDefinicija.Add(Builders<BsonDocument>.Update.Set("br_asistencija", fudbaler.BrAsistencija));
+
+            if (updateDefinicija.Count > 0)
+            {
+                var update = Builders<BsonDocument>.Update.Combine(updateDefinicija);
+                kolekcija.UpdateOne(filter, update);
+                Console.WriteLine("Fudbaler ažuriran.");
+            }
+            else
+            {
+                Console.WriteLine("Nema podataka za ažuriranje.");
+            }
         }
 
     }

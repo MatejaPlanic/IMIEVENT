@@ -1,7 +1,7 @@
 import ListaFudbalera from "./ListaFudbalera";
 
 interface Fudbaler {
-  id: string;
+  id: number;
   ime: string;
   prezime: string;
   tim: string;

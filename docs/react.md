@@ -37,21 +37,23 @@
 
   function App() {
   return (
-  <div>
-  <HelloWorld /> // komponentu koristite isto kao i obican html tag
-  </div>
+  <div> <HelloWorld /> </div>
   );
   }
 
   export default App;
 
+  Komponentu koristite isto kao i obican html tag.
+
   Primer slanja zahteva bekendu iz react-a:
 
   useEffect(() => {
-  fetch("http://localhost:5261/api/ruta") ----- ovde u fetch stavite rutu koju ste stavili za kontroler koji gađate
+  fetch("http://localhost:5261/api/ruta")
   .then((response) => response.json())
   .then((data) => setFudbaleri(data))
   .catch((error) =>
   console.error("Greska pri hvatanju podataka", error)
   );
   }, []);
+
+  Ovde u fetch stavite rutu koju ste stavili za kontroler koji gađate.

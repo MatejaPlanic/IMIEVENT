@@ -1,16 +1,102 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\back\\Biblioteka\\",
-  "Documents": [],
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{1E8CE725-A303-419B-9A7A-BF0D7696DF8D}|Biblioteka\\Biblioteka.csproj|c:\\users\\mladen arsenijevic\\desktop\\si-projekat\\imievent\\sandbox\\mladen.arsenijevi\u0107\\back\\biblioteka\\biblioteka\\.gitignore.txt||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{1E8CE725-A303-419B-9A7A-BF0D7696DF8D}|Biblioteka\\Biblioteka.csproj|solutionrelative:biblioteka\\.gitignore.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{1E8CE725-A303-419B-9A7A-BF0D7696DF8D}|Biblioteka\\Biblioteka.csproj|c:\\users\\mladen arsenijevic\\desktop\\si-projekat\\imievent\\sandbox\\mladen.arsenijevi\u0107\\back\\biblioteka\\biblioteka\\konekcijasabazom\\knjiga.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{1E8CE725-A303-419B-9A7A-BF0D7696DF8D}|Biblioteka\\Biblioteka.csproj|solutionrelative:biblioteka\\konekcijasabazom\\knjiga.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{1E8CE725-A303-419B-9A7A-BF0D7696DF8D}|Biblioteka\\Biblioteka.csproj|c:\\users\\mladen arsenijevic\\desktop\\si-projekat\\imievent\\sandbox\\mladen.arsenijevi\u0107\\back\\biblioteka\\biblioteka\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{1E8CE725-A303-419B-9A7A-BF0D7696DF8D}|Biblioteka\\Biblioteka.csproj|solutionrelative:biblioteka\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{1E8CE725-A303-419B-9A7A-BF0D7696DF8D}|Biblioteka\\Biblioteka.csproj|c:\\users\\mladen arsenijevic\\desktop\\si-projekat\\imievent\\sandbox\\mladen.arsenijevi\u0107\\back\\biblioteka\\biblioteka\\biblioteka.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{1E8CE725-A303-419B-9A7A-BF0D7696DF8D}|Biblioteka\\Biblioteka.csproj|solutionrelative:biblioteka\\biblioteka.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{1E8CE725-A303-419B-9A7A-BF0D7696DF8D}|Biblioteka\\Biblioteka.csproj|c:\\users\\mladen arsenijevic\\desktop\\si-projekat\\imievent\\sandbox\\mladen.arsenijevi\u0107\\back\\biblioteka\\biblioteka\\controllers\\dodajknjigu.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{1E8CE725-A303-419B-9A7A-BF0D7696DF8D}|Biblioteka\\Biblioteka.csproj|solutionrelative:biblioteka\\controllers\\dodajknjigu.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
-      "VerticalTabListWidth": 256,
+      "VerticalTabListWidth": 100,
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": -1,
+          "SelectedChildIndex": 0,
           "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": ".gitignore.txt",
+              "DocumentMoniker": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\back\\Biblioteka\\Biblioteka\\.gitignore.txt",
+              "RelativeDocumentMoniker": "Biblioteka\\.gitignore.txt",
+              "ToolTip": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\back\\Biblioteka\\Biblioteka\\.gitignore.txt",
+              "RelativeToolTip": "Biblioteka\\.gitignore.txt",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
+              "WhenOpened": "2025-06-17T19:28:58.616Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Biblioteka",
+              "DocumentMoniker": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\back\\Biblioteka\\Biblioteka\\Biblioteka.csproj",
+              "RelativeDocumentMoniker": "Biblioteka\\Biblioteka.csproj",
+              "ToolTip": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\back\\Biblioteka\\Biblioteka\\Biblioteka.csproj",
+              "RelativeToolTip": "Biblioteka\\Biblioteka.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2025-06-17T18:04:35.188Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Knjiga.cs",
+              "DocumentMoniker": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\back\\Biblioteka\\Biblioteka\\KonekcijaSaBazom\\Knjiga.cs",
+              "RelativeDocumentMoniker": "Biblioteka\\KonekcijaSaBazom\\Knjiga.cs",
+              "ToolTip": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\back\\Biblioteka\\Biblioteka\\KonekcijaSaBazom\\Knjiga.cs",
+              "RelativeToolTip": "Biblioteka\\KonekcijaSaBazom\\Knjiga.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAABiAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-17T18:04:27.205Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\back\\Biblioteka\\Biblioteka\\Program.cs",
+              "RelativeDocumentMoniker": "Biblioteka\\Program.cs",
+              "ToolTip": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\back\\Biblioteka\\Biblioteka\\Program.cs",
+              "RelativeToolTip": "Biblioteka\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-17T18:00:11.103Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "DodajKnjigu.cs",
+              "DocumentMoniker": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\back\\Biblioteka\\Biblioteka\\Controllers\\DodajKnjigu.cs",
+              "RelativeDocumentMoniker": "Biblioteka\\Controllers\\DodajKnjigu.cs",
+              "ToolTip": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\back\\Biblioteka\\Biblioteka\\Controllers\\DodajKnjigu.cs",
+              "RelativeToolTip": "Biblioteka\\Controllers\\DodajKnjigu.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-17T17:58:32.846Z",
+              "EditorCaption": ""
+            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"

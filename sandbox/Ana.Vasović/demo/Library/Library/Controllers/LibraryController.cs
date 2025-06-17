@@ -1,5 +1,4 @@
-﻿using EmployeeAdminPortal.Data;
-using Library.Models;
+﻿using Library.Models;
 using Library.Models.Entities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -42,7 +41,7 @@ namespace Library.Controllers
 
         //dodaje create
         [HttpPost]
-        public IActionResult AddEmployee(AddBook book)
+        public IActionResult AddBook(AddBook book)
         {
             var newbook = new Book()
             {
@@ -61,7 +60,7 @@ namespace Library.Controllers
 
         [HttpPut]
         [Route("{id:guid}")]
-        public IActionResult UpdateEmployee(Guid id, UpdateBook updateBook)
+        public IActionResult UpdateBook(Guid id, UpdateBook updateBook)
         {
             var book = dbContext.Books.Find(id);
 
@@ -81,7 +80,7 @@ namespace Library.Controllers
 
         [HttpDelete]
         [Route("{id:guid}")]
-        public IActionResult DeleteEmployee(Guid id)
+        public IActionResult DeleteBook(Guid id)
         {
             var book = dbContext.Books.Find(id);
 

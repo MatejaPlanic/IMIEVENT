@@ -26,8 +26,8 @@ namespace DEMOapk.back
 
         public KosarkasiService(IConfiguration konfiguracija)
         {
-            var klijent = new MongoClient(konfiguracija["mongodb://localhost:27017"]);
-            var baza = klijent.GetDatabase(konfiguracija["mongodb:KosarkaDB"]);
+            var klijent = new MongoClient(konfiguracija["MongoDB:ConnectionString"]);
+            var baza = klijent.GetDatabase(konfiguracija["MongoDB:DatabaseName"]);
             _kosarkasi = baza.GetCollection<Kosarkasi>("Kosarkasi");
         }
 

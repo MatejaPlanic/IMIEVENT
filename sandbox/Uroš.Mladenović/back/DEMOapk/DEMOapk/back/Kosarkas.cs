@@ -1,6 +1,7 @@
-﻿using System;
-using MongoDB.Bson;
+﻿using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver;
+using System;
 
 namespace DEMOapk.back
 {
@@ -10,7 +11,11 @@ namespace DEMOapk.back
         public class Kosarkasi
         {
 
-            public string Id { get; set; }
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonIgnoreIfDefault] // Ignoriši ako nije postavljen
+
+        public string? Id { get; set; } = ObjectId.GenerateNewId().ToString();
             public string Ime { get; set; }
             public string Prezime { get; set; }
             public string Tim { get; set; }

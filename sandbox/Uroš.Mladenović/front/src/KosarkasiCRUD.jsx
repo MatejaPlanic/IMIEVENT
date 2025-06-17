@@ -4,7 +4,7 @@ function KosarkasiCRUD()
 {
     const [kosarkasi, setKosarkasi] = useState([]);
     const [form, setForm] = useState({
-    id: '',
+    
     ime: '',
     prezime: '',
     tim: '',
@@ -80,7 +80,7 @@ function KosarkasiCRUD()
       <table border="1" style={{ marginTop: 20, width: '100%' }}>
         <thead>
           <tr>
-            <th>ID</th>
+            
             <th>Ime</th>
             <th>Prezime</th>
             <th>Tim</th>
@@ -92,7 +92,7 @@ function KosarkasiCRUD()
         <tbody>
           {kosarkasi.map(igrac => (
             <tr key={igrac.id}>
-              <td>{igrac.id}</td>
+              
               <td>{igrac.ime}</td>
               <td>{igrac.prezime}</td>
               <td>{igrac.tim}</td>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-
-const API_URL = "http://localhost:5149/api/utakmice";
+import { Platform } from "react-native";
+const API_URL = Platform.OS == "web" ? "http://localhost:5149/api/utakmice" : "http://192.168.1.3:5149/api/utakmice";
 
 export default function UtakmicaForm({ initialData, onSuccess, onCancel }) {
   const [domacin, setDomacin] = useState("");

@@ -1,0 +1,6 @@
+@UtakmiceAPI_HostAddress = http://localhost:5149
+
+GET {{UtakmiceAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

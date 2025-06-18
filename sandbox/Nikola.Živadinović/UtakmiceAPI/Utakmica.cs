@@ -11,6 +11,6 @@ namespace FootballResults.Models
         
         public string Domacin { get; set; }= null!;
         public string Gost { get; set; }= null!;
-        public string Rezultat { get; set; } = null!; // npr. "2:1"
+        public string Rezultat { get; set; } = null!;
     }
 }

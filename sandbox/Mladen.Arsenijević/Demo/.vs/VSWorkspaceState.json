@@ -1,7 +1,12 @@
 {
   "ExpandedNodes": [
+    "",
+    "\\back",
+    "\\back\\Biblioteka",
     "\\back\\Biblioteka\\Biblioteka",
-    "\\React-Web\\my-react-app\\public"
+    "\\back\\Biblioteka\\Biblioteka\\Controllers",
+    "\\back\\Biblioteka\\Biblioteka\\KonekcijaSaBazom"
   ],
+  "SelectedNode": "\\back\\Biblioteka\\Biblioteka\\KonekcijaSaBazom",
   "PreviewInSolutionExplorer": false
 }

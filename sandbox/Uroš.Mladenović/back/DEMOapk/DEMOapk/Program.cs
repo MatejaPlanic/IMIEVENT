@@ -26,6 +26,7 @@ app.UseCors("AllowLocalhost3000");
 app.MapGet("/", () => "API je online!");
 app.UseHttpsRedirection();
 
+
 app.UseAuthorization();
 
 app.MapControllers();

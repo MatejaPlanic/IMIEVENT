@@ -1,0 +1,16 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+
+# React
+node_modules/
+build/
+.env
+.DS_Store
+
+# VSCode
+.vscode/

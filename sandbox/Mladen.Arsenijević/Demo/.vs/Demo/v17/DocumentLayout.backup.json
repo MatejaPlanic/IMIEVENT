@@ -1,0 +1,71 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\Demo\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\Demo\\back\\Biblioteka\\Biblioteka\\Program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:back\\Biblioteka\\Biblioteka\\Program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\Demo\\back\\Biblioteka\\Biblioteka\\KonekcijaSaBazom\\Knjiga.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:back\\Biblioteka\\Biblioteka\\KonekcijaSaBazom\\Knjiga.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\Demo\\back\\Biblioteka\\Biblioteka\\Controllers\\AzuriranjeBiblioteke.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:back\\Biblioteka\\Biblioteka\\Controllers\\AzuriranjeBiblioteke.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\Demo\\back\\Biblioteka\\Biblioteka\\Program.cs",
+              "RelativeDocumentMoniker": "back\\Biblioteka\\Biblioteka\\Program.cs",
+              "ToolTip": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\Demo\\back\\Biblioteka\\Biblioteka\\Program.cs",
+              "RelativeToolTip": "back\\Biblioteka\\Biblioteka\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-19T12:44:27.163Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Knjiga.cs",
+              "DocumentMoniker": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\Demo\\back\\Biblioteka\\Biblioteka\\KonekcijaSaBazom\\Knjiga.cs",
+              "RelativeDocumentMoniker": "back\\Biblioteka\\Biblioteka\\KonekcijaSaBazom\\Knjiga.cs",
+              "ToolTip": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\Demo\\back\\Biblioteka\\Biblioteka\\KonekcijaSaBazom\\Knjiga.cs",
+              "RelativeToolTip": "back\\Biblioteka\\Biblioteka\\KonekcijaSaBazom\\Knjiga.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-19T12:44:07.867Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "AzuriranjeBiblioteke.cs",
+              "DocumentMoniker": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\Demo\\back\\Biblioteka\\Biblioteka\\Controllers\\AzuriranjeBiblioteke.cs",
+              "RelativeDocumentMoniker": "back\\Biblioteka\\Biblioteka\\Controllers\\AzuriranjeBiblioteke.cs",
+              "ToolTip": "C:\\Users\\Mladen Arsenijevic\\Desktop\\SI-Projekat\\imievent\\sandbox\\Mladen.Arsenijevi\u0107\\Demo\\back\\Biblioteka\\Biblioteka\\Controllers\\AzuriranjeBiblioteke.cs",
+              "RelativeToolTip": "back\\Biblioteka\\Biblioteka\\Controllers\\AzuriranjeBiblioteke.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-19T12:44:05.473Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

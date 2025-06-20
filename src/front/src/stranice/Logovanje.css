@@ -138,8 +138,11 @@
 }
 
 #pomocni{
+  display: flex;
+  flex-direction: column;
   width: 80%;
   height: 80%;
+  margin-bottom: clamp(70px,4vw,75px);
 }
 
 #ili {

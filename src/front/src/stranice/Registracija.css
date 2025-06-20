@@ -1,0 +1,18 @@
+#glavniDiv{
+    width: 100vw;   
+    height: 100vh;
+    background-color: #4A628A;
+    display: flex;
+    flex-direction: row;
+}
+
+#span{
+    color: white;
+    font-weight: bold;
+}
+
+#x{
+    font-size: 2vw;
+    margin-left: auto;
+    cursor: pointer;
+}

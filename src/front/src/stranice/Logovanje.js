@@ -35,6 +35,8 @@ function DesnaStrana()
     
       <div id="pomocni">
         
+         <p id='x'>X</p>
+
         <h2>Uloguj se</h2>
 
         <div id="dugmadZaPrijavu">

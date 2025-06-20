@@ -1,0 +1,79 @@
+
+.heder {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #4A628A; 
+  padding: 10px 30px;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.heder-levo {
+  display: flex;
+  align-items: center;
+}
+ 
+.logo img {
+  width: 40px;
+  height: 50px;
+  margin-right: 10px;
+} 
+
+.imi {
+  font-weight: bold;
+  font-size: 20px;
+  color: #B9E5E8; 
+  margin-right: 150px;
+  
+}
+
+.linkovi a {
+  color: white;
+  margin: 0 15px;
+  text-decoration: none;
+  margin-right: 60px;
+}
+
+.linkovi a:first-child {
+  color: gold; 
+  margin-right: 150px;
+}
+
+.heder-desno {
+  display: flex;
+  align-items: center;
+}
+
+.kreiraj-dogadjaj {
+  background-color: #FFC107; 
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  margin-right: 20px;
+  cursor: pointer;
+}
+
+
+ .ikonice{
+  display: flex;
+} 
+
+.ikonice a {
+  display: flex;
+  flex-direction: column;
+  color: white;
+  margin-left: 15px;
+  text-align: center;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.ikonice div{
+  margin-left: 20px;
+  margin-right: 20px;
+
+}
+
+

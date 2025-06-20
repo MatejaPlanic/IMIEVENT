@@ -1,7 +1,13 @@
 import React from 'react';
+import Heder from './komponente/Heder';
+
+
 function App() {
   return (
-    <h1>IMIEVENT</h1>
+    <>
+      <Heder />
+      
+    </>
   );
 }
 

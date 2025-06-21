@@ -1,7 +1,14 @@
 import React from 'react';
+import Heder from './komponente/Heder';
+import SearchBar from './komponente/SearchBar';
+
+
 function App() {
   return (
-    <h1>IMIEVENT</h1>
+    <>
+      <Heder />
+      <SearchBar/>
+    </>
   );
 }
 

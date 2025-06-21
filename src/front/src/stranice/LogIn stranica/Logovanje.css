@@ -1,0 +1,172 @@
+#glavniDiv{
+    width: 100vw;   
+    height: 100vh;
+    background-color: #4A628A;
+    display: flex;
+    flex-direction: row;
+}
+
+#levaStrana{
+  color: white;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 280px;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding-left: clamp(10px, 5vw, 40px);
+}
+
+#logo{
+    display: flex;
+    align-items: center;
+}
+
+#logoTekst p{
+    font-size: 1vw;
+    margin-top: clamp(12px, 5vw, 40px);
+    color: #B9E5E8;
+    margin-left: clamp(-30px, -10vw, -40px);
+}
+
+#tekst{
+     margin-top: clamp(12px, 5vw, 40px);
+}
+
+#tekst p{
+    font-size: 2vw;
+}
+
+#logoIkonica{
+   max-width: 120px;
+   max-height: 100px;
+   margin-left: clamp(-40px, -10vw, -40px);
+}
+
+#crniTekst{
+    color: black;
+}
+
+#desnaStrana{
+    min-width: 60%;
+    background: linear-gradient(to bottom right, #F6FFFC, #BAE6E8);
+    min-height: 100vh;
+    border-top-left-radius: 3vw;
+    border-bottom-left-radius: 3vw;
+}
+
+#desnaStrana {
+  padding: clamp(20px, 4vw, 60px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(10px, 2vw, 30px);
+}
+
+#desnaStrana h2 {
+  font-size: clamp(20px, 4vw, 36px);
+  font-weight: bold;
+  margin: 0;
+}
+
+#dugmadZaPrijavu {
+  display: flex;
+  gap: clamp(8px, 2vw, 16px);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+
+#dugmadZaPrijavu button {
+  padding: clamp(8px, 2vw, 12px);
+  border: none;
+  border-radius: 8px;
+  background-color: #4A628A;
+  cursor: pointer;
+  font-size: clamp(12px, 2vw, 14px);
+  color: white;
+  display: flex;
+  align-items: center;
+  margin-top: clamp(30px,2vw,35px);
+}
+
+#forma {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 2vw, 16px);
+}
+
+#forma label {
+  font-size: clamp(12px, 2vw, 16px);
+}
+
+#forma input {
+  padding: clamp(10px, 2vw, 14px);
+  border: none;
+  border-radius: 6px;
+  font-size: clamp(14px, 2vw, 16px);
+  background-color: white;
+  margin-top: clamp(-10px,-2vw,-8px);
+}
+
+#prijaviSe {
+  background-color: white;
+  color: orange;
+  font-weight: bold;
+  padding: clamp(10px, 2vw, 14px);
+  border: none;
+  border-radius: 6px;
+  font-size: clamp(14px, 2vw, 16px);
+  cursor: pointer;
+}
+
+#signUpLink {
+  font-size: clamp(16px, 2vw, 18px);
+}
+
+#signUpLink span {
+  background-color: gold;
+  border-radius: 6px;
+  padding: 2px 2px;
+  font-weight: bold;
+  margin-left: 4px;
+  cursor: pointer;
+  font-size: clamp(14px, 2vw, 16px);
+  color: white;
+}
+
+#pomocni{
+  display: flex;
+  flex-direction: column;
+  width: 80%;
+  height: 80%;
+  margin-bottom: clamp(70px,4vw,75px);
+}
+
+#ili {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  font-size: clamp(12px, 2vw, 16px);
+  gap: clamp(8px, 2vw, 16px);
+  margin-top: clamp(40px,4vw,45px);
+  margin-bottom: clamp(50px,5vw,55px);
+}
+
+#ili hr {
+  flex: 1;
+  border: none;
+  border-top: 1px solid gray;
+}
+
+#ili span {
+  padding: 0 10px;
+  z-index: 1;
+}
+
+#gugl{
+   max-width: 30px;
+   max-height: 30px;
+}

@@ -1,4 +1,4 @@
-import { LevaStrana } from './Logovanje';
+import { LevaStrana } from '../LogIn stranica/Logovanje';
 import gugl from './IkonicaGugl.webp'
 import "./Registracija.css"
 

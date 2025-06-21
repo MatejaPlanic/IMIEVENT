@@ -1,14 +1,14 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Logovanje from './stranice/Logovanje';
-import Registracija from './stranice/Registracija';
+import Logovanje from './stranice/LogIn stranica/Logovanje';
+import Registracija from './stranice/Register stranica/Registracija';
 
 function App() {
   return (
    <Router>
       <Routes>
-        {/* <Route path="/" element={<Logovanje />} /> */}
-        <Route path="/" element={<Registracija/>}/>
+         {/* <Route path="/" element={<Logovanje />} />  */}
+         <Route path="/" element={<Registracija/>}/>
       </Routes>
     </Router>
   );

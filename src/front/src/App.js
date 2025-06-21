@@ -3,10 +3,16 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Logovanje from './stranice/LogIn stranica/Logovanje';
 import Registracija from './stranice/Register stranica/Registracija';
 import Heder from './komponente/Heder';
-import SearchBar from './komponente/SearchBar';
-
+import { useEffect } from 'react';
 
 function App() {
+
+  useEffect(() => {
+    if (localStorage.getItem('ulogovan') === null) {
+      localStorage.setItem('ulogovan', 'false');
+    }
+  }, []);
+
   return (
     <>
       <Heder />

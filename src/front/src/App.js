@@ -1,13 +1,23 @@
-import React from 'react';
+import { BrowserRouter as Router } from 'react-router-dom';
+import AppRoutes from './AppRoutes';
 import Heder from './komponente/Heder';
-import SearchBar from './komponente/SearchBar';
-
+import { useEffect } from 'react';
 
 function App() {
+
+  useEffect(() => {
+    if (localStorage.getItem('ulogovan') === null) {
+      localStorage.setItem('ulogovan', 'false');
+    }
+  }, []);
+
   return (
     <>
-      <Heder />
-      <SearchBar/>
+      <Router>
+        <Heder/>
+        <AppRoutes />
+      </Router>
+      
     </>
   );
 }

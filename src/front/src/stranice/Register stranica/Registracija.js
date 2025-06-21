@@ -1,10 +1,39 @@
 import { LevaStrana } from '../LogIn stranica/Logovanje';
 import gugl from './IkonicaGugl.webp'
 import "./Registracija.css"
-
+import { useState } from "react";
 
 function DesnaStrana()
 {
+  
+  const [korisnik, setKorisnik] = useState({
+    username: '',
+    email: '',
+    sifra: ''
+  });
+
+
+  const registrujKorisnika = () => {
+    fetch("http://localhost:5167/api/RegistrujKorisnika", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(korisnik)
+    })
+      .then((res) => {
+        if (res.ok) {
+          alert("Korisnik uspešno registrovan!");
+        } else if (res.status === 409) {
+          alert("Korisničko ime već postoji!");
+        } else {
+          alert("Greška prilikom registracije.");
+        }
+      })
+      .catch((err) => alert("Greška: " + err.message));
+  };
+
+
   return(
     <div id="desnaStrana">
     
@@ -27,15 +56,18 @@ function DesnaStrana()
         </div>
 
         <div id="forma">
-          <label>Ime</label>
-          <input type='text' placeholder="Uneti vaše ime" />
+          <label>Username</label>
+          <input type='text' placeholder="Uneti vaše ime"  value={korisnik.username}
+          onChange={(e) => setKorisnik({ ...korisnik, username: e.target.value })} />
           <label>Email Adresa</label>
-          <input type="email" placeholder="Uneti vašu Email adresu" />
+          <input type="email" placeholder="Uneti vašu Email adresu"  value={korisnik.email}
+          onChange={(e) => setKorisnik({ ...korisnik, email: e.target.value })} />
 
           <label>Šifra</label>
-          <input type="password" placeholder="Uneti vašu šifru" />
+          <input type="password" placeholder="Uneti vašu šifru"  value={korisnik.sifra}
+          onChange={(e) => setKorisnik({ ...korisnik, sifra: e.target.value })} />
           <br/>
-          <button id="prijaviSe">Kreiraj Nalog</button>
+          <button id="prijaviSe" onClick={registrujKorisnika}>Kreiraj Nalog</button>
         </div>
         <br/>
         <p id="loginlink">

@@ -5,6 +5,7 @@
 import "./Logovanje.css"
 import logo from './LOGOIMIEVENT2.png';
 import gugl from './IkonicaGugl.webp'
+import { useState } from "react";
 
 export function LevaStrana(){
   return(
@@ -30,6 +31,34 @@ export function LevaStrana(){
 
 function DesnaStrana()
 {
+  const [korisnik, setKorisnik] = useState({
+      username: '',
+      email: '',
+      sifra: ''
+    });
+  
+  
+    const ulogujKorisnika = () => {
+      fetch("http://localhost:5167/api/UlogujKorisnika", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(korisnik)
+      })
+        .then((res) => {
+          if (res.ok) {
+            alert("Korisnik uspešno ulogovan!");
+          } else if (res.status === 409) {
+            alert("Korisnik ne postoji!");
+          } else {
+            alert("Greška prilikom logovanja.");
+          }
+        })
+        .catch((err) => alert("Greška: " + err.message));
+    };
+
+
   return(
     <div id="desnaStrana">
     
@@ -53,12 +82,14 @@ function DesnaStrana()
 
         <div id="forma">
           <label>Email Adresa</label>
-          <input type="email" placeholder="Uneti vašu Email adresu" />
+          <input type="email" placeholder="Uneti vašu Email adresu" value={korisnik.email}
+          onChange={(e) => setKorisnik({ ...korisnik, email: e.target.value })} />
 
           <label>Šifra</label>
-          <input type="password" placeholder="Uneti vašu šifru" />
+          <input type="password" placeholder="Uneti vašu šifru" value={korisnik.sifra}
+          onChange={(e) => setKorisnik({ ...korisnik, sifra: e.target.value })} />
           <br/>
-          <button id="prijaviSe">Prijavi se</button>
+          <button id="prijaviSe" onClick={ulogujKorisnika}>Prijavi se</button>
         </div>
         <br/>
         <p id="signUpLink">

@@ -7,8 +7,8 @@ function App() {
   return (
    <Router>
       <Routes>
-         <Route path="/" element={<Logovanje />} />
-         {/* <Route path="/" element={<Registracija/>}/> */}
+        {/* <Route path="/" element={<Logovanje />} />  */}
+        <Route path="/" element={<Registracija/>}/> 
       </Routes>
     </Router>
   );

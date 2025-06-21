@@ -19,16 +19,20 @@ namespace RadSaBazom
     public class KonekcijaiRadSaBazom
     {
 
-       private static MongoClient _client = new MongoClient("mongodb://localhost:27017/");
-       private static IMongoDatabase baza = _client.GetDatabase("Korisnik");
-       private static IMongoCollection<Korisnik> kolekcijaKorisnika = baza.GetCollection<Korisnik>("Korisnici");
+       private static MongoClient _client = new MongoClient("mongodb+srv://arsenijevicmladengimkm:EVfjtL3CGQn9Nxmp@korisnik.73bmzey.mongodb.net/");
+       private static IMongoDatabase baza = _client.GetDatabase("Organizacija");
+       private static IMongoCollection<Korisnik> kolekcijaKorisnika = baza.GetCollection<Korisnik>("Korisnik");
 
        public static bool RegistrujKorisnika(Korisnik korisnik)
        {
-            var filter = Builders<Korisnik>.Filter.Eq(k => k.Username, korisnik.Username);
-            var postojeci = kolekcijaKorisnika.Find(filter).FirstOrDefault();
+            var filterUser = Builders<Korisnik>.Filter.Eq(k => k.Username, korisnik.Username);
+            var postojeciUser = kolekcijaKorisnika.Find(filterUser).FirstOrDefault();
 
-            if(postojeci != null)
+            var filterMail = Builders<Korisnik>.Filter.Eq(k => k.Email, korisnik.Email);
+            var postojeciMail = kolekcijaKorisnika.Find(filterMail).FirstOrDefault();
+
+
+            if ((postojeciUser != null) || (postojeciMail != null))
             {
                 return false;
             }

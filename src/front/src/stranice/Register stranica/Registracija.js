@@ -25,7 +25,7 @@ function DesnaStrana()
         if (res.ok) {
           alert("Korisnik uspešno registrovan!");
         } else if (res.status === 409) {
-          alert("Korisničko ime već postoji!");
+          alert("Korisnik već postoji!");
         } else {
           alert("Greška prilikom registracije.");
         }

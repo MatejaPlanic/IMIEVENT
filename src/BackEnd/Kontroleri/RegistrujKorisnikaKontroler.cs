@@ -18,7 +18,7 @@ namespace Kontroleri
 
             if (!pomocna)
             {
-                return StatusCode(409,"Korisnik sa zadatim korisnickim imenom vec postoji");
+                return StatusCode(409,"Korisnik vec postoji");
 
             }
 

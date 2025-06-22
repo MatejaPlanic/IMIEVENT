@@ -1,0 +1,104 @@
+.kartica-dogadjaj {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  aspect-ratio: 3 / 0.8;
+  background-image: url("https://picsum.photos/1000/400");
+  background-size: cover;
+  background-position: center;
+  border-radius: 12px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.detalji-blurovani {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 70%;
+  max-width: 600px;
+  padding: 15px 30px;
+
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 14px;
+
+  color: white;
+  z-index: 10;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 40px;
+
+  transition: transform 0.5s ease;
+  overflow: hidden;
+}
+.kartica-dogadjaj:hover .detalji-blurovani {
+  transform: translateX(-50%) scale(1.1);
+}
+.detalji-blurovani:hover {
+  transform: translateX(-50%) scale(1.1);
+}
+
+.leva-strana,
+.desna-strana {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0; /* Ključno za ispravan overflow i text-overflow */
+  overflow: hidden;
+}
+
+.leva-strana {
+  flex: 1 1 60%;
+}
+
+.desna-strana {
+  flex: 0 0 35%;
+  align-items: flex-end;
+}
+
+.leva-strana h3 {
+  margin: 0 0 10px 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detalj {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+  font-size: 1rem;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detalj img {
+  width: 22px;
+  height: 22px;
+  filter: brightness(100%) saturate(100%);
+}
+
+.cena-od {
+  font-size: 0.9rem;
+  opacity: 0.8;
+  font-weight: 600;
+}
+
+.cena {
+  font-size: 1.9rem;
+  font-weight: 900;
+  margin-top: 6px;
+  letter-spacing: 0.05em;
+}

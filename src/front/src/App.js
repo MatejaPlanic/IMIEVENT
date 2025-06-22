@@ -4,19 +4,11 @@ import Logovanje from './stranice/LogIn stranica/Logovanje';
 import Registracija from './stranice/Register stranica/Registracija';
 import Heder from './komponente/Heder';
 import SearchBar from './stranice/PocetnaStrana/SearchBar';
+import KarticaSaDogadjajem from './stranice/PocetnaStrana/KarticaSaDogadjajem';
 import AppRoutes from './AppRoutes';
 function App() {
-
-  useEffect(() => {
-    if (localStorage.getItem('ulogovan') === null) {
-      localStorage.setItem('ulogovan', 'false');
-    }
-  }, []);
-
   return (
-    <Router>
-      <AppRoutes />
-    </Router>
+    <KarticaSaDogadjajem></KarticaSaDogadjajem>
   );
 }
 

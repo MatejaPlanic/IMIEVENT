@@ -1,0 +1,82 @@
+#kalendar {
+  width: 100%;
+  max-width: 1000px;
+  margin: 40px auto;
+  font-family: 'Segoe UI', sans-serif;
+  padding: 1rem;
+  background-color: white;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+}
+
+#kalendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 0 1rem;
+}
+
+#kalendar-naslov {
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+#kalendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-top: 1px solid #e2e8f0;
+  border-left: 1px solid #e2e8f0;
+}
+
+.kalendar-dan-naslov {
+  font-weight: bold;
+  background-color: #f1f5f9;
+  padding: 12px 0;
+  text-transform: uppercase;
+  color: #3b82f6;
+  font-size: 0.85rem;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.kalendar-dan {
+  padding: 10px;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  min-height: 100px;
+  text-align: left;
+  font-size: 0.95rem;
+  color: #0f172a;
+  position: relative;
+}
+
+.kalendar-dan:hover {
+  background-color: #e0f2fe;
+  cursor: pointer;
+}
+
+.danas {
+  background-color: #3b82f6 !important;
+  color: white !important;
+  border-radius: 0;
+}
+
+.drugi-mesec {
+  background-color: #f8fafc;
+  color: #cbd5e1;
+}
+
+/* Primer za evente unutar dana ako dodaješ kasnije */
+.kalendar-event {
+  background-color: #ef4444;
+  color: white;
+  font-size: 0.75rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+  margin-top: 6px;
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

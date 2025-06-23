@@ -1,8 +1,16 @@
+// Pokrenuti u cmd-u sledecu komandu npm install date-fns u folderu front
 
+
+import KalendarKomponenta from '../../komponente/KalendarKomponenta'
+import Heder from '../../komponente/Heder';
 
 function Kalendar() {
   return (
-    <h1>Stranica: Kalendar</h1>
+    <>
+      <Heder></Heder>
+      <KalendarKomponenta/>
+
+    </>
   );
 }
 

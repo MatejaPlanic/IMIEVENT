@@ -8,7 +8,9 @@ import KarticaSaDogadjajem from './stranice/PocetnaStrana/KarticaSaDogadjajem';
 import AppRoutes from './AppRoutes';
 function App() {
   return (
-    <KarticaSaDogadjajem></KarticaSaDogadjajem>
+   <Router>
+    <AppRoutes/>
+   </Router>
   );
 }
 

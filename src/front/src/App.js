@@ -5,6 +5,7 @@ import Registracija from './stranice/Register stranica/Registracija';
 import Heder from './komponente/Heder';
 import SearchBar from './stranice/PocetnaStrana/SearchBar';
 import KarticaSaDogadjajem from './stranice/PocetnaStrana/KarticaSaDogadjajem';
+import Footer from './komponente/Footer';
 import AppRoutes from './AppRoutes';
 function App() {
   return (

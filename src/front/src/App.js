@@ -9,7 +9,9 @@ import Footer from './komponente/Footer';
 import AppRoutes from './AppRoutes';
 function App() {
   return (
-    <Footer>  </Footer>
+   <Router>
+    <AppRoutes/>
+   </Router>
   );
 }
 

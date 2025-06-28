@@ -1,14 +1,17 @@
-import React from "react";
+
 import { Link } from 'react-router-dom';
 import "./Heder.css";
 import logo from './logo.png';
 import { useNavigate } from 'react-router-dom';
+import {useState} from "react";
+import { FaBars } from 'react-icons/fa';
 
 function Heder(){
+
     const navigate = useNavigate();
 
     const funkcijaDogadjaj = () => {
-      const ulogovan = localStorage.getItem('ulogovan') === 'true';
+    const ulogovan = localStorage.getItem('ulogovan') === 'true';
 
       if (ulogovan) {
         navigate('/kreiraj-dogadjaj');
@@ -17,34 +20,42 @@ function Heder(){
       }
     };
 
+    const[isOpen, setIsOpen] = useState(false);
+
+    const toggleMenu = () => {
+        setIsOpen(!isOpen);
+    };
+
     return(
-    <header className="heder">
-      <div className="heder-levo">
-        <div className="logo"><a href=""><img src={logo} alt=""  /></a></div>
-        <div className="imi">IMI<br />Event</div>
-        <nav className="linkovi">
-          <Link to="/kalendar">Kalendar</Link>
-          <Link to="/dogadjaji">Događaji</Link>
-          <Link to="/kontakt">Kontakt</Link>
+        <header>
+        <div className="container">
+        <nav>
+            <div className="logo">
+              <Link to="/"><img src={logo} alt=""  /></Link>
+                <h2>IMI<br />Event</h2>
+            </div>
+            <ul className={isOpen ? "linkovi active" : "linkovi"}>
+                <li><Link to="/kalendar">Kalendar</Link></li>
+                <li><Link to="/dogadjaji">Događaji</Link></li>
+                <li><Link to="/kontakt">Kontakt</Link></li>
+            </ul>
+
+            <div className="desno">
+              <button onClick={funkcijaDogadjaj}>Kreiraj <br /> Događaj</button>
+              <Link to="/login">Log in</Link>
+              <button><Link to="/signup">Sign up</Link></button>
+            </div>
+            
+
+            <div className="icon" onClick={toggleMenu}>
+                <FaBars />
+            </div>
         </nav>
-      </div>
-
-      <div className="heder-desno">
-        <button onClick={funkcijaDogadjaj} className="kreiraj-dogadjaj">Kreiraj <br /> Događaj</button>
-        <Link to="/login">Log in</Link>
-        <button><Link to="/signup">Sign up</Link></button>
-        
-      </div>
-      
-    </header>
-
-
+        </div>
+        </header>
     );
 }
-
 export default Heder;
-
-
 
 
 

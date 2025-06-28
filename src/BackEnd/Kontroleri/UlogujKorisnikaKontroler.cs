@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
 using RadSaBazom;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Backend.Helper;
 
 namespace Kontroleri
 {
@@ -10,6 +11,7 @@ namespace Kontroleri
 
     public class LogovanjeKontroler : ControllerBase
     {
+
         [HttpPost]
 
         public IActionResult UlogujKorisnika([FromBody] Korisnik korisnik)

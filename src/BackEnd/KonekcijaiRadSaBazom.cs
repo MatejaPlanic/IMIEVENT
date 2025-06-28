@@ -41,20 +41,15 @@ namespace RadSaBazom
             return true;
         }
 
-        public static bool UlogujKorisnika(Korisnik korisnik)
+        public static Korisnik? UlogujKorisnika(Korisnik korisnik)
         {
            var filter = Builders<Korisnik>.Filter.And(
             Builders<Korisnik>.Filter.Eq(k => k.Email, korisnik.Email),
             Builders<Korisnik>.Filter.Eq(k => k.Sifra, korisnik.Sifra)
-);
+            );
             var postojeci = kolekcijaKorisnika.Find(filter).FirstOrDefault();
 
-            if(postojeci == null)
-            {
-                return false;
-            }
-
-            return true;
+            return postojeci;
         }
     }
 

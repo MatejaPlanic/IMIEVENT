@@ -37,6 +37,8 @@ namespace RadSaBazom
                 return null;
             }
 
+            korisnik.Sifra = BCrypt.Net.BCrypt.HashPassword(korisnik.Sifra);
+
             kolekcijaKorisnika.InsertOne(korisnik);
             return korisnik;
         }
@@ -49,7 +51,23 @@ namespace RadSaBazom
             );
             var postojeci = kolekcijaKorisnika.Find(filter).FirstOrDefault();
 
-            return postojeci;
+            if (postojeci == null)
+                return null;
+
+            bool isValid = BCrypt.Net.BCrypt.Verify(korisnik.Sifra, postojeci.Sifra);
+
+            return isValid ? postojeci : null;
+        }
+
+        public static Korisnik? DajKorisnika(string username)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Username, username);
+            var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
+
+            if (korisnik != null)
+                korisnik.Sifra = null;
+
+            return korisnik;
         }
 
 

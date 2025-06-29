@@ -22,7 +22,7 @@ namespace Kontroleri
 
         public IActionResult UlogujKorisnika([FromBody] Korisnik korisnik)
         {
-            Korisnik pomocna = KonekcijaiRadSaBazom.UlogujKorisnika(korisnik);
+            Korisnik? pomocna = KonekcijaiRadSaBazom.UlogujKorisnika(korisnik);
 
             if (pomocna == null)
             {

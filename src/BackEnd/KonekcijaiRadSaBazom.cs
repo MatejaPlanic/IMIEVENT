@@ -23,7 +23,7 @@ namespace RadSaBazom
        private static IMongoDatabase baza = _client.GetDatabase("Organizacija");
        private static IMongoCollection<Korisnik> kolekcijaKorisnika = baza.GetCollection<Korisnik>("Korisnik");
 
-       public static bool RegistrujKorisnika(Korisnik korisnik)
+       public static Korisnik? RegistrujKorisnika(Korisnik korisnik)
        {
             var filterUser = Builders<Korisnik>.Filter.Eq(k => k.Username, korisnik.Username);
             var postojeciUser = kolekcijaKorisnika.Find(filterUser).FirstOrDefault();
@@ -34,11 +34,11 @@ namespace RadSaBazom
 
             if ((postojeciUser != null) || (postojeciMail != null))
             {
-                return false;
+                return null;
             }
 
             kolekcijaKorisnika.InsertOne(korisnik);
-            return true;
+            return korisnik;
         }
 
         public static Korisnik? UlogujKorisnika(Korisnik korisnik)
@@ -51,6 +51,8 @@ namespace RadSaBazom
 
             return postojeci;
         }
+
+
     }
 
 

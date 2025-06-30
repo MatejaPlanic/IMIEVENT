@@ -1,0 +1,147 @@
+
+*{
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+a{
+    text-decoration: none;
+    color: white;
+}
+
+header{
+    background-color: #4A628A;
+    color: white;
+    padding: 1rem 0;
+}
+
+.container{
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.container nav{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.container nav .logo{
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+}
+
+.container .logo img {
+  width: 40px;
+  height: 50px;
+  margin-right: 10px;
+}
+
+.container button {
+  background-color: #FFC107;
+  color: white;
+  border: none;
+  padding: 10px 20px; 
+  border-radius: 8px;
+  margin-right: 20px;
+  cursor: pointer;
+  margin-left: 20px;
+}
+
+
+
+.container .logo h2 {
+  font-weight: bold;
+  font-size: 20px;
+  color: #B9E5E8;
+
+}
+
+.container .linkovi{
+    display: flex;
+    list-style: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.container .likovi li{
+    margin: 0 0.5rem;
+}
+
+.container ul li a{
+    font-size: 1.3rem;
+    padding: 0.7rem 1rem;
+    display: block;
+    border-radius: 10px;
+}
+
+.container ul li:first-child{
+    margin-right: 50px;
+}
+
+.container ul li:first-child a{
+    color: gold; 
+    font-size: 15px;
+    justify-content: center;
+    align-items: center;
+}
+
+.container .desno{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-left: 30px;
+}
+
+.icon{
+    font-size: 1.5rem;
+    cursor: pointer;
+    display: none;
+}
+
+ .ikonice{
+  display: flex;
+} 
+
+.ikonice a {
+  display: flex;
+  flex-direction: column;
+  color: white;
+  margin-left: 15px;
+  text-align: center;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.ikonice div{
+  margin-left: 20px;
+  margin-right: 20px;
+
+}
+
+@media (max-width: 1024px){
+    .icon{
+        display: block;
+    }
+
+    .container .linkovi{
+        flex-direction: column;
+        justify-content: space-evenly;
+        background-color: #4A628A;
+        position: absolute;
+        width: 350px;
+        height: 60vh;
+        top: -800px;
+        right: 0;
+        z-index: 10;
+    }
+
+    .linkovi.active{
+        top: 10%;
+    }
+}

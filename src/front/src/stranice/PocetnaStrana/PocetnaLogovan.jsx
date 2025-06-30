@@ -7,7 +7,7 @@ import InteresovanjaZuto from '../../komponente/DogadjajiInteresovanja';
 import './Aktivizam.css'
 
 
-function PocetnaStrana() {
+function PocetnaLogovan() {
   return (
     <div id='pocetna'>
       <HederLogovan></HederLogovan>
@@ -19,4 +19,4 @@ function PocetnaStrana() {
   );
 }
 
-export default PocetnaStrana;
+export default PocetnaLogovan;

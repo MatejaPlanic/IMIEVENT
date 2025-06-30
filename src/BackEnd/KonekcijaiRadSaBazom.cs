@@ -23,7 +23,7 @@ namespace RadSaBazom
        private static IMongoDatabase baza = _client.GetDatabase("Organizacija");
        private static IMongoCollection<Korisnik> kolekcijaKorisnika = baza.GetCollection<Korisnik>("Korisnik");
 
-       public static bool RegistrujKorisnika(Korisnik korisnik)
+       public static Korisnik? RegistrujKorisnika(Korisnik korisnik)
        {
             var filterUser = Builders<Korisnik>.Filter.Eq(k => k.Username, korisnik.Username);
             var postojeciUser = kolekcijaKorisnika.Find(filterUser).FirstOrDefault();
@@ -34,28 +34,43 @@ namespace RadSaBazom
 
             if ((postojeciUser != null) || (postojeciMail != null))
             {
-                return false;
+                return null;
             }
 
+            korisnik.Sifra = BCrypt.Net.BCrypt.HashPassword(korisnik.Sifra);
+
             kolekcijaKorisnika.InsertOne(korisnik);
-            return true;
+            return korisnik;
         }
 
-        public static bool UlogujKorisnika(Korisnik korisnik)
+        public static Korisnik? UlogujKorisnika(Korisnik korisnik)
         {
            var filter = Builders<Korisnik>.Filter.And(
             Builders<Korisnik>.Filter.Eq(k => k.Email, korisnik.Email),
             Builders<Korisnik>.Filter.Eq(k => k.Sifra, korisnik.Sifra)
-);
+            );
             var postojeci = kolekcijaKorisnika.Find(filter).FirstOrDefault();
 
-            if(postojeci == null)
-            {
-                return false;
-            }
+            if (postojeci == null)
+                return null;
 
-            return true;
+            bool isValid = BCrypt.Net.BCrypt.Verify(korisnik.Sifra, postojeci.Sifra);
+
+            return isValid ? postojeci : null;
         }
+
+        public static Korisnik? DajKorisnika(string username)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Username, username);
+            var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
+
+            if (korisnik != null)
+                korisnik.Sifra = null;
+
+            return korisnik;
+        }
+
+
     }
 
 

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
 using RadSaBazom;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Backend.Helper;
 
 namespace Kontroleri
 {
@@ -10,19 +11,28 @@ namespace Kontroleri
 
     public class LogovanjeKontroler : ControllerBase
     {
+        private readonly AuthHelper _authHelper;
+
+        public LogovanjeKontroler(AuthHelper authHelper)
+        {
+            _authHelper = authHelper;
+        }
+
         [HttpPost]
 
         public IActionResult UlogujKorisnika([FromBody] Korisnik korisnik)
         {
-            bool pomocna = KonekcijaiRadSaBazom.UlogujKorisnika(korisnik);
+            Korisnik? pomocna = KonekcijaiRadSaBazom.UlogujKorisnika(korisnik);
 
-            if (!pomocna)
+            if (pomocna == null)
             {
                 return StatusCode(409, "Korisnik ne postoji");
 
             }
 
-            return Ok("Korisnik uspesno ulogovan");
+            string token = _authHelper.GenerateJWTToken(pomocna);
+
+            return Ok(new { token });
         }
     }
 }

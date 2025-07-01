@@ -6,6 +6,8 @@ import "./Logovanje.css"
 import logo from './LOGOIMIEVENT2.png';
 import gugl from './IkonicaGugl.webp'
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 
 export function LevaStrana(){
   return(
@@ -37,6 +39,7 @@ function DesnaStrana()
       sifra: ''
     });
   
+    const navigate = useNavigate();
   
     const ulogujKorisnika = () => {
       fetch("http://localhost:5167/api/UlogujKorisnika", {
@@ -49,6 +52,7 @@ function DesnaStrana()
         .then((res) => {
           if (res.ok) {
             alert("Korisnik uspešno ulogovan!");
+            navigate("/pocetna");
           } else if (res.status === 409) {
             alert("Korisnik ne postoji!");
           } else {

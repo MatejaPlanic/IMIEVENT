@@ -7,11 +7,15 @@ import SearchBar from './stranice/PocetnaStrana/SearchBar';
 import KarticaSaDogadjajem from './stranice/PocetnaStrana/KarticaSaDogadjajem';
 import Footer from './komponente/Footer';
 import AppRoutes from './AppRoutes';
+import { StepProvider } from './stranice/Usluge/StepContext';
+
 function App() {
   return (
-   <Router>
-    <AppRoutes/>
-   </Router>
+  <StepProvider>
+    <Router>
+      <AppRoutes/>
+    </Router>
+   </StepProvider>
   );
 }
 

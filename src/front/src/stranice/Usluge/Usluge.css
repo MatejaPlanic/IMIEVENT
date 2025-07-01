@@ -1,0 +1,144 @@
+#gornji-deo{
+    display: flex;
+    flex-direction: column;
+    margin-top: clamp(30px,5vw,35px);
+}
+
+#kreiraj-dogadjaj{
+    display: flex;
+    align-items: center;
+    gap: 70px;
+    margin-left: clamp(30px,3vw,35px);
+}
+
+#strelica{
+    width: 30px;
+}
+
+#tekst-dogadjaj{
+    font-size:2vw;
+    font-weight: bold;
+}
+
+#forma-usluge {
+  width: 80%;
+  margin: 50px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+
+.sekcija-naslov {
+  font-size: 1.3rem;
+  font-weight: bold;
+  margin-bottom: -15px;
+  margin-left: 180px;
+}
+
+
+.forma-red {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+
+.label-levo {
+  width: 160px;
+  font-weight: 500;
+}
+
+
+.label-gore {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+
+.input-siroki {
+  max-width: 500px;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+select.input-siroki,
+.input-siroki,
+textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+
+
+.flex-datum-vreme {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  flex: 1;
+}
+
+.mini-blok {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 120px;
+  max-width: 200px;
+}
+
+
+textarea {
+  height: 150px;
+  resize: vertical;
+}
+
+
+.zvezdica {
+  color: red;
+}
+
+
+#dugme-nastavi {
+  display: flex;
+  justify-content: flex-end;
+}
+
+#dugme-nastavi button {
+  padding: 12px 30px;
+  background-color: #2b224c;
+  color: white;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s ease;
+  margin-top: 30px;
+}
+
+#dugme-nastavi button:hover {
+  background-color: #3a2d6a;
+}
+
+@media (max-width: 768px) {
+  .form-red {
+    flex-direction: column;
+  }
+
+  #forma-usluge {
+    width: 90%;
+  }
+}
+
+.textarea-siroka {
+  flex: 1;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+  min-height: 150px;
+  resize: vertical;
+}

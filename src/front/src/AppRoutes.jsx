@@ -5,15 +5,20 @@ import Dogadjaji from './stranice/Dogadjaji/Dogadjaji';
 import Kontakt from './stranice/Kontakt/Kontakt';
 import Logovanje from './stranice/LogIn stranica/Logovanje';
 import Registracija from './stranice/Register stranica/Registracija';
+import Usluge from './stranice/Usluge/Usluge';
+import CeneUsluga from './stranice/Usluge/CeneUsluge'
+
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<PocetnaStrana />} />
+      <Route path="/" element={<Usluge/>} />
       <Route path="/kalendar" element={<Kalendar />} />
       <Route path="/dogadjaji" element={<Dogadjaji />} />
       <Route path="/kontakt" element={<Kontakt />} />
-       <Route path="/login" element={<Logovanje />} />
-      <Route path="/signup" element={<Registracija />} />   </Routes>
+      <Route path="/login" element={<Logovanje />} />
+      <Route path="/signup" element={<Registracija />} />
+      <Route path='/cene-usluge' element={<CeneUsluga/>}/>  
+    </Routes>
   );
 }
 

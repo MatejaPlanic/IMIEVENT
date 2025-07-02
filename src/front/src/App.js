@@ -6,7 +6,9 @@ import Heder from './komponente/Heder';
 import SearchBar from './stranice/PocetnaStrana/SearchBar';
 import KarticaSaDogadjajem from './stranice/PocetnaStrana/KarticaSaDogadjajem';
 import Footer from './komponente/Footer';
+import NoviDogadjaj from './stranice/KreirajDogadjaj/NoviDogadjaj';
 import AppRoutes from './AppRoutes';
+import './App.css';
 function App() {
   return (
    <Router>

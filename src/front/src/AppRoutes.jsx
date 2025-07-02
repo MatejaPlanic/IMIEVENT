@@ -6,6 +6,9 @@ import Dogadjaji from './stranice/Dogadjaji/Dogadjaji';
 import Kontakt from './stranice/Kontakt/Kontakt';
 import Logovanje from './stranice/LogIn stranica/Logovanje';
 import Registracija from './stranice/Register stranica/Registracija';
+import NoviDogadjaj from "./stranice/KreirajDogadjaj/NoviDogadjaj";
+import KreirajDogadjaj from "./stranice/KreirajDogadjaj/KreirajDogadjaj";
+import KreirajUslugu from "./stranice/KreirajDogadjaj/KreirajUslugu";
 function AppRoutes() {
   return (
     <Routes>
@@ -15,7 +18,11 @@ function AppRoutes() {
       <Route path="/dogadjaji" element={<Dogadjaji />} />
       <Route path="/kontakt" element={<Kontakt />} />
        <Route path="/login" element={<Logovanje />} />
-      <Route path="/signup" element={<Registracija />} />   </Routes>
+      <Route path="/signup" element={<Registracija />} />
+      <Route path="/novi-dogadjaj" element={<NoviDogadjaj />} />
+      <Route path="/kreiraj-dogadjaj" element={<KreirajDogadjaj />} />
+      <Route path="/kreiraj-uslugu" element={<KreirajUslugu />} />
+   </Routes>
   );
 }
 

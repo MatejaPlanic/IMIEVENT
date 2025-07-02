@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import HederLogovan from './HederLogovan';
 import './Interesovanja.css';
 
 const interesovanja = {
@@ -17,6 +18,22 @@ const Interesovanja = () => {
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
     );
   };
+  const toggleKategorija = (kategorija) => {
+  const tagoviUKategoriji = interesovanja[kategorija];
+  const sviSelektovani = tagoviUKategoriji.every(tag => selektovani.includes(tag));
+
+  if (sviSelektovani) {
+    // Ako su svi selektovani, skloni sve
+    setSelektovani(prev => prev.filter(tag => !tagoviUKategoriji.includes(tag)));
+  } else {
+    // Dodaj one koji nedostaju
+    setSelektovani(prev => [
+      ...prev,
+      ...tagoviUKategoriji.filter(tag => !prev.includes(tag))
+    ]);
+  }
+};
+
 
   const handleSacuvaj = () => {
     console.log('Selektovana interesovanja:', selektovani);
@@ -25,6 +42,7 @@ const Interesovanja = () => {
 
   return (
     <div className="interesovanja-container">
+        <HederLogovan />
       <h2 className="naslov">Podelite vaša interesovanja sa nama</h2>
       <p className="opis">
         Izaberite vaša interesovanja ispod kako bi mogli da vam preporučimo buduće događaje
@@ -32,7 +50,13 @@ const Interesovanja = () => {
 
       {Object.entries(interesovanja).map(([kategorija, tagovi]) => (
         <div className="kategorija-blok" key={kategorija}>
-          <h3 className="kategorija">{kategorija}</h3>
+          <h3
+  className={`kategorija tag-dugme ${interesovanja[kategorija].every(tag => selektovani.includes(tag)) ? 'aktivno' : ''}`}
+  onClick={() => toggleKategorija(kategorija)}
+>
+  {kategorija}
+</h3>
+
           <div className="tagovi">
             {tagovi.map((tag) => (
               <button

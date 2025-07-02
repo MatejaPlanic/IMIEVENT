@@ -1,8 +1,13 @@
 .interesovanja-container {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 40px 20px;
+  max-width: 100%;
+  padding: 20px;
   font-family: sans-serif;
+}
+@media (min-width: 768px) {
+  .interesovanja-container {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
 }
 
 .naslov {
@@ -94,3 +99,44 @@
   color: white;
   border-color: #2b2c5b;
 }
+
+.naslov-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.nazad-strelica {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2b2c5b;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.strelica-ikonica {
+  font-size: 18px;
+}
+
+.zaglavlje-blok {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  margin-bottom: 30px;
+}
+
+.zaglavlje-levo {
+  width: 40px;
+  display: flex;
+  justify-content: center;
+  margin-top: 5px;
+}
+
+.zaglavlje-desno {
+  flex: 1;
+}
+
+

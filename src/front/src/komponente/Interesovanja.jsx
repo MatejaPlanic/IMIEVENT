@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import HederLogovan from './HederLogovan';
 import './Interesovanja.css';
+import { FaArrowLeft } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
 
 const interesovanja = {
   Muzika: ['Festival', 'Koncert', 'Priredba', 'Rejv'],
@@ -39,16 +41,24 @@ const Interesovanja = () => {
     console.log('Selektovana interesovanja:', selektovani);
     // poziv backendu ovde
   };
-
+  const navigate = useNavigate();
   return (
+    <>
+    <HederLogovan />
     <div className="interesovanja-container">
-        <HederLogovan />
-      <h2 className="naslov">Podelite vaša interesovanja sa nama</h2>
-      <p className="opis">
+        
+        <div className="zaglavlje-blok">
+    <div className="zaglavlje-levo">
+        <div className="nazad-strelica" onClick={() => navigate(-1)}>
+        <FaArrowLeft className="strelica-ikonica" />
+        </div>
+    </div>
+    <div className="zaglavlje-desno">
+        <h2 className="naslov">Podelite vaša interesovanja sa nama</h2>
+        <p className="opis">
         Izaberite vaša interesovanja ispod kako bi mogli da vam preporučimo buduće događaje
-      </p>
-
-      {Object.entries(interesovanja).map(([kategorija, tagovi]) => (
+        </p>
+        {Object.entries(interesovanja).map(([kategorija, tagovi]) => (
         <div className="kategorija-blok" key={kategorija}>
           <h3
   className={`kategorija tag-dugme ${interesovanja[kategorija].every(tag => selektovani.includes(tag)) ? 'aktivno' : ''}`}
@@ -70,6 +80,9 @@ const Interesovanja = () => {
           </div>
         </div>
       ))}
+        
+    </div>
+    </div>
 
       <div className="dugme-blok">
         <button className="sacuvaj-dugme" onClick={handleSacuvaj}>
@@ -77,6 +90,7 @@ const Interesovanja = () => {
         </button>
       </div>
     </div>
+    </>
   );
 };
 

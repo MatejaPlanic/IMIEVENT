@@ -39,7 +39,7 @@ export default function CeneUsluga()
             </div>
 
             <div id="divCene">
-                <NextButton/>
+                <NextButton nextPage={'/mediji'}/>
             </div>
 
             <Footer></Footer>

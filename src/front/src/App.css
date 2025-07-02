@@ -1,4 +1,13 @@
+.app-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
 
+.sadrzaj {
+  flex: 1;
+  padding: 40px;
+}
 
 
 

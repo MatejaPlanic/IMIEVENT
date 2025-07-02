@@ -1,9 +1,15 @@
-
+import React from "react";
+import Footer from "../../komponente/Footer";
 
 
 function NoviDogadjaj() {
   return (
-    <h1>Stranica: Kreiraj dogadjaj</h1>
+    <div className="app-root">
+      <div className="sadrzaj">
+        <h1>Novi Dogadjaj</h1>
+      </div>
+      <Footer />
+    </div>
   );
 }
 

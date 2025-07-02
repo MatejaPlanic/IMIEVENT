@@ -1,0 +1,73 @@
+.interesovanja-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  font-family: sans-serif;
+}
+
+.naslov {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.opis {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 30px;
+}
+
+.kategorija-blok {
+  margin-bottom: 25px;
+}
+
+.kategorija {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.tagovi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tag-dugme {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid #ccc;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tag-dugme:hover {
+  background-color: #f0f0f0;
+}
+
+.tag-dugme.aktivno {
+  background-color: #2b2c5b;
+  color: white;
+  border-color: #2b2c5b;
+}
+
+.dugme-blok {
+  margin-top: 40px;
+  text-align: right;
+}
+
+.sacuvaj-dugme {
+  padding: 10px 20px;
+  background-color: #2b2c5b;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.sacuvaj-dugme:hover {
+  background-color: #1d1e3d;
+}

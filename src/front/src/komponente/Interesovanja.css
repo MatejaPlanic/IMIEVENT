@@ -84,3 +84,13 @@
   font-weight: bold;
   margin-bottom: 10px;
 }
+
+.kategorija.tag-dugme:hover {
+  background-color: #f0f0f0;
+}
+
+.kategorija.tag-dugme.aktivno {
+  background-color: #2b2c5b;
+  color: white;
+  border-color: #2b2c5b;
+}

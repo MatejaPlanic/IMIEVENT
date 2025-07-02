@@ -1,0 +1,109 @@
+.page-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.kreirajdogadjaj-bg {
+  background: #fff;
+  flex: 1;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: 40px;
+  padding-bottom: 40px;
+  box-sizing: border-box;
+}
+.naslov-wrap {
+  display: flex;
+  align-items: center;
+  margin-bottom: 66px;
+  margin-left: 60px;
+  gap: 18px;
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  font-size: 2.3rem;
+  color: #444;
+  cursor: pointer;
+  transition: color 0.2s;
+  margin: 0;
+  padding: 0 8px 0 0;
+}
+.back-btn:hover {
+  color: #4A628A;
+}
+
+.kreiraj-naslov {
+  font-size: 2.8rem;
+  font-weight: 800;
+  color: #393643;
+  margin: 0;
+  letter-spacing: 0.7px;
+}
+
+.kartice-izbor {
+  display: flex;
+  gap: 88px;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.kartica {
+  background: #fff;
+  border: 1.7px solid #bbb;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px #0001;
+  padding: 44px 110px 32px 110px;  
+  min-width: 420px;                
+  min-height: 200px;               
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: border 0.18s, box-shadow 0.18s, transform 0.1s;
+  cursor: pointer;
+  user-select: none;
+}
+.kartica:hover {
+  border: 1.7px solid #4A628A;
+  box-shadow: 0 4px 24px #0002;
+  transform: translateY(-3px) scale(1.04);
+}
+
+.kartica-ikonica {
+  color: #54555A;
+  margin-bottom: 16px;
+  opacity: 0.92;
+  transition: color 0.2s;
+}
+
+.kartica-tekst {
+  font-size: 2.2rem;
+  color: #555;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .naslov-wrap {
+    margin-left: 18px;
+    gap: 10px;
+  }
+  .kreiraj-naslov {
+    font-size: 2rem;
+  }
+  .kartice-izbor {
+    flex-direction: column;
+    gap: 32px;
+    margin-left: 0;
+  }
+  .kartica {
+    min-width: 0;
+    width: 90vw;
+    padding: 36px 0 28px 0;
+  }
+}

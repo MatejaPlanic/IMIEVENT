@@ -47,9 +47,12 @@ namespace RadSaBazom
         {
            var filter = Builders<Korisnik>.Filter.And(
             Builders<Korisnik>.Filter.Eq(k => k.Email, korisnik.Email)
-            
             );
+
+
             var postojeci = kolekcijaKorisnika.Find(filter).FirstOrDefault();
+
+
 
             if (postojeci == null)
                 return null;

@@ -8,12 +8,15 @@ import KarticaSaDogadjajem from './stranice/PocetnaStrana/KarticaSaDogadjajem';
 import Footer from './komponente/Footer';
 import NoviDogadjaj from './stranice/KreirajDogadjaj/NoviDogadjaj';
 import AppRoutes from './AppRoutes';
+import { StepProvider } from './stranice/Usluge/StepContext';
 import './App.css';
 function App() {
   return (
-   <Router>
-    <AppRoutes/>
-   </Router>
+  <StepProvider>
+    <Router>
+      <AppRoutes/>
+    </Router>
+   </StepProvider>
   );
 }
 

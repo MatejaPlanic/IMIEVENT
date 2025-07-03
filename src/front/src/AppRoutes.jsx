@@ -10,6 +10,7 @@ import NoviDogadjaj from "./stranice/KreirajDogadjaj/NoviDogadjaj";
 import KreirajDogadjaj from "./stranice/KreirajDogadjaj/KreirajDogadjaj";
 import KreirajUslugu from "./stranice/KreirajDogadjaj/KreirajUslugu";
 import KreirajDogadjajMediji from "./stranice/KreirajDogadjaj/KreirajDogadjajMediji";
+import KreirajDogadjajKarte from "./stranice/KreirajDogadjaj/KreirajDogadjajKarte";
 function AppRoutes() {
   return (
     <Routes>
@@ -24,6 +25,7 @@ function AppRoutes() {
       <Route path="/kreiraj-dogadjaj" element={<KreirajDogadjaj />} />
       <Route path="/kreiraj-uslugu" element={<KreirajUslugu />} />
       <Route path="/kreiraj-dogadjaj-mediji" element={<KreirajDogadjajMediji />} />
+      <Route path="/kreiraj-dogadjaj-karte" element={<KreirajDogadjajKarte />} />
    </Routes>
   );
 }

@@ -2,6 +2,7 @@ import { LevaStrana } from '../LogIn stranica/Logovanje';
 import gugl from './IkonicaGugl.webp'
 import "./Registracija.css"
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function DesnaStrana()
 {
@@ -12,6 +13,7 @@ function DesnaStrana()
     sifra: ''
   });
 
+  const navigate = useNavigate();
 
   const registrujKorisnika = () => {
     fetch("http://localhost:5167/api/RegistrujKorisnika", {
@@ -24,6 +26,7 @@ function DesnaStrana()
       .then((res) => {
         if (res.ok) {
           alert("Korisnik uspešno registrovan!");
+          navigate("/pocetna");
         } else if (res.status === 409) {
           alert("Korisnik već postoji!");
         } else {

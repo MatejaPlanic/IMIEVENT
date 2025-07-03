@@ -1,0 +1,305 @@
+@import url('https://fonts.googleapis.com/css?family=Montserrat:400,600,700&display=swap');
+
+body, .karte-page, .karte-content, input, select, textarea, button {
+  font-family: 'Montserrat', Arial, sans-serif !important;
+}
+
+.karte-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.karte-bg {
+  background: #f4f6fa;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  min-height: calc(100vh - 120px);
+  box-sizing: border-box;
+  padding-top: 32px;
+  padding-bottom: 32px;
+}
+
+.karte-content {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px #0001;
+  padding: 38px 42px 28px 42px;
+  width: 820px;
+  max-width: 97vw;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.karte-title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.karte-back {
+  background: none;
+  border: none;
+  font-size: 2rem;
+  color: #393643;
+  cursor: pointer;
+}
+.karte-title {
+  font-size: 2.05rem;
+  font-weight: 800;
+  color: #393643;
+  letter-spacing: 0.6px;
+  margin: 0;
+}
+
+/* Progress bar */
+.karte-progressbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 36px;
+  margin-top: 0;
+  width: 100%;
+}
+.progress-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 70px;
+  z-index: 2;
+}
+.progress-circle {
+  width: 26px;
+  height: 26px;
+  background: #ededf2;
+  border: 2.5px solid #d1d3db;
+  border-radius: 50%;
+  color: #b6b6b6;
+  font-weight: 700;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 7px;
+  transition: border 0.2s, background 0.2s, color 0.2s;
+  font-family: 'Montserrat', Arial, sans-serif;
+}
+.progress-item.active .progress-circle {
+  background: #fff;
+  border-color: #4A628A;
+  color: #21385c;
+}
+.progress-label {
+  font-size: 1rem;
+  color: #b6b6b6;
+  font-weight: 600;
+  text-align: center;
+  min-width: 50px;
+  font-family: 'Montserrat', Arial, sans-serif;
+}
+.progress-item.active .progress-label {
+  color: #21385c;
+  font-weight: 700;
+}
+.progress-line {
+  flex: 1;
+  height: 2.5px;
+  background: #d1d3db;
+  margin: 0 3px 13px 3px;
+  border-radius: 2px;
+  z-index: 1;
+}
+
+/* Tip karte */
+.karte-type-section {
+  margin-bottom: 38px;
+}
+.karte-type-label {
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: #1c2342;
+  margin-bottom: 22px;
+}
+.karte-type-row {
+  display: flex;
+  gap: 34px;
+  width: 100%;
+}
+.karte-type-card {
+  flex: 1 1 0;
+  min-width: 0;
+  cursor: pointer;
+  background: #fafbfc;
+  border: 2.5px solid #e6e7ed;
+  border-radius: 18px;
+  box-shadow: 0 2px 18px #0001;
+  padding: 40px 0 32px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: border 0.14s, background 0.17s, box-shadow 0.16s;
+  user-select: none;
+  outline: none;
+  min-height: 200px;
+  max-width: 100%;
+}
+.karte-type-card.active, .karte-type-card:focus, .karte-type-card:hover {
+  border-color: #4363ad;
+  background: #eaf0fd;
+  box-shadow: 0 6px 32px #4363ad19;
+}
+.karte-type-ikonica {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.karte-type-ikonica img,
+.karte-type-ikonica-img {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  display: block;
+}
+.karte-type-title {
+  font-size: 1.26rem;
+  font-weight: 700;
+  color: #393643;
+  margin-bottom: 7px;
+  letter-spacing: 0.2px;
+  text-align: center;
+}
+.karte-type-desc {
+  font-size: 1.09rem;
+  color: #7a7b8b;
+  margin-top: 3px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Karte za prodaju */
+.karte-sale-section {
+  margin-top: 34px;
+  margin-bottom: 32px;
+}
+.karte-sale-label {
+  font-size: 1.14rem;
+  font-weight: 700;
+  color: #1c2342;
+  margin-bottom: 14px;
+}
+
+.karte-sale-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.karte-sale-item {
+  background: #fafbfc;
+  border: 1.4px solid #e6e7ed;
+  border-radius: 10px;
+  box-shadow: 0 1px 8px #0001;
+  padding: 18px 22px 14px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.karte-sale-row {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 0;
+}
+.karte-sale-input {
+  flex: 1;
+  font-size: 1.08rem;
+  padding: 11px 12px;
+  border: 1.2px solid #ccd0d8;
+  border-radius: 6px;
+  background: #fff;
+  font-family: 'Montserrat', Arial, sans-serif;
+  transition: border 0.15s;
+}
+.karte-sale-input:focus {
+  border-color: #4363ad;
+}
+.karte-sale-add {
+  background: #f3f5fb;
+  border: 1.2px solid #b2bad7;
+  border-radius: 7px;
+  color: #4363ad;
+  padding: 8px 10px 7px 10px;
+  cursor: pointer;
+  margin-left: 8px;
+  transition: border 0.13s, background 0.13s, color 0.13s;
+  display: flex;
+  align-items: center;
+}
+.karte-sale-add:hover {
+  background: #e1e6f9;
+  border-color: #4363ad;
+  color: #2151b8;
+}
+
+/* Dugme */
+.form-btn-row.right {
+  justify-content: flex-end;
+  margin-top: 26px;
+  display: flex;
+}
+.submit-btn.big {
+  font-size: 1.13rem;
+  font-weight: 700;
+  background: #4363ad;
+  color: #fff;
+  border-radius: 8px;
+  padding: 16px 48px;
+  border: none;
+  box-shadow: 0 2px 16px #4977c14d;
+  transition: background 0.15s, transform 0.13s;
+  letter-spacing: 0.8px;
+  margin-right: 4px;
+  font-family: 'Montserrat', Arial, sans-serif;
+}
+.submit-btn.big:hover {
+  background: #365099;
+  transform: translateY(-1px) scale(1.03);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .karte-content {
+    width: 99vw;
+    padding: 8vw 0 16px 0;
+  }
+  .karte-type-row {
+    flex-direction: column;
+    gap: 18px;
+  }
+  .karte-type-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100vw;
+    padding: 28px 4vw 18px 4vw;
+  }
+  .karte-sale-item {
+    padding: 13px 2vw 10px 2vw;
+  }
+  .karte-sale-row {
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .submit-btn.big {
+    width: 100%;
+    padding: 14px 0;
+    margin: 0;
+  }
+}

@@ -33,7 +33,7 @@ function AppRoutes() {
       <Route path='/cene-usluge' element={<CeneUsluga/>}/>
       <Route path='/usluge' element={<Usluge/>}/>  
       <Route path='/mediji' element={<Mediji/>}/>  
-      <Route path='/pocetnalogovan' element={<PocetnaLogovan/>}/>  
+      <Route path='/pocetna' element={<PocetnaLogovan/>}/>  
    </Routes>
   );
 }

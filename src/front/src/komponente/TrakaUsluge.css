@@ -1,0 +1,56 @@
+#stepper-wrapper {
+  width: 80%;
+  text-align: center;
+  margin-left: clamp(135px, 10vw, 140px); 
+  margin-top: clamp(50px,5vw,55px);
+}
+
+#stepper {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.step {
+  position: relative;
+  text-align: center;
+  flex: 1;
+}
+
+.step p {
+  font-size: 12px;
+  color: #aaa;
+  margin-top: 8px;
+}
+
+.bullet {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #ccc;
+  margin: 0 auto;
+  background-color: white;
+  z-index: 1;
+  position: relative;
+}
+
+.step.active .bullet {
+  border-color: black;
+}
+
+.step.active p {
+  color: black;
+  font-weight: bold;
+}
+
+#progress-line {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  height: 2px;
+  background-color: black;
+  z-index: 0;
+  width: 25%;
+  transition: width 0.3s ease;
+}

@@ -11,16 +11,18 @@ import KreirajDogadjaj from "./stranice/KreirajDogadjaj/KreirajDogadjaj";
 import KreirajUslugu from "./stranice/KreirajDogadjaj/KreirajUslugu";
 import KreirajDogadjajMediji from "./stranice/KreirajDogadjaj/KreirajDogadjajMediji";
 import KreirajDogadjajKarte from "./stranice/KreirajDogadjaj/KreirajDogadjajKarte";
+import Usluge from './stranice/Usluge/Usluge';
+import CeneUsluga from './stranice/Usluge/CeneUsluge'
+import Mediji from './stranice/Usluge/Mediji';
 import Interesovanja from './komponente/Interesovanja';
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<PocetnaStrana />} />
-      <Route path="/pocetna" element={<PocetnaLogovan />} />
+      <Route path="/" element={<PocetnaStrana/>} />
       <Route path="/kalendar" element={<Kalendar />} />
       <Route path="/dogadjaji" element={<Dogadjaji />} />
       <Route path="/kontakt" element={<Kontakt />} />
-       <Route path="/login" element={<Logovanje />} />
+      <Route path="/login" element={<Logovanje />} />
       <Route path="/signup" element={<Registracija />} />
       <Route path="/novi-dogadjaj" element={<NoviDogadjaj />} />
       <Route path="/kreiraj-dogadjaj" element={<KreirajDogadjaj />} />
@@ -28,6 +30,10 @@ function AppRoutes() {
       <Route path="/kreiraj-dogadjaj-mediji" element={<KreirajDogadjajMediji />} />
       <Route path="/kreiraj-dogadjaj-karte" element={<KreirajDogadjajKarte />} />
       <Route path="/interesovanja" element={<Interesovanja />} />
+      <Route path='/cene-usluge' element={<CeneUsluga/>}/>
+      <Route path='/usluge' element={<Usluge/>}/>  
+      <Route path='/mediji' element={<Mediji/>}/>  
+      <Route path='/pocetnalogovan' element={<PocetnaLogovan/>}/>  
    </Routes>
   );
 }

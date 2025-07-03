@@ -26,6 +26,7 @@ export default function KreirajDogadjaj() {
   };
 
   return (
+    <div className="app-root">
     <div className="kreirajdogadjaj-page">
       <HederLogovan />
       <div className="kreirajdogadjaj-bg">
@@ -202,6 +203,7 @@ export default function KreirajDogadjaj() {
         </div>
       </div>
       <Footer />
+      </div>
     </div>
   );
 }

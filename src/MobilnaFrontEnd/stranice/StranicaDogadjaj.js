@@ -1,33 +1,39 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons, FontAwesome } from '@expo/vector-icons';
+import { useRoute } from '@react-navigation/native';
 
 const DogadjajStranica = () => {
+
+    const route = useRoute();
+    const { naziv, datum, lokacija, cena, ucesnika, slika } = route.params;
+
+
   return (
     <ScrollView style={styles.container}>
       {/* Gornja slika */}
       <Image
-        source={require('../assets/arsenal.jpg')}
+        source={slika}
         style={styles.heroImage}
       />
 
       {/* Info kartica */}
       <View style={styles.infoCard}>
-        <Text style={styles.title}>Arsenal Fest</Text>
+        <Text style={styles.title}>{naziv}</Text>
         <View style={styles.infoRow}>
           <Ionicons name="location-sharp" size={16} color="gray" />
-          <Text style={styles.infoText}>Hala jezero, Kragujevac</Text>
+          <Text style={styles.infoText}>{lokacija}</Text>
         </View>
         <View style={styles.infoRow}>
           <Ionicons name="calendar" size={16} color="gray" />
-          <Text style={styles.infoText}>Jul 15 2025</Text>
+          <Text style={styles.infoText}>{datum}</Text>
         </View>
         <View style={styles.infoRow}>
           {/* <Image
             source={require('../assets/protesti.jpg')}
             style={styles.iconSmall}
           /> */}
-          <Text style={styles.infoText}>Broj ucesnika </Text>
+          <Text style={styles.infoText}>{ucesnika} ucesnika </Text>
         </View>
       </View>
 
@@ -53,7 +59,7 @@ const DogadjajStranica = () => {
 
       {/* Cena i dugme */}
       <View style={styles.bottomBar}>
-        <Text style={styles.price}>Već od 3.500 RSD</Text>
+        <Text style={styles.price}>Već od {cena}</Text>
         <TouchableOpacity style={styles.button}>
           <Text style={styles.buttonText}>Dodaj u korpu</Text>
         </TouchableOpacity>

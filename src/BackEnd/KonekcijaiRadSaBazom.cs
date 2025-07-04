@@ -76,6 +76,7 @@ namespace RadSaBazom
 
     }
 
+    
     public class Usluga
     {
         [BsonId]
@@ -90,7 +91,7 @@ namespace RadSaBazom
         public string Lokacija { get; set; }
         public string OpisDogadjaja { get; set; }
         public decimal CenaUsluge { get; set; }
-        public string NacinNaplacivanja { get; set; }
+        public string NacinNaplacivanja { get; set; } 
 
 
     }

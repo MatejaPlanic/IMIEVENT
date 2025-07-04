@@ -25,7 +25,7 @@ function HederLogovan(){
 
     return(
         <header>
-        <div className="container">
+        <div className="containeri">
         <nav>
             <div className="logo">
               <Link to="/"><img src={logo} alt=""  /></Link>

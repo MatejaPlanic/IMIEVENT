@@ -14,7 +14,7 @@ function Heder(){
     const ulogovan = localStorage.getItem('ulogovan') === 'true';
 
       if (ulogovan) {
-        navigate('/kreiraj-dogadjaj');
+        navigate('/Pocetna');
       } else {
         navigate('/signup');
       }

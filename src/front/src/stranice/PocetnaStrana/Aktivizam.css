@@ -16,8 +16,9 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  margin-top: clamp(100px,20vw,110px);
-  gap: 100px;
+  margin-top: 30px;
+  
+  
 }
 
 #kartice p {
@@ -30,8 +31,9 @@
 #grid{
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 30px 100px;
+    gap: 30px 30px;
     width: 100%;
+    
 }
 
 #pocetna{

@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-[ApiController]
-[Route("api/[controller]")]
+using RadSaBazom;
+
+
 namespace BackEnd.Kontroleri
 {
-    [HttpPost]
+    [ApiController]
+    [Route("api/[controller]")]
 
     public class PrimajUslugu : ControllerBase
     {

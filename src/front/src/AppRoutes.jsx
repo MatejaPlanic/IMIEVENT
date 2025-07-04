@@ -15,6 +15,7 @@ import Usluge from './stranice/Usluge/Usluge';
 import CeneUsluga from './stranice/Usluge/CeneUsluge'
 import Mediji from './stranice/Usluge/Mediji';
 import Interesovanja from './komponente/Interesovanja';
+import Profil from './stranice/Profil/Profil';
 function AppRoutes() {
   return (
     <Routes>
@@ -34,6 +35,7 @@ function AppRoutes() {
       <Route path='/usluge' element={<Usluge/>}/>  
       <Route path='/mediji' element={<Mediji/>}/>  
       <Route path='/pocetna' element={<PocetnaLogovan/>}/>  
+      <Route path='/profil' element={<Profil/>}/>  
    </Routes>
   );
 }

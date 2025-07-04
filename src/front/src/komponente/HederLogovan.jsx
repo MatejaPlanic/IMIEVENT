@@ -42,7 +42,7 @@ function HederLogovan(){
             <div className="desno">
                 <button onClick={funkcijaDogadjaj}>Kreiraj <br /> Događaj</button>
               <div className="ikonice">
-                <div><a href="#"><img src={zvezda} alt="" style={{ width: '35px', height: '35px', marginLeft: '10px'  }} />Omiljeno</a></div>
+                <div><a href="#"><img src={zvezda} alt="" style={{ width: '32px', height: '32px', marginBottom: '5px'  }} />Omiljeno</a></div>
                 <div><a href="#"><img src={kasa} alt="" style={{ width: '32px', height: '32px', marginBottom: '5px' }}  />Kasa</a></div>
                 <div><a href="#"><img src={nalog} alt="" style={{ width: '32px', height: '32px', marginBottom: '5px'  }} />Nalog</a></div>
                 

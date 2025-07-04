@@ -1,0 +1,22 @@
+﻿using Microsoft.AspNetCore.Mvc;
+[ApiController]
+[Route("api/[controller]")]
+namespace BackEnd.Kontroleri
+{
+    [HttpPost]
+
+    public class PrimajUslugu : ControllerBase
+    {
+        public IActionResult Primaj([FromBody] Usluga usluga)
+        {
+            if (usluga == null)
+                return BadRequest("Podaci nisu prosleđeni.");
+
+            //validacija i upis u bazu
+
+            Console.WriteLine($"Primljena usluga: {usluga.NazivUsluge}, Cena: {usluga.CenaUsluge}");
+
+            return Ok(new { poruka = "Usluga je uspešno primljena." });
+        }
+    }
+}

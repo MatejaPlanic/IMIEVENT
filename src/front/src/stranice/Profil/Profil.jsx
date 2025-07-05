@@ -2,13 +2,13 @@ import Strelica from "./strelica.png";
 import HederLogovan from "../../komponente/HederLogovan";
 import "./Profil.css";
 import Logo from "../../komponente/logo.png"
-
+import Footer from "../../komponente/Footer";
 
 export default function Profil() {
     return (
-        <>
+        <div className="app-root">
             <HederLogovan />
-
+        <div className="sadrzaj">
             <div id="profil-gore">
                 <img src={Strelica} id="strelica-profil" />
                 <div id="tekst-profil">
@@ -21,8 +21,8 @@ export default function Profil() {
                 <div id="leva-strana-profil">
                     <div id="kartice-profil">
                         <div className="kolona-profil">
-                            <input className="kartica-profil" defaultValue="Ime" />
-                            <input className="kartica-profil" defaultValue="Prezime" />
+                            <input className="kartica-profil" defaultValue="Kako se zovem" />
+                            <input className="kartica-profil" defaultValue="Kako se prezivam" />
                             <input className="kartica-profil" defaultValue="Kada sam rođen" />
                             <input className="kartica-profil" defaultValue="Čime se bavim" />
                         </div>
@@ -73,6 +73,8 @@ export default function Profil() {
 
                 
             </div>
-        </>
+        </div>
+            <Footer />
+        </div>
     );
 }

@@ -109,15 +109,14 @@ header{
 } 
 
 .ikonice a {
+  text-align: center;
   display: flex;
   flex-direction: column;
-  color: white;
-  margin-left: 15px;
-  text-align: center;
+  align-items: center;
   font-size: 14px;
   text-decoration: none;
+  color: white;
 }
-
 .ikonice div{
   margin-left: 20px;
   margin-right: 20px;

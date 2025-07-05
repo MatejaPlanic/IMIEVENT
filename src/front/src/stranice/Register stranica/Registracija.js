@@ -25,7 +25,7 @@ function DesnaStrana()
     })
       .then((res) => {
         if (res.ok) {
-          alert("Korisnik uspešno registrovan!");
+          alert("Korisnik uspešno ulogovan!");
           navigate("/pocetna");
         } else if (res.status === 409) {
           alert("Korisnik već postoji!");

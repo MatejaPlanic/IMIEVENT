@@ -14,7 +14,7 @@ function HederLogovan(){
     const navigate = useNavigate();
 
     const funkcijaDogadjaj = () => {
-        navigate('/kreiraj-dogadjaj');
+        navigate('/novi-dogadjaj');
     };
 
     const[isOpen, setIsOpen] = useState(false);

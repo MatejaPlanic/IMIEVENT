@@ -15,6 +15,24 @@ namespace RadSaBazom
         public string ?Email { get; set; }
 
     }
+    public class Usluga
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? Id { get; set; }
+
+        public string? NazivUsluge { get; set; }
+        public string? Sesija { get; set; }
+        public DateTime? DatumPocetka { get; set; }
+        public TimeSpan? VremePocetka { get; set; }
+        public TimeSpan? VremeZavrsetka { get; set; }
+        public string? Lokacija { get; set; }
+        public string? OpisDogadjaja { get; set; }
+        public decimal? CenaUsluge { get; set; }
+        public string? NacinNaplacivanja { get; set; }
+
+
+    }
 
     public class KonekcijaiRadSaBazom
     {
@@ -75,6 +93,11 @@ namespace RadSaBazom
 
 
     }
+
+    
+    
+    
+
 
 
 }

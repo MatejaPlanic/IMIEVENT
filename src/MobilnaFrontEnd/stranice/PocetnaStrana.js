@@ -10,6 +10,36 @@ const PocetnaStrana = () => {
 
   const navigation = useNavigation();
 
+  const dogadjaji = [
+  {
+    id: 1,
+    naziv: 'Arsenal Fest Kragujevac',
+    lokacija: 'Knežev Arsenal',
+    datum: '26–28 Jun',
+    cena: '3000 RSD',
+    ucesnika: '50K+',
+    slika: require('../assets/arsenal.jpg')
+  },
+  {
+    id: 2,
+    naziv: 'Studentski protest',
+    lokacija: 'Kragujevac',
+    datum: 'Jul 29 2025',
+    cena: '0 RSD',
+    ucesnika: '50K+',
+    slika: require('../assets/protesti.jpg')
+  },
+  {
+    id: 3,
+    naziv: 'Sajam automobila',
+    lokacija: 'Beograd',
+    datum: 'Okt 29 2025',
+    cena: '1500 RSD',
+    ucesnika: '50K+',
+    slika: require('../assets/sajam.jpg')
+  }
+  ];
+
 
   return (
     <ScrollView style={styles.container}>
@@ -80,45 +110,20 @@ const PocetnaStrana = () => {
         <TouchableOpacity><Text style={styles.link}>Vidi sve</Text></TouchableOpacity>
       </View>
       <ScrollView horizontal>
+       {dogadjaji.map((d) => (
         <TouchableOpacity
-        onPress={() =>
-          navigation.navigate('Dogadjaj', {
-            naziv: 'Studentski protest',
-            lokacija: 'Kragujevac',
-            datum: 'Jul 29 2025',
-            cena: '0 RSD',
-            ucesnika: '50K+',
-            slika: require('../assets/protesti.jpg')
-          })
-        }
-      >
-         <Kartica backgroundImage={require('../assets/protesti.jpg')} 
-           title="Studentski protest"
-           location="Kragujevac"
-           dateRange="Jul 29 2025"
-           price="0"></Kartica>
-
-      </TouchableOpacity>
-      
-      <TouchableOpacity
-        onPress={() =>
-          navigation.navigate('Dogadjaj', {
-            naziv: 'Sajam automobila',
-            lokacija: 'Beograd',
-            datum: 'Okt 29 2025',
-            cena: '1500 RSD',
-            ucesnika: '50K+',
-            slika: require('../assets/sajam.jpg')
-          })
-        }
-      >
-        <Kartica backgroundImage={require('../assets/sajam.jpg')} 
-           title="Sajam automobila"
-           location="Beograd"
-           dateRange="Okt 29 2025"
-           price="1500"></Kartica>
-
-      </TouchableOpacity>
+          key={d.id}
+          onPress={() => navigation.navigate('Dogadjaj', { ...d })}
+        >
+          <Kartica
+            backgroundImage={d.slika}
+            title={d.naziv}
+            location={d.lokacija}
+            dateRange={d.datum}
+            price={d.cena}
+          />
+        </TouchableOpacity>
+      ))}
 
         
 

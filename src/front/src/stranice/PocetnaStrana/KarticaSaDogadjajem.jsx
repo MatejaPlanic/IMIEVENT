@@ -1,33 +1,34 @@
 import React from "react";
 import "./KarticaSaDogadjajem.css";
-import kalendar from './slike/kalendar.svg';
-import lokacija from './slike/lokacijakartica.svg';
+import { GrLocation } from "react-icons/gr";
+import { FaCalendarDays } from "react-icons/fa6";
 
-function KarticaSaDogadjajem()
-{
-    return(
-    <div className="kartica-dogadjaj">
-        <div className="detalji-blurovani">
-            <div className="leva-strana">
-    <h3>Aresenal Fest</h3>
+const placeholder = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80";
 
-    <div className="detalj">
-      <img src={kalendar} alt="Kalendar" />
-      <span>25. jun 2025.</span>
-    </div>
-
-    <div className="detalj">
-      <img src={lokacija} alt="Lokacija" />
-      <span>Kragujevac, Srbija</span>
-    </div>
-  </div>
-
-  <div className="desna-strana">
-    <div className="cena-od">Cena već od</div>
-    <div className="cena">3500 RSD</div>
-  </div>
+export default function EventCard({
+  image = placeholder,
+  title = "Protest studenata u Kragujevcu",
+  date = "15. Februar 2025.",
+  tip = "Protest",
+  lokacija = "Knežev Arsenal",
+  datumDetalj = "15/16 Februar",
+  cena = "3000"
+}) {
+  return (
+    <div className="event-card">
+      <div className="event-card-bg" style={{ backgroundImage: `url(${image})` }} />
+      <div className="event-card-hover">
+        <div className="event-card-tip">{tip}</div>
+        <div className="event-card-details">
+          <span><GrLocation /> {lokacija}</span>
+          <span><FaCalendarDays /> {datumDetalj}</span>
         </div>
+        <div className="event-card-vecod">
+          Već od <span>{cena} rsd</span>
+        </div>
+      </div>
+      <div className="event-card-title">{title}</div>
+      <div className="event-card-date">{date}</div>
     </div>
-    );
+  );
 }
-export default KarticaSaDogadjajem;

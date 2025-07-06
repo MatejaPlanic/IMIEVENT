@@ -7,20 +7,20 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace DTO.Usluga {
 
 
-    internal class Sesija
+    public class Sesija
     {
         public string? datum { get; set; }
         public string? pocetnoVreme { get; set; }
         public string? krajnjeVreme { get; set; }
     }
 
-    internal class Cena
+    public class Cena
     {
         public string? nazivUsluge { get; set; }
         public float? cenaUsluge { get; set; }
         public string? nacinNaplacivanja{ get; set; }
     }
-    internal class Usluga
+    public class Usluga
     {
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]

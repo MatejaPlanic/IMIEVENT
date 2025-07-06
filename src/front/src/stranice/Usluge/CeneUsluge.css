@@ -90,7 +90,7 @@
   display: flex;
   justify-content: flex-end;
   width: 85%;
-  margin-top: clamp(340px,25vw,358px);
+  margin-top: clamp(270px,25vw,300px);
   margin-bottom: clamp(50px,5vw,55px);
 }
 
@@ -108,4 +108,22 @@
 
 #divCene button:hover {
   background-color: #3a2d6a;
+}
+
+.prikaz-cena{
+    margin-left: 140px;
+    font-size: 1.5vw;
+    margin-top: 50px;
+    display: flex;
+    flex-direction: column;
+}
+
+.prikaz-cena p{
+    width: 30%;
+    padding: 5px;
+}
+
+.prikaz-cena p:hover{
+    background-color: gray;
+    cursor: pointer;
 }

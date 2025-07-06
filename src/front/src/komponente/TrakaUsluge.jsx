@@ -29,20 +29,20 @@ export default function Traka ()
     return(
         <div id="stepper-wrapper">
                     <div id="stepper">
-                        <div id="step-1" class="step active">
-                        <div id="bullet-1" class="bullet"></div>
+                        <div id="step-1" className="step active">
+                        <div id="bullet-1" className="bullet"></div>
                         <p id="label-1">Opis</p>
                         </div>
-                        <div id="step-2" class="step">
-                        <div id="bullet-2" class="bullet"></div>
+                        <div id="step-2" className="step">
+                        <div id="bullet-2" className="bullet"></div>
                         <p id="label-2">Cene</p>
                         </div>
-                        <div id="step-3" class="step">
-                        <div id="bullet-3" class="bullet"></div>
+                        <div id="step-3" className="step">
+                        <div id="bullet-3" className="bullet"></div>
                         <p id="label-3">Mediji</p>
                         </div>
-                        <div id="step-4" class="step">
-                        <div id="bullet-4" class="bullet"></div>
+                        <div id="step-4" className="step">
+                        <div id="bullet-4" className="bullet"></div>
                         <p id="label-4">Kategorije</p>
                         </div>
                         <div id="progress-line"></div>

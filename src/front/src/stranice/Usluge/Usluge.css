@@ -142,3 +142,18 @@ textarea {
   min-height: 150px;
   resize: vertical;
 }
+
+.prikaz-cena-usluge{
+  display: flex;
+  gap: 20px;
+  margin-left: 180px;
+}
+
+.prikaz-cena-usluge p{
+  padding: 5px;
+}
+
+.prikaz-cena-usluge p:hover{
+    background-color: gray;
+    cursor: pointer;
+}

@@ -9,6 +9,7 @@ namespace BackEnd.Kontroleri
 
     public class PrimajUslugu : ControllerBase
     {
+        [HttpPost]
         public IActionResult Primaj([FromBody] Usluga usluga)
         {
             if (usluga == null)

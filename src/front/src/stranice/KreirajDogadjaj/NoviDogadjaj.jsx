@@ -27,7 +27,7 @@ function NoviDogadjaj() {
           </div>
           <div
             className="kartica"
-            onClick={() => navigate("/kreiraj-uslugu")}
+            onClick={() => navigate("/usluge")}
           >
             <FaRegCalendarPlus size={85} className="kartica-ikonica" />
             <div className="kartica-tekst">Usluga</div>

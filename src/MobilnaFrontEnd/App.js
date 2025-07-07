@@ -2,13 +2,21 @@ import { StyleSheet, Text, View } from 'react-native';
 import React from 'react';
 import { SafeAreaView, StatusBar } from 'react-native';
 import PocetnaStrana from './stranice/PocetnaStrana';
+import DogadjajStranica from './stranice/StranicaDogadjaj';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+const Stack = createNativeStackNavigator();
 
 const App = () => {
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
+    <NavigationContainer>
       <StatusBar barStyle="dark-content" />
-      <PocetnaStrana />
-    </SafeAreaView>
+      <Stack.Navigator initialRouteName="Pocetna">
+        <Stack.Screen name="Pocetna" component={PocetnaStrana} options={{ title: 'Početna' }} />
+        <Stack.Screen name="Dogadjaj" component={DogadjajStranica} options={{ title: 'Detalji događaja' }} />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 };
 

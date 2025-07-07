@@ -4,12 +4,46 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import KarticaPocetna from '../komponente/KarticaPocetna';
 import DugmeKategorije from '../komponente/DugmeKategorije';
 import Kartica from '../komponente/KarticaPocetna';
+import { useNavigation } from '@react-navigation/native';
 
 const PocetnaStrana = () => {
+
+  const navigation = useNavigation();
+
+  const dogadjaji = [
+  {
+    id: 1,
+    naziv: 'Arsenal Fest Kragujevac',
+    lokacija: 'Knežev Arsenal',
+    datum: '26–28 Jun',
+    cena: '3000 RSD',
+    ucesnika: '50K+',
+    slika: require('../assets/arsenal.jpg')
+  },
+  {
+    id: 2,
+    naziv: 'Studentski protest',
+    lokacija: 'Kragujevac',
+    datum: 'Jul 29 2025',
+    cena: '0 RSD',
+    ucesnika: '50K+',
+    slika: require('../assets/protesti.jpg')
+  },
+  {
+    id: 3,
+    naziv: 'Sajam automobila',
+    lokacija: 'Beograd',
+    datum: 'Okt 29 2025',
+    cena: '1500 RSD',
+    ucesnika: '50K+',
+    slika: require('../assets/sajam.jpg')
+  }
+  ];
+
+
   return (
     <ScrollView style={styles.container}>
 
-      {/* Header */}
       <View style={styles.icons}>
          <Image
         source={require('../assets/logoo.png')}
@@ -29,13 +63,11 @@ const PocetnaStrana = () => {
         <Text style={styles.subtitle}>popularne događaje</Text>
       </View>
 
-      {/* Search */}
       <View style={styles.searchContainer}>
         <Icon name="search" size={20} color="#999" />
         <TextInput placeholder="Pretraži događaje..." style={styles.searchInput} />
       </View>
 
-      {/* Kategorije */}
       <View style={styles.categories}>
         <DugmeKategorije label="Muzički koncerti " color="#EDEBFF" />
         <DugmeKategorije label="Sajmovi " color="#FFF6D6" />
@@ -43,34 +75,41 @@ const PocetnaStrana = () => {
         <DugmeKategorije label="Utakmice " color="#E7FCEB" />
       </View>
 
-      {/* Popularni događaji */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Popularni događaji</Text>
         <TouchableOpacity><Text style={styles.link}>Vidi sve</Text></TouchableOpacity>
       </View>
-      <Kartica backgroundImage={require('../assets/arsenal.jpg')} 
+         <Kartica backgroundImage={require('../assets/arsenal.jpg')} 
            title="Arsenal Fest Kragujevac"
            location="Knežev Arsenal"
            dateRange="26–28 Jun"
-           price="3000"></Kartica>
+           price="3000"
+               onPress={() =>
+          navigation.navigate('Dogadjaj', {
+            naziv: 'Arsenal Fest Kragujevac',
+            lokacija: 'Knežev Arsenal',
+            datum: '26–28 Jun',
+            cena: '3000 RSD',
+            ucesnika: '50K+',
+            slika: require('../assets/arsenal.jpg')
+          })
+        }></Kartica>
 
-      {/* Dogadjaji u Srbiji */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Događaji u Srbiji</Text>
         <TouchableOpacity><Text style={styles.link}>Vidi sve</Text></TouchableOpacity>
       </View>
       <ScrollView horizontal>
-        <Kartica backgroundImage={require('../assets/protesti.jpg')} 
-           title="Studentski protest"
-           location="Kragujevac"
-           dateRange="Jul 29 2025"
-           price="0"></Kartica>
-
-        <Kartica backgroundImage={require('../assets/sajam.jpg')} 
-           title="Sajam automobila"
-           location="Beograd"
-           dateRange="Okt 29 2025"
-           price="1500"></Kartica>
+       {dogadjaji.map((d) => (
+          <Kartica
+            backgroundImage={d.slika}
+            title={d.naziv}
+            location={d.lokacija}
+            dateRange={d.datum}
+            price={d.cena}
+            onPress={() => navigation.navigate('Dogadjaj', { ...d })}
+          />
+      ))}
 
       </ScrollView>
     </ScrollView>

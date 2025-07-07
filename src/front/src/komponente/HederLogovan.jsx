@@ -8,13 +8,15 @@ import kasa from './kasa.png'
 import { useNavigate } from 'react-router-dom';
 import {useState} from "react";
 import { FaBars } from 'react-icons/fa';
+import { FaChevronDown } from 'react-icons/fa';
+
 
 function HederLogovan(){
 
     const navigate = useNavigate();
 
     const funkcijaDogadjaj = () => {
-        navigate('/kreiraj-dogadjaj');
+        navigate('/novi-dogadjaj');
     };
 
     const[isOpen, setIsOpen] = useState(false);
@@ -42,9 +44,20 @@ function HederLogovan(){
             <div className="desno">
                 <button onClick={funkcijaDogadjaj}>Kreiraj <br /> Događaj</button>
               <div className="ikonice">
-                <div><a href="#"><img src={zvezda} alt="" style={{ width: '32px', height: '32px', marginBottom: '5px'  }} />Omiljeno</a></div>
-                <div><a href="#"><img src={kasa} alt="" style={{ width: '32px', height: '32px', marginBottom: '5px' }}  />Kasa</a></div>
-                <div><a href="#"><img src={nalog} alt="" style={{ width: '32px', height: '32px', marginBottom: '5px'  }} />Nalog</a></div>
+                <a href="#"><img src={zvezda} alt="" style={{ width: '32px', height: '32px', marginBottom: '5px'  }} />Omiljeno</a>
+                <a href="#"><img src={kasa} alt="" style={{ width: '32px', height: '32px', marginBottom: '5px' }}  />Kasa</a>
+                <div className="nalog-dropdown">
+                    <div className="nalog-ikonica">
+                        <a href="#"><img src={nalog} alt="" style={{ width: '32px', height: '32px', marginBottom: '5px'  }} />Nalog</a>
+                        <FaChevronDown size={14} className="strelica" />
+                    </div>
+                    <div className="nalog-meni">
+                    <Link to="/interesovanja">Interesovanja</Link>
+                    <Link to="/karte">Moje karte</Link>
+                    <Link to="/profil">Profil</Link>
+                    <Link to="/">Odjavi se</Link>
+                    </div>
+                </div>
                 
                 </div>
             </div>

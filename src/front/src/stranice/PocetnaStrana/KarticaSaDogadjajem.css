@@ -1,104 +1,94 @@
-.kartica-dogadjaj {
+@import url('https://fonts.googleapis.com/css?family=Montserrat:400,600,700&display=swap');
+
+.event-card {
+  width: 300px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 28px #0001;
+  background: #fff;
+  font-family: 'Montserrat', Arial, sans-serif;
+  text-align: center;
+  margin: 0 auto;
   position: relative;
+  transition: box-shadow 0.3s;
+}
+
+.event-card-bg {
   width: 100%;
-  max-width: 340px;
-  aspect-ratio: 3 / 0.8;
-  background-image: url("https://picsum.photos/1000/400");
+  height: 170px;
   background-size: cover;
   background-position: center;
-  border-radius: 12px;
-  margin: 0 auto;
-  overflow: hidden;
+  transition: filter 0.3s;
 }
 
-.detalji-blurovani {
+.event-card-hover {
+  pointer-events: none;
   position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 70%;
-  max-width: 600px;
-  padding: 15px 30px;
-
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(12px);
-  border-radius: 14px;
-
-  color: white;
-  z-index: 10;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 40px;
-
-  transition: transform 0.5s ease;
-  overflow: hidden;
-}
-.kartica-dogadjaj:hover .detalji-blurovani {
-  transform: translateX(-50%) scale(1.1);
-}
-.detalji-blurovani:hover {
-  transform: translateX(-50%) scale(1.1);
-}
-
-.leva-strana,
-.desna-strana {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 170px;
+  background: rgba(53, 38, 74, 0.52);
+  color: #fff;
+  opacity: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-width: 0; /* Ključno za ispravan overflow i text-overflow */
-  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+  transition: opacity 0.3s;
+  z-index: 2;
+}
+.event-card:hover .event-card-hover,
+.event-card:focus-within .event-card-hover {
+  opacity: 1;
+  pointer-events: auto;
 }
 
-.leva-strana {
-  flex: 1 1 60%;
+.event-card:hover .event-card-bg,
+.event-card:focus-within .event-card-bg {
+  filter: blur(5px) brightness(0.90);
 }
 
-.desna-strana {
-  flex: 0 0 35%;
-  align-items: flex-end;
-}
-
-.leva-strana h3 {
-  margin: 0 0 10px 0;
-  font-size: 1.6rem;
+.event-card-tip {
+  font-size: 1.04rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  margin-bottom: 12px;
+  letter-spacing: 0.2px;
 }
 
-.detalj {
+.event-card-details {
+  font-size: 0.99rem;
+  opacity: 0.93;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 6px 0;
-  font-size: 1rem;
-
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 17px;
 }
 
-.detalj img {
-  width: 22px;
-  height: 22px;
-  filter: brightness(100%) saturate(100%);
+.event-card-vecod {
+  font-size: 0.98rem;
+  margin-top: 4px;
+  font-weight: 400;
+}
+.event-card-vecod span {
+  font-size: 1.44rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.7px;
+  display: block;
+  margin-top: 3px;
 }
 
-.cena-od {
-  font-size: 0.9rem;
-  opacity: 0.8;
+.event-card-title {
+  font-size: 1.11rem;
+  color: #222;
   font-weight: 600;
+  margin-top: 10px;
 }
 
-.cena {
-  font-size: 1.9rem;
-  font-weight: 900;
-  margin-top: 6px;
-  letter-spacing: 0.05em;
+.event-card-date {
+  color: #7b7c8b;
+  font-size: 1rem;
+  margin-bottom: 10px;
+  margin-top: 2px;
 }

@@ -18,6 +18,50 @@ namespace RadSaBazom
         public string ?Email { get; set; }
 
     }
+    public class Usluga
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? Id { get; set; }
+
+        public string? NazivUsluge { get; set; }
+        public string? Sesija { get; set; }
+        public DateTime? DatumPocetka { get; set; }
+        public TimeSpan? VremePocetka { get; set; }
+        public TimeSpan? VremeZavrsetka { get; set; }
+        public string? Lokacija { get; set; }
+        public string? OpisDogadjaja { get; set; }
+        public decimal? CenaUsluge { get; set; }
+        public string? NacinNaplacivanja { get; set; }
+
+
+    }
+
+    public class Profil
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? KorisnikId { get; set; }  
+
+        public string? Ime { get; set; }
+        public string? Prezime { get; set; }
+        public DateTime? DatumRodjenja { get; set; }
+        public string? Zanimanje { get; set; }
+        public string? Omeni { get; set; }
+        public List<string>? Interesovanja { get; set; }
+
+        public int? BrojKreiranihDogadjaja { get; set; }
+        public int? BrojZapracenihKorisnika { get; set; }
+        public int? BrojKreiranihResursa { get; set; }
+        public int? BrojPosecenihDogadjaja { get; set; }
+
+        public List<string>? PrijateljiId { get; set; }
+        public List<string>? DogadjajiPoseceniId { get; set; }
+        public byte[]? Slika { get; set; }
+    }
 
     public class KonekcijaiRadSaBazom
     {
@@ -105,6 +149,11 @@ namespace RadSaBazom
             return usluga;
         }
     }
+
+    
+    
+    
+
 
 
 }

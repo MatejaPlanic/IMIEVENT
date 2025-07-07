@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import PocetnaStrana from './stranice/PocetnaStrana/PocetnaStrana';
 import PocetnaLogovan from './stranice/PocetnaStrana/PocetnaLogovan';
+import KarticaSaDogadjajem from './stranice/PocetnaStrana/KarticaSaDogadjajem';
 import Kalendar from './stranice/Kalendar/Kalendar';
 import Dogadjaji from './stranice/Dogadjaji/Dogadjaji';
 import Kontakt from './stranice/Kontakt/Kontakt';

@@ -44,7 +44,6 @@ const PocetnaStrana = () => {
   return (
     <ScrollView style={styles.container}>
 
-      {/* Header */}
       <View style={styles.icons}>
          <Image
         source={require('../assets/logoo.png')}
@@ -64,13 +63,11 @@ const PocetnaStrana = () => {
         <Text style={styles.subtitle}>popularne događaje</Text>
       </View>
 
-      {/* Search */}
       <View style={styles.searchContainer}>
         <Icon name="search" size={20} color="#999" />
         <TextInput placeholder="Pretraži događaje..." style={styles.searchInput} />
       </View>
 
-      {/* Kategorije */}
       <View style={styles.categories}>
         <DugmeKategorije label="Muzički koncerti " color="#EDEBFF" />
         <DugmeKategorije label="Sajmovi " color="#FFF6D6" />
@@ -78,13 +75,16 @@ const PocetnaStrana = () => {
         <DugmeKategorije label="Utakmice " color="#E7FCEB" />
       </View>
 
-      {/* Popularni događaji */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Popularni događaji</Text>
         <TouchableOpacity><Text style={styles.link}>Vidi sve</Text></TouchableOpacity>
       </View>
-      <TouchableOpacity
-        onPress={() =>
+         <Kartica backgroundImage={require('../assets/arsenal.jpg')} 
+           title="Arsenal Fest Kragujevac"
+           location="Knežev Arsenal"
+           dateRange="26–28 Jun"
+           price="3000"
+               onPress={() =>
           navigation.navigate('Dogadjaj', {
             naziv: 'Arsenal Fest Kragujevac',
             lokacija: 'Knežev Arsenal',
@@ -93,39 +93,23 @@ const PocetnaStrana = () => {
             ucesnika: '50K+',
             slika: require('../assets/arsenal.jpg')
           })
-        }
-      >
-         <Kartica backgroundImage={require('../assets/arsenal.jpg')} 
-           title="Arsenal Fest Kragujevac"
-           location="Knežev Arsenal"
-           dateRange="26–28 Jun"
-           price="3000"></Kartica>
+        }></Kartica>
 
-      </TouchableOpacity>
-     
-
-      {/* Dogadjaji u Srbiji */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Događaji u Srbiji</Text>
         <TouchableOpacity><Text style={styles.link}>Vidi sve</Text></TouchableOpacity>
       </View>
       <ScrollView horizontal>
        {dogadjaji.map((d) => (
-        <TouchableOpacity
-          key={d.id}
-          onPress={() => navigation.navigate('Dogadjaj', { ...d })}
-        >
           <Kartica
             backgroundImage={d.slika}
             title={d.naziv}
             location={d.lokacija}
             dateRange={d.datum}
             price={d.cena}
+            onPress={() => navigation.navigate('Dogadjaj', { ...d })}
           />
-        </TouchableOpacity>
       ))}
-
-        
 
       </ScrollView>
     </ScrollView>

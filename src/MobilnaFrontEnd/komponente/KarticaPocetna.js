@@ -1,34 +1,37 @@
-import React from 'react';
 import { View, Text, ImageBackground, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { TouchableOpacity } from 'react-native';
 
 const Kartica = ({ 
   backgroundImage, 
   title, 
   location, 
   dateRange, 
-  price 
+  price,
+  onPress
 }) => {
   return (
-    <ImageBackground
-      source={backgroundImage}
-      style={styles.imageBackground}
-      imageStyle={{ borderRadius: 16 }}
-    >
-      <View style={styles.overlay}>
-        <Text style={styles.title}>{title}</Text>
-        <View style={styles.infoRow}>
-          <Ionicons name="location-sharp" size={16} color="#fff" />
-          <Text style={styles.infoText}>{location}</Text>
+    <TouchableOpacity onPress={onPress}>
+      <ImageBackground
+        source={backgroundImage}
+        style={styles.imageBackground}
+        imageStyle={{ borderRadius: 16 }}
+      >
+        <View style={styles.overlay}>
+          <Text style={styles.title}>{title}</Text>
+          <View style={styles.infoRow}>
+            <Ionicons name="location-sharp" size={16} color="#fff" />
+            <Text style={styles.infoText}>{location}</Text>
+          </View>
+          <View style={styles.infoRow}>
+            <Ionicons name="calendar" size={16} color="#fff" />
+            <Text style={styles.infoText}>{dateRange}</Text>
+          </View>
+          <Text style={styles.priceLabel}>Već od</Text>
+          <Text style={styles.price}>{price} rsd</Text>
         </View>
-        <View style={styles.infoRow}>
-          <Ionicons name="calendar" size={16} color="#fff" />
-          <Text style={styles.infoText}>{dateRange}</Text>
-        </View>
-        <Text style={styles.priceLabel}>Već od</Text>
-        <Text style={styles.price}>{price} rsd</Text>
-      </View>
-    </ImageBackground>
+      </ImageBackground>
+    </TouchableOpacity>
   );
 };
 

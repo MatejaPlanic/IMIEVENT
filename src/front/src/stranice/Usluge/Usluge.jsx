@@ -13,7 +13,6 @@ function Usluge() {
   const [datum, setDatum] = useState("");
   const [vremePocetno, setVremePocetno] = useState("");
   const [vremeKrajnje, setVremeKrajnje] = useState("");
-  const [sesije, setSesije] = useState([]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -22,7 +21,15 @@ function Usluge() {
 
   const handleAddSesija = () => {
     if (datum && vremePocetno && vremeKrajnje) {
-      setSesije(prev => [...prev, { datum, pocetnoVreme: vremePocetno, krajnjeVreme: vremeKrajnje }]);
+      const novaSesija = {
+        datum,
+        vremePocetno,
+        vremeKrajnje
+      };
+       setUslugaPodaci(prev => ({
+        ...prev,
+        nizSesija: [...(prev.nizSesija || []), novaSesija]
+      }));
       setDatum("");
       setVremePocetno("");
       setVremeKrajnje("");
@@ -30,17 +37,19 @@ function Usluge() {
   };
 
   const handleRemoveSesija = (index) => {
-    setSesije(prev => prev.filter((_, i) => i !== index));
+   setUslugaPodaci(prev => ({
+            ...prev,
+            nizSesija: prev.nizSesija.filter((_, i) => i !== index)
+        }));
   };
 
   const validate = () => {
     const { naziv, lokacija } = uslugaPodaci;
-    if (!naziv || !lokacija || sesije.length === 0) {
+    if (!naziv || !lokacija || uslugaPodaci.nizSesija.length === 0) {
       alert("Molimo popunite sva obavezna polja označena zvezdicom i dodajte makar jednu sesiju.");
       return false;
     }
 
-    setUslugaPodaci(prev => ({ ...prev, nizSesija: sesije }));
     return true;
   };
 
@@ -117,11 +126,11 @@ function Usluge() {
           </div>
         </div>
 
-         {sesije.length > 0 && (
+         {uslugaPodaci.nizSesija.length > 0 && (
             <div className="prikaz-cena-usluge">
-              {sesije.map((s, i) => (
+              {uslugaPodaci.nizSesija.map((d, i) => (
                 <p key={i} onClick={() => handleRemoveSesija(i)}>
-                  {s.datum} / {s.pocetnoVreme} / {s.krajnjeVreme}
+                  {d.datum} / {d.vremePocetno} / {d.vremeKrajnje}
                 </p>
               ))}
             </div>

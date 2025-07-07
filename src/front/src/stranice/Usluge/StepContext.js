@@ -7,9 +7,6 @@ export function StepProvider({ children }) {
 
   const [uslugaPodaci, setUslugaPodaci] = useState({
     naziv: "",
-    datum: "",
-    vremePocetno: "",
-    vremeKrajnje: "",
     lokacija: "",
     opis: "",
     nizCena:[],
@@ -24,9 +21,6 @@ export function StepProvider({ children }) {
     setCurrentStep(1);
     setUslugaPodaci({
       naziv: "",
-      datum: "",
-      vremePocetno: "",
-      vremeKrajnje: "",
       lokacija: "",
       opis: "",
       nizCena:[],

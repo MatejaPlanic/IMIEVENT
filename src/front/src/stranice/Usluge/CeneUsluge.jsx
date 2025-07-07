@@ -30,7 +30,6 @@ export default function CeneUsluga() {
       setNazivUsluge("");
       setCenaUsluge("");
       setNacinNaplacivanja("");
-      console.log(uslugaPodaci)
     }
   };
 

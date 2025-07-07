@@ -4,22 +4,51 @@ import Traka from "../../komponente/TrakaUsluge";
 import Strelica from "./strelica.png";
 import "./Mediji.css"
 import NextButton from "../../komponente/Dugme";
-import React, { useRef } from "react";
-
+import React, { useRef, useState } from "react";
+import { useStep } from './StepContext';
 
 export default function Mediji()
 {
     const fileInputRef = useRef();
+
+    const[fajlovi,setFajlovi] = useState([]);
 
     const handleClick = () => {
         fileInputRef.current.click();
     };
 
     const handleFileChange = (e) => {
-        const files = e.target.files;
-        console.log("Dodati fajlovi:", files);
+        const newFiles = Array.from(e.target.files);
+        setFajlovi(prev => [...prev, ...newFiles]);
     };
 
+    const{uslugaPodaci} = useStep();
+
+    const handleSubmit = async () =>{
+        const formData = new FormData();
+
+        formData.append("usluga",JSON.stringify(uslugaPodaci))
+
+        fajlovi.forEach((file,_) =>{
+            formData.append("slike",file);
+        });
+
+        try {
+            const res = await fetch("http://localhost:5167/api/DajUslugu", {
+            method: "POST",
+            body: formData,
+            });
+
+            if (res.ok) {
+                alert("Uspesno poslato!");
+            } else {
+                alert("Greška pri slanju");
+            }
+        } 
+        catch (err) {
+            console.error("Greška:", err);
+        }
+    }
 
     return(
         <>
@@ -54,7 +83,7 @@ export default function Mediji()
             </div>
 
             <div id="divMediji">
-                <NextButton/>
+                <NextButton onClick={handleSubmit}/>
             </div>
 
             <Footer></Footer>

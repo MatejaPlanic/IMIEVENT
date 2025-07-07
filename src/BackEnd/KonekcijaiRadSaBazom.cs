@@ -3,6 +3,8 @@ using MongoDB.Driver;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using DTO.Usluga;
+using DTO.Parcijalna;
+
 
 namespace RadSaBazom
 {
@@ -80,7 +82,28 @@ namespace RadSaBazom
             kolekcijaUsluga.InsertOne(usluga);
         }
 
+        public static List<ParcijalnaUsluga> VratiParcijalnoResurse()
+        {
+            var lista = kolekcijaUsluga.Find(FilterDefinition<Usluga>.Empty)
+                .Project(u => new ParcijalnaUsluga
+                {
+                    id = u.id,
+                    naziv = u.naziv,
+                    lokacija = u.lokacija,
+                    nizSesija = u.nizSesija
+                })
+                .ToList();
 
+            return lista;
+        }
+
+        public static Usluga? VratiUslugu(string id)
+        {
+            var filter = Builders<Usluga>.Filter.Eq(u => u.id, id);
+            var usluga = kolekcijaUsluga.Find(filter).FirstOrDefault();
+
+            return usluga;
+        }
     }
 
 

@@ -7,9 +7,9 @@ using Newtonsoft.Json;
 namespace BackEnd.Kontroleri
 {
     [ApiController]
-    [Route("api/DajUslugu")]
+    [Route("api/RegistrujUslugu")]
 
-    public class PrimajUslugu : ControllerBase
+    public class RegistrujUslugu : ControllerBase
     {
         [HttpPost]
         public IActionResult Primaj([FromForm] string usluga, [FromForm] List<IFormFile> slike)

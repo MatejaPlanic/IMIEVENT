@@ -35,7 +35,7 @@ export default function Mediji()
         });
 
         try {
-            const res = await fetch("http://localhost:5167/api/DajUslugu", {
+            const res = await fetch("http://localhost:5167/api/RegistrujUslugu", {
             method: "POST",
             body: formData,
             });

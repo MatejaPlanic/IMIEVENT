@@ -6,11 +6,12 @@ import "./Mediji.css"
 import NextButton from "../../komponente/Dugme";
 import React, { useRef, useState } from "react";
 import { useStep } from './StepContext';
+import { useNavigate } from "react-router-dom";
 
 export default function Mediji()
 {
     const fileInputRef = useRef();
-
+    const navigate = useNavigate();
     const[fajlovi,setFajlovi] = useState([]);
 
     const handleClick = () => {
@@ -22,7 +23,7 @@ export default function Mediji()
         setFajlovi(prev => [...prev, ...newFiles]);
     };
 
-    const{uslugaPodaci} = useStep();
+    const{uslugaPodaci,resetStep,currentStep,setCurrentStep} = useStep();
 
     const handleSubmit = async () =>{
         const formData = new FormData();
@@ -40,7 +41,8 @@ export default function Mediji()
             });
 
             if (res.ok) {
-                alert("Uspesno poslato!");
+                resetStep();
+                navigate("/pocetna")
             } else {
                 alert("Greška pri slanju");
             }
@@ -56,7 +58,16 @@ export default function Mediji()
             <div id="gornji-deo">
 
                 <div id="kreiraj-dogadjaj">
-                    <img src={Strelica} id="strelica" />
+                    <img 
+                    src={Strelica} 
+                    id="strelica" 
+                    onClick={() => {
+                        if (currentStep > 1) {
+                        setCurrentStep(prev => prev - 1);
+                        }
+                        navigate("/cene-usluge");
+                    }}
+                    />
                     <p id="tekst-dogadjaj">Kreiraj svoju uslugu</p>
                 </div>
 

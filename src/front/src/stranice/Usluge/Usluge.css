@@ -14,7 +14,9 @@
 #strelica{
     width: 30px;
 }
-
+#strelica:hover{
+  cursor: pointer;
+}
 #tekst-dogadjaj{
     font-size:2vw;
     font-weight: bold;

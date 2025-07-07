@@ -6,10 +6,11 @@ import React, { useState, useEffect } from "react";
 import Traka from "../../komponente/TrakaUsluge";
 import { useStep } from './StepContext';
 import NextButton from '../../komponente/Dugme';
+import { useNavigate } from "react-router-dom";
 
 function Usluge() {
   const { currentStep, uslugaPodaci, setUslugaPodaci } = useStep();
-
+  const navigate = useNavigate();
   const [datum, setDatum] = useState("");
   const [vremePocetno, setVremePocetno] = useState("");
   const [vremeKrajnje, setVremeKrajnje] = useState("");
@@ -78,7 +79,7 @@ function Usluge() {
       <Heder />
       <div id="gornji-deo">
         <div id="kreiraj-dogadjaj">
-          <img src={Strelica} id="strelica" />
+          <img src={Strelica} id="strelica" onClick={() => navigate("/pocetna")} />
           <p id="tekst-dogadjaj">Kreiraj svoju uslugu</p>
         </div>
         <Traka />

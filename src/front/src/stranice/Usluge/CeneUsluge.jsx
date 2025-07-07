@@ -6,14 +6,16 @@ import "./CeneUsluge.css";
 import NextButton from "../../komponente/Dugme";
 import React, { useState } from "react";
 import { useStep } from "./StepContext";
+import { useNavigate } from "react-router-dom";
+
 
 export default function CeneUsluga() {
-  const { uslugaPodaci, setUslugaPodaci } = useStep();
+  const { uslugaPodaci, setUslugaPodaci,currentStep,setCurrentStep } = useStep();
 
   const [nazivUsluge, setNazivUsluge] = useState("");
   const [cenaUsluge, setCenaUsluge] = useState("");
   const [nacinNaplacivanja, setNacinNaplacivanja] = useState("");
-
+  const navigate = useNavigate();
   const handleAddCena = () => {
     if (nazivUsluge && cenaUsluge && nacinNaplacivanja) {
       const novaCena = {
@@ -48,7 +50,16 @@ export default function CeneUsluga() {
       <Heder />
       <div id="gornji-deo">
         <div id="kreiraj-dogadjaj">
-          <img src={Strelica} id="strelica" />
+          <img 
+          src={Strelica} 
+          id="strelica" 
+           onClick={() => {
+            if (currentStep > 1) {
+              setCurrentStep(prev => prev - 1);
+            }
+            navigate("/usluge");
+          }}
+          />
           <p id="tekst-dogadjaj">Kreiraj svoju uslugu</p>
         </div>
         <Traka />

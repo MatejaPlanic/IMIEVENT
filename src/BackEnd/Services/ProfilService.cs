@@ -17,7 +17,7 @@ namespace BackEnd.Services
 
             public async Task<Profil?> VratiPoKorisnikId(string korisnikId)
             {
-                return await _profili.Find(p => p.Id == korisnikId).FirstOrDefaultAsync();
+                return await _profili.Find(p => p.KorisnikId == korisnikId).FirstOrDefaultAsync();
             }
 
             public async Task KreirajProfil(Profil profil)

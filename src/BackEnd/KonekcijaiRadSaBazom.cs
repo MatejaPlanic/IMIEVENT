@@ -55,6 +55,8 @@ namespace RadSaBazom
         public int? BrojKreiranihResursa { get; set; }
         public int? BrojPosecenihDogadjaja { get; set; }
 
+        public List<string>? PrijateljiId { get; set; }
+        public List<string>? DogadjajiPoseceniId { get; set; }
         public byte[]? Slika { get; set; }
     }
 

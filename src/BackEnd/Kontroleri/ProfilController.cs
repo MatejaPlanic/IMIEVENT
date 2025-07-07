@@ -17,7 +17,7 @@ namespace BackEnd.Controllers
             _env = env;
         }
 
-        // ✅ Vrati profil po korisničkom ID-ju
+        //  Vrati profil po korisničkom ID-ju
         [HttpGet("{korisnikId}")]
         public async Task<IActionResult> VratiProfil(string korisnikId)
         {
@@ -28,7 +28,7 @@ namespace BackEnd.Controllers
             return Ok(profil);
         }
 
-        // ✅ Kreiraj novi profil
+        //  Kreiraj novi profil
         [HttpPost]
         public async Task<IActionResult> KreirajProfil([FromBody] Profil profil)
         {
@@ -40,7 +40,7 @@ namespace BackEnd.Controllers
             return Ok(new { poruka = "Profil uspešno kreiran." });
         }
 
-        // ✅ Izmeni postojeći profil
+        //  Izmeni postojeći profil
         [HttpPut("{korisnikId}")]
         public async Task<IActionResult> IzmeniProfil(string korisnikId, [FromBody] Profil noviProfil)
         {
@@ -49,7 +49,7 @@ namespace BackEnd.Controllers
             return Ok(new { poruka = "Profil uspešno ažuriran." });
         }
 
-        // ✅ Upload slike profila
+        //  Upload slike profila
         [HttpPost("upload-sliku")]
         public async Task<IActionResult> UploadSlike([FromForm] IFormFile slika)
         {

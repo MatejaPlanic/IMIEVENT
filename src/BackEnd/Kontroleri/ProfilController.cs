@@ -9,15 +9,13 @@ namespace BackEnd.Controllers
     public class ProfilController : ControllerBase
     {
         private readonly ProfilService _profilService;
-        private readonly IWebHostEnvironment _env;
 
-        public ProfilController(ProfilService profilService, IWebHostEnvironment env)
+        public ProfilController(ProfilService profilService)
         {
             _profilService = profilService;
-            _env = env;
         }
 
-        //  Vrati profil po korisničkom ID-ju
+        // GET /api/Profil/{korisnikId}
         [HttpGet("{korisnikId}")]
         public async Task<IActionResult> VratiProfil(string korisnikId)
         {
@@ -28,7 +26,7 @@ namespace BackEnd.Controllers
             return Ok(profil);
         }
 
-        //  Kreiraj novi profil
+        // POST /api/Profil
         [HttpPost]
         public async Task<IActionResult> KreirajProfil([FromBody] Profil profil)
         {
@@ -40,36 +38,13 @@ namespace BackEnd.Controllers
             return Ok(new { poruka = "Profil uspešno kreiran." });
         }
 
-        //  Izmeni postojeći profil
+        // PUT /api/Profil/{korisnikId}
         [HttpPut("{korisnikId}")]
         public async Task<IActionResult> IzmeniProfil(string korisnikId, [FromBody] Profil noviProfil)
         {
             noviProfil.KorisnikId = korisnikId;
             await _profilService.IzmeniProfil(korisnikId, noviProfil);
             return Ok(new { poruka = "Profil uspešno ažuriran." });
-        }
-
-        //  Upload slike profila
-        [HttpPost("upload-sliku")]
-        public async Task<IActionResult> UploadSlike([FromForm] IFormFile slika)
-        {
-            if (slika == null || slika.Length == 0)
-                return BadRequest("Slika nije poslata.");
-
-            var folder = Path.Combine(_env.WebRootPath ?? "wwwroot", "slikeProfila");
-            if (!Directory.Exists(folder))
-                Directory.CreateDirectory(folder);
-
-            var fileName = $"{Guid.NewGuid()}_{slika.FileName}";
-            var path = Path.Combine(folder, fileName);
-
-            using (var stream = new FileStream(path, FileMode.Create))
-            {
-                await slika.CopyToAsync(stream);
-            }
-
-            var url = $"/slikeProfila/{fileName}";
-            return Ok(new { putanja = url });
         }
     }
 }

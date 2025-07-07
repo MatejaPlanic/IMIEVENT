@@ -1,8 +1,9 @@
-using Microsoft.OpenApi.Models;
+using Backend.Helper;
+using BackEnd.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using System.Text;
-using Backend.Helper; 
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,6 +44,7 @@ builder.Services.AddAuthentication(cfg =>
 });
 
 builder.Services.AddScoped<AuthHelper>();
+builder.Services.AddSingleton<ProfilService>();
 
 var app = builder.Build();
 

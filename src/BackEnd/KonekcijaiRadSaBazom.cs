@@ -55,7 +55,7 @@ namespace RadSaBazom
         public int? BrojKreiranihResursa { get; set; }
         public int? BrojPosecenihDogadjaja { get; set; }
 
-        public string? PutanjaDoSlike { get; set; }
+        public byte[]? Slika { get; set; }
     }
 
     public class KonekcijaiRadSaBazom

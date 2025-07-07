@@ -36,13 +36,18 @@ namespace RadSaBazom
 
     public class Profil
     {
-        public string? Id { get; set; }  // za MongoDB
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? Id { get; set; }
+
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? KorisnikId { get; set; }  
+
         public string? Ime { get; set; }
         public string? Prezime { get; set; }
         public DateTime? DatumRodjenja { get; set; }
         public string? Zanimanje { get; set; }
         public string? Omeni { get; set; }
-
         public List<string>? Interesovanja { get; set; }
 
         public int? BrojKreiranihDogadjaja { get; set; }
@@ -50,7 +55,7 @@ namespace RadSaBazom
         public int? BrojKreiranihResursa { get; set; }
         public int? BrojPosecenihDogadjaja { get; set; }
 
-        public string? PutanjaDoSlike { get; set; } // <--- OVDE
+        public string? PutanjaDoSlike { get; set; }
     }
 
     public class KonekcijaiRadSaBazom

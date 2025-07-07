@@ -5,20 +5,43 @@ const StepContext = createContext();
 export function StepProvider({ children }) {
   const [currentStep, setCurrentStep] = useState(1);
 
+  const [uslugaPodaci, setUslugaPodaci] = useState({
+    naziv: "",
+    lokacija: "",
+    opis: "",
+    nizCena:[],
+    nizSesija:[]
+  });
+
   const nextStep = () => {
     setCurrentStep(prev => (prev < 4 ? prev + 1 : prev));
   };
 
   const resetStep = () => {
     setCurrentStep(1);
+    setUslugaPodaci({
+      naziv: "",
+      lokacija: "",
+      opis: "",
+      nizCena:[],
+      nizSesija:[]
+    });
   };
 
   return (
-    <StepContext.Provider value={{ currentStep, setCurrentStep, nextStep, resetStep }}>
+    <StepContext.Provider value={{
+      currentStep,
+      setCurrentStep,
+      nextStep,
+      resetStep,
+      uslugaPodaci,
+      setUslugaPodaci
+    }}>
       {children}
     </StepContext.Provider>
   );
 }
+
 
 export function useStep() {
   return useContext(StepContext);

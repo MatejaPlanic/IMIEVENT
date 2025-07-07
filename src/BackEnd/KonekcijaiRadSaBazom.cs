@@ -2,6 +2,9 @@ using System;
 using MongoDB.Driver;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using DTO.Usluga;
+using DTO.Parcijalna;
+
 
 namespace RadSaBazom
 {
@@ -67,6 +70,7 @@ namespace RadSaBazom
        private static IMongoDatabase baza = _client.GetDatabase("Organizacija");
        private static IMongoCollection<Korisnik> kolekcijaKorisnika = baza.GetCollection<Korisnik>("Korisnik");
 
+       private static IMongoCollection<Usluga> kolekcijaUsluga = baza.GetCollection<Usluga>("Resurs");
        public static Korisnik? RegistrujKorisnika(Korisnik korisnik)
        {
             var filterUser = Builders<Korisnik>.Filter.Eq(k => k.Username, korisnik.Username);
@@ -117,7 +121,33 @@ namespace RadSaBazom
             return korisnik;
         }
 
+        public static void RegistrujResurs(Usluga usluga)
+        {
+            kolekcijaUsluga.InsertOne(usluga);
+        }
 
+        public static List<ParcijalnaUsluga> VratiParcijalnoResurse()
+        {
+            var lista = kolekcijaUsluga.Find(FilterDefinition<Usluga>.Empty)
+                .Project(u => new ParcijalnaUsluga
+                {
+                    id = u.id,
+                    naziv = u.naziv,
+                    lokacija = u.lokacija,
+                    nizSesija = u.nizSesija
+                })
+                .ToList();
+
+            return lista;
+        }
+
+        public static Usluga? VratiUslugu(string id)
+        {
+            var filter = Builders<Usluga>.Filter.Eq(u => u.id, id);
+            var usluga = kolekcijaUsluga.Find(filter).FirstOrDefault();
+
+            return usluga;
+        }
     }
 
     

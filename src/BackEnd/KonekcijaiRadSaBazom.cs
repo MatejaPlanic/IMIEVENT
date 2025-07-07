@@ -34,6 +34,25 @@ namespace RadSaBazom
 
     }
 
+    public class Profil
+    {
+        public string? Id { get; set; }  // za MongoDB
+        public string? Ime { get; set; }
+        public string? Prezime { get; set; }
+        public DateTime? DatumRodjenja { get; set; }
+        public string? Zanimanje { get; set; }
+        public string? Omeni { get; set; }
+
+        public List<string>? Interesovanja { get; set; }
+
+        public int? BrojKreiranihDogadjaja { get; set; }
+        public int? BrojZapracenihKorisnika { get; set; }
+        public int? BrojKreiranihResursa { get; set; }
+        public int? BrojPosecenihDogadjaja { get; set; }
+
+        public string? PutanjaDoSlike { get; set; } // <--- OVDE
+    }
+
     public class KonekcijaiRadSaBazom
     {
 

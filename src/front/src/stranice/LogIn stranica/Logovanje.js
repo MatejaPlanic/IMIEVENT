@@ -6,8 +6,6 @@ import "./Logovanje.css"
 import { Navigate, useNavigate } from 'react-router-dom';
 
   function Logovanje () {
-
-
   const PWD_Reg = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%]).{8,24}$/;
 
   const [email,setEmail] = useState('');

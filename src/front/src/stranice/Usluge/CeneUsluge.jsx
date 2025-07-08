@@ -57,7 +57,7 @@ export default function CeneUsluga() {
             if (currentStep > 1) {
               setCurrentStep(prev => prev - 1);
             }
-            navigate("/usluge");
+            navigate(-1);
           }}
           />
           <p id="tekst-dogadjaj">Kreiraj svoju uslugu</p>

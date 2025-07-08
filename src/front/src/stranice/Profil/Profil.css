@@ -9,7 +9,9 @@
     width: 30px;
     height: auto;
 }
-
+#strelica-profil:hover{
+    cursor: pointer;
+}
 #tekst-profil {
     display: flex;
     flex-direction: column;
@@ -54,6 +56,12 @@
     flex-direction: column;
     gap: 15px;
     flex: 1;
+}
+
+.kolona-profil input:focus::placeholder,
+textarea:focus::placeholder
+{
+    color: transparent;
 }
 
 .kartica-profil {
@@ -172,4 +180,11 @@
 .kartica-profil:hover {
     background-color: #f0f0f0;
     cursor: text;
+}
+#interesovanja-profil .tagovi-profil span:hover {
+  transform: scale(1.1) translateY(-2px);
+  background-color: #4A628A;
+  color: white;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
 }

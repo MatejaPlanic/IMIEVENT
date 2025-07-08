@@ -1,18 +1,31 @@
-#glavniDiv{
-    width: 100vw;   
-    height: 100vh;
-    background-color: #4A628A;
-    display: flex;
-    flex-direction: row;
+body{
+
 }
 
-#span{
-    color: white;
-    font-weight: bold;
+.invalid {
+    color: red;
+}
+.valid {
+    color: green;
+}
+.hide {
+    display: none;
 }
 
-#x{
-    font-size: 2vw;
-    margin-left: auto;
-    cursor: pointer;
+#ime{
+      
+}
+
+.instructions{
+    
+    background-color: grey;
+    text-wrap: none;
+}
+
+.line a{
+    color: black;
+}
+
+.offscreen{
+    display: none;
 }

@@ -5,16 +5,19 @@ import logo from './logo.png';
 import zvezda from './zvezda.png'
 import nalog from './nalog.png'
 import kasa from './kasa.png'
-import { useNavigate } from 'react-router-dom';
+import { MdOutlineShoppingCart } from "react-icons/md";
+import { MdOutlineAccountCircle } from "react-icons/md";
+import { useNavigate, useLocation } from 'react-router-dom';
 import {useState} from "react";
 import { FaBars } from 'react-icons/fa';
 import { FaChevronDown } from 'react-icons/fa';
-
+import { LuStar } from "react-icons/lu";
 
 function HederLogovan(){
 
     const navigate = useNavigate();
-
+    const location = useLocation();
+    const isActiveKasa = location.pathname === "/kasa";
     const funkcijaDogadjaj = () => {
         navigate('/novi-dogadjaj');
     };
@@ -44,11 +47,11 @@ function HederLogovan(){
             <div className="desno">
                 <button onClick={funkcijaDogadjaj}>Kreiraj <br /> Događaj</button>
               <div className="ikonice">
-                <a href="#"><img src={zvezda} alt="" style={{ width: '32px', height: '32px', marginBottom: '5px'  }} />Omiljeno</a>
-                <a href="#"><img src={kasa} alt="" style={{ width: '32px', height: '32px', marginBottom: '5px' }}  />Kasa</a>
+                <a href="#"><LuStar size={32} style={{marginBottom: "5px"}} />Omiljeno</a>
+                <Link to="/kasa"><MdOutlineShoppingCart size={32} style={{marginBottom: "5px", color: isActiveKasa ? "#FFC15E" : "#ffffff"}} />Kasa</Link>
                 <div className="nalog-dropdown">
                     <div className="nalog-ikonica">
-                        <a href="#"><img src={nalog} alt="" style={{ width: '32px', height: '32px', marginBottom: '5px'  }} />Nalog</a>
+                        <a href="#"><MdOutlineAccountCircle size={32} style={{marginBottom: "5px"}} />Nalog</a>
                         <FaChevronDown size={14} className="strelica" />
                     </div>
                     <div className="nalog-meni">

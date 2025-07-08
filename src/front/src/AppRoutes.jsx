@@ -17,6 +17,7 @@ import CeneUsluga from './stranice/Usluge/CeneUsluge'
 import Mediji from './stranice/Usluge/Mediji';
 import Interesovanja from './komponente/Interesovanja';
 import Profil from './stranice/Profil/Profil';
+import Kasa from './stranice/Korpa i Placanje/Kasa'
 function AppRoutes() {
   return (
     <Routes>
@@ -37,6 +38,7 @@ function AppRoutes() {
       <Route path='/mediji' element={<Mediji/>}/>  
       <Route path='/pocetna' element={<PocetnaLogovan/>}/>  
       <Route path='/profil' element={<Profil/>}/>  
+      <Route path='/kasa' element={<Kasa/>}/>
    </Routes>
   );
 }

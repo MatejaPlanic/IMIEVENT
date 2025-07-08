@@ -4,6 +4,7 @@ using RadSaBazom;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using DTO.Korisnik;
 
 namespace Backend.Helper
 {

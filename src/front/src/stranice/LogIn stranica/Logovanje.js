@@ -10,9 +10,6 @@ import { Navigate, useNavigate } from 'react-router-dom';
 
   const PWD_Reg = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%]).{8,24}$/;
 
-  const userRef = useRef();
-  const errRef = useRef();
-
   const [email,setEmail] = useState('');
   const [validEmail,setValidEmail] = useState(false);
   const [emailFocus,setEmailFocus] = useState(false);

@@ -10,7 +10,7 @@ namespace BackEnd.Kontroleri
     [Route("api/UpdateKorisnika")]
     public class UpdateKorisnika : ControllerBase
     {
-        //[Authorize]
+        [Authorize]
         [HttpPut]
         public IActionResult IzmeniProfil([FromBody] Korisnik noviKorisnik)
         {

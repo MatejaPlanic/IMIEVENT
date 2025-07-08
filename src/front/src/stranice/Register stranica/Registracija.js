@@ -3,7 +3,7 @@ import gugl from './IkonicaGugl.webp'
 import "./Registracija.css"
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
+import config from '../../config';
 function DesnaStrana()
 {
   
@@ -16,7 +16,7 @@ function DesnaStrana()
   const navigate = useNavigate();
 
   const registrujKorisnika = () => {
-    fetch("http://localhost:5167/api/RegistrujKorisnika", {
+    fetch(`${config.baseURL}/api/RegistrujKorisnika`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

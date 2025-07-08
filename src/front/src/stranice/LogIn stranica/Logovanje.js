@@ -7,6 +7,7 @@ import logo from './LOGOIMIEVENT2.png';
 import gugl from './IkonicaGugl.webp'
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import config from "../../config";
 
 
 export function LevaStrana(){
@@ -42,7 +43,7 @@ function DesnaStrana()
     const navigate = useNavigate();
   
     const ulogujKorisnika = () => {
-      fetch("http://localhost:5167/api/UlogujKorisnika", {
+      fetch(`${config.baseURL}/api/UlogujKorisnika`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

@@ -3,7 +3,7 @@ import { useRef,useState, useEffect
 import { faCheck,faTimes,faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import "./Registracija.css"
-
+import { Navigate, useNavigate } from 'react-router-dom';
 
   function Registracija () {
 
@@ -31,6 +31,13 @@ import "./Registracija.css"
 
   const[errMsg,setErrMsg] = useState('');
   const[success,setSuccess] = useState(false);
+
+  const [korisnik, setKorisnik] = useState({
+    username: '',
+    email: '',
+    sifra: ''
+  });
+
 
   useEffect(() => {
     userRef.current.focus();
@@ -71,9 +78,32 @@ import "./Registracija.css"
       setErrMsg("Greska");
       return;
     }
+    setKorisnik={
+      username:user,
+      email:email,
+      sifra:sifra
+    }
     setSuccess(true);
-
-  }
+    fetch("http://localhost:5167/api/RegistrujKorisnika", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(korisnik)
+    })
+      .then((res) => {
+        if (res.ok) {
+          alert("Korisnik uspešno ulogovan!");
+          Navigate("/pocetna");
+        } else if (res.status === 409) {
+          alert("Korisnik već postoji!");
+        } else {
+          alert("Greška prilikom registracije.");
+        }
+      })
+      .catch((err) => alert("Greška: " + err.message));
+  };
+  
   
   return (
     <>
@@ -209,7 +239,7 @@ import "./Registracija.css"
     </div>)
   }</>
   );
-  
-}
+  }
+
 export default Registracija;
 

@@ -44,7 +44,6 @@ builder.Services.AddAuthentication(cfg =>
 });
 
 builder.Services.AddScoped<AuthHelper>();
-builder.Services.AddSingleton<ProfilService>();
 builder.Services.AddSingleton<DogadjajService>();
 
 

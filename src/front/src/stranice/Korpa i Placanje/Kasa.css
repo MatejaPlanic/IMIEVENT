@@ -1,0 +1,104 @@
+.korpa-container {
+    padding: 40px;
+    background: linear-gradient(to bottom right, #e8f2f1, #eaf1ed);
+    min-height: 100vh;
+  }
+  
+  .korpa-naslov {
+    font-size: 28px;
+    margin-bottom: 30px;
+    font-weight: 600;
+  }
+  
+  .karte-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .karta {
+    display: flex;
+    width: 1000px;
+    max-width: 100%;
+    height: 220px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+  }
+  
+  .karta:hover {
+    transform: scale(1.02);
+  }
+  
+  .karta img {
+    width: 60%;
+    object-fit: cover;
+    height: 100%;
+  }
+  
+  .karta .info {
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    padding: 20px;
+    width: 40%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  
+  .karta .info h3 {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+  
+  .karta .info p {
+    margin: 2px 0;
+  }
+  
+  .ukupno-sekcija {
+    margin-top: 80px;
+    font-size: 20px;
+    text-align: right;
+  }
+  
+  .ukupno-sekcija strong {
+    margin-left: 10px;
+    color: #2c3e50;
+  }
+  
+  .plati-dugme {
+    float: right;
+    margin-top: 10px;
+    padding: 16px 40px;
+    background-color: #4a628a;
+    color: white;
+    font-size: 22px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+  
+  .plati-dugme:hover {
+    background-color: #3b4e72;
+  }
+  .korpa-strelica {
+    color: #000;
+    margin-right: 10px;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+  
+  .korpa-strelica:hover {
+    color: #4a628a;
+    transform: scale(1.2);
+  }
+  .info p {
+    display: flex;
+    align-items: center;
+    gap: 10px; /* razmak između ikonice i teksta */
+    margin: 8px 0;
+    padding: 2px;
+  }
+    

@@ -2,12 +2,12 @@
 
 
 import KalendarKomponenta from '../../komponente/KalendarKomponenta'
-import Heder from '../../komponente/Heder';
+import HederLogovan from '../../komponente/HederLogovan';
 
 function Kalendar() {
   return (
     <>
-      <Heder></Heder>
+      <HederLogovan></HederLogovan>
       <KalendarKomponenta/>
 
     </>

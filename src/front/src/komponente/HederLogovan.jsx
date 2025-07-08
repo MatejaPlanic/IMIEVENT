@@ -30,7 +30,7 @@ function HederLogovan(){
         <div className="containeri">
         <nav>
             <div className="logo">
-              <Link to="/"><img src={logo} alt=""  /></Link>
+              <Link to="/pocetna"><img src={logo} alt=""  /></Link>
                 <h2>IMI<br />Event</h2>
             </div>
             <ul className={isOpen ? "linkovi active" : "linkovi"}>

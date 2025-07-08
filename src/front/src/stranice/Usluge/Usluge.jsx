@@ -79,7 +79,7 @@ function Usluge() {
       <Heder />
       <div id="gornji-deo">
         <div id="kreiraj-dogadjaj">
-          <img src={Strelica} id="strelica" onClick={() => navigate("/pocetna")} />
+          <img src={Strelica} id="strelica" onClick={() => navigate(-1)} />
           <p id="tekst-dogadjaj">Kreiraj svoju uslugu</p>
         </div>
         <Traka />

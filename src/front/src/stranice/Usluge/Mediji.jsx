@@ -42,7 +42,7 @@ export default function Mediji()
 
             if (res.ok) {
                 resetStep();
-                navigate("/pocetna")
+                navigate(-1)
             } else {
                 alert("Greška pri slanju");
             }

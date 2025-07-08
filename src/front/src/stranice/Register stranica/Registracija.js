@@ -82,7 +82,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
     }
     setKorisnik({username:user,email:email,sifra:pwd})
     setSuccess(true);
-    fetch("http://localhost:5167/api/RegistrujKorisnika", {
+    fetch(`${config.baseURL}/api/RegistrujKorisnika`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

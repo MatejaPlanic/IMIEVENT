@@ -30,9 +30,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
     setValidEmail(email);
   },[email])
 
-
-
-  
+ 
   
   return (
     <>

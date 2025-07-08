@@ -78,11 +78,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
       setErrMsg("Greska");
       return;
     }
-    setKorisnik={
-      username:user,
-      email:email,
-      sifra:sifra
-    }
+    setKorisnik({username:user,email:email,sifra:pwd})
     setSuccess(true);
     fetch("http://localhost:5167/api/RegistrujKorisnika", {
       method: "POST",
@@ -115,10 +111,23 @@ import { Navigate, useNavigate } from 'react-router-dom';
         </p>
       </section>
     ) : (
-    <div>
-      <p ref={errRef} className={errMsg ? "errmsg" : "offscreen"} aria-live="assertive">{errMsg}</p>
-      <h1>Kreiraj Nalog</h1>
-      <form onSubmit={handleSubmit}>
+    <div className="register-container">
+      <div className="register-left">
+      <h2>Otkrijte najnovije događaje</h2><br/>
+      <p>Kreirajte nalog za dnevne preporuke!</p>
+    </div>
+    
+      <div className="register-right">
+      <button className="google-btn">
+        <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google logo" />
+        Kreiraj pomoću Google
+      </button>
+
+      <div className="separator">
+        <hr /> <span>ILI</span> <hr />
+      </div>
+
+      <form onSubmit={handleSubmit} className="register-form">
      
         <label htmlFor="ime">
           Ime:
@@ -226,16 +235,18 @@ import { Navigate, useNavigate } from 'react-router-dom';
             <FontAwesomeIcon icon={faInfoCircle}/>
             Mora se podudarati sa sifrom
           </p>
-          <button disabled={!validName || !validEmail || !validPwd || !validMatch ? true:false}>
+          <button className="submit-btn" disabled={!validName || !validEmail || !validPwd || !validMatch ? true:false}>
             Kreiraj Nalog
           </button>
       </form>
+      <br></br>
       <p>
         Imate nalog?<b/>
-        <span className="line">
+        <span className="login-link">
           <a href ="#">Ulogujte se</a>
         </span>
       </p>
+      </div>
     </div>)
   }</>
   );

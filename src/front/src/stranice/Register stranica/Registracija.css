@@ -1,31 +1,134 @@
-body{
-
+.register-container {
+  display: flex;
+  height: 100vh;
 }
 
-.invalid {
-    color: red;
+.register-left {
+  max-width: 600px;
+  background-color: #4a6181;
+  color: white;
+  padding: 4rem;
+  font-size: 1.8rem;
+  font-weight: bold;
+ 
 }
-.valid {
+
+.register-right {
+  flex: 1;
+  background: linear-gradient(to bottom right, #f0fdf4, #cce8e9);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  
+  padding: 4rem;
+  border-top-left-radius: 2rem;
+  border-bottom-left-radius: 2rem;
+  box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+  
+}
+
+.google-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  background-color: #4a6181;
+  color: white;
+  border: none;
+  padding: 0.8rem 1.6rem;
+  font-size: 1rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  margin-bottom: 2rem;
+}
+
+.google-btn img {
+  width: 20px;
+  height: 20px;
+}
+
+.separator {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  color: #555;
+}
+
+.separator hr {
+  flex: 1;
+  border: none;
+  border-top: 1px solid #ccc;
+}
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 400px;
+  gap: 10px;
+}
+
+.register-form input {
+  padding: 0.8rem;
+  border-radius: 0.5rem;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+  
+}
+
+
+.submit-btn {
+    margin-top: 5px;
+  background-color: #ffc107;
+  color: #000;
+  padding: 0.8rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.submit-btn:disabled {
+  background-color: #e0e0e0;
+  cursor: not-allowed;
+}
+
+.login-link {
+  margin-top: 1rem;
+  font-weight: bold;
+  color: #333;
+}
+
+.login-link a {
+  color: #337ab7;
+  text-decoration: none;
+  margin-left: 0.5rem;
+}
+
+.valid
+{
     color: green;
 }
-.hide {
+
+.invalid{
+    color:red;
+}
+
+
+.hide{
     display: none;
-}
-
-#ime{
-      
-}
-
-.instructions{
-    
-    background-color: grey;
-    text-wrap: none;
-}
-
-.line a{
-    color: black;
 }
 
 .offscreen{
     display: none;
+}
+
+.instructions{
+    background-color: #cbcbcb;
+    border-radius: 10px;
+    padding: 5px;
 }

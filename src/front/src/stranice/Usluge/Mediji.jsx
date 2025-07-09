@@ -36,14 +36,14 @@ export default function Mediji()
         });
 
         try {
-            const res = await fetch(`${config.baseURL}/api/RegistrujKorisnika`, {
+            const res = await fetch(`${config.baseURL}/api/RegistrujUslugu`, {
             method: "POST",
             body: formData,
             });
 
             if (res.ok) {
                 resetStep();
-                navigate(-1)
+                navigate("/pocetna")
             } else {
                 alert("Greška pri slanju");
             }

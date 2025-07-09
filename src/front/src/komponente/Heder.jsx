@@ -11,13 +11,7 @@ function Heder(){
     const navigate = useNavigate();
 
     const funkcijaDogadjaj = () => {
-    const ulogovan = localStorage.getItem('ulogovan') === 'true';
-
-      if (ulogovan) {
-        navigate('/Pocetna');
-      } else {
         navigate('/signup');
-      }
     };
 
     const[isOpen, setIsOpen] = useState(false);

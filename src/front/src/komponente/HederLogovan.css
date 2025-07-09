@@ -178,16 +178,18 @@ header{
   display: block;
 }
 
-.nalog-meni a {
+.nalog-meni a,.nalog-meni div {
   display: block;
   padding: 8px 16px;
   color: black;
   text-decoration: none;
   font-size: 14px;
+  text-align: center;
 }
 
-.nalog-meni a:hover {
+.nalog-meni a:hover,.nalog-meni div:hover {
   background-color: #f0f0f0;
+  cursor: pointer;
 }
 
 .strelica {

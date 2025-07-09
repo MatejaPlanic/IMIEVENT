@@ -34,11 +34,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
   const[errMsg,setErrMsg] = useState('');
   const[success,setSuccess] = useState(false);
 
-  const [korisnik, setKorisnik] = useState({
-    username: '',
-    email: '',
-    sifra: ''
-  });
+
 
 
   useEffect(() => {
@@ -69,9 +65,10 @@ import { Navigate, useNavigate } from 'react-router-dom';
   useEffect(() => {
     setErrMsg('');
   },[user,pwd,matchPwd])
-
-  const handleSubmit = async (e)=>
+const navigate = useNavigate();
+  const handleSubmit = (e)=>
   {
+    
     e.preventDefault();
     const v1=User_Reg.test(user);
     const v2= PWD_Reg.test(pwd);
@@ -80,26 +77,30 @@ import { Navigate, useNavigate } from 'react-router-dom';
       setErrMsg("Greska");
       return;
     }
-    setKorisnik({username:user,email:email,sifra:pwd})
     setSuccess(true);
-    fetch(`${config.baseURL}/api/RegistrujKorisnika`, {
+    fetch(`http://localhost:5167/api/RegistrujKorisnika`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify(korisnik)
+      body: JSON.stringify({
+      username: user,
+      email: email,
+      sifra: pwd})
     })
+   
       .then((res) => {
         if (res.ok) {
           alert("Korisnik uspešno ulogovan!");
-          Navigate("/pocetna");
+          
+          navigate("/pocetna");
         } else if (res.status === 409) {
           alert("Korisnik već postoji!");
         } else {
           alert("Greška prilikom registracije.");
         }
       })
-      .catch((err) => alert("Greška: " + err.message));
+      .catch();
   };
   
   

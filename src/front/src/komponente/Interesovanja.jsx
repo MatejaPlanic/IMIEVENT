@@ -3,6 +3,8 @@ import HederLogovan from './HederLogovan';
 import './Interesovanja.css';
 import { FaArrowLeft } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
+import config from "../config"
+
 
 const interesovanja = {
   Muzika: ['Festival', 'Koncert', 'Priredba', 'Rejv'],
@@ -38,8 +40,31 @@ const Interesovanja = () => {
 
 
   const handleSacuvaj = () => {
-    console.log('Selektovana interesovanja:', selektovani);
-    // poziv backendu ovde
+    const strukturiraniInteresi = Object.entries(interesovanja)
+  .map(([kategorija, tagovi]) => {
+    const selektovaniTagovi = tagovi.filter(tag => selektovani.includes(tag));
+    if (selektovaniTagovi.length > 0) {
+      return {
+        kategorija: kategorija,
+        tagovi: selektovaniTagovi
+      };
+    }
+    return null;
+  })
+  .filter(item => item !== null);
+
+  const korisnikZaSlanje = {
+    interesovanja: strukturiraniInteresi
+  };
+
+    fetch(`${config.baseURL}/api/UpdateKorisnika`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(korisnikZaSlanje)
+  });
+    
   };
   const navigate = useNavigate();
   return (

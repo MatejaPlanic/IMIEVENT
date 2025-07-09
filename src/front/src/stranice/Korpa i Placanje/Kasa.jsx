@@ -5,6 +5,7 @@ import { CiLocationOn } from "react-icons/ci";
 import { FaCalendarAlt } from "react-icons/fa";
 import { IoTicketOutline } from "react-icons/io5";
 import { IoMdPricetag } from "react-icons/io";
+import { RiDeleteBin6Line } from "react-icons/ri";
 import { useNavigate } from 'react-router-dom';
 import './Kasa.css';
 
@@ -47,6 +48,9 @@ export default function Korpa() {
           <div className="karta" key={karta.id}>
             <img src={karta.slika} alt="Događaj" />
             <div className="info">
+              <button className="karta-delete-btn">
+                <RiDeleteBin6Line size={24} color='black' />
+              </button>
               <h3>{karta.naziv}</h3>
               <p><CiLocationOn size={24} /> {karta.lokacija}</p>
               <p><FaCalendarAlt size={24} /> {karta.datum}</p>
@@ -62,7 +66,7 @@ export default function Korpa() {
         <strong>{ukupno.toLocaleString()} din.</strong>
       </div>
 
-      <button className="plati-dugme">Plati</button>
+      <button className="plati-dugme" onClick={() => navigate('/placanje')}>Plati</button>
     </div>
     </div>
     <Footer/>

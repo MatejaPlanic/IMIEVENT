@@ -1,0 +1,235 @@
+@import url('https://fonts.googleapis.com/css?family=Montserrat:400,500,700&display=swap');
+
+body, #glavniDiv, #levaStrana, #desnaStrana, #pomocni, .placanje-forma, input, button, label, h2 {
+  font-family: 'Montserrat', Arial, sans-serif !important;
+}
+
+#glavniDiv {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background-color: #4A628A;
+}
+
+#levaStrana {
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 40px;
+  flex: 1;
+  min-width: 280px;
+  background-color: #4A628A;
+}
+
+#logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#logoIkonica {
+  max-width: 100px;
+}
+
+#logoTekst p {
+  color: #B9E5E8;
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+#tekst {
+  margin-top: 40px;
+}
+
+#tekst p {
+  font-size: 1.2rem;
+  margin: 6px 0;
+}
+
+#crniTekst {
+  color: black;
+}
+
+#desnaStrana {
+  flex: 2;
+  background: linear-gradient(to bottom right, #F6FFFC, #BAE6E8);
+  border-top-left-radius: 3vw;
+  border-bottom-left-radius: 3vw;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#pomocni {
+  width: 100%;
+  max-width: 650px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 520px;
+  background: transparent;
+}
+
+#x {
+  position: absolute;
+  top: 48px;
+  right: 48px;
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: #4A628A;
+  cursor: pointer;
+  transition: color 0.15s, transform 0.15s;
+  z-index: 1;
+  background: transparent;
+  border: none;
+  line-height: 1;
+  outline: none;
+  box-shadow: none;
+}
+
+#x:hover {
+  color: #263547;
+  transform: scale(1.14);
+}
+
+#pomocni h2 {
+  text-align: left;
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin: 64px 0 36px 0;
+  color: #161616;
+  letter-spacing: -1px;
+}
+
+.placanje-forma {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.placanje-forma label {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #111;
+  margin-bottom: 7px;
+  margin-left: 5px;
+}
+
+.placanje-forma input {
+  padding: 16px 18px;
+  border: none;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 1.08rem;
+  margin-bottom: 0;
+  box-shadow: 0 2px 8px 0 #e8f1fb70;
+  outline: none;
+}
+
+.placanje-forma input:focus {
+  border: 1.6px solid #4A628A;
+  box-shadow: 0 0 0 2px #4a628a33;
+}
+
+.placanje-red {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+}
+
+.placanje-red > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.placanje-forma button {
+  margin-top: 40px;
+  padding: 15px 0;
+  width: 200px;
+  align-self: flex-end;
+  font-size: 1.5rem;
+  background-color: #4A628A;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 2px 10px 0 #b2c6e440;
+  transition: background 0.15s, transform 0.13s;
+}
+
+.placanje-forma button:hover:enabled {
+  background-color: #334669;
+  transform: translateY(-2px) scale(1.02);
+}
+
+.placanje-forma button:disabled {
+  background-color: #a5b6d1;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 900px) {
+  #glavniDiv {
+    flex-direction: column;
+  }
+  #levaStrana {
+    align-items: center;
+    text-align: center;
+    min-height: 160px;
+    padding: 20px 10px;
+  }
+  #desnaStrana {
+    border-radius: 0;
+    padding: 0;
+  }
+  #pomocni {
+    min-height: unset;
+    width: 98vw;
+    max-width: 98vw;
+  }
+  #x {
+    right: 16px;
+    top: 16px;
+    font-size: 1.6rem;
+  }
+  #pomocni h2 {
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    margin-top: 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  .placanje-forma {
+    max-width: 97vw;
+    gap: 15px;
+  }
+  .placanje-red {
+    flex-direction: column;
+    gap: 15px;
+  }
+  .placanje-forma button {
+    width: 100%;
+    margin-top: 24px;
+    font-size: 1.05rem;
+  }
+}
+.polja-warning {
+    color: #d32f2f;
+    background: #ffeaea;
+    border-radius: 7px;
+    padding: 12px 16px;
+    font-weight: 600;
+    font-size: 1.06rem;
+    margin-bottom: 7px;
+    border: 1.1px solid #ffd6d6;
+  }
+  

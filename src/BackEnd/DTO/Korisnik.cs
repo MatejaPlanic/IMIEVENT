@@ -1,0 +1,39 @@
+using System;
+using MongoDB.Driver;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+
+namespace DTO.Korisnik
+{
+
+    public class InteresovanjeGrupa
+    {
+        public string? Kategorija { get; set; }
+        public List<string>? Tagovi { get; set; }
+    }
+
+    public class Korisnik
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? Id { get; set; }
+        public string? Username { get; set; }
+        public string? Sifra { get; set; }
+        public string? Email { get; set; }
+        public string? Ime { get; set; }
+        public string? Prezime { get; set; }
+        public string? DatumRodjenja { get; set; }
+        public string? Zanimanje { get; set; }
+        public string? Omeni { get; set; }
+        public List<InteresovanjeGrupa>? Interesovanja { get; set; }
+        public int? BrojKreiranihDogadjaja { get; set; }
+        public int? BrojZapracenihKorisnika { get; set; }
+        public int? BrojKreiranihResursa { get; set; }
+        public int? BrojPosecenihDogadjaja { get; set; }
+        public List<string>? PrijateljiId { get; set; }
+        public List<string>? DogadjajiPoseceniId { get; set; }
+        public byte[]? Slika { get; set; }
+
+    }
+
+}

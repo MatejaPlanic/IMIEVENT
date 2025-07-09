@@ -1,7 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import PocetnaStrana from './stranice/PocetnaStrana/PocetnaStrana';
 import PocetnaLogovan from './stranice/PocetnaStrana/PocetnaLogovan';
-import KarticaSaDogadjajem from './stranice/PocetnaStrana/KarticaSaDogadjajem';
 import Kalendar from './stranice/Kalendar/Kalendar';
 import Dogadjaji from './stranice/Dogadjaji/Dogadjaji';
 import Kontakt from './stranice/Kontakt/Kontakt';
@@ -18,30 +17,29 @@ import Mediji from './stranice/Usluge/Mediji';
 import Interesovanja from './komponente/Interesovanja';
 import Profil from './stranice/Profil/Profil';
 import Kasa from './stranice/Korpa i Placanje/Kasa'
-import Karte from './stranice/Karte/Karte'
+import PrivatnaRuta from './komponente/PrivatnaRuta';
+
 function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<PocetnaStrana/>} />
-      <Route path="/kalendar" element={<Kalendar />} />
-      <Route path="/dogadjaji" element={<Dogadjaji />} />
-      <Route path="/kontakt" element={<Kontakt />} />
+      <Route path="/kalendar" element={<PrivatnaRuta><Kalendar /></PrivatnaRuta>} />
+      <Route path="/dogadjaji" element={<PrivatnaRuta><Dogadjaji /></PrivatnaRuta>} />
+      <Route path="/kontakt" element={<PrivatnaRuta><Kontakt /></PrivatnaRuta>} />
       <Route path="/login" element={<Logovanje />} />
       <Route path="/signup" element={<Registracija />} />
-      <Route path="/novi-dogadjaj" element={<NoviDogadjaj />} />
-      <Route path="/kreiraj-dogadjaj" element={<KreirajDogadjaj />} />
-      <Route path="/kreiraj-uslugu" element={<KreirajUslugu />} />
-      <Route path="/kreiraj-dogadjaj-mediji" element={<KreirajDogadjajMediji />} />
-      <Route path="/kreiraj-dogadjaj-karte" element={<KreirajDogadjajKarte />} />
-      <Route path="/interesovanja" element={<Interesovanja />} />
-      <Route path='/cene-usluge' element={<CeneUsluga/>}/>
-      <Route path='/usluge' element={<Usluge/>}/>  
-      <Route path='/mediji' element={<Mediji/>}/>  
-      <Route path='/pocetna' element={<PocetnaLogovan/>}/>  
-      <Route path='/profil' element={<Profil/>}/>  
-      <Route path='/kasa' element={<Kasa/>}/>
-      <Route path='/karte' element={<Karte/>}/>
-      
+      <Route path="/novi-dogadjaj" element={<PrivatnaRuta><NoviDogadjaj /></PrivatnaRuta>} />
+      <Route path="/kreiraj-dogadjaj" element={<PrivatnaRuta><KreirajDogadjaj /></PrivatnaRuta>} />
+      <Route path="/kreiraj-uslugu" element={<PrivatnaRuta><KreirajUslugu /></PrivatnaRuta>} />
+      <Route path="/kreiraj-dogadjaj-mediji" element={<PrivatnaRuta><KreirajDogadjajMediji /></PrivatnaRuta>} />
+      <Route path="/kreiraj-dogadjaj-karte" element={<PrivatnaRuta><KreirajDogadjajKarte /></PrivatnaRuta>} />
+      <Route path="/interesovanja" element={<PrivatnaRuta><Interesovanja /></PrivatnaRuta>} />
+      <Route path='/cene-usluge' element={<PrivatnaRuta><CeneUsluga/></PrivatnaRuta>}/>
+      <Route path='/usluge' element={<PrivatnaRuta><Usluge/></PrivatnaRuta>}/>  
+      <Route path='/mediji' element={<PrivatnaRuta><Mediji/></PrivatnaRuta>}/>  
+      <Route path='/pocetna' element={<PrivatnaRuta><PocetnaLogovan/></PrivatnaRuta>}/>  
+      <Route path='/profil' element={<PrivatnaRuta><Profil/></PrivatnaRuta>}/>  
+      <Route path='/kasa' element={<PrivatnaRuta><Kasa/></PrivatnaRuta>}/>
    </Routes>
   );
 }

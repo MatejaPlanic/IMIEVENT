@@ -1,8 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using MongoDB.Bson;
 using RadSaBazom;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Backend.Helper;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 

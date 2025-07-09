@@ -1,125 +1,131 @@
-//4A628A
-
-//gradient F6FFFC BAE6E8
-
+import { useRef,useState, useEffect 
+} from "react";
+import { faCheck,faTimes,faInfoCircle } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import "./Logovanje.css"
+
 import logo from './LOGOIMIEVENT2.png';
 import gugl from './IkonicaGugl.webp'
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import config from "../../config";
+import { Navigate, useNavigate } from 'react-router-dom';
+  function Logovanje () {
+  const PWD_Reg = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%]).{8,24}$/;
+  const [email,setEmail] = useState('');
+  const [validEmail,setValidEmail] = useState(false);
+  const [emailFocus,setEmailFocus] = useState(false);
+
+  const [pwd,setPwd] = useState('');
+  const [validPwd,setValidPwd] = useState(false);
+  const [pwdFocus,setPwdFocus] = useState(false);
+
+  const[success,setSuccess] = useState(false);
+  useEffect(() => {
+    const result = PWD_Reg.test(pwd);
+    console.log(result);
+    console.log(pwd);
+    setValidPwd(result);
+  },[pwd])
+
+  useEffect(() => {
+    setValidEmail(email);
+  },[email])
 
 
-export function LevaStrana(){
-  return(
 
-      <div id="levaStrana">
-        <div id="logo">
-          <img id="logoIkonica" src={logo}></img>
-          <div id="logoTekst"><p>IMI <br/>Event</p></div>
-        </div>
-        <div id="tekst">
-          <p id="crniTekst"><b>Otkrijte najnovije <br/>događaje</b></p>
-          <p>
-            <b>Kreirajte nalog za dnevne <br/> preporuke !</b>
-          </p>
-        </div>
+  
+  
+  return (
+    <>
+    {success ? (
+      <section>
+        <h1>Uspesno!</h1>
+      </section>
+    ) : (
+    <div className="register-container">
+      <div className="register-left">
+      <h2>Otkrijte najnovije događaje</h2><br/>
+      <p>Ulogujte se za dnevne preporuke!</p>
+    </div>
+    
+      <div className="register-right">
+      <button className="google-btn">
+        <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google logo" />
+        Uloguj se pomoću Google
+      </button>
+
+      <div className="separator">
+        <hr /> <span>ILI</span> <hr />
       </div>
 
-    
-
-  );
-
-}
-
-function DesnaStrana()
-{
-  const [korisnik, setKorisnik] = useState({
-      username: '',
-      email: '',
-      sifra: ''
-    });
-  
-    const navigate = useNavigate();
-  
-    const ulogujKorisnika = () => {
-      fetch("http://localhost:5167/api/UlogujKorisnika", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(korisnik)
-      })
-        .then((res) => {
-          if (res.ok) {
-            alert("Korisnik uspešno ulogovan!");
-            navigate("/pocetna");
-          } else if (res.status === 409) {
-            alert("Korisnik ne postoji!");
-          } else {
-            alert("Greška prilikom logovanja.");
-          }
-        })
-        .catch((err) => alert("Greška: " + err.message));
-    };
-
-
-  return(
-    <div id="desnaStrana">
-    
-      <div id="pomocni">
-        
-         <p id='x'>X</p>
-
-        <h2>Uloguj se</h2>
-
-        <div id="dugmadZaPrijavu">
-          <button id="google">
-            
-            <img id="gugl" src={gugl}></img>  Kreiraj pomoću Google
-            
-          </button>
-        </div>
-
-        <div id="ili">
-          <hr /><span>ILI</span><hr />
-        </div>
-
-        <div id="forma">
-          <label>Email Adresa</label>
-          <input type="email" placeholder="Uneti vašu Email adresu" value={korisnik.email}
-          onChange={(e) => setKorisnik({ ...korisnik, email: e.target.value })} />
-
-          <label>Šifra</label>
-          <input type="password" placeholder="Uneti vašu šifru" value={korisnik.sifra}
-          onChange={(e) => setKorisnik({ ...korisnik, sifra: e.target.value })} />
-          <br/>
-          <button id="prijaviSe" onClick={ulogujKorisnika}>Prijavi se</button>
-        </div>
-        <br/>
-        <p id="signUpLink">
-          <b>Nemate nalog?</b> <span>Sign up</span>
+      <form  className="register-form">
+     
+        <label htmlFor="email">
+          Email:
+          <span className={validEmail ?
+            "valid" : "hide"}>
+              <FontAwesomeIcon icon={faCheck} />
+          </span>
+          <span className={validEmail  || !email ? "hide" : "invalid"}>
+            <FontAwesomeIcon icon={faTimes} />
+          </span>
+        </label>
+        <input
+          type="text"
+          id="email"
+          autoComplete="off"
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          aria-invalid={validEmail ? "false" : "true"}
+          aria-describedby="emailnote"
+          onFocus={() => setEmailFocus(true)}
+          onBlur={() => setEmailFocus(false)}
+        ></input>
+        <p id="emailnote" className={emailFocus && email && !validEmail ? "instructions" : "offscreen"}>
+          <FontAwesomeIcon icon={faInfoCircle} />
+          4 do 24 karaktera. <br></br>
+          Mora da pocne sa slovom<br/>
+          Slova,Brojevi,crte i znakovi su dozvoljeni.
         </p>
 
+        <label htmlFor="sifra">
+            Sifra:
+            <span className={validPwd ? "valid" : "hide"}>
+              <FontAwesomeIcon icon={faCheck}/>
+            </span>
+            <span className={validPwd || !pwd ? "hide" : "invalid"}>
+              <FontAwesomeIcon icon={faTimes} />
+            </span>
+        </label>
+        <input
+          type="password"
+          id="sifra"
+          onChange={(e) => setPwd(e.target.value)}
+          required
+          aria-invalid={validPwd ? "false" : "true"}
+          aria-describedby="pwdnote"
+          onFocus={() => setPwdFocus(true)}
+          onBlur={() => setPwdFocus(false)}/>
+          <p id="pwdnote" className={pwdFocus && !validPwd ? "instructions" : "offscreen"}>
+            <FontAwesomeIcon icon={faInfoCircle}/>
+            8 do 24 karaktera.<br></br>
+            Mora da poseduje malo i veliko slovo, broj i specijalan karakter.<br/>
+          </p>
+          <button className="submit-btn" disabled={ !validEmail || !validPwd ? true:false}>
+            Kreiraj Nalog
+          </button>
+      </form>
+      <br></br>
+      <p>
+        Nemate nalog?<b/>
+        <span className="login-link">
+          <a href ="#">Kreirajte nalog</a>
+        </span>
+      </p>
       </div>
-
-    
-    </div>
-
-
+    </div>)
+  }</>
   );
-}
+  }
 
+export default Logovanje;
 
-export default function Logovanje() {
-  return (
-    
-    <div id="glavniDiv">
-
-      <LevaStrana></LevaStrana>
-      <DesnaStrana></DesnaStrana>
-    
-    </div>
-
-
-  );
-}

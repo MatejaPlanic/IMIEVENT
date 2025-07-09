@@ -4,46 +4,10 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using DTO.Usluga;
 using DTO.Parcijalna;
-
+using DTO.Korisnik;
 
 namespace RadSaBazom
 {
-    public class Korisnik
-    {
-        [BsonId]
-        [BsonRepresentation(BsonType.ObjectId)]
-        public string ?Id {  get; set; }
-        public string ?Username { get; set; }
-        public string ?Sifra { get; set; }
-        public string ?Email { get; set; }
-
-    }
-    public class Profil
-    {
-        [BsonId]
-        [BsonRepresentation(BsonType.ObjectId)]
-        public string? Id { get; set; }
-
-        [BsonRepresentation(BsonType.ObjectId)]
-        public string? KorisnikId { get; set; }  
-
-        public string? Ime { get; set; }
-        public string? Prezime { get; set; }
-        public DateTime? DatumRodjenja { get; set; }
-        public string? Zanimanje { get; set; }
-        public string? Omeni { get; set; }
-        public List<string>? Interesovanja { get; set; }
-
-        public int? BrojKreiranihDogadjaja { get; set; }
-        public int? BrojZapracenihKorisnika { get; set; }
-        public int? BrojKreiranihResursa { get; set; }
-        public int? BrojPosecenihDogadjaja { get; set; }
-
-        public List<string>? PrijateljiId { get; set; }
-        public List<string>? DogadjajiPoseceniId { get; set; }
-        public byte[]? Slika { get; set; }
-    }
-
     public class KonekcijaiRadSaBazom
     {
 
@@ -129,11 +93,100 @@ namespace RadSaBazom
 
             return usluga;
         }
+
+        public static ParcijalniKorisnik? VratiParcijalnogKorisnika(string username)
+        {
+
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Username, username);
+
+            var projection = Builders<Korisnik>.Projection
+                .Include(k => k.Id)
+                .Include(k => k.Username)
+                .Include(k => k.Email)
+                .Include(k => k.Slika);
+
+            var rezultat = kolekcijaKorisnika
+                .Find(filter)
+                .Project<ParcijalniKorisnik>(projection)
+                .FirstOrDefault();
+
+            return rezultat;
+        }
+
+        public static bool IzmeniKorisnika(string username, Korisnik noviPodaci)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Username, username);
+            var postojeci = kolekcijaKorisnika.Find(filter).FirstOrDefault();
+
+            if (postojeci == null)
+                return false;
+
+            var updateDefinicije = new List<UpdateDefinition<Korisnik>>();
+            var builder = Builders<Korisnik>.Update;
+
+            if (!string.IsNullOrEmpty(noviPodaci.Ime) && noviPodaci.Ime != postojeci.Ime)
+                updateDefinicije.Add(builder.Set(k => k.Ime, noviPodaci.Ime));
+
+            if (!string.IsNullOrEmpty(noviPodaci.Prezime) && noviPodaci.Prezime != postojeci.Prezime)
+                updateDefinicije.Add(builder.Set(k => k.Prezime, noviPodaci.Prezime));
+
+            if (!string.IsNullOrEmpty(noviPodaci.DatumRodjenja) && noviPodaci.DatumRodjenja != postojeci.DatumRodjenja)
+                updateDefinicije.Add(builder.Set(k => k.DatumRodjenja, noviPodaci.DatumRodjenja));
+
+            if (!string.IsNullOrEmpty(noviPodaci.Zanimanje) && noviPodaci.Zanimanje != postojeci.Zanimanje)
+                updateDefinicije.Add(builder.Set(k => k.Zanimanje, noviPodaci.Zanimanje));
+
+            if (!string.IsNullOrEmpty(noviPodaci.Omeni) && noviPodaci.Omeni != postojeci.Omeni)
+                updateDefinicije.Add(builder.Set(k => k.Omeni, noviPodaci.Omeni));
+
+            if (noviPodaci.Interesovanja != null &&
+                (postojeci.Interesovanja == null || !noviPodaci.Interesovanja.SequenceEqual(postojeci.Interesovanja)))
+                updateDefinicije.Add(builder.Set(k => k.Interesovanja, noviPodaci.Interesovanja));
+
+            if (noviPodaci.Slika != null &&
+                (postojeci.Slika == null || !noviPodaci.Slika.SequenceEqual(postojeci.Slika)))
+                updateDefinicije.Add(builder.Set(k => k.Slika, noviPodaci.Slika));
+
+            if (noviPodaci.BrojKreiranihDogadjaja.HasValue &&
+                noviPodaci.BrojKreiranihDogadjaja != postojeci.BrojKreiranihDogadjaja)
+                updateDefinicije.Add(builder.Set(k => k.BrojKreiranihDogadjaja, noviPodaci.BrojKreiranihDogadjaja));
+
+            if (noviPodaci.BrojZapracenihKorisnika.HasValue &&
+                noviPodaci.BrojZapracenihKorisnika != postojeci.BrojZapracenihKorisnika)
+                updateDefinicije.Add(builder.Set(k => k.BrojZapracenihKorisnika, noviPodaci.BrojZapracenihKorisnika));
+
+            if (noviPodaci.BrojKreiranihResursa.HasValue &&
+                noviPodaci.BrojKreiranihResursa != postojeci.BrojKreiranihResursa)
+                updateDefinicije.Add(builder.Set(k => k.BrojKreiranihResursa, noviPodaci.BrojKreiranihResursa));
+
+            if (noviPodaci.BrojPosecenihDogadjaja.HasValue &&
+                noviPodaci.BrojPosecenihDogadjaja != postojeci.BrojPosecenihDogadjaja)
+                updateDefinicije.Add(builder.Set(k => k.BrojPosecenihDogadjaja, noviPodaci.BrojPosecenihDogadjaja));
+
+            if (noviPodaci.PrijateljiId != null &&
+                (postojeci.PrijateljiId == null || !noviPodaci.PrijateljiId.SequenceEqual(postojeci.PrijateljiId)))
+                updateDefinicije.Add(builder.Set(k => k.PrijateljiId, noviPodaci.PrijateljiId));
+
+            if (noviPodaci.DogadjajiPoseceniId != null &&
+                (postojeci.DogadjajiPoseceniId == null || !noviPodaci.DogadjajiPoseceniId.SequenceEqual(postojeci.DogadjajiPoseceniId)))
+                updateDefinicije.Add(builder.Set(k => k.DogadjajiPoseceniId, noviPodaci.DogadjajiPoseceniId));
+
+            if (!updateDefinicije.Any())
+                return true; 
+
+            var combinedUpdate = builder.Combine(updateDefinicije);
+            var rezultat = kolekcijaKorisnika.UpdateOne(filter, combinedUpdate);
+
+            return rezultat.ModifiedCount > 0;
+        }
+
+
+
     }
 
-    
-    
-    
+
+
+
 
 
 

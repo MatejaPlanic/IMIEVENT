@@ -2,38 +2,45 @@ import React from 'react';
 import './KupljenaKarta.css';
 import kartaSlika from './arsenal.jpg'; 
 
-const KupljenaKarta = () => {
+const KupljenaKarta = ({
+  ime,
+  brojNarudzbenice,
+  datum,
+  vreme,
+  sediste,
+  sektor
+}) => {
   return (
     <div className="karta-container">
       <div className="karta">
         <div className="karta-info">
           <div className="karta-tbl">
-            <div className="kolona">
+            <div className="kolona1">
                 <div>
                     <p>Ime</p>
-                    <strong>Mateja Planić</strong>
+                    <strong>{ime}</strong>
                 </div>
                 <div>
                     <p>Datum</p>
-                    <strong>15. Novembar 2023</strong>
+                    <strong>{datum}</strong>
                 </div>
                 <div>
-                    <p>Ime</p>
-                    <strong>Zapadni</strong>
+                    <p>Sektor</p>
+                    <strong>{sektor}</strong>
                 </div>
             </div>
-            <div className="kolona">
+            <div className="kolona2">
                 <div>
                     <p>Broj narudžbenice</p>
-                    <strong>CLD09738PL</strong>
+                    <strong>{brojNarudzbenice}</strong>
                 </div>
                 <div>
                     <p>Vreme</p>
-                    <strong>21:00 h</strong>
+                    <strong>{vreme}</strong>
                 </div>
                 <div>
                     <p>Sediste</p>
-                    <strong>23</strong>
+                    <strong>{sediste}</strong>
                 </div>
             </div>
           </div>

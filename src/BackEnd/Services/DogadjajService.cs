@@ -20,6 +20,9 @@ namespace BackEnd.Services
             await _dogadjaji.InsertOneAsync(dogadjaj);
         }
 
-        
+        public async Task<List<Dogadjaj>> VratiSveDogadjaje()
+        {
+            return await _dogadjaji.Find(_ => true).ToListAsync();
+        }
     }
 }

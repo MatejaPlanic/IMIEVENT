@@ -5,7 +5,7 @@ import { FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import "./Registracija.css"
 
 import config from '../../config';
-import { Navigate, useNavigate } from 'react-router-dom';
+import {useNavigate } from 'react-router-dom';
 
   function Registracija () {
 
@@ -34,11 +34,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
   const[errMsg,setErrMsg] = useState('');
   const[success,setSuccess] = useState(false);
 
-  const [korisnik, setKorisnik] = useState({
-    username: '',
-    email: '',
-    sifra: ''
-  });
+
 
 
   useEffect(() => {
@@ -69,9 +65,10 @@ import { Navigate, useNavigate } from 'react-router-dom';
   useEffect(() => {
     setErrMsg('');
   },[user,pwd,matchPwd])
-
-  const handleSubmit = async (e)=>
+  const navigate = useNavigate();
+  const handleSubmit = (e)=>
   {
+    
     e.preventDefault();
     const v1=User_Reg.test(user);
     const v2= PWD_Reg.test(pwd);
@@ -80,39 +77,39 @@ import { Navigate, useNavigate } from 'react-router-dom';
       setErrMsg("Greska");
       return;
     }
-    setKorisnik({username:user,email:email,sifra:pwd})
     setSuccess(true);
-    fetch("http://localhost:5167/api/RegistrujKorisnika", {
+    fetch(`http://localhost:5167/api/RegistrujKorisnika`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify(korisnik)
+      body: JSON.stringify({
+      username: user,
+      email: email,
+      sifra: pwd})
     })
+   
       .then((res) => {
         if (res.ok) {
           alert("Korisnik uspešno ulogovan!");
-          Navigate("/pocetna");
+          postavi();
         } else if (res.status === 409) {
           alert("Korisnik već postoji!");
         } else {
           alert("Greška prilikom registracije.");
         }
       })
-      .catch((err) => alert("Greška: " + err.message));
+      .catch();
   };
   
-  
+  const postavi = async ()=>{
+    await sessionStorage.setItem("ulogovan", "true");
+    navigate("/pocetna");
+  }
+
+
   return (
     <>
-    {success ? (
-      <section>
-        <h1>Uspesno!</h1>
-        <p>
-          <a href="#">Uloguj se</a>
-        </p>
-      </section>
-    ) : (
     <div className="register-container">
       <div className="register-left">
       <h2>Otkrijte najnovije događaje</h2><br/>
@@ -249,10 +246,9 @@ import { Navigate, useNavigate } from 'react-router-dom';
         </span>
       </p>
       </div>
-    </div>)
-  }</>
+    </div>
+  </>
   );
   }
 
 export default Registracija;
-

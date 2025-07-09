@@ -28,6 +28,11 @@ function HederLogovan(){
         setIsOpen(!isOpen);
     };
 
+    const handleLogout = () => {
+        sessionStorage.setItem("ulogovan", "false");
+        navigate("/");
+    };
+
     return(
         <header>
         <div className="containeri">
@@ -55,10 +60,12 @@ function HederLogovan(){
                         <FaChevronDown size={14} className="strelica" />
                     </div>
                     <div className="nalog-meni">
-                    <Link to="/interesovanja">Interesovanja</Link>
-                    <Link to="/karte">Moje karte</Link>
                     <Link to="/profil">Profil</Link>
-                    <Link to="/">Odjavi se</Link>
+                    <Link to="/karte">Moje karte</Link>
+                    <Link to="/interesovanja">Interesovanja</Link>
+                     <div onClick={handleLogout}>
+                        Odjavi se
+                    </div>
                     </div>
                 </div>
                 

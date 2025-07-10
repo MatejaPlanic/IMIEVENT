@@ -32,7 +32,8 @@ import { Navigate, useNavigate } from 'react-router-dom';
   },[email])
     const navigate = useNavigate();
   
-    const ulogujKorisnika = () => {
+    const ulogujKorisnika = (e) => {
+    e.preventDefault();
     console.log("aaaa")
     const v1 = emailRegex.test(email);
     const v2= PWD_Reg.test(pwd);
@@ -98,7 +99,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
         <hr /> <span>ILI</span> <hr />
       </div>
 
-      <form  className="register-form">
+      <form className="register-form" onSubmit={ulogujKorisnika}>
      
         <label htmlFor="email">
           Email:
@@ -151,7 +152,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
             8 do 24 karaktera.<br></br>
             Mora da poseduje malo i veliko slovo, broj i specijalan karakter.<br/>
           </p>
-          <button className="submit-btn" disabled={ !validEmail || !validPwd ? true:false} onClick={ulogujKorisnika}>
+          <button className="submit-btn" disabled={ !validEmail || !validPwd ? true:false} type="submit">
             Uloguj se
           </button>
       </form>

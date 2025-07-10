@@ -41,7 +41,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
       console.log("greska");
       return;
     }
-      fetch(`${config.baseURL}/api/UlogujKorisnika`, {
+      fetch(`http://localhost:5167/api/UlogujKorisnika`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -59,9 +59,9 @@ import { Navigate, useNavigate } from 'react-router-dom';
       const token = data.token;
 
       if (token) {
-        localStorage.setItem("jwtToken", token); 
+        sessionStorage.setItem("token", token); 
         alert("Korisnik uspešno ulogovan!");
-        navigate("/pocetna");
+        postavi();
       } else {
         alert("Token nije dobijen.");
       }
@@ -74,7 +74,10 @@ import { Navigate, useNavigate } from 'react-router-dom';
   .catch((err) => alert("Greška: " + err.message));
     };
 
-
+  const postavi = async ()=>{
+    await sessionStorage.setItem("ulogovan", "true");
+    navigate("/pocetna");
+  }
 
   
   return (

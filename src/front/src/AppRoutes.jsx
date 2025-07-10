@@ -37,7 +37,7 @@ function AppRoutes() {
       <Route path='/cene-usluge' element={<PrivatnaRuta><CeneUsluga/></PrivatnaRuta>}/>
       <Route path='/usluge' element={<PrivatnaRuta><Usluge/></PrivatnaRuta>}/>  
       <Route path='/mediji' element={<PrivatnaRuta><Mediji/></PrivatnaRuta>}/>  
-      <Route path='/pocetna' element={<PrivatnaRuta><PocetnaLogovan/></PrivatnaRuta>}/>  
+      <Route path='/pocetna' element={<PocetnaLogovan/>}/>  
       <Route path='/profil' element={<PrivatnaRuta><Profil/></PrivatnaRuta>}/>  
       <Route path='/kasa' element={<PrivatnaRuta><Kasa/></PrivatnaRuta>}/>
    </Routes>

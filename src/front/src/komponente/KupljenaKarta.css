@@ -1,0 +1,113 @@
+.karta-container {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+}
+
+.karta {
+  display: flex;
+  background-color: #eef5f1;
+  border-radius: 10px;
+  border-top: 10px solid #3b5581;
+  border-bottom: 10px solid #3b5581;
+  width: 650px;
+  height: 240px;
+  cursor: pointer;
+    font-size: 14px; 
+}
+
+.karta:hover {
+  background-color: #e0f0f1;
+}
+
+.karta-info {
+  flex: 2;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  
+}
+
+.karta-tbl{
+    display: flex;
+    flex-direction: row;
+    gap: 30px;
+}
+
+.kolona1{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.kolona2{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+   transition: all 0.3s ease-out;
+
+}
+
+.karta-barcode {
+  margin-top: auto;
+   transition: all 0.9s linear;
+
+}
+
+.barcode {
+  width: 150px;
+  height: 50px;
+  background: repeating-linear-gradient(
+    90deg,
+    black,
+    black 2px,
+    white 2px,
+    white 4px
+  );
+}
+
+.karta-slika-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.karta-slika-container img{
+  width: 180px;
+  height: 100px;
+}
+
+.karta-slika {
+    border-radius: 10px;
+    transition: all 0.3s ease-in-out;
+
+}
+
+.karta:hover .karta-slika {
+    position: relative;
+    left: 50px;
+    bottom: 15px;
+    width: 250px;
+    height: 400px;  
+}
+
+.karta-naslov {
+  text-align: center;
+  font-size: 0.9em;
+  margin-top: 10px;
+  color: #333;
+}
+
+.karta:hover .kolona2 {
+  position: relative;
+  left: 70px;
+
+}
+
+.karta:hover .karta-barcode {
+  position: relative;
+  left: 70px;
+}

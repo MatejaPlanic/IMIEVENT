@@ -11,6 +11,7 @@ import {useNavigate } from 'react-router-dom';
 
   const User_Reg = /^[a-zA-Z][a-zA-Z0-9-_]{3,23}$/;
   const PWD_Reg = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%]).{8,24}$/;
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
   const userRef = useRef();
   const errRef = useRef();
@@ -34,7 +35,11 @@ import {useNavigate } from 'react-router-dom';
   const[errMsg,setErrMsg] = useState('');
   const[success,setSuccess] = useState(false);
 
-
+  const [korisnik, setKorisnik] = useState({
+    username: '',
+    email: '',
+    sifra: ''
+  });
 
 
   useEffect(() => {
@@ -59,13 +64,14 @@ import {useNavigate } from 'react-router-dom';
   },[pwd,matchPwd])
 
   useEffect(() => {
-    setValidEmail(email);
+    const result = emailRegex.test(email)
+    setValidEmail(result);
   },[email])
 
   useEffect(() => {
     setErrMsg('');
   },[user,pwd,matchPwd])
-  const navigate = useNavigate();
+const navigate = useNavigate();
   const handleSubmit = (e)=>
   {
     
@@ -110,6 +116,7 @@ import {useNavigate } from 'react-router-dom';
 
   return (
     <>
+    
     <div className="register-container">
       <div className="register-left">
       <h2>Otkrijte najnovije događaje</h2><br/>

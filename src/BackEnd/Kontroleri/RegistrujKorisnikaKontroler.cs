@@ -24,7 +24,6 @@ namespace Kontroleri
         public IActionResult RegistrujKorisnika([FromBody] Korisnik korisnik)
         {
             Korisnik? pomocna = KonekcijaiRadSaBazom.RegistrujKorisnika(korisnik);
-
             if (pomocna == null)
             {
                 return StatusCode(409,"Korisnik vec postoji");

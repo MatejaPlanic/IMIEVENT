@@ -10,6 +10,7 @@ import config from "../../config";
 import { Navigate, useNavigate } from 'react-router-dom';
   function Logovanje () {
   const PWD_Reg = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%]).{8,24}$/;
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   const [email,setEmail] = useState('');
   const [validEmail,setValidEmail] = useState(false);
   const [emailFocus,setEmailFocus] = useState(false);
@@ -18,7 +19,6 @@ import { Navigate, useNavigate } from 'react-router-dom';
   const [validPwd,setValidPwd] = useState(false);
   const [pwdFocus,setPwdFocus] = useState(false);
 
-  const[success,setSuccess] = useState(false);
   useEffect(() => {
     const result = PWD_Reg.test(pwd);
     console.log(result);
@@ -27,20 +27,58 @@ import { Navigate, useNavigate } from 'react-router-dom';
   },[pwd])
 
   useEffect(() => {
-    setValidEmail(email);
+    const result = emailRegex.test(email)
+    setValidEmail(result);
   },[email])
-
-
-
+    const navigate = useNavigate();
   
+    const ulogujKorisnika = () => {
+    console.log("aaaa")
+    const v1 = emailRegex.test(email);
+    const v2= PWD_Reg.test(pwd);
+    if(!v1 || !v2)
+    {
+      console.log("greska");
+      return;
+    }
+      fetch(`${config.baseURL}/api/UlogujKorisnika`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(
+          {
+            email:email,
+            Sifra:pwd
+          }
+        )
+      })
+      .then(async (res) => {
+    if (res.ok) {
+      const data = await res.json();
+      const token = data.token;
+
+      if (token) {
+        localStorage.setItem("jwtToken", token); 
+        alert("Korisnik uspešno ulogovan!");
+        navigate("/pocetna");
+      } else {
+        alert("Token nije dobijen.");
+      }
+    } else if (res.status === 409) {
+      alert("Korisnik ne postoji!");
+    } else {
+      alert("Greška prilikom logovanja.");
+    }
+  })
+  .catch((err) => alert("Greška: " + err.message));
+    };
+
+
+
   
   return (
     <>
-    {success ? (
-      <section>
-        <h1>Uspesno!</h1>
-      </section>
-    ) : (
     <div className="register-container">
       <div className="register-left">
       <h2>Otkrijte najnovije događaje</h2><br/>
@@ -110,8 +148,8 @@ import { Navigate, useNavigate } from 'react-router-dom';
             8 do 24 karaktera.<br></br>
             Mora da poseduje malo i veliko slovo, broj i specijalan karakter.<br/>
           </p>
-          <button className="submit-btn" disabled={ !validEmail || !validPwd ? true:false}>
-            Kreiraj Nalog
+          <button className="submit-btn" disabled={ !validEmail || !validPwd ? true:false} onClick={ulogujKorisnika}>
+            Uloguj se
           </button>
       </form>
       <br></br>
@@ -122,8 +160,8 @@ import { Navigate, useNavigate } from 'react-router-dom';
         </span>
       </p>
       </div>
-    </div>)
-  }</>
+    </div>
+  </>
   );
   }
 

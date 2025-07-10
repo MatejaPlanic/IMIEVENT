@@ -10,14 +10,13 @@ namespace RadSaBazom
 {
     public class KonekcijaiRadSaBazom
     {
-
-       private static MongoClient _client = new MongoClient("mongodb+srv://arsenijevicmladengimkm:EVfjtL3CGQn9Nxmp@korisnik.73bmzey.mongodb.net/");
+       
+        private static MongoClient _client = new MongoClient("mongodb+srv://arsenijevicmladengimkm:EVfjtL3CGQn9Nxmp@korisnik.73bmzey.mongodb.net/");
        private static IMongoDatabase baza = _client.GetDatabase("Organizacija");
        private static IMongoCollection<Korisnik> kolekcijaKorisnika = baza.GetCollection<Korisnik>("Korisnik");
        private static IMongoCollection<Usluga> kolekcijaUsluga = baza.GetCollection<Usluga>("Resurs");
        public static Korisnik? RegistrujKorisnika(Korisnik korisnik)
-       {
-            Console.WriteLine("AAAAAAAAAAAAAAAAAAAAAAA");
+       {   
             var filterUser = Builders<Korisnik>.Filter.Eq(k => k.Username, korisnik.Username);
             var postojeciUser = kolekcijaKorisnika.Find(filterUser).FirstOrDefault();
 
@@ -49,7 +48,7 @@ namespace RadSaBazom
 
             if (postojeci == null)
                 return null;
-
+            
             bool isValid = BCrypt.Net.BCrypt.Verify(korisnik.Sifra, postojeci.Sifra);
 
             return isValid ? postojeci : null;

@@ -71,10 +71,12 @@ header{
 .container .linkovi{
     display: flex;
     list-style: none;
+    
 }
 
 .container .likovi li{
     margin: 0 0.5rem;
+    
 }
 
 .container ul li a{
@@ -100,11 +102,19 @@ header{
         justify-content: space-evenly;
         background-color: #4A628A;
         position: absolute;
-        width: 350px;
-        height: 60vh;
+        width: 200px;
+        height: 25vh;
         top: -800px;
         right: 0;
         z-index: 10;
+        align-items: center;
+    }
+    .container .linkovi li{
+        width: 100%;
+        text-align: center;
+    }
+    .container .linkovi li:hover{
+       background-color: #FFC107;
     }
 
     .linkovi.active{

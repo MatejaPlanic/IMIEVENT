@@ -14,6 +14,11 @@ function PocetnaStrana() {
       if (sessionStorage.getItem("ulogovan") === null) {
         sessionStorage.setItem("ulogovan", "false");
       }
+
+      if(sessionStorage.getItem("token") === null)
+      {
+         sessionStorage.setItem("token", "");
+      }
     }, []);
 
   return (

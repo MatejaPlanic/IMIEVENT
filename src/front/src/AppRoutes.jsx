@@ -19,6 +19,7 @@ import Profil from './stranice/Profil/Profil';
 import Kasa from './stranice/Korpa i Placanje/Kasa'
 import PrivatnaRuta from './komponente/PrivatnaRuta';
 import Karte from './stranice/Karte/Karte';
+import { DogadjajProvider } from "./stranice/KreirajDogadjaj/DogadjajContext";
 
 function AppRoutes() {
   return (
@@ -30,10 +31,10 @@ function AppRoutes() {
       <Route path="/login" element={<Logovanje />} />
       <Route path="/signup" element={<Registracija />} />
       <Route path="/novi-dogadjaj" element={<PrivatnaRuta><NoviDogadjaj /></PrivatnaRuta>} />
-      <Route path="/kreiraj-dogadjaj" element={<PrivatnaRuta><KreirajDogadjaj /></PrivatnaRuta>} />
+      <Route path="/kreiraj-dogadjaj" element={<PrivatnaRuta><DogadjajProvider><KreirajDogadjaj /></DogadjajProvider></PrivatnaRuta>} />
       <Route path="/kreiraj-uslugu" element={<PrivatnaRuta><KreirajUslugu /></PrivatnaRuta>} />
-      <Route path="/kreiraj-dogadjaj-mediji" element={<PrivatnaRuta><KreirajDogadjajMediji /></PrivatnaRuta>} />
-      <Route path="/kreiraj-dogadjaj-karte" element={<PrivatnaRuta><KreirajDogadjajKarte /></PrivatnaRuta>} />
+      <Route path="/kreiraj-dogadjaj-mediji" element={<PrivatnaRuta><DogadjajProvider><KreirajDogadjajMediji /></DogadjajProvider></PrivatnaRuta>} />
+      <Route path="/kreiraj-dogadjaj-karte" element={<PrivatnaRuta><DogadjajProvider><KreirajDogadjajKarte /></DogadjajProvider></PrivatnaRuta>} />
       <Route path="/interesovanja" element={<PrivatnaRuta><Interesovanja /></PrivatnaRuta>} />
       <Route path='/cene-usluge' element={<PrivatnaRuta><CeneUsluga/></PrivatnaRuta>}/>
       <Route path='/usluge' element={<PrivatnaRuta><Usluge/></PrivatnaRuta>}/>  

@@ -2,77 +2,90 @@ import React, { useState } from "react";
 import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
 import { useNavigate } from "react-router-dom";
-import { FiCalendar, FiClock, FiPlusCircle } from "react-icons/fi";
+import { FiCalendar, FiClock, FiPlusCircle, FiTrash2 } from "react-icons/fi";
+import { useDogadjaj } from "./DogadjajContext";
 import "./KreirajDogadjaj.css";
 
 export default function KreirajDogadjaj() {
-  const [form, setForm] = useState({
-    naziv: "",
-    kategorija: "",
+  const navigate = useNavigate();
+  const { dogadjaj, updateField, updateSesije } = useDogadjaj();
+
+  // Lokalni state za novu sesiju (inputi)
+  const [novaSesija, setNovaSesija] = useState({
     datum: "",
     vremePocetka: "",
-    vremeKraja: "",
-    lokacija: "",
-    opis: ""
+    vremeKraja: ""
   });
 
-  const handleChange = e => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+  // Dodavanje nove sesije u Context
+  function handleAddSesija() {
+    if (!novaSesija.datum || !novaSesija.vremePocetka) return;
+    const nova = {
+      Datum: novaSesija.datum,
+      VremePocetka: novaSesija.vremePocetka,
+      VremeKraja: novaSesija.vremeKraja
+    };
+    updateSesije([...(dogadjaj.Sesije || []), nova]);
+    setNovaSesija({ datum: "", vremePocetka: "", vremeKraja: "" });
+  }
 
-  const handleSubmit = e => {
+  // Brisanje bilo koje sesije
+  function handleRemoveSesija(idx) {
+    const nove = dogadjaj.Sesije.filter((_, i) => i !== idx);
+    updateSesije(nove);
+  }
+
+  function handleNext(e) {
     e.preventDefault();
-    alert("Događaj sačuvan!");
-  };
+    // Ovde možeš dodati validaciju po želji
+    navigate("/kreiraj-dogadjaj-resursi");
+  }
 
   return (
     <div className="app-root">
-    <div className="kreirajdogadjaj-page">
-      <HederLogovan />
-      <div className="kreirajdogadjaj-bg">
-        <div className="kreirajdogadjaj-content">
-          {/* Naslov i strelica */}
-          <div className="kreirajdogadjaj-title-row">
-            <button className="kreirajdogadjaj-back">&larr;</button>
-            <h1 className="kreirajdogadjaj-title">Kreiraj svoj događaj</h1>
-          </div>
-
-          {/* PROGRESS BAR */}
-          <div className="kreirajdogadjaj-progressbar">
-            <div className="progress-item active">
-              <div className="progress-circle">1</div>
-              <span className="progress-label">Opis</span>
+      <div className="kreirajdogadjaj-page">
+        <HederLogovan />
+        <div className="kreirajdogadjaj-bg">
+          <div className="kreirajdogadjaj-content">
+            {/* Naslov i strelica */}
+            <div className="kreirajdogadjaj-title-row">
+              <button className="kreirajdogadjaj-back" onClick={() => navigate(-1)}>&larr;</button>
+              <h1 className="kreirajdogadjaj-title">Kreiraj svoj događaj</h1>
             </div>
-            <div className="progress-line"></div>
-            <div className="progress-item">
-              <div className="progress-circle">2</div>
-              <span className="progress-label">Resursi</span>
+            {/* PROGRESS BAR */}
+            <div className="kreirajdogadjaj-progressbar">
+              <div className="progress-item active">
+                <div className="progress-circle">1</div>
+                <span className="progress-label">Opis</span>
+              </div>
+              <div className="progress-line"></div>
+              <div className="progress-item">
+                <div className="progress-circle">2</div>
+                <span className="progress-label">Resursi</span>
+              </div>
+              <div className="progress-line"></div>
+              <div className="progress-item">
+                <div className="progress-circle">3</div>
+                <span className="progress-label">Karte</span>
+              </div>
+              <div className="progress-line"></div>
+              <div className="progress-item">
+                <div className="progress-circle">4</div>
+                <span className="progress-label">Mediji</span>
+              </div>
             </div>
-            <div className="progress-line"></div>
-            <div className="progress-item">
-              <div className="progress-circle">3</div>
-              <span className="progress-label">Karte</span>
-            </div>
-            <div className="progress-line"></div>
-            <div className="progress-item">
-              <div className="progress-circle">4</div>
-              <span className="progress-label">Mediji</span>
-            </div>
-          </div>
-
-          <form className="kreirajdogadjaj-form" onSubmit={handleSubmit}>
-            {/* OPIS DOGAĐAJA */}
-            <div className="formcard">
-              <div className="formcard-title">Opis događaja</div>
-              <div className="formcard-content">
+            <form className="kreirajdogadjaj-form" onSubmit={handleNext}>
+              {/* OPIS DOGAĐAJA */}
+              <div className="formcard">
+                <div className="formcard-title">Opis događaja</div>
                 <div className="form-row">
                   <div className="form-col">
                     <label>Naziv događaja <span className="required">*</span></label>
                     <input
                       type="text"
                       name="naziv"
-                      value={form.naziv}
-                      onChange={handleChange}
+                      value={dogadjaj.Naziv}
+                      onChange={e => updateField("Naziv", e.target.value)}
                       placeholder="Unesite naziv vašeg događaja"
                       required
                     />
@@ -82,24 +95,41 @@ export default function KreirajDogadjaj() {
                     <input
                       type="text"
                       name="kategorija"
-                      value={form.kategorija}
-                      onChange={handleChange}
+                      value={dogadjaj.Kategorija}
+                      onChange={e => updateField("Kategorija", e.target.value)}
                       placeholder="Izaberite kategoriju"
                       required
                     />
                   </div>
                 </div>
               </div>
-            </div>
-
-            {/* DATUM I VREME */}
-            <div className="formcard">
-              <div className="formcard-title blue-title">Datum i vreme</div>
-              <div className="formcard-content">
+              {/* DATUM I VREME (više sesija) */}
+              <div className="formcard">
+                <div className="formcard-title blue-title">Datum i vreme</div>
                 <div className="datetime-card">
                   <div className="datetime-header-row">
                     <label className="datetime-label">Sesije<span className="required">*</span></label>
                   </div>
+                  {/* Prikaz već dodatih sesija */}
+                  {dogadjaj.Sesije && dogadjaj.Sesije.length > 0 &&
+                    dogadjaj.Sesije.map((sesija, i) => (
+                      <div key={i} className="datetime-row">
+                        <div className="datetime-field">
+                          <input type="date" value={sesija.Datum} disabled />
+                        </div>
+                        <div className="datetime-field">
+                          <input type="time" value={sesija.VremePocetka} disabled />
+                        </div>
+                        <div className="datetime-field">
+                          <input type="time" value={sesija.VremeKraja} disabled />
+                        </div>
+                        <button type="button" className="ukloni-btn" onClick={() => handleRemoveSesija(i)}>
+                          <FiTrash2 />
+                        </button>
+                      </div>
+                    ))
+                  }
+                  {/* Novi unos sesije */}
                   <div className="datetime-row">
                     <div className="datetime-field">
                       <div className="input-icon-wrap">
@@ -107,9 +137,8 @@ export default function KreirajDogadjaj() {
                         <input
                           type="date"
                           name="datum"
-                          value={form.datum}
-                          onChange={handleChange}
-                          required
+                          value={novaSesija.datum}
+                          onChange={e => setNovaSesija(s => ({ ...s, datum: e.target.value }))}
                           placeholder="Početan datum"
                         />
                       </div>
@@ -120,9 +149,8 @@ export default function KreirajDogadjaj() {
                         <input
                           type="time"
                           name="vremePocetka"
-                          value={form.vremePocetka}
-                          onChange={handleChange}
-                          required
+                          value={novaSesija.vremePocetka}
+                          onChange={e => setNovaSesija(s => ({ ...s, vremePocetka: e.target.value }))}
                           placeholder="Početno vreme"
                         />
                       </div>
@@ -133,33 +161,30 @@ export default function KreirajDogadjaj() {
                         <input
                           type="time"
                           name="vremeKraja"
-                          value={form.vremeKraja}
-                          onChange={handleChange}
+                          value={novaSesija.vremeKraja}
+                          onChange={e => setNovaSesija(s => ({ ...s, vremeKraja: e.target.value }))}
                           placeholder="Završno vreme"
                         />
                       </div>
                     </div>
                     <div className="datetime-plus">
-                      <button type="button" className="plus-btn" tabIndex={-1}>
+                      <button type="button" className="plus-btn" tabIndex={-1} onClick={handleAddSesija}>
                         <FiPlusCircle />
                       </button>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-
-            {/* LOKACIJA */}
-            <div className="formcard">
-              <div className="formcard-title">Lokacija</div>
-              <div className="formcard-content">
+              {/* LOKACIJA */}
+              <div className="formcard">
+                <div className="formcard-title">Lokacija</div>
                 <div className="form-row">
                   <div className="form-col">
                     <label>Gde će se vaš događaj održati <span className="required">*</span></label>
                     <select
                       name="lokacija"
-                      value={form.lokacija}
-                      onChange={handleChange}
+                      value={dogadjaj.Lokacija}
+                      onChange={e => updateField("Lokacija", e.target.value)}
                       required
                     >
                       <option value="">Izaberite lokaciju</option>
@@ -172,19 +197,16 @@ export default function KreirajDogadjaj() {
                   </div>
                 </div>
               </div>
-            </div>
-
-            {/* DODATNE INFORMACIJE */}
-            <div className="formcard">
-              <div className="formcard-title">Dodatne informacije</div>
-              <div className="formcard-content">
+              {/* DODATNE INFORMACIJE */}
+              <div className="formcard">
+                <div className="formcard-title">Dodatne informacije</div>
                 <div className="form-row">
                   <div className="form-col">
                     <label>Opis događaja <span className="required">*</span></label>
                     <textarea
                       name="opis"
-                      value={form.opis}
-                      onChange={handleChange}
+                      value={dogadjaj.Opis}
+                      onChange={e => updateField("Opis", e.target.value)}
                       placeholder="Ovde ostavljamo detaljan opis događaja"
                       rows={4}
                       required
@@ -192,17 +214,15 @@ export default function KreirajDogadjaj() {
                   </div>
                 </div>
               </div>
-            </div>
-
-            <div className="form-btn-row right">
-              <button type="submit" className="submit-btn big">
-                Sačuvaj i nastavi
-              </button>
-            </div>
-          </form>
+              <div className="form-btn-row right">
+                <button type="submit" className="submit-btn big">
+                  Sačuvaj i nastavi
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
-      <Footer />
+        <Footer />
       </div>
     </div>
   );

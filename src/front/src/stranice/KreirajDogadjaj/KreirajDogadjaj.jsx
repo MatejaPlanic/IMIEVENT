@@ -123,7 +123,11 @@ export default function KreirajDogadjaj() {
                         <div className="datetime-field">
                           <input type="time" value={sesija.VremeKraja} disabled />
                         </div>
-                        <button type="button" className="ukloni-btn" onClick={() => handleRemoveSesija(i)}>
+                        <button
+                          type="button"
+                          className="datetime-remove-btn"
+                          onClick={() => handleRemoveSesija(i)}
+                        >
                           <FiTrash2 />
                         </button>
                       </div>

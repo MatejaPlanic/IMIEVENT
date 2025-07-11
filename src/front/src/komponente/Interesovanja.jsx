@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import HederLogovan from './HederLogovan';
 import './Interesovanja.css';
 import { FaArrowLeft } from 'react-icons/fa';
@@ -74,6 +74,32 @@ const Interesovanja = () => {
     
   };
   
+  useEffect(() => {
+  const fetchInteresovanja = async () => {
+    try {
+      const res = await fetch(`${config.baseURL}/api/VratiInteresovanje`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+
+        if (data && Array.isArray(data)) {
+          const sviTagovi = data.flatMap((grupa) => grupa.tagovi);
+          setSelektovani(sviTagovi);
+        }
+      }
+    } catch (err) {
+      console.error("Greška prilikom fetcha interesovanja:", err);
+    }
+  };
+
+  fetchInteresovanja();
+}, []);
+
   return (
     <>
     <HederLogovan />

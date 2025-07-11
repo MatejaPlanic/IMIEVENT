@@ -1,4 +1,4 @@
-import Heder from "../../komponente/Heder";
+import HederLogovan from "../../komponente/HederLogovan"
 import Footer from "../../komponente/Footer";
 import Traka from "../../komponente/TrakaUsluge";
 import Strelica from "./strelica.png";
@@ -65,7 +65,7 @@ export default function Mediji()
 
     return(
         <>
-            <Heder/>
+            <HederLogovan/>
             <div id="gornji-deo">
 
                 <div id="kreiraj-dogadjaj">

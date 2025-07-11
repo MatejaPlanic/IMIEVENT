@@ -11,11 +11,12 @@ export function StepProvider({ children }) {
     opis: "",
     nizCena:[],
     nizSesija:[],
-    SlikeBase64:[]
+    SlikeBase64:[],
+    Kategorije:[]
   });
 
   const nextStep = () => {
-    setCurrentStep(prev => (prev < 4 ? prev + 1 : prev));
+    setCurrentStep(prev => (prev < 3 ? prev + 1 : prev));
   };
 
   const resetStep = () => {
@@ -26,7 +27,8 @@ export function StepProvider({ children }) {
       opis: "",
       nizCena:[],
       nizSesija:[],
-      SlikeBase64 :[]
+      SlikeBase64 :[],
+      Kategorije:[]
     });
   };
 

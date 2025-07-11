@@ -159,3 +159,118 @@ textarea {
     background-color: gray;
     cursor: pointer;
 }
+
+.dropdown-kategorije {
+  border: 1px solid #ccc;
+  padding: 0.75rem 1rem;
+  background: #fafafa;
+  border-radius: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+  transition: box-shadow 0.3s ease;
+}
+
+.dropdown-kategorije:hover {
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.2);
+}
+
+
+.tagovi-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 0.75rem;
+}
+
+.tag {
+  background: #4a628a;
+  color: white;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  transition: background 0.3s ease;
+}
+
+.tag:hover{
+  background: #7E9BC6;
+  cursor: pointer;
+}
+
+.tag button {
+  background: transparent;
+  border: none;
+  margin-left: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  color: white;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0;
+  transition: color 0.2s ease;
+}
+
+.tag button:hover {
+  color: black;
+}
+
+
+.kategorija-grupa {
+  margin-bottom: 15px;
+  padding-left: 5px;
+}
+
+.kategorija-grupa strong {
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+  color: #3a3a3a;
+  user-select: none;
+}
+
+.checkbox-label {
+  display: flex;
+  gap: 8px;
+  font-size: 0.95rem;
+  margin-left: 18px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+  user-select: none;
+  position: relative;
+}
+
+.checkbox-label:hover {
+  background-color: #e1eaff;
+}
+
+.drugo-izdvojeno {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 2px dashed #ccc;
+  background-color: #f9f9f9;
+  border-radius: 6px;
+}
+
+.drugo-izdvojeno .checkbox-label {
+  font-weight: 700;
+  color: #2e2e2e;
+}
+
+.dropdown-kategorije::-webkit-scrollbar {
+  width: 8px;
+}
+.dropdown-kategorije::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 8px;
+}
+.dropdown-kategorije::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 8px;
+}
+.dropdown-kategorije::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}

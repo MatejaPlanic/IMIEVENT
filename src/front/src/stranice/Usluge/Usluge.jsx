@@ -1,4 +1,4 @@
-import Heder from "../../komponente/Heder";
+import HederLogovan from "../../komponente/HederLogovan"
 import Footer from "../../komponente/Footer";
 import Strelica from "./strelica.png";
 import "./Usluge.css";
@@ -8,12 +8,35 @@ import { useStep } from './StepContext';
 import NextButton from '../../komponente/Dugme';
 import { useNavigate } from "react-router-dom";
 
+const kategorije = {
+  "Hrana": ["Ketering", "Piće", "Specijaliteti"],
+  "Lokacija": ["Na otvorenom", "Sala", "Hotel", "Konferencijska soba"],
+  "Oprema": ["Razglas", "Rasveta", "Šatori", "Projekcija"],
+  "Ljudski resursi": ["Voditelj", "DJ", "Animatori", "Bezbednost"],
+  "Dogadjaj": ["Festival", "Sajam", "Koncert", "Radionica"],
+  "Drugo": []
+};
+
+
 function Usluge() {
   const { currentStep, uslugaPodaci, setUslugaPodaci } = useStep();
   const navigate = useNavigate();
   const [datum, setDatum] = useState("");
   const [vremePocetno, setVremePocetno] = useState("");
   const [vremeKrajnje, setVremeKrajnje] = useState("");
+  const [izabraneKategorije, setIzabraneKategorije] = useState(uslugaPodaci.Kategorije || []);
+
+  const toggleKategorija = (kategorija) => {
+  setIzabraneKategorije(prev =>
+    prev.includes(kategorija)
+      ? prev.filter(k => k !== kategorija)
+      : [...prev, kategorija]
+  );
+};
+
+  const removeKategorija = (kategorija) => {
+    setIzabraneKategorije(prev => prev.filter(k => k !== kategorija));
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -50,7 +73,9 @@ function Usluge() {
       alert("Molimo popunite sva obavezna polja označena zvezdicom i dodajte makar jednu sesiju.");
       return false;
     }
-
+    setUslugaPodaci(prev=>({
+      ...prev,Kategorije: izabraneKategorije
+    }));
     return true;
   };
 
@@ -76,7 +101,7 @@ function Usluge() {
 
   return (
     <>
-      <Heder />
+      <HederLogovan />
       <div id="gornji-deo">
         <div id="kreiraj-dogadjaj">
           <img src={Strelica} id="strelica" onClick={() => navigate(-1)} />
@@ -86,7 +111,7 @@ function Usluge() {
       </div>
 
       <div id="forma-usluge">
-        <h2 className="sekcija-naslov">Opis događaja</h2>
+        <h2 className="sekcija-naslov">Opis usluge</h2>
         <div className="forma-red">
           <label className="label-levo">Naziv Usluge <span className="zvezdica">*</span></label>
           <input
@@ -98,6 +123,53 @@ function Usluge() {
             onChange={handleChange}
           />
         </div>
+
+      <div className="forma-red">
+        <label className="label-levo">Kategorija</label>
+        <div className="dropdown-kategorije">
+          <div className="tagovi-container">
+            {izabraneKategorije.map(k => (
+              <span className="tag" key={k}>
+                {k} <button onClick={() => removeKategorija(k)}>×</button>
+              </span>
+            ))}
+          </div>
+          <div className="dropdown-lista">
+            {Object.entries(kategorije).map(([glavna, podkategorije]) => (
+            <div
+              key={glavna}
+              className={`kategorija-grupa ${glavna === "Drugo" ? "drugo-izdvojeno" : ""}`}
+            >
+                {podkategorije.length > 0 ? (
+                  <>
+                    <strong>{glavna}</strong>
+                    {podkategorije.map(pod => (
+                      <label key={pod} className="checkbox-label">
+                        <input
+                          type="checkbox"
+                          checked={izabraneKategorije.includes(pod)}
+                          onChange={() => toggleKategorija(pod)}
+                        />
+                        {pod}
+                      </label>
+                    ))}
+                  </>
+                ) : (
+                  <label className="checkbox-label">
+                    <input
+                      type="checkbox"
+                      checked={izabraneKategorije.includes(glavna)}
+                      onChange={() => toggleKategorija(glavna)}
+                    />
+                    <strong>{glavna}</strong>
+                  </label>
+                )}
+              </div>
+            ))}
+
+          </div>
+        </div>
+    </div>
 
         <h2 className="sekcija-naslov">Datum i vreme</h2>
         <div className="forma-red">
@@ -139,7 +211,7 @@ function Usluge() {
 
         <h2 className="sekcija-naslov">Lokacija</h2>
         <div className="forma-red">
-          <label className="label-levo">Gde će se vaš događaj održati <span className="zvezdica">*</span></label>
+          <label className="label-levo">Gde se nalazi vaša usluga <span className="zvezdica">*</span></label>
           <select
             className="input-siroki"
             name="lokacija"
@@ -156,7 +228,7 @@ function Usluge() {
 
         <h2 className="sekcija-naslov">Dodatne Informacije</h2>
         <div className="forma-red">
-          <label className="label-levo">Opis Događaja</label>
+          <label className="label-levo">Opis Usluge</label>
           <textarea
             className="textarea-siroka"
             placeholder="Ovde ostavljamo detaljan opis događaja"

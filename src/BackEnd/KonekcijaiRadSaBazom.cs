@@ -179,6 +179,20 @@ namespace RadSaBazom
             return rezultat.ModifiedCount > 0;
         }
 
+        public static List<InteresovanjeGrupa> vratiInteresovanja(string username)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Username, username);
+
+            var projection = Builders<Korisnik>.Projection.Include(k => k.Interesovanja);
+
+            var korisnik = kolekcijaKorisnika
+                .Find(filter)
+                .Project<Korisnik>(projection)
+                .FirstOrDefault();
+
+            return korisnik?.Interesovanja;
+        }
+
 
 
     }

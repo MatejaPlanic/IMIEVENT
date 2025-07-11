@@ -11,34 +11,44 @@ import config from "../../config";
 
 export default function Mediji()
 {
+    const{uslugaPodaci,setUslugaPodaci,resetStep,currentStep,setCurrentStep} = useStep();
     const fileInputRef = useRef();
     const navigate = useNavigate();
-    const[fajlovi,setFajlovi] = useState([]);
 
     const handleClick = () => {
         fileInputRef.current.click();
     };
 
-    const handleFileChange = (e) => {
+    const handleFileChange = async  (e) => {
         const newFiles = Array.from(e.target.files);
-        setFajlovi(prev => [...prev, ...newFiles]);
+
+        const readFilesAsBase64 = await Promise.all(
+            newFiles.map(file => {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+                });
+            })
+        );
+
+         setUslugaPodaci(prev => ({
+            ...prev,
+            SlikeBase64: [...prev.SlikeBase64, ...readFilesAsBase64]
+        }));
     };
 
-    const{uslugaPodaci,resetStep,currentStep,setCurrentStep} = useStep();
+    
 
     const handleSubmit = async () =>{
-        const formData = new FormData();
-
-        formData.append("usluga",JSON.stringify(uslugaPodaci))
-
-        fajlovi.forEach((file,_) =>{
-            formData.append("slike",file);
-        });
-
         try {
             const res = await fetch(`${config.baseURL}/api/RegistrujUslugu`, {
             method: "POST",
-            body: formData,
+            headers: {
+                "Content-Type": "application/json", 
+            },
+            body: JSON.stringify(uslugaPodaci),
             });
 
             if (res.ok) {

@@ -10,7 +10,8 @@ export function StepProvider({ children }) {
     lokacija: "",
     opis: "",
     nizCena:[],
-    nizSesija:[]
+    nizSesija:[],
+    SlikeBase64:[]
   });
 
   const nextStep = () => {
@@ -24,7 +25,8 @@ export function StepProvider({ children }) {
       lokacija: "",
       opis: "",
       nizCena:[],
-      nizSesija:[]
+      nizSesija:[],
+      SlikeBase64 :[]
     });
   };
 

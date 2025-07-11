@@ -31,6 +31,8 @@ namespace DTO.Usluga {
         public string? opis { get; set; }
         public Cena[]? nizCena{ get; set; }
         public List<byte[]>? Slike { get; set; }
+        [BsonIgnore]
+        public List<string>? SlikeBase64 { get; set; }
 
     }
 

@@ -95,9 +95,18 @@ const navigate = useNavigate();
       sifra: pwd})
     })
    
-      .then((res) => {
+      .then(async (res) => {
         if (res.ok) {
+          const data = await res.json();
+          const token = data.token;
+
+        if (token) {
+          sessionStorage.setItem("token", token); 
           alert("Korisnik uspešno ulogovan!");
+          postavi();
+        } else {
+          alert("Token nije dobijen.");
+        }
           postavi();
         } else if (res.status === 409) {
           alert("Korisnik već postoji!");

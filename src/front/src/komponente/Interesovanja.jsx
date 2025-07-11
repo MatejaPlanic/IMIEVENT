@@ -16,7 +16,7 @@ const interesovanja = {
 
 const Interesovanja = () => {
   const [selektovani, setSelektovani] = useState([]);
-
+  const navigate = useNavigate();
   const toggleTag = (tag) => {
     setSelektovani((prev) =>
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
@@ -60,13 +60,20 @@ const Interesovanja = () => {
     fetch(`${config.baseURL}/api/UpdateKorisnika`, {
     method: "PUT",
     headers: {
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(korisnikZaSlanje)
-  });
+  }).then(async (res) => {
+
+    if(res.ok)
+    {
+      navigate(-1);
+    }
+  })
     
   };
-  const navigate = useNavigate();
+  
   return (
     <>
     <HederLogovan />

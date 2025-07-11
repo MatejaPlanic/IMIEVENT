@@ -78,7 +78,9 @@ namespace RadSaBazom
                     id = u.id,
                     naziv = u.naziv,
                     lokacija = u.lokacija,
-                    nizSesija = u.nizSesija
+                    nizSesija = u.nizSesija,
+                    slike = u.Slike,
+                    nizCena = u.nizCena
                 })
                 .ToList();
 

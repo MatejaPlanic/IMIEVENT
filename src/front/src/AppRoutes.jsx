@@ -20,6 +20,7 @@ import Kasa from './stranice/Korpa i Placanje/Kasa'
 import PrivatnaRuta from './komponente/PrivatnaRuta';
 import Karte from './stranice/Karte/Karte';
 import { DogadjajProvider } from "./stranice/KreirajDogadjaj/DogadjajContext";
+import KreirajDogadjajResursi from "./stranice/KreirajDogadjaj/KreirajDogadjajResursi";
 
 function AppRoutes() {
   return (
@@ -43,6 +44,7 @@ function AppRoutes() {
       <Route path='/profil' element={<PrivatnaRuta><Profil/></PrivatnaRuta>}/>  
       <Route path='/kasa' element={<PrivatnaRuta><Kasa/></PrivatnaRuta>}/>
       <Route path='/karte' element={<Karte/>}/>  
+      <Route path="/kreiraj-dogadjaj-resursi" element={<PrivatnaRuta><DogadjajProvider><KreirajDogadjajResursi /></DogadjajProvider></PrivatnaRuta>} />
 
    </Routes>
   );

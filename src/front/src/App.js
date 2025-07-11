@@ -10,7 +10,7 @@ function App() {
     <Router>
       <useDogadjaj>
           <AppRoutes />
-        </useDogadjaj>
+      </useDogadjaj>
     </Router>
    </StepProvider>
   );

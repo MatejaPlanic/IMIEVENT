@@ -10,7 +10,7 @@ export function DogadjajProvider({ children }) {
   const [dogadjaj, setDogadjaj] = useState({
     Naziv: "",
     Kategorija: "",
-    Sesije: [], // svaki je { Datum, VremePocetka, VremeKraja }
+    Sesije: [],
     Lokacija: "",
     Opis: "",
     Usluge: [],
@@ -18,18 +18,22 @@ export function DogadjajProvider({ children }) {
     Slike: [],
   });
 
-  // field je "Naziv", "Lokacija", "Kategorija", "Opis"
   function updateField(field, value) {
     setDogadjaj(prev => ({ ...prev, [field]: value }));
   }
   function updateSesije(sesije) {
     setDogadjaj(prev => ({ ...prev, Sesije: sesije }));
   }
-  // ostale funkcije za Usluge, Karte, Slike na sledećim stranicama
-
+  function updateUsluge(usluge) {
+    setDogadjaj(prev => ({ ...prev, Usluge: usluge }));
+  }
   return (
     <DogadjajContext.Provider value={{
-      dogadjaj, updateField, updateSesije, setDogadjaj
+      dogadjaj,
+      updateField,
+      updateSesije,
+      updateUsluge,
+      setDogadjaj
     }}>
       {children}
     </DogadjajContext.Provider>

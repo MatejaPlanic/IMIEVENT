@@ -14,6 +14,13 @@ namespace BackEnd.Kontroleri
         public IActionResult VratiUslugu(string id)
         {
             var usluga = KonekcijaiRadSaBazom.VratiUslugu(id);
+
+            if (usluga == null)
+                return NotFound();
+
+            if (usluga.Slike != null)
+                usluga.SlikeBase64 = usluga.Slike.Select(s => Convert.ToBase64String(s)).ToList();
+
             return Ok(usluga);
         }
     }

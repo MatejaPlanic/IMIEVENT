@@ -43,7 +43,7 @@ export default function Traka ()
                         </div>
                         <div id="step-4" className="step">
                         <div id="bullet-4" className="bullet"></div>
-                        <p id="label-4">Kategorije</p>
+                        <p id="label-4">Pregled</p>
                         </div>
                         <div id="progress-line"></div>
                     </div>

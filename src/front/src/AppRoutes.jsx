@@ -19,6 +19,7 @@ import Profil from './stranice/Profil/Profil';
 import Kasa from './stranice/Korpa i Placanje/Kasa'
 import PrivatnaRuta from './komponente/PrivatnaRuta';
 import Karte from './stranice/Karte/Karte';
+import PregledUsluge from './stranice/Usluge/PregledUsluge';
 
 function AppRoutes() {
   return (
@@ -38,11 +39,11 @@ function AppRoutes() {
       <Route path='/cene-usluge' element={<PrivatnaRuta><CeneUsluga/></PrivatnaRuta>}/>
       <Route path='/usluge' element={<PrivatnaRuta><Usluge/></PrivatnaRuta>}/>  
       <Route path='/mediji' element={<PrivatnaRuta><Mediji/></PrivatnaRuta>}/>  
-      <Route path='/pocetna' element={<PocetnaLogovan/>}/>  
+      <Route path='/pocetna' element={<PrivatnaRuta><PocetnaLogovan/></PrivatnaRuta>}/>  
       <Route path='/profil' element={<PrivatnaRuta><Profil/></PrivatnaRuta>}/>  
       <Route path='/kasa' element={<PrivatnaRuta><Kasa/></PrivatnaRuta>}/>
-      <Route path='/karte' element={<Karte/>}/>  
-
+      <Route path='/karte' element={<PrivatnaRuta><Karte/></PrivatnaRuta>}/>  
+      <Route path='/pregled-usluge' element={<PrivatnaRuta><PregledUsluge/></PrivatnaRuta>}/>  
    </Routes>
   );
 }

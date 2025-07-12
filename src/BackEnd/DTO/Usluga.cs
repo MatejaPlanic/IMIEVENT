@@ -8,7 +8,7 @@ namespace DTO.Usluga {
 
     public class Sesija
     {
-        public string? datum { get; set; }
+        public DateTime? datum { get; set; }
         public string? vremePocetno { get; set; }
         public string? vremeKrajnje { get; set; }
     }

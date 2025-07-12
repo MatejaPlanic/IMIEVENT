@@ -13,11 +13,7 @@ namespace BackEnd.Kontroleri
             _dogadjajService = service;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> VratiSve()
-        {
-            var lista = await _dogadjajService.VratiSveDogadjaje();
-            return Ok(lista);
-        }
+        
+       
     }
 }

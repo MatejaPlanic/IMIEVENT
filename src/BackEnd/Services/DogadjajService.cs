@@ -1,4 +1,5 @@
 ﻿using BackEnd.DTO;
+using MongoDB.Bson;
 using MongoDB.Driver;
 using RadSaBazom;
 
@@ -20,9 +21,31 @@ namespace BackEnd.Services
             await _dogadjaji.InsertOneAsync(dogadjaj);
         }
 
-        public async Task<List<Dogadjaj>> VratiSveDogadjaje()
+        public async Task<List<Dogadjaj>> VratiDogadjajeFiltrirano(DogadjajFilter filter)
         {
-            return await _dogadjaji.Find(_ => true).ToListAsync();
+            var builder = Builders<Dogadjaj>.Filter;
+            var filters = new List<FilterDefinition<Dogadjaj>>();
+
+            if (!string.IsNullOrEmpty(filter.Naziv))
+                filters.Add(builder.Regex(d => d.Naziv, new BsonRegularExpression(filter.Naziv, "i")));
+
+            if (!string.IsNullOrEmpty(filter.Lokacija))
+                filters.Add(builder.Eq(d => d.Lokacija, filter.Lokacija));
+
+            if (filter.DatumOd.HasValue && filter.DatumDo.HasValue)
+            {
+                filters.Add(builder.ElemMatch(d => d.Sesije,
+                    s => s.datum >= filter.DatumOd.Value && s.datum <= filter.DatumDo.Value));
+            }
+
+            if (filter.Interesovanja != null && filter.Interesovanja.Any())
+                filters.Add(builder.ElemMatch(d => d.Usluge, u => filter.Interesovanja.Contains(u.naziv)));
+
+            var combinedFilter = filters.Any() ? builder.And(filters) : builder.Empty;
+
+            return await _dogadjaji.Find(combinedFilter).ToListAsync();
         }
+
     }
 }
+

@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import HederLogovan from './HederLogovan';
 import './Interesovanja.css';
 import { FaArrowLeft } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
+import config from "../config"
+
 
 const interesovanja = {
   Muzika: ['Festival', 'Koncert', 'Priredba', 'Rejv'],
@@ -14,7 +16,7 @@ const interesovanja = {
 
 const Interesovanja = () => {
   const [selektovani, setSelektovani] = useState([]);
-
+  const navigate = useNavigate();
   const toggleTag = (tag) => {
     setSelektovani((prev) =>
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
@@ -38,10 +40,66 @@ const Interesovanja = () => {
 
 
   const handleSacuvaj = () => {
-    console.log('Selektovana interesovanja:', selektovani);
-    // poziv backendu ovde
+    const strukturiraniInteresi = Object.entries(interesovanja)
+  .map(([kategorija, tagovi]) => {
+    const selektovaniTagovi = tagovi.filter(tag => selektovani.includes(tag));
+    if (selektovaniTagovi.length > 0) {
+      return {
+        kategorija: kategorija,
+        tagovi: selektovaniTagovi
+      };
+    }
+    return null;
+  })
+  .filter(item => item !== null);
+
+  const korisnikZaSlanje = {
+    interesovanja: strukturiraniInteresi
   };
-  const navigate = useNavigate();
+
+    fetch(`${config.baseURL}/api/UpdateKorisnika`, {
+    method: "PUT",
+    headers: {
+      "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(korisnikZaSlanje)
+  }).then(async (res) => {
+
+    if(res.ok)
+    {
+      navigate(-1);
+    }
+  })
+    
+  };
+  
+  useEffect(() => {
+  const fetchInteresovanja = async () => {
+    try {
+      const res = await fetch(`${config.baseURL}/api/VratiInteresovanje`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
+        },
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+
+        if (data && Array.isArray(data)) {
+          const sviTagovi = data.flatMap((grupa) => grupa.tagovi);
+          setSelektovani(sviTagovi);
+        }
+      }
+    } catch (err) {
+      console.error("Greška prilikom fetcha interesovanja:", err);
+    }
+  };
+
+  fetchInteresovanja();
+}, []);
+
   return (
     <>
     <HederLogovan />

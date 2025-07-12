@@ -42,7 +42,7 @@ builder.Services.AddAuthentication(cfg =>
         ClockSkew = TimeSpan.Zero
     };
 });
-
+System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
 builder.Services.AddScoped<AuthHelper>();
 builder.Services.AddSingleton<DogadjajService>();
 

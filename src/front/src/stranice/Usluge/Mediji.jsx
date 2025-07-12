@@ -7,6 +7,7 @@ import NextButton from "../../komponente/Dugme";
 import React, { useRef, useState } from "react";
 import { useStep } from './StepContext';
 import { useNavigate } from "react-router-dom";
+import config from "../../config";
 
 export default function Mediji()
 {
@@ -35,14 +36,14 @@ export default function Mediji()
         });
 
         try {
-            const res = await fetch("http://localhost:5167/api/RegistrujUslugu", {
+            const res = await fetch(`${config.baseURL}/api/RegistrujUslugu`, {
             method: "POST",
             body: formData,
             });
 
             if (res.ok) {
                 resetStep();
-                navigate(-1)
+                navigate("/pocetna")
             } else {
                 alert("Greška pri slanju");
             }

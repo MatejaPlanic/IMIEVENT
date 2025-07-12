@@ -6,6 +6,11 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace DTO.Korisnik
 {
 
+    public class InteresovanjeGrupa
+    {
+        public string? Kategorija { get; set; }
+        public List<string>? Tagovi { get; set; }
+    }
 
     public class Korisnik
     {
@@ -20,7 +25,7 @@ namespace DTO.Korisnik
         public string? DatumRodjenja { get; set; }
         public string? Zanimanje { get; set; }
         public string? Omeni { get; set; }
-        public List<string>? Interesovanja { get; set; }
+        public List<InteresovanjeGrupa>? Interesovanja { get; set; }
         public int? BrojKreiranihDogadjaja { get; set; }
         public int? BrojZapracenihKorisnika { get; set; }
         public int? BrojKreiranihResursa { get; set; }

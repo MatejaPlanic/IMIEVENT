@@ -1,4 +1,4 @@
-
+import { useEffect } from "react";
 import SearchBar from './SearchBar';
 import Heder from '../../komponente/Heder';
 import Kategorije from './Kategorije';
@@ -10,8 +10,18 @@ import KarticaSaDogadjajem from './KarticaSaDogadjajem';
 
 
 function PocetnaStrana() {
+  useEffect(() => {
+      if (sessionStorage.getItem("ulogovan") === null) {
+        sessionStorage.setItem("ulogovan", "false");
+      }
+
+      if(sessionStorage.getItem("token") === null)
+      {
+         sessionStorage.setItem("token", "");
+      }
+    }, []);
+
   return (
-    
     <div id='pocetna'>
       <div>
       <Heder></Heder>

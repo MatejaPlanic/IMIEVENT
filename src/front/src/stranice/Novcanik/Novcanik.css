@@ -1,0 +1,44 @@
+.LevaStranaNovcanik{
+    margin: 0px;
+    padding: 0px;
+    width: 50%;
+    height: 100rem;
+    max-height: 500px ;
+    justify-content: left;
+    display: flex;
+    align-items: center;
+    padding-left: 50px;
+    background-color: #FFC107;
+}
+.LevaStranaNovcanik .Stavke{
+   
+    
+   
+}
+.LevaStranaNovcanik .Stavke .Stanje{
+    margin: 10px 20px;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+    gap: 50px;
+}
+
+.LevaStranaNovcanik .Stavke .Stanje h3{
+    color: hsl(0, 0%, 17%);
+}
+
+.LevaStranaNovcanik .Stavke button{
+     background-color: #FFC107;
+  color: white;
+  border: none;
+  padding: 10px 20px; 
+  border-radius: 8px;
+  margin-right: 20px;
+  cursor: pointer;
+  margin-left: 20px;
+}
+#dugmeNovcanik{
+    margin-top: 50px;
+}
+
+

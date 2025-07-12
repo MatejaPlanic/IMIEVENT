@@ -32,11 +32,11 @@ namespace BackEnd.Services
             if (!string.IsNullOrEmpty(filter.Lokacija))
                 filters.Add(builder.Eq(d => d.Lokacija, filter.Lokacija));
 
-            if (filter.DatumOd.HasValue)
-                filters.Add(builder.Gte(d => d.Sesije[0].datum, filter.DatumOd.Value));
-
-            if (filter.DatumDo.HasValue)
-                filters.Add(builder.Lte(d => d.Sesije[0].datum, filter.DatumDo.Value));
+            if (filter.DatumOd.HasValue && filter.DatumDo.HasValue)
+            {
+                filters.Add(builder.ElemMatch(d => d.Sesije,
+                    s => s.datum >= filter.DatumOd.Value && s.datum <= filter.DatumDo.Value));
+            }
 
             if (filter.Interesovanja != null && filter.Interesovanja.Any())
                 filters.Add(builder.ElemMatch(d => d.Usluge, u => filter.Interesovanja.Contains(u.naziv)));
@@ -45,6 +45,7 @@ namespace BackEnd.Services
 
             return await _dogadjaji.Find(combinedFilter).ToListAsync();
         }
+
     }
 }
 

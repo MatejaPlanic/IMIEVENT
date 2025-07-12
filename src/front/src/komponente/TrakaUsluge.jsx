@@ -10,11 +10,11 @@ export default function Traka ()
  useEffect(() => {
     const progress = document.getElementById("progress-line");
     if (progress) {
-      progress.style.width = `${(currentStep / 3) * 100}%`;
+      progress.style.width = `${(currentStep / 4) * 100}%`;
     }
 
     
-    for (let i = 1; i < 4; i++) {
+    for (let i = 1; i <= 4; i++) {
       const step = document.getElementById(`step-${i}`);
       if (step) {
         if (i <= currentStep) {
@@ -40,6 +40,10 @@ export default function Traka ()
                         <div id="step-3" className="step">
                         <div id="bullet-3" className="bullet"></div>
                         <p id="label-3">Mediji</p>
+                        </div>
+                        <div id="step-4" className="step">
+                        <div id="bullet-4" className="bullet"></div>
+                        <p id="label-4">Pregled</p>
                         </div>
                         <div id="progress-line"></div>
                     </div>

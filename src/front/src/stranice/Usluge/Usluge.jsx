@@ -161,7 +161,7 @@ function Usluge() {
                       checked={izabraneKategorije.includes(glavna)}
                       onChange={() => toggleKategorija(glavna)}
                     />
-                    <strong>{glavna}</strong>
+                    <span>{glavna}</span>
                   </label>
                 )}
               </div>

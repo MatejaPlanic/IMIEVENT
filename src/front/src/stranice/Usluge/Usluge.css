@@ -248,6 +248,7 @@ textarea {
 }
 
 .drugo-izdvojeno {
+  display: flex;
   margin-top: 30px;
   padding-top: 20px;
   border-top: 2px dashed #ccc;
@@ -256,7 +257,7 @@ textarea {
 }
 
 .drugo-izdvojeno .checkbox-label {
-  font-weight: 700;
+  font-weight: 200;
   color: #2e2e2e;
 }
 
@@ -273,4 +274,8 @@ textarea {
 }
 .dropdown-kategorije::-webkit-scrollbar-thumb:hover {
   background: #555;
+}
+
+.checkbox-label span{
+  font-weight: 700;
 }

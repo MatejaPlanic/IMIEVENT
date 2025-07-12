@@ -39,30 +39,6 @@ export default function Mediji()
         }));
     };
 
-    
-
-    const handleSubmit = async () =>{
-        try {
-            const res = await fetch(`${config.baseURL}/api/RegistrujUslugu`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json", 
-            },
-            body: JSON.stringify(uslugaPodaci),
-            });
-
-            if (res.ok) {
-                resetStep();
-                navigate("/pocetna")
-            } else {
-                alert("Greška pri slanju");
-            }
-        } 
-        catch (err) {
-            console.error("Greška:", err);
-        }
-    }
-
     return(
         <>
             <HederLogovan/>
@@ -105,7 +81,7 @@ export default function Mediji()
             </div>
 
             <div id="divMediji">
-                <NextButton onClick={handleSubmit}/>
+                <NextButton nextPage={"/pregled-usluge"}/>
             </div>
 
             <Footer></Footer>

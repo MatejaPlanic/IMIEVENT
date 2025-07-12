@@ -16,7 +16,7 @@ export function StepProvider({ children }) {
   });
 
   const nextStep = () => {
-    setCurrentStep(prev => (prev < 3 ? prev + 1 : prev));
+    setCurrentStep(prev => (prev < 4 ? prev + 1 : prev));
   };
 
   const resetStep = () => {

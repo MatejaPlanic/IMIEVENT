@@ -5,24 +5,28 @@ import Footer from "../../komponente/Footer";
 import KupljenaKarta from "../../komponente/KupljenaKarta";
 import "./Novcanik.css"
 import { useNavigate } from "react-router-dom";
-
+import { useState } from "react";
+import DodajNovac from "./DodajNovac";
 
 
 
 function Novcanik(){
 
     const navigate = useNavigate();
+    const [popupOpen, setPopupOpen] = useState(false);
     const transakcije = [
   {
+    IdTransakcije:"12131",
     naziv: "Uplata članarine",
-    tip: "uplata",
-    cena: 1500,
+    uplata: "1500",
+    isplata:"0",
     datum: "2025-07-10T14:30:00"
   },
   {
+    IdTransakcije:"12131",
     naziv: "Isplata nagrade",
-    tip: "isplata",
-    cena: 3000,
+    uplata:"0",
+    isplata: "3000",
     datum: "2025-07-08T09:15:00"
   }
 ];
@@ -43,10 +47,42 @@ return(
             <h2>3000 RSD</h2>
             <p>Ukupno stanje na racunu</p>
             </span>
-            <button> + Dodaj novac na racun </button>
+            <button onClick={() => setPopupOpen(true)}> + Dodaj novac na račun </button>
+            {popupOpen && (
+  <DodajNovac
+    onClose={() => setPopupOpen(false)}
+    onSubmit={() => {
+      alert("Novac dodat!"); // zameni pravim handlerom
+      setPopupOpen(false);
+    }}
+  />
+)}
         </div>
         <span className="SveTransakcije"><h2>Sve Transakcije</h2>
             </span>
+           <div className="TabelaTransakcija">
+  <table className="custom-table">
+    <thead>
+      <tr>
+        <th>Naziv transakcije</th>
+        <th>Isplata</th>
+        <th>Uplata</th>
+        <th>Datum</th>
+      </tr>
+    </thead>
+    <tbody>
+      {transakcije.map((transakcija, index) => (
+        <tr key={index}>
+          <td>{transakcija.naziv}</td>
+          <td>{transakcija.isplata !== "0" ? `${transakcija.isplata} RSD` : "-"}</td>
+          <td>{transakcija.uplata !== "0" ? `${transakcija.uplata} RSD` : "-"}</td>
+          <td>{new Date(transakcija.datum).toLocaleDateString()}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+        <Footer></Footer>
     </div>
     
     

@@ -1,0 +1,16 @@
+
+
+.naslov-karte {
+  font-size: 32px;
+  font-weight: bold;
+  margin: 30px 30px;
+  text-align: left;
+  color: #2c2c2c;
+}
+
+.karte {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(650px, 1fr));
+  gap: 30px;
+  justify-items: center;
+}

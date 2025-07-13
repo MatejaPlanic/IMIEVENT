@@ -8,6 +8,9 @@
 a{
     text-decoration: none;
     color: white;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 header{
@@ -86,14 +89,14 @@ header{
     border-radius: 10px;
 }
 
-.icon{
+.icn{
     font-size: 1.5rem;
     cursor: pointer;
     display: none;
 }
 
-@media (max-width: 768px){
-    .icon{
+@media (max-width: 900px){
+    .icn{
         display: block;
     }
 
@@ -102,8 +105,8 @@ header{
         justify-content: space-evenly;
         background-color: #4A628A;
         position: absolute;
-        width: 200px;
-        height: 25vh;
+        width: 250px;
+        height: 250px;
         top: -800px;
         right: 0;
         z-index: 10;
@@ -113,11 +116,11 @@ header{
         width: 100%;
         text-align: center;
     }
-    .container .linkovi li:hover{
-       background-color: #FFC107;
+    .container .linkovi li:hover a{
+       color: #FFC107;
     }
 
     .linkovi.active{
-        top: 10%;
+        top: 80px;
     }
 }

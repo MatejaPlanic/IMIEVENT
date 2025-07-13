@@ -1,0 +1,105 @@
+.Stanje{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60%;
+    background-color: #ffc4002d;
+    margin: 10px;
+    margin-top: 70px;
+    padding: 10px;
+    border-radius: 10px;
+    margin-left: 100px;
+}
+
+
+.Stanje .Ukupno
+{
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-right: 100px;
+    color: #0b27468d;
+}
+.Stanje h2{
+    font-size: 36px;
+    color: #ffc107;
+    padding-bottom: 5px;
+}
+.Stanje button{
+    
+    justify-content: right;
+    background-color: #ffc107;
+  color: white;
+  border: none;
+  padding: 20px 20px; 
+  border-radius: 8px;
+  margin-right: 20px;
+  cursor: pointer;
+  margin-left: 50px;
+}
+
+.SveTransakcije h2{
+      display: flex;
+    align-items: flex-start;
+    gap: 50px;
+    margin: 50px 0 20px 100px;
+    font-size: 28px;
+    font-weight: bold;
+    color:  #4A628A;
+}
+.TabelaTransakcija {
+  margin-top: 30px;
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  margin-bottom: 100px;
+  margin-left: 40px;
+  margin-right: 40px;
+}
+
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.custom-table thead {
+  background-color: #f5f5f5;
+  border-bottom: 2px solid #ddd;
+}
+
+.custom-table th {
+  text-align: left;
+  padding: 12px 16px;
+  color: #555;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.custom-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #eee;
+  font-size: 15px;
+  color: #333;
+}
+
+.custom-table tr:hover {
+  background-color: #ffc4002d;
+}
+
+.custom-table thead:hover {
+  background-color: #f0c010;
+}
+
+.custom-table td:first-child {
+  font-weight: 600;
+}
+
+.custom-table td:nth-child(2) {
+  color: #e53935; /* isplata crvena */
+}
+
+.custom-table td:nth-child(3) {
+  color: #43a047; /* uplata zelena */
+}

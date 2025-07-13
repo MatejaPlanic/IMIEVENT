@@ -1,44 +1,48 @@
-.LevaStranaNovcanik{
-    margin: 0px;
-    padding: 0px;
-    width: 50%;
-    height: 100rem;
-    max-height: 500px ;
-    justify-content: left;
+.Stanje{
     display: flex;
     align-items: center;
-    padding-left: 50px;
-    background-color: #FFC107;
-}
-.LevaStranaNovcanik .Stavke{
-   
-    
-   
-}
-.LevaStranaNovcanik .Stavke .Stanje{
-    margin: 10px 20px;
     justify-content: center;
-    display: flex;
-    align-items: center;
-    gap: 50px;
+    width: 60%;
+    background-color: #ffc4002d;
+    margin: 10px;
+    margin-top: 70px;
+    padding: 10px;
+    border-radius: 10px;
+    margin-left: 100px;
 }
 
-.LevaStranaNovcanik .Stavke .Stanje h3{
-    color: hsl(0, 0%, 17%);
-}
 
-.LevaStranaNovcanik .Stavke button{
-     background-color: #FFC107;
+.Stanje .Ukupno
+{
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-right: 100px;
+    color: #0b27468d;
+}
+.Stanje h2{
+    font-size: 36px;
+    color: #ffc107;
+    padding-bottom: 5px;
+}
+.Stanje button{
+    
+    justify-content: right;
+    background-color: #ffc107;
   color: white;
   border: none;
-  padding: 10px 20px; 
+  padding: 20px 20px; 
   border-radius: 8px;
   margin-right: 20px;
   cursor: pointer;
-  margin-left: 20px;
-}
-#dugmeNovcanik{
-    margin-top: 50px;
+  margin-left: 50px;
 }
 
-
+.SveTransakcije h2{
+      display: flex;
+    align-items: flex-start;
+    gap: 50px;
+    margin: 50px 0 20px 100px;
+    font-size: 28px;
+    font-weight: bold;
+    color:  #4A628A;
+}

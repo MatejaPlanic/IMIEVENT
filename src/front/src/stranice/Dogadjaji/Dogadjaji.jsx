@@ -1,8 +1,96 @@
-
+import HederLogovan from "../../komponente/HederLogovan";
+import Footer from "../../komponente/Footer";
+import SearchBar from "../PocetnaStrana/SearchBar";
+import "./Dogadjaji.css";
+import EventCard from "../PocetnaStrana/KarticaSaDogadjajem"
+import {useState} from "react";
 
 function Dogadjaji() {
+
+   const [prikaziSveKategorije, setPrikaziSveKategorije] = useState(false);
+
+  const kategorije = [
+    "Avantura/Putovanje",
+    "Provod/Žurka",
+    "Letovanje",
+    "Zimovanje",
+    "Kultura",
+    "Sport",
+    "Muzika",
+    "Tehnologija",
+    "Obrazovanje",
+    "Društvo",
+  ];
+
+  const prikazaneKategorije = prikaziSveKategorije ? kategorije : kategorije.slice(0, 4); 
+
   return (
-    <h1>Stranica: Događaji</h1>
+    <div className="app-root">
+      <HederLogovan />
+      <div className="sadrzaj">
+        <div id="search-bar">
+          <SearchBar />
+        </div>
+
+        <div className="dogadjaji-layout">
+          <div className="filteri-levo">
+            <h3>Filteri</h3>
+
+            <div className="filter-grupa">
+              <p className="filter-naslov">Cena</p>
+              <label><input type="checkbox" /> Besplatno</label>
+              <label><input type="checkbox" /> Sa cenom</label>
+            </div>
+
+            <div className="filter-grupa">
+              <p className="filter-naslov">Kategorija</p>
+              {prikazaneKategorije.map((kategorija, idx) => (
+                <label key={idx}>
+                  <input type="checkbox" /> {kategorija}
+                </label>
+              ))}
+
+              {kategorije.length > 4 && (
+                <label
+                  className="jos"
+                  style={{ cursor: "pointer", userSelect: "none" }}
+                  onClick={() => setPrikaziSveKategorije(!prikaziSveKategorije)}
+                >
+                  {prikaziSveKategorije ? "Manje" : "Još"}
+                </label>
+              )}
+            </div>
+
+            <div className="filter-grupa">
+              <p className="filter-naslov">Datum</p>
+              <label><input type="checkbox" /> Danas</label>
+              <label><input type="checkbox" /> Sutra</label>
+              <label><input type="checkbox" /> Ove nedelje</label>
+              <label><input type="checkbox" /> Ovog meseca</label>
+            </div>
+          </div>
+
+          <div className="dogadjaji-desno">
+            <div className="sortiranje">
+              <label>Sortiraj po</label>
+              <select defaultValue="">
+                <option value="">Izaberi</option>
+                <option value="cena">Cena</option>
+                <option value="datum">Datum</option>
+                <option value="naziv">Naziv</option>
+              </select>
+            </div>
+
+            <div className="dogadjaji-grid">
+              {Array.from({ length: 13 }).map((_, i) => (
+                <EventCard key={i} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <Footer />
+    </div>
   );
 }
 

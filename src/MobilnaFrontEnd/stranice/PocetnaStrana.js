@@ -101,7 +101,7 @@ const PocetnaStrana = () => {
       </View>
       <ScrollView horizontal>
        {dogadjaji.map((d) => (
-          <Kartica
+          <Kartica key={d.id}
             backgroundImage={d.slika}
             title={d.naziv}
             location={d.lokacija}

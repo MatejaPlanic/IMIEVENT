@@ -20,6 +20,7 @@ function Dogadjaji() {
     "Tehnologija",
     "Obrazovanje",
     "Društvo",
+    "Drugo"
   ];
 
   const prikazaneKategorije = prikaziSveKategorije ? kategorije : kategorije.slice(0, 4); 

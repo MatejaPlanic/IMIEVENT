@@ -5,6 +5,7 @@ using MongoDB.Bson.Serialization.Attributes;
 using DTO.Usluga;
 using DTO.Parcijalna;
 using DTO.Korisnik;
+using BackEnd.DTO;
 
 namespace RadSaBazom
 {
@@ -78,7 +79,9 @@ namespace RadSaBazom
                     id = u.id,
                     naziv = u.naziv,
                     lokacija = u.lokacija,
-                    nizSesija = u.nizSesija
+                    nizSesija = u.nizSesija,
+                    slike = u.Slike,
+                    nizCena = u.nizCena
                 })
                 .ToList();
 
@@ -178,6 +181,15 @@ namespace RadSaBazom
 
             return rezultat.ModifiedCount > 0;
         }
+        private static IMongoCollection<Dogadjaj> kolekcijaDogadjaj = baza.GetCollection<Dogadjaj>("Dogadjaj");
+        public static void SacuvajDogadjaj(BackEnd.DTO.Dogadjaj dogadjaj)
+        {
+            kolekcijaDogadjaj.InsertOne(dogadjaj);
+        }
+
+        public static List<InteresovanjeGrupa> vratiInteresovanja(string username)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Username, username);
 
         public static List<InteresovanjeGrupa> vratiInteresovanja(string username)
         {

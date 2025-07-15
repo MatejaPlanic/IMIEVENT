@@ -16,6 +16,8 @@ namespace DTO.Parcijalna
         public string? naziv { get; set; }
         public Sesija[]? nizSesija { get; set; }
         public string? lokacija { get; set; }
+        public Cena[]? nizCena { get; set; }
+        public List<byte[]>? slike { get; set; }
 
     }
 

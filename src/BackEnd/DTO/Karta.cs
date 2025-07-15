@@ -1,11 +1,5 @@
 namespace DTO.Karta
 {
-    public class SesijaKarte
-    {
-        public string? datum { get; set; }
-        public string? vremePocetka { get; set; }
-        public string? vremeKraja { get; set; }
-    }
 
     public class SesijaKarte
     {

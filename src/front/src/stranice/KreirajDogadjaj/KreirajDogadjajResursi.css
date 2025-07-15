@@ -1,0 +1,224 @@
+.resursi-odabir-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 36px 0 28px 0;
+}
+
+.resurs-kartica.dodaj {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 180px;
+  height: 180px;
+  background: #f5f7fb;
+  border: 2px dashed #a8b1ce;
+  border-radius: 16px;
+  margin-bottom: 22px;
+  cursor: pointer;
+  transition: box-shadow .16s;
+}
+.resurs-kartica.dodaj:hover {
+  box-shadow: 0 4px 18px #e3e8ff6b;
+  background: #e8eaf5;
+}
+
+.resurs-dodaj-ikonica {
+  color: #4a628a;
+  margin-bottom: 8px;
+}
+.resurs-dodaj-tekst {
+  color: #7c8bb3;
+  font-size: 1.11rem;
+}
+
+.izabrani-resursi-lista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 22px;
+  width: 100%;
+}
+
+.prazno-resursi {
+  color: #adadc3;
+  text-align: center;
+  font-size: 1.15rem;
+  margin: 20px 0 0 0;
+}
+
+.resurs-kartica.small {
+  background: #f6f8fd;
+  border-radius: 15px;
+  border: 1.5px solid #dee2ef;
+  padding: 18px 22px 18px 18px;
+  display: flex;
+  align-items: center;
+  min-width: 260px;
+  min-height: 80px;
+  box-shadow: 0 2px 12px #e7eafd30;
+  position: relative;
+}
+
+.resurs-slika {
+  width: 62px;
+  height: 62px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-right: 18px;
+  border: 1.5px solid #e3e8fa;
+}
+.resurs-slika-placeholder {
+  width: 62px;
+  height: 62px;
+  background: #e7eafb;
+  border-radius: 10px;
+  margin-right: 18px;
+  border: 1.5px dashed #b3bad6;
+}
+.resurs-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.resurs-naziv {
+  font-weight: 600;
+  color: #49597e;
+}
+.resurs-paket {
+  color: #6c7ba5;
+  font-size: 0.99rem;
+}
+.resurs-nacin {
+  color: #9ea8cb;
+  font-size: 0.89rem;
+}
+.resurs-cena {
+  color: #3c475c;
+  font-weight: 600;
+  font-size: 1.07rem;
+  margin-top: 2px;
+}
+.ukloni-btn {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  background: #e8eaf5;
+  color: #5d6383;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.11rem;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  transition: background .18s;
+}
+.ukloni-btn:hover {
+  background: #d2d6f3;
+  color: #c20000;
+}
+
+.modal-bg {
+  position: fixed;
+  z-index: 1999;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(50,56,75,0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-resurs {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 6px 42px #8a9ac933;
+  padding: 32px 22px 22px 22px;
+  min-width: 340px;
+  max-width: 94vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.modal-resurs-lista {
+  width: 100%;
+  margin: 10px 0 22px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-resurs-item {
+  display: flex;
+  align-items: center;
+  background: #f7f9fe;
+  border-radius: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background .15s;
+  font-size: 1.06rem;
+  gap: 12px;
+}
+.modal-resurs-item:hover {
+  background: #e6eaf8;
+}
+
+.modal-resurs-item.prazno {
+  justify-content: center;
+  color: #b2b6cb;
+}
+
+.modal-resurs-slika {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-right: 10px;
+  border: 1.5px solid #e3e8fa;
+}
+
+.modal-resurs-slika-velika-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 18px;
+  width: 100%;
+}
+.modal-resurs-slika-velika {
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 13px;
+  border: 1.5px solid #dae0ef;
+  background: #e8eaf5;
+}
+
+.modal-resurs-slika-placeholder {
+  width: 42px;
+  height: 42px;
+  background: #e8eaf5;
+  border: 1.5px dashed #b3bad6;
+  border-radius: 8px;
+  margin-right: 10px;
+}
+.modal-zatvori-btn {
+  background: #e8eaf5;
+  color: #4a628a;
+  border: none;
+  padding: 7px 22px;
+  border-radius: 8px;
+  font-size: 1.04rem;
+  margin-top: 8px;
+  cursor: pointer;
+  transition: background .16s;
+}
+.modal-zatvori-btn:hover {
+  background: #d2d6f3;
+}
+.paket-nacin {
+  color: #7b8ab1;
+  font-size: 0.97rem;
+  margin-top: 2px;
+}

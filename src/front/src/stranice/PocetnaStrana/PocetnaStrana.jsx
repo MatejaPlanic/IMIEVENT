@@ -29,7 +29,6 @@ function PocetnaStrana() {
       <Kategorije/>
       <Aktivizam/>
       <InteresovanjaZuto/>
-      <KarticaSaDogadjajem/>
       </div>
       <Footer></Footer>
     </div>

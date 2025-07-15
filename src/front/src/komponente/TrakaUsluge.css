@@ -51,6 +51,5 @@
   height: 2px;
   background-color: black;
   z-index: 0;
-  width: 25%;
   transition: width 0.3s ease;
 }

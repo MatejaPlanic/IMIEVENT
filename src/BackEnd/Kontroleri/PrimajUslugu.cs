@@ -12,32 +12,35 @@ namespace BackEnd.Kontroleri
     public class RegistrujUslugu : ControllerBase
     {
         [HttpPost]
-        public IActionResult Primaj([FromForm] string usluga, [FromForm] List<IFormFile> slike)
+        public IActionResult Primaj([FromBody] Usluga usluga)
         {
-            if(usluga == null || slike == null)
+            if (usluga == null)
             {
-                return BadRequest("Nisu poslati podaci");
+                return BadRequest("Nisu poslati podaci.");
             }
 
-            var uslugaObjekat = Newtonsoft.Json.JsonConvert.DeserializeObject<Usluga>(usluga);
-
-            if (slike != null && slike.Count > 0)
+            if (usluga.SlikeBase64 != null && usluga.SlikeBase64.Count > 0)
             {
-                uslugaObjekat.Slike = new List<byte[]>();
+                usluga.Slike = new List<byte[]>();
 
-                foreach (var slika in slike)
+                foreach (var base64 in usluga.SlikeBase64)
                 {
-                    using (var ms = new MemoryStream())
+                    try
                     {
-                        slika.CopyTo(ms);
-                        uslugaObjekat.Slike.Add(ms.ToArray());
+                        var base64Clean = base64.Contains(",") ? base64.Split(',')[1] : base64;
+                        var bytes = Convert.FromBase64String(base64Clean);
+                        usluga.Slike.Add(bytes);
+                    }
+                    catch (Exception ex)
+                    {
+                        return BadRequest("Nevalidan base64 string: " + ex.Message);
                     }
                 }
             }
 
-            KonekcijaiRadSaBazom.RegistrujResurs(uslugaObjekat);
+            KonekcijaiRadSaBazom.RegistrujResurs(usluga);
 
-            return Ok();
+            return Ok("Usluga uspesno sacuvana.");
 
         }
     }

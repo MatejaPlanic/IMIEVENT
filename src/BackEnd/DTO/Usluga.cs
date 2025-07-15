@@ -6,10 +6,9 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace DTO.Usluga {
 
-
     public class Sesija
     {
-        public string? datum { get; set; }
+        public DateTime? datum { get; set; }
         public string? vremePocetno { get; set; }
         public string? vremeKrajnje { get; set; }
     }
@@ -31,6 +30,9 @@ namespace DTO.Usluga {
         public string? opis { get; set; }
         public Cena[]? nizCena { get; set; }
         public List<byte[]>? Slike { get; set; }
+        [BsonIgnore]
+        public List<string>? SlikeBase64 { get; set; }
+        public List<string>? Kategorije { get; set; }
 
         public Cena? izabraniPaket { get; set; }
         [BsonIgnore]

@@ -1,4 +1,4 @@
-import Heder from "../../komponente/Heder";
+import HederLogovan from "../../komponente/HederLogovan"
 import Footer from "../../komponente/Footer";
 import Traka from "../../komponente/TrakaUsluge";
 import Strelica from "./strelica.png";
@@ -11,51 +11,37 @@ import config from "../../config";
 
 export default function Mediji()
 {
+    const{uslugaPodaci,setUslugaPodaci,resetStep,currentStep,setCurrentStep} = useStep();
     const fileInputRef = useRef();
     const navigate = useNavigate();
-    const[fajlovi,setFajlovi] = useState([]);
 
     const handleClick = () => {
         fileInputRef.current.click();
     };
 
-    const handleFileChange = (e) => {
+    const handleFileChange = async  (e) => {
         const newFiles = Array.from(e.target.files);
-        setFajlovi(prev => [...prev, ...newFiles]);
+
+        const readFilesAsBase64 = await Promise.all(
+            newFiles.map(file => {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+                });
+            })
+        );
+
+         setUslugaPodaci(prev => ({
+            ...prev,
+            SlikeBase64: [...prev.SlikeBase64, ...readFilesAsBase64]
+        }));
     };
-
-    const{uslugaPodaci,resetStep,currentStep,setCurrentStep} = useStep();
-
-    const handleSubmit = async () =>{
-        const formData = new FormData();
-
-        formData.append("usluga",JSON.stringify(uslugaPodaci))
-
-        fajlovi.forEach((file,_) =>{
-            formData.append("slike",file);
-        });
-
-        try {
-            const res = await fetch(`${config.baseURL}/api/RegistrujUslugu`, {
-            method: "POST",
-            body: formData,
-            });
-
-            if (res.ok) {
-                resetStep();
-                navigate("/pocetna")
-            } else {
-                alert("Greška pri slanju");
-            }
-        } 
-        catch (err) {
-            console.error("Greška:", err);
-        }
-    }
 
     return(
         <>
-            <Heder/>
+            <HederLogovan/>
             <div id="gornji-deo">
 
                 <div id="kreiraj-dogadjaj">
@@ -95,7 +81,7 @@ export default function Mediji()
             </div>
 
             <div id="divMediji">
-                <NextButton onClick={handleSubmit}/>
+                <NextButton nextPage={"/pregled-usluge"}/>
             </div>
 
             <Footer></Footer>

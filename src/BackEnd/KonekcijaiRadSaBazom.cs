@@ -191,6 +191,10 @@ namespace RadSaBazom
         {
             var filter = Builders<Korisnik>.Filter.Eq(k => k.Username, username);
 
+        public static List<InteresovanjeGrupa> vratiInteresovanja(string username)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Username, username);
+
             var projection = Builders<Korisnik>.Projection.Include(k => k.Interesovanja);
 
             var korisnik = kolekcijaKorisnika
@@ -200,6 +204,7 @@ namespace RadSaBazom
 
             return korisnik?.Interesovanja;
         }
+
 
 
     }

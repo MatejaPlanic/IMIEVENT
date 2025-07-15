@@ -35,8 +35,6 @@ namespace DTO.Usluga {
         public List<string>? Kategorije { get; set; }
 
         public Cena? izabraniPaket { get; set; }
-        
-
-    } 
+    }
 
 }

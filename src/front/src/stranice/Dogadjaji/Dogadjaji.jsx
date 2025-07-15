@@ -3,12 +3,14 @@ import Footer from "../../komponente/Footer";
 import SearchBar from "../PocetnaStrana/SearchBar";
 import "./Dogadjaji.css";
 import EventCard from "../PocetnaStrana/KarticaSaDogadjajem"
-import {useState} from "react";
+import {useState,useEffect} from "react";
+
+
 
 function Dogadjaji() {
 
-   const [prikaziSveKategorije, setPrikaziSveKategorije] = useState(false);
-
+  const [prikaziSveKategorije, setPrikaziSveKategorije] = useState(false);
+  const [dogadjaji, setDogadjaji] = useState([]);
   const kategorije = [
     "Avantura/Putovanje",
     "Provod/Žurka",
@@ -24,6 +26,24 @@ function Dogadjaji() {
   ];
 
   const prikazaneKategorije = prikaziSveKategorije ? kategorije : kategorije.slice(0, 4); 
+
+
+
+  useEffect(() => {
+    const fetchDogadjaji = async () => {
+      try {
+        const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/svi");
+        if (!res.ok) throw new Error("Neuspešan fetch");
+        const data = await res.json();
+        setDogadjaji(data);
+      } catch (err) {
+        console.error("Greška prilikom učitavanja događaja:", err);
+      }
+    };
+
+    fetchDogadjaji();
+  }, []);
+
 
   return (
     <div className="app-root">
@@ -83,9 +103,29 @@ function Dogadjaji() {
             </div>
 
             <div className="dogadjaji-grid">
-              {Array.from({ length: 13 }).map((_, i) => (
-                <EventCard key={i} />
-              ))}
+              {dogadjaji.map((dogadjaj, i) => {
+                const prvaSesija = dogadjaj.sesije?.[0];
+                const datum = prvaSesija?.datumPocetka?.split("T")[0] ?? "";
+                const datumDetalj = prvaSesija ? new Date(prvaSesija.datumPocetka).toLocaleDateString("sr-RS", { day: "2-digit", month: "2-digit" }) : "";
+                const cena = dogadjaj.karte?.[0]?.cena ?? "Besplatno";
+
+                const imageBase64 = dogadjaj.slike?.[0]
+                  ? `data:image/jpeg;base64,${dogadjaj.slike[0]}`
+                  : undefined;
+
+                return (
+                  <EventCard
+                    key={i}
+                    title={dogadjaj.naziv}
+                    tip={dogadjaj.usluge?.[0]?.tip ?? "Dogadjaj"}
+                    lokacija={dogadjaj.lokacija}
+                    date={new Date(datum).toLocaleDateString("sr-RS", { day: "numeric", month: "long", year: "numeric" })}
+                    datumDetalj={datumDetalj}
+                    cena={cena}
+                    image={imageBase64}
+                  />
+                );
+              })}
             </div>
           </div>
         </div>

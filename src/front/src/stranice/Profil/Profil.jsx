@@ -1,108 +1,238 @@
 import Strelica from "./strelica.png";
 import HederLogovan from "../../komponente/HederLogovan";
-import "./Profil.css";
-import Logo from "../../komponente/logo.png"
+import Logo from "../../komponente/logo.png";
 import Footer from "../../komponente/Footer";
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import "./Profil.css";
+
+const API_URL = "http://localhost:5167";
+
+function StatCard({ label, value }) {
+    return (
+        <div className="profil-stat-card">
+            <div className="profil-stat-label">{label}</div>
+            <div className="profil-stat-value">{value}</div>
+        </div>
+    );
+}
 
 export default function Profil() {
     const fileInputRef = useRef(null);
-    const [profilnaSlika, setProfilnaSlika] = useState(Logo);
     const navigate = useNavigate();
-    const handleImageClick = () => {
-    fileInputRef.current.click(); 
+
+    const [profil, setProfil] = useState({
+        ime: "",
+        prezime: "",
+        datumRodjenja: "",
+        zanimanje: "",
+        oMeni: "",
+        brojKreiranihDogadjaja: "",
+        brojZapracenihKorisnika: "",
+        brojKreiranihResursa: "",
+        brojPosecenihDogadjaja: "",
+        profilnaSlika: Logo,
+        profilnaSlikaBase64: null,
+    });
+    const [poruka, setPoruka] = useState("");
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        async function fetchProfil() {
+            try {
+                const res = await axios.get(`${API_URL}/api/DajKorisnika`, {
+                    headers: {
+                        Authorization: `Bearer ${sessionStorage.getItem("token")}`
+                    }
+                });
+                const k = res.data;
+                setProfil((p) => ({
+                    ...p,
+                    ime: k.ime || "",
+                    prezime: k.prezime || "",
+                    datumRodjenja: k.datumRodjenja || "",
+                    zanimanje: k.zanimanje || "",
+                    oMeni: k.omeni || "",
+                    brojKreiranihDogadjaja: k.brojKreiranihDogadjaja || 0,
+                    brojZapracenihKorisnika: k.brojZapracenihKorisnika || 0,
+                    brojKreiranihResursa: k.brojKreiranihResursa || 0,
+                    brojPosecenihDogadjaja: k.brojPosecenihDogadjaja || 0,
+                    profilnaSlika: k.slikaBase64
+                        ? `data:image/jpeg;base64,${k.slikaBase64}`
+                        : Logo,
+                    profilnaSlikaBase64: null,
+                }));
+            } catch {
+                setPoruka("Greška prilikom učitavanja profila! (Uloguj se ponovo)");
+            } finally {
+                setLoading(false);
+            }
+        }
+        fetchProfil();
+    }, []);
+
+    const handleImageClick = () => fileInputRef.current.click();
+
+    const handleImageChange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            setProfil((p) => ({
+                ...p,
+                profilnaSlika: ev.target.result,
+                profilnaSlikaBase64: ev.target.result.split(",")[1],
+            }));
+        };
+        reader.readAsDataURL(file);
     };
 
-    const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-        const imageUrl = URL.createObjectURL(file);
-        setProfilnaSlika(imageUrl); 
-    }
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setProfil((p) => ({
+            ...p,
+            [name]: value,
+        }));
     };
+
+    const handleSave = async () => {
+        setPoruka("");
+        try {
+            await axios.put(
+                `${API_URL}/api/UpdateKorisnika`,
+                {
+                    Ime: profil.ime,
+                    Prezime: profil.prezime,
+                    DatumRodjenja: profil.datumRodjenja,
+                    Zanimanje: profil.zanimanje,
+                    Omeni: profil.oMeni,
+                    SlikaBase64: profil.profilnaSlikaBase64,
+                },
+                {
+                    headers: {
+                        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+                    }
+                }
+            );
+            setPoruka("Podaci su uspešno sačuvani.");
+        } catch (e) {
+            setPoruka("Greška prilikom čuvanja podataka.");
+        }
+    };
+
+    if (loading) return <div className="profil-loading">Učitavanje...</div>;
 
     return (
-        <div className="app-root">
+        <div className="profil-app-root">
             <HederLogovan />
-        <div className="sadrzaj">
-            <div id="profil-gore">
-                <img src={Strelica} id="strelica-profil" onClick={()=>navigate(-1)}/>
-                <div id="tekst-profil">
-                    <p id="tekst-naslov-profil">Profil</p>
-                    <p id="tekst-opis-profil">Opišite sebe, vaša interesovanja i povežite se sa drugim korisnicima sa istim zanimanjima!</p>
+            <div className="profil-main">
+                <div className="profil-header-row">
+                    <img
+                        src={Strelica}
+                        className="profil-back-arrow"
+                        onClick={() => navigate(-1)}
+                        alt="nazad"
+                    />
+                    <div>
+                        <h2 className="profil-title">Profil</h2>
+                        <p className="profil-desc">
+                            Opišite sebe, vaša interesovanja i povežite se sa drugim korisnicima sa istim zanimanjima!
+                        </p>
+                    </div>
                 </div>
+
+                <div className="profil-card-row">
+                    <div className="profil-form-col">
+                        <div className="profil-form-group">
+                            <label className="profil-label">Ime</label>
+                            <input
+                                className="profil-input"
+                                name="ime"
+                                value={profil.ime}
+                                onChange={handleChange}
+                                placeholder="Unesite ime"
+                            />
+                        </div>
+                        <div className="profil-form-group">
+                            <label className="profil-label">Prezime</label>
+                            <input
+                                className="profil-input"
+                                name="prezime"
+                                value={profil.prezime}
+                                onChange={handleChange}
+                                placeholder="Unesite prezime"
+                            />
+                        </div>
+                        <div className="profil-form-group">
+                            <label className="profil-label">Datum rođenja</label>
+                            <input
+                                className="profil-input"
+                                type="date"
+                                name="datumRodjenja"
+                                value={profil.datumRodjenja}
+                                onChange={handleChange}
+                                placeholder="Kada ste rođeni?"
+                            />
+                        </div>
+                        <div className="profil-form-group">
+                            <label className="profil-label">Zanimanje</label>
+                            <input
+                                className="profil-input"
+                                name="zanimanje"
+                                value={profil.zanimanje}
+                                onChange={handleChange}
+                                placeholder="Vaše zanimanje"
+                            />
+                        </div>
+                        <div className="profil-form-group">
+                            <label className="profil-label">O meni</label>
+                            <textarea
+                                className="profil-input"
+                                style={{ minHeight: 54, resize: "vertical" }}
+                                name="oMeni"
+                                value={profil.oMeni}
+                                onChange={handleChange}
+                                placeholder="Dodajte zanimljivosti o sebi"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="profil-image-col">
+                        <div className="profil-image-wrapper">
+                            <img
+                                src={profil.profilnaSlika}
+                                className="profil-image"
+                                onClick={handleImageClick}
+                                alt="profilna"
+                            />
+                            <input
+                                type="file"
+                                accept="image/*"
+                                ref={fileInputRef}
+                                onChange={handleImageChange}
+                                style={{ display: "none" }}
+                            />
+                        </div>
+                        <p className="profil-image-text">Promenite profilnu sliku</p>
+                    </div>
+                </div>
+                <div className="profil-stats-row">
+                    <StatCard label="Broj kreiranih događaja" value={profil.brojKreiranihDogadjaja} />
+                    <StatCard label="Broj zapraćenih korisnika" value={profil.brojZapracenihKorisnika} />
+                    <StatCard label="Broj kreiranih resursa" value={profil.brojKreiranihResursa} />
+                    <StatCard label="Broj posećenih događaja" value={profil.brojPosecenihDogadjaja} />
+                </div>
+
+                <button className="profil-save-btn" onClick={handleSave}>
+                    Sačuvaj izmene
+                </button>
+                {poruka && (
+                    <div className={`profil-poruka ${poruka.startsWith("Podaci") ? "profil-poruka-success" : "profil-poruka-error"}`}>
+                        {poruka}
+                    </div>
+                )}
             </div>
-
-            <div id="sadrzaj-profil">
-                <div id="leva-strana-profil">
-                    <div id="kartice-profil">
-                        <div className="kolona-profil">
-                            <input className="kartica-profil" placeholder="Kako se zovem" />
-                            <input className="kartica-profil" placeholder="Kako se prezivam" />
-                            <input className="kartica-profil" placeholder="Kada sam rođen" />
-                            <input className="kartica-profil" placeholder="Čime se bavim" />
-                        </div>
-                        <div className="kolona-profil">
-                            <input className="kartica-profil" placeholder="Broj kreiranih događaja" />
-                            <input className="kartica-profil" placeholder="Broj zapraćenih korisnika" />
-                            <input className="kartica-profil" placeholder="Broj kreiranih resursa" />
-                            <input className="kartica-profil" placeholder="Broj posećenih događaja" />
-                        </div>
-                    </div>
-
-                    <div id="o-meni-profil">
-                        <p>O meni</p>
-                        <textarea placeholder="Dodajte zanimljivosti o sebi" />
-                    </div>
-
-                </div>
-
-                <div id="desna-strana-profil">
-                    <div id="profilna-wrapper">
-                        <img 
-                            src={profilnaSlika} 
-                            id="slika-profil" 
-                            onClick={handleImageClick}
-                            style={{cursor:"pointer"}}
-                        />
-                        <input
-                            type="file"
-                            accept="image/*"
-                            ref={fileInputRef}
-                            onChange={handleImageChange}
-                            style={{ display: "none" }}
-                        />
-                        <p id="tekst-slika-profil">Promenite profilnu sliku</p>
-                    </div>
-                </div>
-
-                <div id="donji-red-profil">
-                    <div id="dole-levo-profil">
-                        <div className="sekcija-profil">
-                            <img src={Logo} className="ikona-profil" />
-                            <p>Događaji koje ste posetili</p>
-                        </div>
-                        <div className="sekcija-profil">
-                            <img src={Logo} className="ikona-profil" />
-                            <p>Prijatelji</p>
-                        </div>
-                    </div>
-
-                    <div id="interesovanja-profil">
-                        <p>Vaša interesovanja</p>
-                        <div className="tagovi-profil">
-                            <span>Putovanja</span>
-                            <span>Koncert</span>
-                            <span>Rejv</span>
-                            <span>Festival</span>
-                        </div>
-                    </div>
-                </div>
-
-                
-            </div>
-        </div>
             <Footer />
         </div>
     );

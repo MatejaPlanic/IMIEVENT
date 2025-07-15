@@ -1,190 +1,225 @@
-#profil-gore {
-    display: flex;
-    align-items: flex-start;
-    gap: 50px;
-    margin: 50px 0 20px 30px;
+.profil-app-root {
+    min-height: 100vh;
+    background: #F7F9FB;
 }
 
-#strelica-profil {
-    width: 30px;
-    height: auto;
-}
-#strelica-profil:hover{
-    cursor: pointer;
-}
-#tekst-profil {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
+.profil-main {
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 30px 16px 40px 16px;
 }
 
-#tekst-naslov-profil {
-    font-size: 28px;
-    font-weight: bold;
-}
-
-#tekst-opis-profil {
-    font-size: 16px;
-    color: #444;
-    max-width: 700px;
-}
-
-#sadrzaj-profil {
-    display: flex;
-    justify-content: space-between;
-    padding: 0 30px;
-    flex-wrap: wrap;
-}
-
-#leva-strana-profil {
-    width: 55%;
-    display: flex;
-    flex-direction: column;
-    gap: 60px;
-    margin-left: 75px;
-    margin-top: 70px;
-}
-
-#kartice-profil {
-    display: flex;
-    gap: 20px;
-    padding: 0;
-}
-
-.kolona-profil {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    flex: 1;
-}
-
-.kolona-profil input:focus::placeholder,
-textarea:focus::placeholder
-{
-    color: transparent;
-}
-
-.kartica-profil {
-    border: none;
-    border-bottom: 1px solid #ccc;
-    padding: 10px 5px;
-    outline: none;
-    background: transparent;
-    width: 100%;
-    font-family: inherit;
-    font-size: 32px; 
-    font-weight: 500; 
-    text-align: center;
-}
-
-#o-meni-profil {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-#o-meni-profil textarea {
-    width: 100%;
-    height: 80px;
-    border-radius: 12px;
-    border: 1px solid gray;
-    padding: 10px;
-    resize: none;
-}
-
-#dole-levo-profil .sekcija-profil {
+.profil-header-row {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 15px;
+    margin-bottom: 22px;
 }
 
-.ikona-profil {
-    width: 40px;
-    height: 40px;
-    border-radius: 6px;
+.profil-back-arrow {
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+    margin-right: 14px;
+    filter: grayscale(35%);
+    transition: filter 0.2s;
+}
+.profil-back-arrow:hover {
+    filter: grayscale(0%);
 }
 
-#desna-strana-profil {
-    width: 35%;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start; 
-    gap: 10px;
-    margin-top: 130px;
-    
-}
-
-#slika-profil {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-#tekst-slika-profil {
-    font-size: 1vw;
-    color: #555;
-    margin-top: 25px;
-}
-
-.tagovi-profil {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 10px;
-}
-
-.tagovi-profil span {
-    border: 1px solid #ccc;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 14px;
-}
-
-#donji-red-profil {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-top: 50px;
-    padding: 0 30px;
-    flex-wrap: wrap;
-    width: 86%;
-    margin-left: 45px;
-    margin-bottom: 100px;
-}
-
-#interesovanja-profil {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    text-align: right;
-}
-
-#interesovanja-profil p {
+.profil-title {
+    margin: 0;
+    color: #2D3A59;
     font-weight: bold;
-    align-self: flex-start;
-    font-size: 1vw;
+    font-size: 2.1rem;
+}
+.profil-desc {
+    color: #75819E;
+    margin-top: 2px;
+    font-size: 1.04rem;
 }
 
-#profilna-wrapper {
+.profil-card-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 38px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 2px 16px #e1e6ef70;
+    padding: 36px 30px;
+    margin-bottom: 32px;
+    align-items: flex-start;
+}
+
+.profil-form-col {
+    flex: 2;
+    min-width: 260px;
+    max-width: 400px;
+}
+.profil-form-group {
+    margin-bottom: 20px;
+}
+.profil-label {
+    display: block;
+    color: #4A628A;
+    font-weight: 600;
+    margin-bottom: 4px;
+    font-size: 16px;
+}
+.profil-input {
+    width: 100%;
+    padding: 10px 15px;
+    border: 1.5px solid #dde6ef;
+    border-radius: 8px;
+    font-size: 16px;
+    background: #f9fbfd;
+    margin-bottom: 1px;
+    transition: border 0.2s;
+}
+.profil-input:focus {
+    border: 1.5px solid #4A628A;
+    outline: none;
+    background: #fff;
+}
+
+.profil-image-col {
+    min-width: 220px;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
     display: flex;
     flex-direction: column;
-    margin-left: 65px;
+    margin-top: 16px;
+}
+.profil-image-wrapper {
+    border: 2px solid #DEE5EF;
+    border-radius: 50%;
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 12px auto;
+    overflow: hidden;
+    box-shadow: 0 2px 8px #e1e6ef60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fcfdff;
+    cursor: pointer;
+}
+.profil-image {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    cursor: pointer;
+}
+.profil-image-text {
+    color: #4A628A;
+    font-weight: 500;
+    margin-bottom: 2px;
+    font-size: 1rem;
+}
+.profil-stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    margin-top: 12px;
+}
+.profil-stat-card {
+    flex: 1 1 0;
+    min-width: 190px;
+    max-width: 260px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 10px #e1e6ef40;
+    padding: 22px 12px 20px 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 110px;
+    transition: box-shadow 0.18s;
+}
+.profil-stat-card:hover {
+    box-shadow: 0 6px 20px #4a628a2a;
+}
+.profil-stat-label {
+    font-size: 1.07rem;
+    color: #4A628A;
+    margin-bottom: 8px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+.profil-stat-value {
+    font-size: 2.15rem;
+    font-weight: 700;
+    color: #212f50;
+    letter-spacing: 1px;
+    margin-top: 0;
+}
+@media (max-width: 900px) {
+    .profil-stats-row {
+        flex-direction: column;
+        gap: 15px;
+    }
+    .profil-stat-card {
+        max-width: 100%;
+        min-width: 160px;
+    }
+}
+.profil-save-btn {
+    margin: 35px auto 0 auto;
+    display: block;
+    padding: 13px 48px;
+    border-radius: 17px;
+    background: #4A628A;
+    color: #fff;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 2px 10px #3a4c7d2c;
+    transition: background 0.2s;
+}
+.profil-save-btn:hover {
+    background: #354c74;
+}
+.profil-poruka {
+    margin: 18px 0 0 0;
+    text-align: center;
+    font-weight: 500;
+    font-size: 1.09rem;
+}
+.profil-poruka-success {
+    color: #3aae63;
+}
+.profil-poruka-error {
+    color: #e24444;
 }
 
-#profilna-wrapper img {
-   align-self: center;
+.profil-loading {
+    text-align: center;
+    font-size: 1.4rem;
+    margin: 64px auto 0 auto;
+    color: #4A628A;
 }
-
-.kartica-profil:hover {
-    background-color: #f0f0f0;
-    cursor: text;
-}
-#interesovanja-profil .tagovi-profil span:hover {
-  transform: scale(1.1) translateY(-2px);
-  background-color: #4A628A;
-  color: white;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-  cursor: pointer;
+@media (max-width: 850px) {
+    .profil-card-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+        padding: 24px 10px;
+    }
+    .profil-form-col {
+        max-width: 100%;
+    }
+    .profil-image-col {
+        min-width: 100px;
+        margin-top: 8px;
+    }
+    .profil-stats-row {
+        flex-direction: column;
+        gap: 15px;
+    }
 }

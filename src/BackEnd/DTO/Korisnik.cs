@@ -35,6 +35,8 @@ namespace DTO.Korisnik
         public List<string>? PrijateljiId { get; set; }
         public List<string>? DogadjajiPoseceniId { get; set; }
         public byte[]? Slika { get; set; }
+        [Newtonsoft.Json.JsonIgnore]
+        public string? SlikaBase64 { get; set; }
 
     }
 

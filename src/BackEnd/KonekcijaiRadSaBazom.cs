@@ -217,9 +217,10 @@ namespace RadSaBazom
             return novcanik;
         }
 
-        public static async Task<Novcanik> DodajTransakcijuUNovcanikuAsync(string idKorisnik, Transakcija transakcija)
+        public static async Task<Novcanik> DodajTransakcijuUNovcanikuAsync(Korisnik korisnik, Transakcija transakcija)
         {
-            var filter = Builders<Novcanik>.Filter.Eq(n => n.IdKorisnika, idKorisnik);
+           
+            var filter = Builders<Novcanik>.Filter.Eq(n => n.IdKorisnika, korisnik.Id);
 
             var novcanik = await kolekcijaNovcanika.Find(filter).FirstOrDefaultAsync();
 

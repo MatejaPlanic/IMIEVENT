@@ -3,6 +3,7 @@ using DTO.Korisnik;
 using DTO.Usluga;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using MongoDB.Bson;
 using RadSaBazom;
 
 namespace BackEnd.Kontroleri
@@ -12,9 +13,9 @@ namespace BackEnd.Kontroleri
     public class DodajTransakciju : ControllerBase
     {
         [HttpPost]
-        public async Task<IActionResult> DodajTransakcijuUNovcaniku([FromQuery] string idKorisnik, [FromBody] Transakcija transakcija)
+        public async Task<IActionResult> DodajTransakcijuUNovcaniku([FromQuery] Korisnik korisnik, [FromBody] Transakcija transakcija)
         {
-            Novcanik pomocna = await KonekcijaiRadSaBazom.DodajTransakcijuUNovcanikuAsync(idKorisnik, transakcija);
+            Novcanik pomocna = await KonekcijaiRadSaBazom.DodajTransakcijuUNovcanikuAsync(korisnik, transakcija);
 
             if (pomocna == null)
             {

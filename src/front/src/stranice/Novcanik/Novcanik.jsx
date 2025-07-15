@@ -9,27 +9,35 @@ import DodajNovac from "./DodajNovac";
 function Novcanik() {
   const navigate = useNavigate();
   const [popupOpen, setPopupOpen] = useState(false);
-  const [korisnik, setKorisnik] = useState(null);
+  const [korisnik, setKorisnik] = useState(
+    {
+      id:'',
+      username:'',
+      email:'',
+      slika:null
+    })
   const [transakcije, setTransakcije] = useState([]);
   const [ukupnoStanje, setUkupnoStanje] = useState(0);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
 
     // 1. Dohvati korisnika
-    fetch("http://localhost:5000/api/KorisnikParcijalniInfoKontroler", {
+    fetch("http://localhost:5167/api/DajKorisnikaParcijalno", {
       headers: {
         Authorization: `Bearer ${token}`,
       },
     })
-      .then((res) => res.json())
+      .then((res) =>{ res.json()})
       .then((data) => {
-        setKorisnik(data);
-      })
+        console.log(data);
+  })
+      
       .catch((err) => {
         console.error("Greška prilikom dohvatanja korisnika:", err);
       });
   }, []);
+
 
   function posaljiTransakciju(iznos) {
     const token = localStorage.getItem("token");
@@ -41,11 +49,12 @@ function Novcanik() {
     };
 
     if (!korisnik?.id) {
+      console.log(korisnik);
       alert("Korisnik nije učitan.");
       return;
     }
 
-    fetch(`http://localhost:5000/api/DodajTransakciju?idKorisnik=${korisnik.id}`, {
+    fetch(`http://localhost:5000/api/DodajTransakciju?idKorisnik=${korisnik}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -136,5 +145,4 @@ function Novcanik() {
     </>
   );
 }
-
 export default Novcanik;

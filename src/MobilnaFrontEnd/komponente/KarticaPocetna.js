@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { TouchableOpacity } from 'react-native';
 
 const Kartica = ({ 
+  id,
   backgroundImage, 
   title, 
   location, 

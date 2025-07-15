@@ -21,6 +21,9 @@ import PrivatnaRuta from './komponente/PrivatnaRuta';
 import Karte from './stranice/Karte/Karte';
 import { DogadjajProvider } from "./stranice/KreirajDogadjaj/DogadjajContext";
 import KreirajDogadjajResursi from "./stranice/KreirajDogadjaj/KreirajDogadjajResursi";
+import PregledUsluge from './stranice/Usluge/PregledUsluge';
+import Novcanik from './stranice/Novcanik/Novcanik';
+
 
 function AppRoutes() {
   return (
@@ -45,6 +48,9 @@ function AppRoutes() {
       <Route path='/kasa' element={<PrivatnaRuta><Kasa/></PrivatnaRuta>}/>
       <Route path='/karte' element={<Karte/>}/>  
       <Route path="/kreiraj-dogadjaj-resursi" element={<PrivatnaRuta><DogadjajProvider><KreirajDogadjajResursi /></DogadjajProvider></PrivatnaRuta>} />
+      <Route path='/karte' element={<PrivatnaRuta><Karte/></PrivatnaRuta>}/>  
+      <Route path='/pregled-usluge' element={<PrivatnaRuta><PregledUsluge/></PrivatnaRuta>}/>   
+      <Route path='/novcanik' element={<PrivatnaRuta><Novcanik/></PrivatnaRuta>}/>
 
    </Routes>
   );

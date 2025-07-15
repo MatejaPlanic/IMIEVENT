@@ -28,6 +28,35 @@ function Dogadjaji() {
   const prikazaneKategorije = prikaziSveKategorije ? kategorije : kategorije.slice(0, 4); 
 
 
+  const [searchTerm, setSearchTerm] = useState("");
+
+    useEffect(() => {
+    const timeout = setTimeout(() => {
+      const fetchFiltered = async () => {
+        try {
+          const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ naziv: searchTerm }),
+          });
+
+          if (!res.ok) throw new Error("Greška pri fetch-u filtriranih događaja");
+
+          const data = await res.json();
+          setDogadjaji(data);
+        } catch (err) {
+          console.error("Greška:", err);
+        }
+      };
+
+      fetchFiltered();
+    }, 500);
+
+    return () => clearTimeout(timeout); 
+  }, [searchTerm]);
+
+
+
 
   useEffect(() => {
     const fetchDogadjaji = async () => {
@@ -50,7 +79,7 @@ function Dogadjaji() {
       <HederLogovan />
       <div className="sadrzaj">
         <div id="search-bar">
-          <SearchBar />
+          <SearchBar onChangeSearch={setSearchTerm} />
         </div>
 
         <div className="dogadjaji-layout">
@@ -105,8 +134,20 @@ function Dogadjaji() {
             <div className="dogadjaji-grid">
               {dogadjaji.map((dogadjaj, i) => {
                 const prvaSesija = dogadjaj.sesije?.[0];
-                const datum = prvaSesija?.datumPocetka?.split("T")[0] ?? "";
-                const datumDetalj = prvaSesija ? new Date(prvaSesija.datumPocetka).toLocaleDateString("sr-RS", { day: "2-digit", month: "2-digit" }) : "";
+                const datumDetalj = prvaSesija
+                  ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
+                      day: "2-digit",
+                      month: "2-digit",
+                    })
+                  : "";
+
+                const datum = prvaSesija
+                  ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })
+                  : "";
                 const cena = dogadjaj.karte?.[0]?.cena ?? "Besplatno";
 
                 const imageBase64 = dogadjaj.slike?.[0]
@@ -117,9 +158,9 @@ function Dogadjaji() {
                   <EventCard
                     key={i}
                     title={dogadjaj.naziv}
-                    tip={dogadjaj.usluge?.[0]?.tip ?? "Dogadjaj"}
+                    tip={"Dogadjaj"}
                     lokacija={dogadjaj.lokacija}
-                    date={new Date(datum).toLocaleDateString("sr-RS", { day: "numeric", month: "long", year: "numeric" })}
+                    date={datum}
                     datumDetalj={datumDetalj}
                     cena={cena}
                     image={imageBase64}

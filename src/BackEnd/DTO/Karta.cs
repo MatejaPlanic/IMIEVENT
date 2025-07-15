@@ -1,4 +1,4 @@
-namespace DTO.Karta
+
 namespace DTO.Karta
 {
     public class SesijaKarte

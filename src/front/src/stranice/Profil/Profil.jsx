@@ -35,12 +35,14 @@ export default function Profil() {
         profilnaSlika: Logo,
         profilnaSlikaBase64: null,
     });
+    const [interesovanja, setInteresovanja] = useState([]);
     const [poruka, setPoruka] = useState("");
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         async function fetchProfil() {
             try {
+                // Profil podaci
                 const res = await axios.get(`${API_URL}/api/DajKorisnika`, {
                     headers: {
                         Authorization: `Bearer ${sessionStorage.getItem("token")}`
@@ -63,6 +65,14 @@ export default function Profil() {
                         : Logo,
                     profilnaSlikaBase64: null,
                 }));
+
+                // Interesovanja
+                const intRes = await axios.get(`${API_URL}/api/VratiInteresovanje`, {
+                    headers: {
+                        Authorization: `Bearer ${sessionStorage.getItem("token")}`
+                    }
+                });
+                setInteresovanja(intRes.data || []);
             } catch {
                 setPoruka("Greška prilikom učitavanja profila! (Uloguj se ponovo)");
             } finally {
@@ -215,8 +225,28 @@ export default function Profil() {
                             />
                         </div>
                         <p className="profil-image-text">Promenite profilnu sliku</p>
+
+                        {/* INTERESOVANJA ISPOD PROFILNE SLIKE */}
+                        {interesovanja.length > 0 && (
+                            <div className="profil-interesovanja-section profil-interesovanja-right">
+                                <div className="profil-interesovanja-title">Tvoja interesovanja</div>
+                                <div className="profil-interesovanja-list">
+                                    {interesovanja.map((grp, i) =>
+                                        grp.tagovi && grp.tagovi.length > 0 && (
+                                            <div key={i} className="profil-interesovanja-grupa">
+                                                {grp.kategorija && <span className="profil-interesovanja-kat">{grp.kategorija}:</span>}
+                                                {grp.tagovi.map((tag, idx) =>
+                                                    <span key={idx} className="profil-interesovanje-tag">{tag}</span>
+                                                )}
+                                            </div>
+                                        )
+                                    )}
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
+
                 <div className="profil-stats-row">
                     <StatCard label="Broj kreiranih događaja" value={profil.brojKreiranihDogadjaja} />
                     <StatCard label="Broj zapraćenih korisnika" value={profil.brojZapracenihKorisnika} />

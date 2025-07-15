@@ -86,7 +86,7 @@
     min-width: 220px;
     text-align: center;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     display: flex;
     flex-direction: column;
     margin-top: 16px;
@@ -114,8 +114,53 @@
 .profil-image-text {
     color: #4A628A;
     font-weight: 500;
-    margin-bottom: 2px;
+    margin-bottom: 10px;
     font-size: 1rem;
+}
+
+.profil-interesovanja-section.profil-interesovanja-right {
+    margin-top: 7px;
+    margin-bottom: 0;
+    padding: 15px 8px 10px 8px;
+    background: #f5f7fc;
+    border-radius: 11px;
+    box-shadow: 0 2px 10px #e1e6ef13;
+    width: 100%;
+    text-align: left;
+}
+.profil-interesovanja-title {
+    font-size: 1.09rem;
+    font-weight: 600;
+    color: #4A628A;
+    margin-bottom: 7px;
+    margin-left: 6px;
+}
+.profil-interesovanja-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+.profil-interesovanja-grupa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 10px;
+    margin-bottom: 1px;
+}
+.profil-interesovanja-kat {
+    font-weight: 500;
+    color: #6070a5;
+    margin-right: 8px;
+}
+.profil-interesovanje-tag {
+    background: #EFF3FF;
+    color: #3254A8;
+    font-size: 0.95rem;
+    padding: 4px 12px;
+    border-radius: 18px;
+    margin-right: 3px;
+    margin-bottom: 2px;
+    display: inline-block;
 }
 .profil-stats-row {
     display: flex;
@@ -158,7 +203,20 @@
     letter-spacing: 1px;
     margin-top: 0;
 }
+
 @media (max-width: 900px) {
+    .profil-card-row {
+        flex-direction: column;
+        gap: 18px;
+        padding: 22px 6px;
+    }
+    .profil-image-col {
+        min-width: 100px;
+        margin-top: 8px;
+    }
+    .profil-interesovanja-section.profil-interesovanja-right {
+        margin-top: 12px;
+    }
     .profil-stats-row {
         flex-direction: column;
         gap: 15px;
@@ -168,6 +226,7 @@
         min-width: 160px;
     }
 }
+
 .profil-save-btn {
     margin: 35px auto 0 auto;
     display: block;
@@ -203,23 +262,4 @@
     font-size: 1.4rem;
     margin: 64px auto 0 auto;
     color: #4A628A;
-}
-@media (max-width: 850px) {
-    .profil-card-row {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 20px;
-        padding: 24px 10px;
-    }
-    .profil-form-col {
-        max-width: 100%;
-    }
-    .profil-image-col {
-        min-width: 100px;
-        margin-top: 8px;
-    }
-    .profil-stats-row {
-        flex-direction: column;
-        gap: 15px;
-    }
 }

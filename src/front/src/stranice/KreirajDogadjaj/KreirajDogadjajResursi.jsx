@@ -27,9 +27,9 @@ export default function KreirajDogadjajResursi() {
         id: resurs.id,
         naziv: resurs.naziv,
         lokacija: resurs.lokacija,
-        paket: paket,
         slika: resurs.slike && resurs.slike.length > 0 ? resurs.slike[0] : null,
-        opis: resurs.opis || ""
+        opis: resurs.opis || "",
+        izabraniPaket: paket
       }
     ];
     updateUsluge(noviNiz);
@@ -39,13 +39,13 @@ export default function KreirajDogadjajResursi() {
 
   function handleRemoveResurs(resursId, nazivUsluge) {
     const noviNiz = (dogadjaj.Usluge || []).filter(
-      r => !(r.id === resursId && r.paket && r.paket.nazivUsluge === nazivUsluge)
+      r => !(r.id === resursId && r.izabraniPaket && r.izabraniPaket.nazivUsluge === nazivUsluge)
     );
     updateUsluge(noviNiz);
   }
 
   const ukupno = (dogadjaj.Usluge || []).reduce(
-    (s, r) => s + (r.paket && r.paket.cenaUsluge ? r.paket.cenaUsluge : 0),
+    (s, r) => s + (r.izabraniPaket && r.izabraniPaket.cenaUsluge ? r.izabraniPaket.cenaUsluge : 0),
     0
   );
 
@@ -56,9 +56,7 @@ export default function KreirajDogadjajResursi() {
         <div className="kreirajdogadjaj-bg">
           <div className="kreirajdogadjaj-content">
             <div className="kreirajdogadjaj-title-row">
-              <button className="kreirajdogadjaj-back" onClick={() => navigate(-1)}>
-                &larr;
-              </button>
+              <button className="kreirajdogadjaj-back" onClick={() => navigate(-1)}>&larr;</button>
               <h1 className="kreirajdogadjaj-title">Kreiraj svoj događaj</h1>
             </div>
             <div className="kreirajdogadjaj-progressbar">
@@ -90,12 +88,16 @@ export default function KreirajDogadjajResursi() {
                 </div>
                 <div className="resurs-dodaj-tekst">Dodaj resurs</div>
               </div>
+
               <div className="izabrani-resursi-lista">
                 {(dogadjaj.Usluge || []).length === 0 && (
                   <div className="prazno-resursi">Niste izabrali resurse.</div>
                 )}
                 {(dogadjaj.Usluge || []).map((r, idx) => (
-                  <div key={r.id + "-" + (r.paket?.nazivUsluge || idx)} className="resurs-kartica small">
+                  <div
+                    key={r.id + "-" + (r.izabraniPaket?.nazivUsluge || idx)}
+                    className="resurs-kartica small"
+                  >
                     {r.slika ? (
                       <img
                         src={`data:image/jpeg;base64,${r.slika}`}
@@ -107,15 +109,17 @@ export default function KreirajDogadjajResursi() {
                     )}
                     <div className="resurs-info">
                       <span className="resurs-naziv">{r.naziv}</span>
-                      <span className="resurs-paket">{r.paket?.nazivUsluge}</span>
-                      <span className="resurs-nacin">{r.paket?.nacinNaplacivanja}</span>
+                      <span className="resurs-paket">{r.izabraniPaket?.nazivUsluge}</span>
+                      <span className="resurs-nacin">{r.izabraniPaket?.nacinNaplacivanja}</span>
                       <span className="resurs-cena">
-                        {r.paket?.cenaUsluge != null ? `${r.paket.cenaUsluge} RSD` : ""}
+                        {r.izabraniPaket?.cenaUsluge != null
+                          ? `${r.izabraniPaket.cenaUsluge} RSD`
+                          : ""}
                       </span>
                     </div>
                     <button
                       className="ukloni-btn"
-                      onClick={() => handleRemoveResurs(r.id, r.paket?.nazivUsluge)}
+                      onClick={() => handleRemoveResurs(r.id, r.izabraniPaket?.nazivUsluge)}
                     >
                       x
                     </button>
@@ -154,10 +158,10 @@ export default function KreirajDogadjajResursi() {
                         !(dogadjaj.Usluge || []).some(
                           iz =>
                             iz.id === res.id &&
-                            iz.paket &&
+                            iz.izabraniPaket &&
                             res.nizCena &&
                             res.nizCena.some(
-                              c => c.nazivUsluge === iz.paket.nazivUsluge
+                              c => c.nazivUsluge === iz.izabraniPaket.nazivUsluge
                             )
                         )
                     )
@@ -180,9 +184,7 @@ export default function KreirajDogadjajResursi() {
                       </div>
                     ))}
                   {dostupneUsluge.length === 0 && (
-                    <div className="modal-resurs-item prazno">
-                      Nema resursa za izbor.
-                    </div>
+                    <div className="modal-resurs-item prazno">Nema resursa za izbor.</div>
                   )}
                 </div>
                 <button
@@ -225,9 +227,7 @@ export default function KreirajDogadjajResursi() {
                       </div>
                     ))
                   ) : (
-                    <div className="modal-resurs-item prazno">
-                      Nema paketa za ovaj resurs.
-                    </div>
+                    <div className="modal-resurs-item prazno">Nema paketa za ovaj resurs.</div>
                   )}
                 </div>
                 <button

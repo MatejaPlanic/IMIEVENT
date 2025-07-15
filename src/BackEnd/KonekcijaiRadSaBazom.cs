@@ -5,6 +5,7 @@ using MongoDB.Bson.Serialization.Attributes;
 using DTO.Usluga;
 using DTO.Parcijalna;
 using DTO.Korisnik;
+using BackEnd.DTO;
 
 namespace RadSaBazom
 {
@@ -180,7 +181,11 @@ namespace RadSaBazom
 
             return rezultat.ModifiedCount > 0;
         }
-
+        private static IMongoCollection<Dogadjaj> kolekcijaDogadjaj = baza.GetCollection<Dogadjaj>("Dogadjaj");
+        public static void SacuvajDogadjaj(BackEnd.DTO.Dogadjaj dogadjaj)
+        {
+            kolekcijaDogadjaj.InsertOne(dogadjaj);
+        }
 
 
     }

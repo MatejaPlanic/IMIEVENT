@@ -29,8 +29,10 @@ namespace DTO.Usluga {
         public Sesija[]? nizSesija { get; set; }
         public string? lokacija { get; set; }
         public string? opis { get; set; }
-        public Cena[]? nizCena{ get; set; }
+        public Cena[]? nizCena { get; set; }
         public List<byte[]>? Slike { get; set; }
+        
+        public Cena? izabraniPaket { get; set; }
 
     }
 

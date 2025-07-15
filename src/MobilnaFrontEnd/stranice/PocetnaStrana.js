@@ -1,118 +1,81 @@
-import React from 'react';
-import { View, Text, TextInput, ScrollView, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  TextInput,
+  StyleSheet,
+  FlatList,
+  Keyboard
+} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import KarticaPocetna from '../komponente/KarticaPocetna';
-import DugmeKategorije from '../komponente/DugmeKategorije';
-import Kartica from '../komponente/KarticaPocetna';
 import { useNavigation } from '@react-navigation/native';
 
 const PocetnaStrana = () => {
-
   const navigation = useNavigation();
 
-  const dogadjaji = [
-  {
-    id: 1,
-    naziv: 'Arsenal Fest Kragujevac',
-    lokacija: 'Knežev Arsenal',
-    datum: '26–28 Jun',
-    cena: '3000 RSD',
-    ucesnika: '50K+',
-    slika: require('../assets/arsenal.jpg')
-  },
-  {
-    id: 2,
-    naziv: 'Studentski protest',
-    lokacija: 'Kragujevac',
-    datum: 'Jul 29 2025',
-    cena: '0 RSD',
-    ucesnika: '50K+',
-    slika: require('../assets/protesti.jpg')
-  },
-  {
-    id: 3,
-    naziv: 'Sajam automobila',
-    lokacija: 'Beograd',
-    datum: 'Okt 29 2025',
-    cena: '1500 RSD',
-    ucesnika: '50K+',
-    slika: require('../assets/sajam.jpg')
-  }
-  ];
+  const [termin, setTermin] = useState('');
+  const [dogadjaji, setDogadjaji] = useState([]);
 
+  // Učitavanje istaknutih događaja prilikom mountovanja
+  useEffect(() => {
+    fetch('http://localhost:5167/api/IstaknutiDogadjaji')
+      .then(res => res.json())
+      .then(data => setDogadjaji(data))
+      .catch(err => console.error('Greška prilikom učitavanja istaknutih događaja:', err));
+  }, []);
+
+  // Pretraga u real-time dok korisnik kuca
+  useEffect(() => {
+    if (termin.trim() === '') {
+      fetch('http://localhost:5167/api/IstaknutiDogadjaji')
+        .then(res => res.json())
+        .then(data => setDogadjaji(data));
+      return;
+    }
+
+    const timeoutId = setTimeout(() => {
+      fetch(`http://localhost:5167/api/PretraziDogadjaje?termin=${termin}`)
+        .then(res => res.json())
+        .then(data => setDogadjaji(data))
+        .catch(err => console.error('Greška prilikom pretrage:', err));
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [termin]);
+
+  const renderDogadjaj = ({ item }) => (
+    <KarticaPocetna
+      naziv={item.nazivDogadjaja}
+      lokacija={item.lokacija}
+      datum={item.sesije?.[0]?.datum || ''}
+      cena={item.karte?.[0]?.cena || 'Besplatno'}
+      ucesnika={item.brojPratilaca || 'N/A'}
+      slika={require('../assets/default.jpg')} // zameni stvarnom slikom ako je imaš
+      onPress={() => navigation.navigate('StranicaDogadjaj', { dogadjaj: item })}
+    />
+  );
 
   return (
-    <ScrollView style={styles.container}>
-
-      <View style={styles.icons}>
-         <Image
-        source={require('../assets/logoo.png')}
-        style={{ width: 40, height: 40 }}
-        />
-        <View style={styles.iconsContainer}>
-        <TouchableOpacity>
-          <Icon name="cart-outline" size={24} color="#9ED6DE" />
-        </TouchableOpacity>
-        <TouchableOpacity style={{ marginLeft: 16 }}>
-          <Icon name="person-outline" size={24} color="#9ED6DE" />
-        </TouchableOpacity>
-        </View>
-      </View>
-      <View style={styles.header}>
-        <Text style={styles.title}>Pronađi</Text>
-        <Text style={styles.subtitle}>popularne događaje</Text>
-      </View>
-
+    <View style={styles.container}>
       <View style={styles.searchContainer}>
-        <Icon name="search" size={20} color="#999" />
-        <TextInput placeholder="Pretraži događaje..." style={styles.searchInput} />
+        <Icon name="search" size={20} color="#999" style={styles.searchIcon} />
+        <TextInput
+          placeholder="Pretraži događaje..."
+          value={termin}
+          onChangeText={setTermin}
+          style={styles.searchInput}
+          returnKeyType="search"
+          onSubmitEditing={Keyboard.dismiss}
+        />
       </View>
 
-      <View style={styles.categories}>
-        <DugmeKategorije label="Muzički koncerti " color="#EDEBFF" />
-        <DugmeKategorije label="Sajmovi " color="#FFF6D6" />
-        <DugmeKategorije label="Festivali " color="#FFE8ED" />
-        <DugmeKategorije label="Utakmice " color="#E7FCEB" />
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Popularni događaji</Text>
-        <TouchableOpacity><Text style={styles.link}>Vidi sve</Text></TouchableOpacity>
-      </View>
-         <Kartica backgroundImage={require('../assets/arsenal.jpg')} 
-           title="Arsenal Fest Kragujevac"
-           location="Knežev Arsenal"
-           dateRange="26–28 Jun"
-           price="3000"
-               onPress={() =>
-          navigation.navigate('Dogadjaj', {
-            naziv: 'Arsenal Fest Kragujevac',
-            lokacija: 'Knežev Arsenal',
-            datum: '26–28 Jun',
-            cena: '3000 RSD',
-            ucesnika: '50K+',
-            slika: require('../assets/arsenal.jpg')
-          })
-        }></Kartica>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Događaji u Srbiji</Text>
-        <TouchableOpacity><Text style={styles.link}>Vidi sve</Text></TouchableOpacity>
-      </View>
-      <ScrollView horizontal>
-       {dogadjaji.map((d) => (
-          <Kartica key={d.id}
-            backgroundImage={d.slika}
-            title={d.naziv}
-            location={d.lokacija}
-            dateRange={d.datum}
-            price={d.cena}
-            onPress={() => navigation.navigate('Dogadjaj', { ...d })}
-          />
-      ))}
-
-      </ScrollView>
-    </ScrollView>
+      <FlatList
+        data={dogadjaji}
+        keyExtractor={(item, index) => item._id ?? index.toString()}
+        renderItem={renderDogadjaj}
+        contentContainerStyle={styles.list}
+      />
+    </View>
   );
 };
 

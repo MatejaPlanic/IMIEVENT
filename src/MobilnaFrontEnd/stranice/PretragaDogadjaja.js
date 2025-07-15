@@ -19,7 +19,7 @@ const PretragaDogadjaja = () => {
     }, 500); // debounce
 
     return () => clearTimeout(delayDebounce);
-  }, [termin]);
+  }, [termin]); 
 
   return (
     <View style={styles.container}>

@@ -189,9 +189,7 @@ namespace RadSaBazom
             kolekcijaDogadjaj.InsertOne(dogadjaj);
         }
 
-        public static List<InteresovanjeGrupa> vratiInteresovanja(string username)
-        {
-            var filter = Builders<Korisnik>.Filter.Eq(k => k.Username, username);
+      
 
         public static List<InteresovanjeGrupa> vratiInteresovanja(string username)
         {

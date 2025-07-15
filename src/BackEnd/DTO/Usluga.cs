@@ -8,7 +8,7 @@ namespace DTO.Usluga {
 
     public class Sesija
     {
-        public DateTime? datum { get; set; }
+        public DateTime Datum { get; set; }
         public string? vremePocetno { get; set; }
         public string? vremeKrajnje { get; set; }
     }
@@ -17,7 +17,7 @@ namespace DTO.Usluga {
     {
         public string? nazivUsluge { get; set; }
         public float? cenaUsluge { get; set; }
-        public string? nacinNaplacivanja{ get; set; }
+        public string? nacinNaplacivanja { get; set; }
     }
     public class Usluga
     {
@@ -35,11 +35,8 @@ namespace DTO.Usluga {
         public List<string>? Kategorije { get; set; }
 
         public Cena? izabraniPaket { get; set; }
-        [BsonIgnore]
-        public List<string>? SlikeBase64 { get; set; }
-        public List<string>? Kategorije { get; set; }
+        
 
-
-    }
+    } 
 
 }

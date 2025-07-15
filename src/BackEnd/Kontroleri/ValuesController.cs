@@ -12,17 +12,17 @@ namespace BackEnd.Kontroleri
     public class DodajTransakciju : ControllerBase
     {
         [HttpPost]
-        public IActionResult DodajTransakcijuUNovcaniku([FromBody]string idKorisnik,Transakcija transakcija)
+        public async Task<IActionResult> DodajTransakcijuUNovcaniku([FromQuery] string idKorisnik, [FromBody] Transakcija transakcija)
         {
-            
-            Novcanik pomocna = KonekcijaiRadSaBazom.(idKorisnik, transakcija);
-            if(pomocna == null)
+            Novcanik pomocna = await KonekcijaiRadSaBazom.DodajTransakcijuUNovcanikuAsync(idKorisnik, transakcija);
+
+            if (pomocna == null)
             {
                 return BadRequest("Nema dovoljno novca na racunu");
             }
 
             return Ok("Uspesno dodata transakcija");
-
         }
+
     }
 }

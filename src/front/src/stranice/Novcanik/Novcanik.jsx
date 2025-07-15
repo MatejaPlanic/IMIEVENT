@@ -30,6 +30,27 @@ function Novcanik(){
     datum: "2025-07-08T09:15:00"
   }
 ];
+function KorisnikInfo() {
+  const [korisnik, setKorisnik] = useState(null);
+  const [greska, setGreska] = useState("");
+
+  useEffect(() => {
+    const token = localStorage.getItem("token"); // Ili sessionStorage ako tako čuvaš
+
+    axios.get("http://localhost:5000/api/KorisnikParcijalniInfoKontroler", {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    })
+    .then(response => {
+      setKorisnik(response.data);
+    })
+    .catch(error => {
+      console.error("Greška pri dohvaćanju korisnika:", error);
+      setGreska("Neuspešan zahtev.");
+    });
+  }, []);}
+  
 return(
 <>
     <HederLogovan></HederLogovan>

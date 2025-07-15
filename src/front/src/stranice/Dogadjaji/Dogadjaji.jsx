@@ -29,15 +29,53 @@ function Dogadjaji() {
 
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [cenaFilter, setCenaFilter] = useState("");
+  const [datumFilter, setDatumFilter] = useState("");
 
     useEffect(() => {
     const timeout = setTimeout(() => {
+       let datumOd = null;
+    let datumDo = null;
+    const danas = new Date();
+    danas.setHours(0, 0, 0, 0);
+
+    switch (datumFilter) {
+      case "Danas":
+        datumOd = new Date(danas);
+        datumDo = new Date(danas);
+        datumDo.setHours(23, 59, 59, 999);
+        break;
+      case "Sutra":
+        datumOd = new Date(danas);
+        datumOd.setDate(danas.getDate() + 1);
+        datumDo = new Date(datumOd);
+        datumDo.setHours(23, 59, 59, 999);
+        break;
+      case "Ove nedelje":
+        const danUNedelji = danas.getDay(); 
+        datumOd = new Date(danas);
+        datumOd.setDate(danas.getDate() - danUNedelji + 1); 
+        datumDo = new Date(datumOd);
+        datumDo.setDate(datumDo.getDate() + 6); 
+        datumDo.setHours(23, 59, 59, 999);
+        break;
+      case "Ovog meseca":
+        datumOd = new Date(danas.getFullYear(), danas.getMonth(), 1);
+        datumDo = new Date(danas.getFullYear(), danas.getMonth() + 1, 0);
+        datumDo.setHours(23, 59, 59, 999);
+        break;
+    }
       const fetchFiltered = async () => {
         try {
           const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ naziv: searchTerm }),
+            body: JSON.stringify({ 
+              naziv: searchTerm,
+              cenaDogadjaja:cenaFilter,
+              datumOd: datumOd ? datumOd.toISOString() : null,
+              datumDo: datumDo ? datumDo.toISOString() : null, 
+            }),
           });
 
           if (!res.ok) throw new Error("Greška pri fetch-u filtriranih događaja");
@@ -49,11 +87,12 @@ function Dogadjaji() {
         }
       };
 
-      fetchFiltered();
+      
+          fetchFiltered();
     }, 500);
 
     return () => clearTimeout(timeout); 
-  }, [searchTerm]);
+  }, [searchTerm,cenaFilter,datumFilter]);
 
 
 
@@ -88,8 +127,13 @@ function Dogadjaji() {
 
             <div className="filter-grupa">
               <p className="filter-naslov">Cena</p>
-              <label><input type="checkbox" /> Besplatno</label>
-              <label><input type="checkbox" /> Sa cenom</label>
+              <label><input type="checkbox" checked={cenaFilter === "Besplatno"}  onChange={() =>
+              setCenaFilter(cenaFilter === "Besplatno" ? "" : "Besplatno")
+              }/> Besplatno</label>
+
+              <label><input type="checkbox" checked={cenaFilter === "Sa Cenom"} onChange={() =>
+              setCenaFilter(cenaFilter === "Sa Cenom" ? "" : "Sa Cenom")
+              }/> Sa cenom</label>
             </div>
 
             <div className="filter-grupa">
@@ -113,10 +157,22 @@ function Dogadjaji() {
 
             <div className="filter-grupa">
               <p className="filter-naslov">Datum</p>
-              <label><input type="checkbox" /> Danas</label>
-              <label><input type="checkbox" /> Sutra</label>
-              <label><input type="checkbox" /> Ove nedelje</label>
-              <label><input type="checkbox" /> Ovog meseca</label>
+              <label><input type="checkbox" checked={datumFilter === "Danas"}
+                onChange={() =>
+                  setDatumFilter(datumFilter === "Danas" ? "" : "Danas")
+                }/> Danas</label>
+              <label><input type="checkbox"  checked={datumFilter === "Sutra"}
+              onChange={() =>
+                setDatumFilter(datumFilter === "Sutra" ? "" : "Sutra")
+              }/> Sutra</label>
+              <label><input type="checkbox" checked={datumFilter === "Ove nedelje"}
+              onChange={() =>
+                setDatumFilter(datumFilter === "Ove nedelje" ? "" : "Ove nedelje")
+              }/> Ove nedelje</label>
+              <label><input type="checkbox"  checked={datumFilter === "Ovog meseca"}
+              onChange={() =>
+                setDatumFilter(datumFilter === "Ovog meseca" ? "" : "Ovog meseca")
+              }/> Ovog meseca</label>
             </div>
           </div>
 

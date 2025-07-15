@@ -46,7 +46,6 @@ function AppRoutes() {
       <Route path='/pocetna' element={<PocetnaLogovan/>}/>  
       <Route path='/profil' element={<PrivatnaRuta><Profil/></PrivatnaRuta>}/>  
       <Route path='/kasa' element={<PrivatnaRuta><Kasa/></PrivatnaRuta>}/>
-      <Route path='/karte' element={<Karte/>}/>  
       <Route path="/kreiraj-dogadjaj-resursi" element={<PrivatnaRuta><DogadjajProvider><KreirajDogadjajResursi /></DogadjajProvider></PrivatnaRuta>} />
       <Route path='/karte' element={<PrivatnaRuta><Karte/></PrivatnaRuta>}/>  
       <Route path='/pregled-usluge' element={<PrivatnaRuta><PregledUsluge/></PrivatnaRuta>}/>   

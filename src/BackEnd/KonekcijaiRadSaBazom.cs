@@ -224,10 +224,16 @@ namespace RadSaBazom
             var novcanik = await kolekcijaNovcanika.Find(filter).FirstOrDefaultAsync();
 
             if (novcanik == null)
-                return null;
+            {
+                Console.WriteLine("AAA");
+                return null; // Nema dovoljno novca
+            }
 
             if (transakcija.Iznos < 0 && Math.Abs(transakcija.Iznos) > novcanik.Stanje)
+            {
+                Console.WriteLine("AAA");
                 return null; // Nema dovoljno novca
+            }
 
             // Prvo izračunaj novo stanje
            double novoStanje = novcanik.Stanje + transakcija.Iznos;

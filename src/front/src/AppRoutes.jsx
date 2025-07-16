@@ -23,7 +23,7 @@ import { DogadjajProvider } from "./stranice/KreirajDogadjaj/DogadjajContext";
 import KreirajDogadjajResursi from "./stranice/KreirajDogadjaj/KreirajDogadjajResursi";
 import PregledUsluge from './stranice/Usluge/PregledUsluge';
 import Novcanik from './stranice/Novcanik/Novcanik';
-
+import RutaSign from './komponente/RutaSign';
 
 function AppRoutes() {
   return (
@@ -32,8 +32,8 @@ function AppRoutes() {
       <Route path="/kalendar" element={<PrivatnaRuta><Kalendar /></PrivatnaRuta>} />
       <Route path="/dogadjaji" element={<PrivatnaRuta><Dogadjaji /></PrivatnaRuta>} />
       <Route path="/kontakt" element={<PrivatnaRuta><Kontakt /></PrivatnaRuta>} />
-      <Route path="/login" element={<Logovanje />} />
-      <Route path="/signup" element={<Registracija />} />
+      <Route path="/login" element={<RutaSign><Logovanje /></RutaSign>} />
+      <Route path="/signup" element={<RutaSign><Registracija /></RutaSign>} />
       <Route path="/novi-dogadjaj" element={<PrivatnaRuta><NoviDogadjaj /></PrivatnaRuta>} />
       <Route path="/kreiraj-dogadjaj" element={<PrivatnaRuta><DogadjajProvider><KreirajDogadjaj /></DogadjajProvider></PrivatnaRuta>} />
       <Route path="/kreiraj-uslugu" element={<PrivatnaRuta><KreirajUslugu /></PrivatnaRuta>} />

@@ -56,7 +56,36 @@
   margin-left: 40px;
   margin-right: 40px;
 }
+.profil-header-row {
+    display: flex;
+    align-items: center;
+    margin-left: 60px;
+    margin-top: 20px;
+}
 
+.profil-back-arrow {
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+    margin-right: 14px;
+    filter: grayscale(35%);
+    transition: filter 0.2s;
+}
+.profil-back-arrow:hover {
+    filter: grayscale(0%);
+}
+
+.profil-title {
+    margin: 0;
+    color: #2D3A59;
+    font-weight: bold;
+    font-size: 2.1rem;
+}
+ .profil-desc {
+    color: #75819E;
+    margin-top: 2px;
+    font-size: 1.04rem;
+}
 .custom-table {
   width: 100%;
   border-collapse: collapse;

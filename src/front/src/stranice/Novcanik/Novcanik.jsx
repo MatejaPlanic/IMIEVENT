@@ -91,20 +91,20 @@ function Novcanik() {
     <>
       <HederLogovan />
       <div className="Novcanik">
-        <div id="profil-gore">
-          <img
-            src={Strelica}
-            id="strelica-profil"
-            onClick={() => navigate(-1)}
-            alt="nazad"
-          />
-          <div id="tekst-profil">
-            <p id="tekst-naslov-profil">Novčanik</p>
-            <p id="tekst-opis-profil">
-              Pogledajte sve transakcije koje ste obavili u zadnjih mesec dana kao i ukupno stanje na računu
-            </p>
-          </div>
-        </div>
+        <div className="profil-header-row">
+                            <img
+                                src={Strelica}
+                                className="profil-back-arrow"
+                                onClick={() => navigate(-1)}
+                                alt="nazad"
+                            />
+                            <div>
+                                <h2 className="profil-title">Profil</h2>
+                                <p className="profil-desc">
+                                    Opišite sebe, vaša interesovanja i povežite se sa drugim korisnicima sa istim zanimanjima!
+                                </p>
+                            </div>
+                        </div>
 
         <div className="Stanje">
           <span className="Ukupno">

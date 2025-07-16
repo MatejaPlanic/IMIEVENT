@@ -10,6 +10,13 @@ body, #glavniDiv, #levaStrana, #desnaStrana, #pomocni, .placanje-forma, input, b
   height: 100vh;
   background-color: #4A628A;
 }
+#strelica-profil {
+    width: 30px;
+    height: auto;
+}
+#strelica-profil:hover{
+    cursor: pointer;
+}
 
 #levaStrana {
   color: white;

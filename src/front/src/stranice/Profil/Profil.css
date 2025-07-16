@@ -81,6 +81,7 @@
     border: 1.5px solid #4A628A;
     outline: none;
     background: #fff;
+        box-shadow: 0 1px 5px #ffc31d;
 }
 
 .profil-app-root .profil-image-col {

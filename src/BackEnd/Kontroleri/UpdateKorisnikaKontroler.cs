@@ -18,6 +18,8 @@ namespace BackEnd.Kontroleri
             
             if (string.IsNullOrEmpty(username))
                 return Unauthorized("Niste autorizovani.");
+            if (!string.IsNullOrEmpty(noviKorisnik.SlikaBase64))
+            noviKorisnik.Slika = Convert.FromBase64String(noviKorisnik.SlikaBase64);
 
             bool izmenjeno = KonekcijaiRadSaBazom.IzmeniKorisnika(username, noviKorisnik);
 

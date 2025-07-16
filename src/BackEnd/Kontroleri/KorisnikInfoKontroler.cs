@@ -25,6 +25,8 @@ namespace Kontroleri
             if (kor == null)
                 return NotFound("Korisnik nije pronadjen.");
 
+            kor.SlikaBase64 = kor.Slika != null ? Convert.ToBase64String(kor.Slika) : null;
+            
             return Ok(kor);
 
         }

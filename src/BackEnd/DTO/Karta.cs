@@ -1,3 +1,4 @@
+
 namespace DTO.Karta
 {
 
@@ -8,5 +9,7 @@ namespace DTO.Karta
         public bool besplatna { get; set; }
         public List<SesijaKarte>? sesije { get; set; }
     }
+
+
 
 }

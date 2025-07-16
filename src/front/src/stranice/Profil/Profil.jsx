@@ -4,7 +4,6 @@ import Logo from "../../komponente/logo.png";
 import Footer from "../../komponente/Footer";
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 import "./Profil.css";
 
 const API_URL = "http://localhost:5167";
@@ -42,13 +41,13 @@ export default function Profil() {
     useEffect(() => {
         async function fetchProfil() {
             try {
-                // Profil podaci
-                const res = await axios.get(`${API_URL}/api/DajKorisnika`, {
+            
+                const res = await fetch(`${API_URL}/api/DajKorisnika`, {
                     headers: {
                         Authorization: `Bearer ${sessionStorage.getItem("token")}`
                     }
                 });
-                const k = res.data;
+                const k = await res.json();
                 setProfil((p) => ({
                     ...p,
                     ime: k.ime || "",
@@ -66,13 +65,13 @@ export default function Profil() {
                     profilnaSlikaBase64: null,
                 }));
 
-                // Interesovanja
-                const intRes = await axios.get(`${API_URL}/api/VratiInteresovanje`, {
+                const intRes = await fetch(`${API_URL}/api/VratiInteresovanje`, {
                     headers: {
                         Authorization: `Bearer ${sessionStorage.getItem("token")}`
                     }
                 });
-                setInteresovanja(intRes.data || []);
+                const intData = await intRes.json()
+                setInteresovanja(intData || []);
             } catch {
                 setPoruka("Greška prilikom učitavanja profila! (Uloguj se ponovo)");
             } finally {
@@ -109,22 +108,21 @@ export default function Profil() {
     const handleSave = async () => {
         setPoruka("");
         try {
-            await axios.put(
-                `${API_URL}/api/UpdateKorisnika`,
-                {
+            await fetch(`${API_URL}/api/UpdateKorisnika`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+                },
+                body: JSON.stringify({
                     Ime: profil.ime,
                     Prezime: profil.prezime,
                     DatumRodjenja: profil.datumRodjenja,
                     Zanimanje: profil.zanimanje,
                     Omeni: profil.oMeni,
                     SlikaBase64: profil.profilnaSlikaBase64,
-                },
-                {
-                    headers: {
-                        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-                    }
-                }
-            );
+                }),
+            });
             setPoruka("Podaci su uspešno sačuvani.");
         } catch (e) {
             setPoruka("Greška prilikom čuvanja podataka.");

@@ -12,8 +12,8 @@ function Dogadjaji() {
   const [prikaziSveKategorije, setPrikaziSveKategorije] = useState(false);
   const [dogadjaji, setDogadjaji] = useState([]);
   const kategorije = [
-    "Avantura/Putovanje",
-    "Provod/Žurka",
+    "Putovanje",
+    "Žurka",
     "Letovanje",
     "Zimovanje",
     "Kultura",

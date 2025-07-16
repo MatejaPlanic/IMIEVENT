@@ -7,18 +7,6 @@ import Kartica from '../komponente/KarticaPocetna';
 import { useNavigation } from '@react-navigation/native';
 
 const PocetnaStrana = () => {
-  const kartaData = {
-  image: 'https://link-do-slike.jpg',
-  title: 'Ulaznica za Arsenal Fest',
-  date: '26–28 Jun',
-  location: 'Knežev Arsenal',
-  name: 'Marko Marković',
-  orderNumber: '123456',
-  time: '18:00',
-  entrance: 'Glavni ulaz',
-  seat: 'A12'
-};
-
   const navigation = useNavigation();
 
   const dogadjaji = [
@@ -51,7 +39,6 @@ const PocetnaStrana = () => {
   }
   ];
 
-
   return (
     <ScrollView style={styles.container}>
 
@@ -66,19 +53,6 @@ const PocetnaStrana = () => {
         </TouchableOpacity>
         <TouchableOpacity
   style={{ marginLeft: 16 }}
-  onPress={() =>
-    navigation.navigate('Karta', {
-      image: kartaData.image,
-      title: kartaData.title,
-      date: kartaData.date,
-      location: kartaData.location,
-      name: kartaData.name,
-      orderNumber: kartaData.orderNumber,
-      time: kartaData.time,
-      entrance: kartaData.entrance,
-      seat: kartaData.seat,
-    })
-  }
 >
   <Icon name="person-outline" size={24} color="#9ED6DE" />
 </TouchableOpacity>

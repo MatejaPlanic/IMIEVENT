@@ -33,7 +33,7 @@ export default function TicketCard({ route }) {
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.location}>{date} ~ {location}</Text>
 
-        {/* Podaci u dve kolone */}
+        
         <View style={styles.row}>
           <View style={styles.column}>
             <Text style={styles.label}>Ime</Text>
@@ -67,18 +67,16 @@ export default function TicketCard({ route }) {
           </View>
         </View>
 
-        {/* Donji deo sa crtkanom linijom i polukružnim "izrezima" */}
+     
         <View style={styles.bottomCutoutContainer}>
           <View style={styles.halfCircleLeft} />
           <View style={styles.dashedLine} />
           <View style={styles.halfCircleRight} />
         </View>
 
-        {/* Bar kod i tekst ispod */}
+ 
         <View style={styles.barcodeContainer}>
           <Image 
-            // Ako budeš imao bar kod sliku, možeš ovde da je staviš
-            // source={require('../assets/barcode.png')} 
             style={styles.barcode} 
             resizeMode="contain"
           />

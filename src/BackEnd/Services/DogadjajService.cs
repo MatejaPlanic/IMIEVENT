@@ -42,6 +42,14 @@ namespace BackEnd.Services
             if (filter.Interesovanja != null && filter.Interesovanja.Any())
                 filters.Add(builder.ElemMatch(d => d.Usluge, u => filter.Interesovanja.Contains(u.naziv)));
 
+            if(!string.IsNullOrEmpty(filter.cenaDogadjaja))
+            {
+                if (filter.cenaDogadjaja == "Besplatno")
+                    filters.Add(builder.ElemMatch(d => d.Karte, k => k.besplatna == true));
+                else if (filter.cenaDogadjaja == "Sa Cenom")
+                    filters.Add(builder.ElemMatch(d => d.Karte, k => k.besplatna == false));
+            }
+
             var combinedFilter = filters.Any() ? builder.And(filters) : builder.Empty;
 
             return await _dogadjaji.Find(combinedFilter).ToListAsync();

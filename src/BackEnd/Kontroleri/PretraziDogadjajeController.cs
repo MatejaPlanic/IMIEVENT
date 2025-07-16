@@ -22,7 +22,7 @@ namespace BackEnd.Kontroleri
         [HttpGet]
         public async Task<IActionResult> Pretrazi([FromQuery] string termin)
         {
-            var filter = Builders<Dogadjaj>.Filter.Regex("NazivDogadjaja", new BsonRegularExpression(termin, "i"));
+            var filter = Builders<Dogadjaj>.Filter.Regex("Naziv", new BsonRegularExpression(termin, "i"));
             var rezultat = await _dogadjaji.Find(filter).ToListAsync();
             return Ok(rezultat);
         }

@@ -1,7 +1,8 @@
 .dogadjaji-layout {
   display: flex;
   gap: 30px;
-  padding: 40px 80px;
+  padding: 20px 20px;
+
 }
 
 .filteri-levo {
@@ -30,8 +31,10 @@
 }
 
 .dogadjaji-desno {
-  flex: 1;
-  padding: 0 200px;
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+  padding: 20px;
 }
 
 .sortiranje {
@@ -49,9 +52,12 @@
 }
 
 .dogadjaji-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  
+  flex-wrap: wrap;
+  /*grid-template-columns: repeat(3, 1fr);*/
   gap: 35px;
+  
 }
 
 .dogadjaj-kartica {

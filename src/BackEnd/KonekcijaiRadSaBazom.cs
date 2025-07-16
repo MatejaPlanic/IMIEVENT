@@ -34,7 +34,8 @@ namespace RadSaBazom
             korisnik.Sifra = BCrypt.Net.BCrypt.HashPassword(korisnik.Sifra);
 
             kolekcijaKorisnika.InsertOne(korisnik);
-            KreirajNovcanik(korisnik.Id);
+            var novcanikk = KreirajNovcanik(korisnik.Id);
+            korisnik.IdNovcanik = novcanikk.Id;
             return korisnik;
         }
 
@@ -258,7 +259,7 @@ namespace RadSaBazom
 
             var projection = Builders<Novcanik>.Projection
                 .Include(n => n.Transakcije)
-                .Exclude(n => n.Id); // ako ti nije potreban Id
+                .Exclude(n => n.Id); 
 
             var rezultat = await kolekcijaNovcanika
                 .Find(filter)

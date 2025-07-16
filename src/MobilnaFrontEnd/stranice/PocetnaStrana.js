@@ -35,6 +35,7 @@ const PocetnaStrana = () => {
       return;
     }
 
+
     const timeout = setTimeout(() => {
       fetch(`http://192.168.0.109:5167/api/PretraziDogadjaje?termin=${termin}`)
         .then(res => res.json())
@@ -45,11 +46,20 @@ const PocetnaStrana = () => {
     return () => clearTimeout(timeout);
   }, [termin]);
 
+
   return (
     <ScrollView style={styles.container}>
       <View style={styles.icons}>
         <Image source={require('../assets/logoo.png')} style={{ width: 40, height: 40 }} />
         <View style={styles.iconsContainer}>
+        <TouchableOpacity>
+          <Icon name="cart-outline" size={24} color="#9ED6DE" />
+        </TouchableOpacity>
+        <TouchableOpacity
+  style={{ marginLeft: 16 }}
+>
+  <Icon name="person-outline" size={24} color="#9ED6DE" />
+</TouchableOpacity>
           <TouchableOpacity>
             <Icon name="cart-outline" size={24} color="#9ED6DE" />
           </TouchableOpacity>
@@ -87,6 +97,17 @@ const PocetnaStrana = () => {
       </View>
 
       <ScrollView horizontal>
+       {dogadjaji.map((d) => (
+          <Kartica
+            id={d.id}
+            backgroundImage={d.slika}
+            title={d.naziv}
+            location={d.lokacija}
+            dateRange={d.datum}
+            price={d.cena}
+            onPress={() => navigation.navigate('Dogadjaj', { ...d })}
+          />
+      ))}
         {dogadjaji.map((d, index) => {
           const base64Image = d.slike?.[0]
             ? `data:image/jpeg;base64,${d.slike[0].$binary?.base64 || d.slike[0]}`

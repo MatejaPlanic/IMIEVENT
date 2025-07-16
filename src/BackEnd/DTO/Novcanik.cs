@@ -14,7 +14,7 @@ namespace BackEnd.DTO
 
         public double Stanje { get; set; } = 0;
 
-        public List<Transakcija>? Transakcije {get;set;}
+        public List<Transakcija>? Transakcije { get; set; } = [];
 
     }
 }

@@ -211,16 +211,17 @@ namespace RadSaBazom
             {
                 IdKorisnika = IdKorisnika,
                 Stanje = 0,
+                Transakcije = new List<Transakcija>()
             };
 
             kolekcijaNovcanika.InsertOne(novcanik);
             return novcanik;
         }
 
-        public static async Task<Novcanik> DodajTransakcijuUNovcanikuAsync(Korisnik korisnik, Transakcija transakcija)
+        public static async Task<Novcanik> DodajTransakcijuUNovcanikuAsync(string korisnikId, Transakcija transakcija)
         {
            
-            var filter = Builders<Novcanik>.Filter.Eq(n => n.IdKorisnika, korisnik.Id);
+            var filter = Builders<Novcanik>.Filter.Eq(n => n.IdKorisnika, korisnikId);
 
             var novcanik = await kolekcijaNovcanika.Find(filter).FirstOrDefaultAsync();
 
@@ -229,22 +230,23 @@ namespace RadSaBazom
                 Console.WriteLine("AAA");
                 return null; // Nema dovoljno novca
             }
+            transakcija.Id = ObjectId.GenerateNewId().ToString();
 
             if (transakcija.Iznos < 0 && Math.Abs(transakcija.Iznos) > novcanik.Stanje)
             {
                 Console.WriteLine("AAA");
                 return null; // Nema dovoljno novca
             }
-
+            Console.WriteLine(novcanik.Id);
             // Prvo izračunaj novo stanje
            double novoStanje = novcanik.Stanje + transakcija.Iznos;
-
+            Console.WriteLine(transakcija.Id);
             // Ažuriraj stanje i dodaj transakciju u jednom update-u
             var update = Builders<Novcanik>.Update
                 .Set(n => n.Stanje, novoStanje)
                 .Push(n => n.Transakcije, transakcija);
-
-            await kolekcijaNovcanika.UpdateOneAsync(filter, update);
+            
+             kolekcijaNovcanika.UpdateOne(filter, update);
 
             // Vrati ažuriran novčanik
             return await kolekcijaNovcanika.Find(filter).FirstOrDefaultAsync();

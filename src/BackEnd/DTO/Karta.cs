@@ -1,6 +1,15 @@
+using System.Collections.Generic;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
 
 namespace DTO.Karta
 {
+    public class SesijaKarte
+    {
+        public string? datum { get; set; }
+        public string? vremePocetka { get; set; }
+        public string? vremeKraja { get; set; }
+    }
 
     public class Karta
     {
@@ -9,7 +18,4 @@ namespace DTO.Karta
         public bool besplatna { get; set; }
         public List<SesijaKarte>? sesije { get; set; }
     }
-
-
-
 }

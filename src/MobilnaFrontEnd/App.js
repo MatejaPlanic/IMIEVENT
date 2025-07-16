@@ -5,6 +5,7 @@ import PocetnaStrana from './stranice/PocetnaStrana';
 import DogadjajStranica from './stranice/StranicaDogadjaj';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import PretragaDogadjaja from './stranice/PretragaDogadjaja';
 const Stack = createNativeStackNavigator();
 
 const App = () => {
@@ -17,6 +18,7 @@ const App = () => {
       </Stack.Navigator>
     </NavigationContainer>
   );
+  
 };
 
 export default App;

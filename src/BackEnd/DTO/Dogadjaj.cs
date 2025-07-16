@@ -1,23 +1,29 @@
 ﻿using DTO.Usluga;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
-
+using DTO.Karta;
 namespace BackEnd.DTO
 {
+    public class DogadjajSesija
+    {
+        public DateTime? datum { get; set; }
+        public string? vremePocetka { get; set; }
+        public string? vremeKraja { get; set; }
+    }
     public class Dogadjaj
     {
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         public string? Id { get; set; }
-
+        public string? Kategorija { get; set; }
         public string? Naziv { get; set; }
-        public List<Sesija>? Sesije { get; set; }
+        public List<DogadjajSesija>? Sesije { get; set; }
         public string? Lokacija { get; set; }
         public string? Opis { get; set; }
 
         public List<Usluga>? Usluge { get; set; }
         public List<Karta>? Karte { get; set; }
 
-        public byte[][]? Slike { get; set; }
+        public List<byte[]>? Slike { get; set; }
     }
 }

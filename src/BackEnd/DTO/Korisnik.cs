@@ -17,6 +17,8 @@ namespace DTO.Korisnik
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         public string? Id { get; set; }
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? IdNovcanik { get; set; }
         public string? Username { get; set; }
         public string? Sifra { get; set; }
         public string? Email { get; set; }
@@ -33,6 +35,8 @@ namespace DTO.Korisnik
         public List<string>? PrijateljiId { get; set; }
         public List<string>? DogadjajiPoseceniId { get; set; }
         public byte[]? Slika { get; set; }
+        [Newtonsoft.Json.JsonIgnore]
+        public string? SlikaBase64 { get; set; }
 
     }
 

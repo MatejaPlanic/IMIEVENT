@@ -1,10 +1,11 @@
-using System;
+﻿using System;
 using MongoDB.Driver;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using DTO.Usluga;
 using DTO.Parcijalna;
 using DTO.Korisnik;
+using BackEnd.DTO;
 
 namespace RadSaBazom
 {
@@ -15,7 +16,8 @@ namespace RadSaBazom
        private static IMongoDatabase baza = _client.GetDatabase("Organizacija");
        private static IMongoCollection<Korisnik> kolekcijaKorisnika = baza.GetCollection<Korisnik>("Korisnik");
        private static IMongoCollection<Usluga> kolekcijaUsluga = baza.GetCollection<Usluga>("Resurs");
-       public static Korisnik? RegistrujKorisnika(Korisnik korisnik)
+        private static IMongoCollection<Novcanik> kolekcijaNovcanika = baza.GetCollection<Novcanik>("Novcanik");
+        public static Korisnik? RegistrujKorisnika(Korisnik korisnik)
        {   
             var filterUser = Builders<Korisnik>.Filter.Eq(k => k.Username, korisnik.Username);
             var postojeciUser = kolekcijaKorisnika.Find(filterUser).FirstOrDefault();
@@ -32,6 +34,7 @@ namespace RadSaBazom
             korisnik.Sifra = BCrypt.Net.BCrypt.HashPassword(korisnik.Sifra);
 
             kolekcijaKorisnika.InsertOne(korisnik);
+            KreirajNovcanik(korisnik.Id);
             return korisnik;
         }
 
@@ -78,7 +81,9 @@ namespace RadSaBazom
                     id = u.id,
                     naziv = u.naziv,
                     lokacija = u.lokacija,
-                    nizSesija = u.nizSesija
+                    nizSesija = u.nizSesija,
+                    slike = u.Slike,
+                    nizCena = u.nizCena
                 })
                 .ToList();
 
@@ -178,6 +183,13 @@ namespace RadSaBazom
 
             return rezultat.ModifiedCount > 0;
         }
+        private static IMongoCollection<Dogadjaj> kolekcijaDogadjaj = baza.GetCollection<Dogadjaj>("Dogadjaj");
+        public static void SacuvajDogadjaj(BackEnd.DTO.Dogadjaj dogadjaj)
+        {
+            kolekcijaDogadjaj.InsertOne(dogadjaj);
+        }
+
+      
 
         public static List<InteresovanjeGrupa> vratiInteresovanja(string username)
         {
@@ -191,6 +203,53 @@ namespace RadSaBazom
                 .FirstOrDefault();
 
             return korisnik?.Interesovanja;
+        }
+
+        public static Novcanik KreirajNovcanik(string IdKorisnika)
+        {
+            var novcanik = new Novcanik
+            {
+                IdKorisnika = IdKorisnika,
+                Stanje = 0,
+                Transakcije = new List<Transakcija>()
+            };
+
+            kolekcijaNovcanika.InsertOne(novcanik);
+            return novcanik;
+        }
+
+        public static async Task<Novcanik> DodajTransakcijuUNovcanikuAsync(string korisnikId, Transakcija transakcija)
+        {
+           
+            var filter = Builders<Novcanik>.Filter.Eq(n => n.IdKorisnika, korisnikId);
+
+            var novcanik = await kolekcijaNovcanika.Find(filter).FirstOrDefaultAsync();
+
+            if (novcanik == null)
+            {
+                Console.WriteLine("AAA");
+                return null; // Nema dovoljno novca
+            }
+            transakcija.Id = ObjectId.GenerateNewId().ToString();
+
+            if (transakcija.Iznos < 0 && Math.Abs(transakcija.Iznos) > novcanik.Stanje)
+            {
+                Console.WriteLine("AAA");
+                return null; // Nema dovoljno novca
+            }
+            Console.WriteLine(novcanik.Id);
+            // Prvo izračunaj novo stanje
+           double novoStanje = novcanik.Stanje + transakcija.Iznos;
+            Console.WriteLine(transakcija.Id);
+            // Ažuriraj stanje i dodaj transakciju u jednom update-u
+            var update = Builders<Novcanik>.Update
+                .Set(n => n.Stanje, novoStanje)
+                .Push(n => n.Transakcije, transakcija);
+            
+             kolekcijaNovcanika.UpdateOne(filter, update);
+
+            // Vrati ažuriran novčanik
+            return await kolekcijaNovcanika.Find(filter).FirstOrDefaultAsync();
         }
 
 

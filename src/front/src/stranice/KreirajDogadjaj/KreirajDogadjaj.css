@@ -326,3 +326,20 @@ label {
     justify-content: stretch;
   }
 }
+.datetime-remove-btn {
+  background: #f7e9e9;
+  border: none;
+  color: #b03939;
+  border-radius: 7px;
+  font-size: 1.2rem;
+  margin-left: 10px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: background 0.16s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.datetime-remove-btn:hover {
+  background: #e5c7c7;
+}

@@ -31,7 +31,7 @@ function Heder(){
             <ul className={isOpen ? "linkovi active" : "linkovi"}>
                 <li><Link to="/kalendar">Kalendar</Link></li>
                 <li><Link to="/dogadjaji">Događaji</Link></li>
-                <li><Link to="/kontakt">Kontakt</Link></li>
+                <li><Link to="/kontakt">Usluge</Link></li>
             </ul>
 
             <div className="desno">
@@ -41,7 +41,7 @@ function Heder(){
             </div>
             
 
-            <div className="icon" onClick={toggleMenu}>
+            <div className="icn" onClick={toggleMenu}>
                 <FaBars />
             </div>
         </nav>

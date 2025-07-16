@@ -46,7 +46,7 @@ function Novcanik() {
 
 
   function posaljiTransakciju(iznos) {
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
 
     const transakcija = {
       naziv: "Uplata na račun",
@@ -87,6 +87,30 @@ function Novcanik() {
   alert("Greška prilikom slanja transakcije.");
 });
   }
+
+useEffect(() => {
+  if (!korisnik.id) {
+    console.log("AAAA");return;}
+
+  const token = sessionStorage.getItem("token");
+
+  fetch(`http://localhost:5167/api/PosaljiSveTransakcije?IdKorisnika=${korisnik.id}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+    .then((res) => res.json())
+    .then((data) => {
+      setTransakcije(data);
+      console.log(transakcije)
+      const ukupno = data.reduce((acc, t) => acc + t.iznos, 0);
+      setUkupnoStanje(ukupno);
+    })
+    .catch((err) => {
+      console.error("Greška prilikom dohvatanja transakcija:", err);
+    });
+}, [korisnik.id]);
+  
   return (
     <>
       <HederLogovan />
@@ -135,14 +159,14 @@ function Novcanik() {
               </tr>
             </thead>
             <tbody>
-              {transakcije.map((transakcija, index) => (
-                <tr key={index}>
-                  <td>{transakcija.naziv}</td>
-                  <td>{transakcija.iznos < 0 ? `${-transakcija.iznos} RSD` : "-"}</td>
-                  <td>{transakcija.iznos > 0 ? `${transakcija.iznos} RSD` : "-"}</td>
-                  <td>{new Date(transakcija.datum).toLocaleDateString("sr-RS")}</td>
-                </tr>
-              ))}
+              {[...transakcije].reverse().map((transakcija, index) => (
+              <tr key={index}>
+                <td>{transakcija.naziv}</td>
+                 <td>{transakcija.iznos < 0 ? `${-transakcija.iznos} RSD` : "-"}</td>
+                <td>{transakcija.iznos > 0 ? `${transakcija.iznos} RSD` : "-"}</td>
+                <td>{new Date(transakcija.datum).toLocaleDateString("sr-RS")}</td>
+               </tr>
+))}
             </tbody>
           </table>
         </div>

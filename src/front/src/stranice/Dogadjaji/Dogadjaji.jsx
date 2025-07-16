@@ -13,7 +13,7 @@ function Dogadjaji() {
   const [dogadjaji, setDogadjaji] = useState([]);
   const kategorije = [
     "Putovanje",
-    "Žurka",
+    "Zurka",
     "Letovanje",
     "Zimovanje",
     "Kultura",
@@ -21,7 +21,7 @@ function Dogadjaji() {
     "Muzika",
     "Tehnologija",
     "Obrazovanje",
-    "Društvo",
+    "Drustvo",
     "Drugo"
   ];
 
@@ -31,10 +31,12 @@ function Dogadjaji() {
   const [searchTerm, setSearchTerm] = useState("");
   const [cenaFilter, setCenaFilter] = useState("");
   const [datumFilter, setDatumFilter] = useState("");
+  const [kategorijeFilter,setKategorije] = useState([])
+
+
 
     useEffect(() => {
-    const timeout = setTimeout(() => {
-       let datumOd = null;
+    let datumOd = null;
     let datumDo = null;
     const danas = new Date();
     danas.setHours(0, 0, 0, 0);
@@ -75,6 +77,7 @@ function Dogadjaji() {
               cenaDogadjaja:cenaFilter,
               datumOd: datumOd ? datumOd.toISOString() : null,
               datumDo: datumDo ? datumDo.toISOString() : null, 
+              interesovanja: kategorijeFilter
             }),
           });
 
@@ -89,10 +92,8 @@ function Dogadjaji() {
 
       
           fetchFiltered();
-    }, 500);
 
-    return () => clearTimeout(timeout); 
-  }, [searchTerm,cenaFilter,datumFilter]);
+  }, [searchTerm,cenaFilter,datumFilter,kategorijeFilter]);
 
 
 
@@ -140,7 +141,18 @@ function Dogadjaji() {
               <p className="filter-naslov">Kategorija</p>
               {prikazaneKategorije.map((kategorija, idx) => (
                 <label key={idx}>
-                  <input type="checkbox" /> {kategorija}
+                  <input
+                    type="checkbox"
+                    checked={kategorijeFilter.includes(kategorija)}
+                    onChange={() => {
+                      setKategorije(prev => 
+                        prev.includes(kategorija)
+                          ? prev.filter(k => k !== kategorija)
+                          : [...prev, kategorija]
+                      );
+                    }}
+                  />{" "}
+                  {kategorija}
                 </label>
               ))}
 
@@ -213,8 +225,8 @@ function Dogadjaji() {
                 return (
                   <EventCard
                     key={i}
-                    title={dogadjaj.naziv}
-                    tip={"Dogadjaj"}
+                    title={dogadjaj.naziv ? dogadjaj.naziv : "Dogadjaj"}
+                    tip={dogadjaj.kategorija}
                     lokacija={dogadjaj.lokacija}
                     date={datum}
                     datumDetalj={datumDetalj}

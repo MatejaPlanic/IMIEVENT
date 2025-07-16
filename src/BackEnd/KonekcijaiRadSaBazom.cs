@@ -252,6 +252,23 @@ namespace RadSaBazom
             return await kolekcijaNovcanika.Find(filter).FirstOrDefaultAsync();
         }
 
+        public static async Task<List<Transakcija>> PosaljiSveTransakcijeAsync(string IdKorisnika)
+        {
+            var filter = Builders<Novcanik>.Filter.Eq(n => n.IdKorisnika, IdKorisnika);
+
+            var projection = Builders<Novcanik>.Projection
+                .Include(n => n.Transakcije)
+                .Exclude(n => n.Id); // ako ti nije potreban Id
+
+            var rezultat = await kolekcijaNovcanika
+                .Find(filter)
+                .Project<Novcanik>(projection)
+                .FirstOrDefaultAsync();
+
+            List<Transakcija> listaTransakcija = rezultat?.Transakcije ?? new List<Transakcija>();
+            return listaTransakcija;
+        }
+
 
 
     }

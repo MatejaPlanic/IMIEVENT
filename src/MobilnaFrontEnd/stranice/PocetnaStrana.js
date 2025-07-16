@@ -1,97 +1,127 @@
 import React, { useState, useEffect } from 'react';
 import {
   View,
+  Text,
   TextInput,
+  ScrollView,
   StyleSheet,
-  FlatList,
-  Keyboard
+  Image,
+  TouchableOpacity
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import KarticaPocetna from '../komponente/KarticaPocetna';
+import Kartica from '../komponente/KarticaPocetna';
+import DugmeKategorije from '../komponente/DugmeKategorije';
 import { useNavigation } from '@react-navigation/native';
 
 const PocetnaStrana = () => {
   const navigation = useNavigation();
-
   const [termin, setTermin] = useState('');
   const [dogadjaji, setDogadjaji] = useState([]);
 
-  // Učitavanje istaknutih događaja prilikom mountovanja
+  // Inicijalno učitavanje istaknutih događaja
   useEffect(() => {
-    fetch('http://localhost:5167/api/IstaknutiDogadjaji')
+    fetch('http://192.168.0.109:5167/api/IstaknutiDogadjaji')
       .then(res => res.json())
       .then(data => setDogadjaji(data))
-      .catch(err => console.error('Greška prilikom učitavanja istaknutih događaja:', err));
+      .catch(err => console.log('Greška prilikom dohvatanja istaknutih događaja:', err));
   }, []);
 
-  // Pretraga u real-time dok korisnik kuca
+  // Real-time pretraga
   useEffect(() => {
     if (termin.trim() === '') {
-      fetch('http://localhost:5167/api/IstaknutiDogadjaji')
+      fetch('http://192.168.0.109:5167/api/IstaknutiDogadjaji')
         .then(res => res.json())
         .then(data => setDogadjaji(data));
       return;
     }
 
-    const timeoutId = setTimeout(() => {
-      fetch(`http://localhost:5167/api/PretraziDogadjaje?termin=${termin}`)
+    const timeout = setTimeout(() => {
+      fetch(`http://192.168.0.109:5167/api/PretraziDogadjaje?termin=${termin}`)
         .then(res => res.json())
         .then(data => setDogadjaji(data))
-        .catch(err => console.error('Greška prilikom pretrage:', err));
+        .catch(err => console.log('Greška prilikom pretrage događaja:', err));
     }, 500);
 
-    return () => clearTimeout(timeoutId);
+    return () => clearTimeout(timeout);
   }, [termin]);
 
-  const renderDogadjaj = ({ item }) => (
-    <KarticaPocetna
-      naziv={item.nazivDogadjaja}
-      lokacija={item.lokacija}
-      datum={item.sesije?.[0]?.datum || ''}
-      cena={item.karte?.[0]?.cena || 'Besplatno'}
-      ucesnika={item.brojPratilaca || 'N/A'}
-      slika={require('../assets/default.jpg')} // zameni stvarnom slikom ako je imaš
-      onPress={() => navigation.navigate('StranicaDogadjaj', { dogadjaj: item })}
-    />
-  );
-
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
+      <View style={styles.icons}>
+        <Image source={require('../assets/logoo.png')} style={{ width: 40, height: 40 }} />
+        <View style={styles.iconsContainer}>
+          <TouchableOpacity>
+            <Icon name="cart-outline" size={24} color="#9ED6DE" />
+          </TouchableOpacity>
+          <TouchableOpacity style={{ marginLeft: 16 }}>
+            <Icon name="person-outline" size={24} color="#9ED6DE" />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <View style={styles.header}>
+        <Text style={styles.title}>Pronađi</Text>
+        <Text style={styles.subtitle}>popularne događaje</Text>
+      </View>
+
       <View style={styles.searchContainer}>
-        <Icon name="search" size={20} color="#999" style={styles.searchIcon} />
+        <Icon name="search" size={20} color="#999" />
         <TextInput
           placeholder="Pretraži događaje..."
+          style={styles.searchInput}
           value={termin}
           onChangeText={setTermin}
-          style={styles.searchInput}
-          returnKeyType="search"
-          onSubmitEditing={Keyboard.dismiss}
         />
       </View>
 
-      <FlatList
-        data={dogadjaji}
-        keyExtractor={(item, index) => item._id ?? index.toString()}
-        renderItem={renderDogadjaj}
-        contentContainerStyle={styles.list}
-      />
-    </View>
+      <View style={styles.categories}>
+        <DugmeKategorije label="Muzički koncerti " color="#EDEBFF" />
+        <DugmeKategorije label="Sajmovi " color="#FFF6D6" />
+        <DugmeKategorije label="Festivali " color="#FFE8ED" />
+        <DugmeKategorije label="Utakmice " color="#E7FCEB" />
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Popularni događaji</Text>
+        <TouchableOpacity><Text style={styles.link}>Vidi sve</Text></TouchableOpacity>
+      </View>
+
+      <ScrollView horizontal>
+        {dogadjaji.map((d, index) => {
+          const base64Image = d.slike?.[0]
+            ? `data:image/jpeg;base64,${d.slike[0].$binary?.base64 || d.slike[0]}`
+            : null;
+
+          return (
+            <Kartica
+              key={d._id || index}
+              backgroundImage={
+                base64Image
+                  ? { uri: base64Image }
+                  : require('../assets/default.jpg')
+              }
+              title={d.nazivDogadjaja}
+              location={d.lokacija}
+              dateRange={d.sesije?.[0]?.datum || 'N/A'}
+              price={(d.karte?.[0]?.cena ?? 'Besplatno') + ' RSD'}
+              onPress={() => navigation.navigate('Dogadjaj', { ...d })}
+            />
+          );
+        })}
+      </ScrollView>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 16,
-    backgroundColor: '#fff',
-    marginBottom: 10
-  },
+  container: { padding: 16, backgroundColor: '#fff', marginBottom: 10 },
   icons: {
     marginTop: 30,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center'
   },
-  iconsContainer:{
+  iconsContainer: {
     marginTop: 16,
     paddingHorizontal: 16,
     flexDirection: 'row',

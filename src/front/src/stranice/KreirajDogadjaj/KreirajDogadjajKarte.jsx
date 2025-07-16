@@ -2,28 +2,86 @@ import React, { useState } from "react";
 import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
 import { IoTicketOutline } from "react-icons/io5";
-import { FiPlusCircle } from "react-icons/fi";
+import { FiPlusCircle, FiTrash2 } from "react-icons/fi";
 import free from "./FreeIcon.png";
+import { useNavigate } from "react-router-dom";
+import { useDogadjaj } from "./DogadjajContext";
 import "./KreirajDogadjajKarte.css";
 
 export default function KreirajDogadjajKarte() {
-  const [tipKarte, setTipKarte] = useState("placena");
-  const [karta, setKarta] = useState({
+  const { dogadjaj, updateField } = useDogadjaj();
+  const navigate = useNavigate();
+
+  // Ako se vratiš nazad, pamti stare vrednosti
+  const [tipKarte, setTipKarte] = useState(
+    dogadjaj.Karte && dogadjaj.Karte.length > 0 && dogadjaj.Karte[0].besplatna
+      ? "besplatna"
+      : "placena"
+  );
+  const [karte, setKarte] = useState(dogadjaj.Karte || []);
+  const [novaKarta, setNovaKarta] = useState({
     naziv: "",
     cena: "",
+    sesije: [],
+  });
+  const [novaSesija, setNovaSesija] = useState({
     datum: "",
-    vreme: "",
+    vremePocetka: "",
+    vremeKraja: "",
   });
 
-  const handleKartaChange = (e) => {
-    setKarta({ ...karta, [e.target.name]: e.target.value });
-  };
+  // Dodavanje sesije u novu kartu
+  function handleAddSesija() {
+    if (!novaSesija.datum || !novaSesija.vremePocetka) return;
+    setNovaKarta(k => ({
+      ...k,
+      sesije: [...(k.sesije || []), { ...novaSesija }]
+    }));
+    setNovaSesija({ datum: "", vremePocetka: "", vremeKraja: "" });
+  }
 
-  const handleSubmit = (e) => {
+  // Brisanje sesije iz nove karte
+  function handleRemoveSesija(idx) {
+    setNovaKarta(k => ({
+      ...k,
+      sesije: k.sesije.filter((_, i) => i !== idx)
+    }));
+  }
+
+  // Dodavanje nove karte
+  function handleAddKarta(e) {
     e.preventDefault();
-    alert("Sačuvano!");
-  };
+    if (!novaKarta.naziv || (tipKarte === "placena" && !novaKarta.cena)) return;
+    if (!novaKarta.sesije || novaKarta.sesije.length === 0) return;
+    setKarte(prev => [
+      ...prev,
+      {
+        naziv: novaKarta.naziv,
+        cena: tipKarte === "placena" ? novaKarta.cena : "0",
+        besplatna: tipKarte === "besplatna",
+        sesije: novaKarta.sesije,
+      },
+    ]);
+    setNovaKarta({ naziv: "", cena: "", sesije: [] });
+    setNovaSesija({ datum: "", vremePocetka: "", vremeKraja: "" });
+  }
 
+  // Brisanje karte
+  function handleRemoveKarta(idx) {
+    setKarte(prev => prev.filter((_, i) => i !== idx));
+  }
+
+  // Dugme za nastavak (čuva u context!)
+  function handleNext() {
+    if (tipKarte === "besplatna") {
+      updateField("Karte", [{ besplatna: true }]);
+    } else {
+      updateField("Karte", karte);
+    }
+    navigate("/kreiraj-dogadjaj-mediji");
+  }
+
+  // Render
   return (
     <div className="karte-page">
       <HederLogovan />
@@ -31,10 +89,9 @@ export default function KreirajDogadjajKarte() {
         <div className="karte-content">
           {/* Naslov */}
           <div className="karte-title-row">
-            <button className="karte-back">&larr;</button>
+            <button className="karte-back" onClick={() => navigate(-1)}>&larr;</button>
             <h1 className="karte-title">Kreiraj svoj događaj</h1>
           </div>
-
           {/* Progress bar */}
           <div className="karte-progressbar">
             <div className="progress-item">
@@ -57,12 +114,10 @@ export default function KreirajDogadjajKarte() {
               <span className="progress-label">Mediji</span>
             </div>
           </div>
-
           {/* Izaberite tip karte */}
           <div className="karte-type-section">
             <div className="karte-type-label">Izaberite tip karte koju želite da pravite</div>
             <div className="karte-type-row">
-              {/* Plaćena karta */}
               <div
                 className={`karte-type-card${tipKarte === "placena" ? " active" : ""}`}
                 onClick={() => setTipKarte("placena")}
@@ -74,7 +129,6 @@ export default function KreirajDogadjajKarte() {
                 <div className="karte-type-title">Plaćena karta</div>
                 <div className="karte-type-desc">Prodaja ulaznica za tvoj događaj</div>
               </div>
-              {/* Besplatna karta */}
               <div
                 className={`karte-type-card${tipKarte === "besplatna" ? " active" : ""}`}
                 onClick={() => setTipKarte("besplatna")}
@@ -89,65 +143,171 @@ export default function KreirajDogadjajKarte() {
             </div>
           </div>
 
-          {/* Napravite karte za prodaju */}
+          {/* Plaćene karte: unos */}
           {tipKarte === "placena" && (
-            <form onSubmit={handleSubmit} className="karte-sale-form">
-              <div className="karte-sale-section">
-                <div className="karte-sale-label">Napravite karte za prodaju</div>
-                <div className="karte-sale-list">
-                  <div className="karte-sale-item">
-                    <div className="karte-sale-row">
-                      <input
-                        className="karte-sale-input"
-                        type="text"
-                        name="naziv"
-                        placeholder="Prva bina - stage"
-                        value={karta.naziv}
-                        onChange={handleKartaChange}
-                      />
-                      <input
-                        className="karte-sale-input"
-                        type="number"
-                        min={0}
-                        name="cena"
-                        placeholder="2800 RSD"
-                        value={karta.cena}
-                        onChange={handleKartaChange}
-                      />
-                    </div>
-                    <div className="karte-sale-row">
-                      <input
-                        className="karte-sale-input"
-                        type="date"
-                        name="datum"
-                        value={karta.datum}
-                        onChange={handleKartaChange}
-                      />
-                      <input
-                        className="karte-sale-input"
-                        type="time"
-                        name="vreme"
-                        value={karta.vreme}
-                        onChange={handleKartaChange}
-                      />
-                      <button
-                        type="button"
-                        className="karte-sale-add"
-                        title="Dodaj još jednu kartu"
-                      >
-                        <FiPlusCircle size={22} />
-                      </button>
+            <>
+              <form onSubmit={handleAddKarta} className="karte-sale-form">
+                <div className="karte-sale-section">
+                  <div className="karte-sale-label">Napravite karte za prodaju</div>
+                  <div className="karte-sale-list">
+                    <div className="karte-sale-item">
+                      <div className="karte-sale-row">
+                        <input
+                          className="karte-sale-input"
+                          type="text"
+                          name="naziv"
+                          placeholder="Naziv karte (npr. Ulaz trodnevna)"
+                          value={novaKarta.naziv}
+                          onChange={e =>
+                            setNovaKarta(k => ({ ...k, naziv: e.target.value }))
+                          }
+                        />
+                        <input
+                          className="karte-sale-input"
+                          type="number"
+                          min={0}
+                          name="cena"
+                          placeholder="Cena (RSD)"
+                          value={novaKarta.cena}
+                          onChange={e =>
+                            setNovaKarta(k => ({ ...k, cena: e.target.value }))
+                          }
+                        />
+                      </div>
+                      {/* Dodavanje sesija u kartu */}
+                      <div className="karte-sale-row">
+                        <input
+                          className="karte-sale-input"
+                          type="date"
+                          name="datum"
+                          value={novaSesija.datum}
+                          onChange={e =>
+                            setNovaSesija(s => ({ ...s, datum: e.target.value }))
+                          }
+                        />
+                        <input
+                          className="karte-sale-input"
+                          type="time"
+                          name="vremePocetka"
+                          value={novaSesija.vremePocetka}
+                          onChange={e =>
+                            setNovaSesija(s => ({
+                              ...s,
+                              vremePocetka: e.target.value,
+                            }))
+                          }
+                          placeholder="Vreme početka"
+                        />
+                        <input
+                          className="karte-sale-input"
+                          type="time"
+                          name="vremeKraja"
+                          value={novaSesija.vremeKraja}
+                          onChange={e =>
+                            setNovaSesija(s => ({
+                              ...s,
+                              vremeKraja: e.target.value,
+                            }))
+                          }
+                          placeholder="Vreme kraja"
+                        />
+                        <button
+                          type="button"
+                          className="karte-sale-add"
+                          title="Dodaj sesiju"
+                          onClick={handleAddSesija}
+                        >
+                          <FiPlusCircle size={22} />
+                        </button>
+                      </div>
+                      {/* Prikaz sesija nove karte */}
+                      <div style={{ marginTop: 4, display: "flex", flexWrap: "wrap", gap: 8 }}>
+                        {novaKarta.sesije?.map((ses, i) => (
+                          <div key={i} style={{
+                            background: "#eaf0fd",
+                            borderRadius: 8,
+                            padding: "4px 10px",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 7,
+                            fontSize: 15
+                          }}>
+                            <span>{ses.datum}</span>
+                            <span>{ses.vremePocetka} - {ses.vremeKraja}</span>
+                            <button type="button" onClick={() => handleRemoveSesija(i)}
+                              style={{ background: "none", border: "none", color: "#be2a2a", cursor: "pointer" }}>
+                              <FiTrash2 size={15} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="form-btn-row right" style={{ marginTop: 15 }}>
+                        <button
+                          type="submit"
+                          className="karte-sale-add"
+                          title="Dodaj ovu kartu"
+                        >
+                          <FiPlusCircle size={20} style={{ marginRight: 5 }} />
+                          Dodaj kartu
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
+              </form>
+              {/* Prikaz svih dodatih karata */}
+              <div style={{ marginBottom: 20 }}>
+                {karte.length > 0 && (
+                  <>
+                    <div className="karte-sale-label">Dodate karte</div>
+                    <div className="karte-sale-list">
+                      {karte.map((k, idx) => (
+                        <div key={idx} className="karte-sale-item" style={{ background: "#f6fbff" }}>
+                          <div style={{ fontWeight: 600 }}>{k.naziv} – {k.cena} RSD</div>
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: 9 }}>
+                            {k.sesije.map((s, j) => (
+                              <span key={j} style={{
+                                background: "#dde8fd",
+                                borderRadius: 7,
+                                padding: "2.5px 9px",
+                                fontSize: 14,
+                              }}>
+                                {s.datum} ({s.vremePocetka} - {s.vremeKraja})
+                              </span>
+                            ))}
+                          </div>
+                          <button
+                            type="button"
+                            className="karte-sale-add"
+                            style={{ background: "#ffeaea", color: "#c94a4a", marginTop: 8 }}
+                            onClick={() => handleRemoveKarta(idx)}
+                          >
+                            <FiTrash2 style={{ marginRight: 4 }} />
+                            Ukloni
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
-              <div className="form-btn-row right">
-                <button type="submit" className="submit-btn big">
-                  Sačuvaj i nastavi
-                </button>
-              </div>
-            </form>
+            </>
           )}
+
+          {/* Ako je besplatna karta */}
+          {tipKarte === "besplatna" && (
+            <div className="karte-sale-section">
+              <div className="karte-sale-label" style={{ marginTop: 22, marginBottom: 18 }}>
+                Događaj je besplatan, nije potrebno definisati karte.
+              </div>
+            </div>
+          )}
+
+          <div className="form-btn-row right">
+            <button className="submit-btn big" type="button" onClick={handleNext}>
+              Sačuvaj i nastavi
+            </button>
+          </div>
         </div>
       </div>
       <Footer />

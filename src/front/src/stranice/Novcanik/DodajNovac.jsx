@@ -1,7 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import "./DodajNovac.css";
 
 const DodajNovac = ({ onClose, onSubmit }) => {
+  function DodajNovac({ onClose, onSubmit }) {
+  const [iznos, setIznos] = useState("");
+  };
   return (
     <div className="popup-overlay">
       <div className="popup-content">

@@ -23,6 +23,7 @@ namespace BackEnd.Services
 
         public async Task<List<Dogadjaj>> VratiDogadjajeFiltrirano(DogadjajFilter filter)
         {
+
             var builder = Builders<Dogadjaj>.Filter;
             var filters = new List<FilterDefinition<Dogadjaj>>();
 

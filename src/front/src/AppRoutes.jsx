@@ -24,6 +24,8 @@ import KreirajDogadjajResursi from "./stranice/KreirajDogadjaj/KreirajDogadjajRe
 import PregledUsluge from './stranice/Usluge/PregledUsluge';
 import Novcanik from './stranice/Novcanik/Novcanik';
 import RutaSign from './komponente/RutaSign';
+import IzgledDogadjaj from './stranice/KreirajDogadjaj/IzgledDogadjaj';
+
 
 function AppRoutes() {
   return (
@@ -39,6 +41,7 @@ function AppRoutes() {
       <Route path="/kreiraj-uslugu" element={<PrivatnaRuta><KreirajUslugu /></PrivatnaRuta>} />
       <Route path="/kreiraj-dogadjaj-mediji" element={<PrivatnaRuta><DogadjajProvider><KreirajDogadjajMediji /></DogadjajProvider></PrivatnaRuta>} />
       <Route path="/kreiraj-dogadjaj-karte" element={<PrivatnaRuta><DogadjajProvider><KreirajDogadjajKarte /></DogadjajProvider></PrivatnaRuta>} />
+      <Route path="/kreiraj-dogadjaj-pregled" element={<PrivatnaRuta><DogadjajProvider><IzgledDogadjaj /></DogadjajProvider></PrivatnaRuta>} />
       <Route path="/interesovanja" element={<PrivatnaRuta><Interesovanja /></PrivatnaRuta>} />
       <Route path='/cene-usluge' element={<PrivatnaRuta><CeneUsluga/></PrivatnaRuta>}/>
       <Route path='/usluge' element={<PrivatnaRuta><Usluge/></PrivatnaRuta>}/>  

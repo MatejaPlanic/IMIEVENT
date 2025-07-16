@@ -1,0 +1,155 @@
+import Footer from "../../komponente/Footer";
+import HederLogovan from "../../komponente/HederLogovan";
+import React, { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useDogadjaj } from "./DogadjajContext";
+import "./IzgledDogadjaj.css";
+
+export default function IzgledDogadjaj() {
+  const fileInput = useRef();
+  const [files, setFiles] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+  const { dogadjaj, updateField, setDogadjaj } = useDogadjaj();
+
+  const handleSave = async () => {
+    setLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append(
+        "dogadjaj",
+        JSON.stringify({
+          ...dogadjaj,
+          Slike: undefined,
+        })
+      );
+      files.forEach((f) => formData.append("slike", f));
+
+      const res = await fetch("http://localhost:5167/api/PrimajDogadjaj", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (res.ok) {
+        setDogadjaj({});
+        navigate("/pocetna");
+      } else {
+        alert("Greška pri čuvanju događaja.");
+      }
+    } catch (err) {
+      alert("Greška na serveru!");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="app-root">
+      <HederLogovan />
+      <div className="sadrzaj">
+        <div id="izlged-dogadjajbg">
+          <div id="izlged-content">
+            <div id="izgled-title-row">
+              <button id="izgled-back" onClick={() => navigate(-1)}>
+                &larr;
+              </button>
+              <h1 id="izgled-title">Kreiraj svoj događaj</h1>
+            </div>
+
+            <div className="event-preview-section">
+              <label className="event-preview-label">Naziv događaja:</label>
+              <p>{dogadjaj.Naziv || "Nije uneto"}</p>
+            </div>
+
+            <div className="event-preview-section">
+              <label className="event-preview-label">Kategorija:</label>
+              <p>{dogadjaj.Kategorija || "Nije uneto"}</p>
+            </div>
+
+            <div className="event-preview-section">
+              <label className="event-preview-label">Lokacija:</label>
+              <p>{dogadjaj.Lokacija || "Nije uneto"}</p>
+            </div>
+
+            <div className="event-preview-section">
+              <label className="event-preview-label">Opis:</label>
+              <p>{dogadjaj.Opis || "Nije uneto"}</p>
+            </div>
+
+            {dogadjaj.Slike && dogadjaj.Slike.length > 0 && (
+              <div className="event-preview-section">
+                <label className="event-preview-label">Slike:</label>
+                <div className="event-preview-gallery">
+                  {dogadjaj.Slike.map((slika, i) => (
+                    <img
+                      key={i}
+                      src={`data:image/jpeg;base64,${slika}`}
+                      alt={`Slika ${i + 1}`}
+                      className="event-preview-image"
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="event-preview-section">
+              <label className="event-preview-label">Sesije:</label>
+              {dogadjaj.Sesije && dogadjaj.Sesije.length > 0 ? (
+                <ul className="event-preview-sessions">
+                  {dogadjaj.Sesije.map((sesija, i) => (
+                    <li key={i}>
+                      {sesija.Datum
+                        ? new Date(sesija.Datum).toLocaleDateString()
+                        : "N/A"}
+                      : {sesija.VremePocetka || "N/A"} - {sesija.VremeKraja || "N/A"}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>Nema unetih sesija.</p>
+              )}
+            </div>
+
+            {dogadjaj.Usluge && dogadjaj.Usluge.length > 0 && (
+              <div className="event-preview-section">
+                <label className="event-preview-label">Usluge:</label>
+                <div className="event-preview-services">
+                  {dogadjaj.Usluge.map((usluga, i) => (
+                    <div className="event-service-card" key={i}>
+                      <img
+                        className="event-preview-image"
+                        src={`data:image/jpeg;base64,${usluga.slika}`}
+                        alt={usluga.naziv || "Usluga"}
+                      />
+                      <div className="event-service-info">
+                        <h4>{usluga.naziv}</h4>
+                        <p>Lokacija: {usluga.lokacija}</p>
+                        {usluga.izabraniPaket && (
+                          <p>
+                            Paket: {usluga.izabraniPaket.nazivUsluge} - {usluga.izabraniPaket.cenaUsluge} RSD
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="event-preview-action">
+              <button
+                type="button"
+                className="event-preview-submit"
+                disabled={loading}
+                onClick={handleSave}
+              >
+                {loading ? "Čuvam..." : "Sačuvaj i završi"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <Footer />
+    </div>
+  );
+}

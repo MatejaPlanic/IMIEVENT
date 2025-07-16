@@ -30,31 +30,7 @@ export default function KreirajDogadjajMediji() {
   };
   const handleSave = async () => {
   setLoading(true);
-  try {
-    
-    const formData = new FormData();
-    formData.append("dogadjaj", JSON.stringify({
-      ...dogadjaj,
-      Slike: undefined
-    }));
-    files.forEach(f => formData.append("slike", f));
-
-    const res = await fetch("http://localhost:5167/api/PrimajDogadjaj", {
-      method: "POST",
-      body: formData
-    });
-
-    if (res.ok) {
-      setDogadjaj({});
-      navigate("/dogadjaji");
-    } else {
-      alert("Greška pri čuvanju događaja.");
-    }
-  } catch (err) {
-    alert("Greška na serveru!");
-  } finally {
-    setLoading(false);
-  }
+  navigate("/kreiraj-dogadjaj-pregled")
 };
 
   const handleDropzoneClick = () => fileInput.current.click();

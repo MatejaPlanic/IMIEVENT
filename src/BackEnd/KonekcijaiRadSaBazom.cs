@@ -230,6 +230,7 @@ namespace RadSaBazom
                 Console.WriteLine("AAA");
                 return null; // Nema dovoljno novca
             }
+            transakcija.Id = ObjectId.GenerateNewId().ToString();
 
             if (transakcija.Iznos < 0 && Math.Abs(transakcija.Iznos) > novcanik.Stanje)
             {
@@ -239,7 +240,7 @@ namespace RadSaBazom
             Console.WriteLine(novcanik.Id);
             // Prvo izračunaj novo stanje
            double novoStanje = novcanik.Stanje + transakcija.Iznos;
-            Console.WriteLine(transakcija.Naziv);
+            Console.WriteLine(transakcija.Id);
             // Ažuriraj stanje i dodaj transakciju u jednom update-u
             var update = Builders<Novcanik>.Update
                 .Set(n => n.Stanje, novoStanje)

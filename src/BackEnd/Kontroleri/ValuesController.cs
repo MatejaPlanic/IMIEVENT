@@ -15,6 +15,7 @@ namespace BackEnd.Kontroleri
         [HttpPost]
         public async Task<IActionResult> DodajTransakcijuUNovcaniku([FromQuery]  string korisnikId, [FromBody] Transakcija transakcija)
         {
+            Console.WriteLine(korisnikId);
             Novcanik pomocna = await KonekcijaiRadSaBazom.DodajTransakcijuUNovcanikuAsync(korisnikId, transakcija);
 
             if (pomocna == null)

@@ -7,7 +7,7 @@ namespace BackEnd.DTO
     {
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; }
+        public string? Id { get; set; }
 
         public string? Naziv { get; set; }
 

@@ -36,6 +36,8 @@ function Novcanik() {
         email: data.email,
         slika: data.slika
       });
+      console.log("Dohvaćen korisnikk:", korisnik);
+
     })
     .catch((err) => {
       console.error("Greška prilikom dohvatanja korisnika:", err);
@@ -58,33 +60,33 @@ function Novcanik() {
       return;
     }
 
-    fetch(`http://localhost:5000/api/DodajTransakciju?idKorisnik=${korisnik.id}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-    body: JSON.stringify(transakcija), 
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("Greška u dodavanju transakcije.");
-        return res.text();
-      })
-      .then((msg) => {
-        alert(msg || "Uspešno dodata transakcija.");
-        setPopupOpen(false);
-
-        // Dodaj lokalno
-        setTransakcije((prev) => [...prev, transakcija]);
-        setUkupnoStanje((prev) => prev + iznos);
-      })
-      .catch((err) => {
-        console.log(transakcija);
-        console.error(err);
-        alert("Greška prilikom slanja transakcije.");
-      });
+   fetch(`http://localhost:5167/api/DodajTransakciju?korisnikId=${korisnik.id}`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  },
+  body: JSON.stringify(transakcija),
+})
+.then((res) => {
+  if (!res.ok) {
+    return res.text().then(text => {
+      throw new Error(`Greška u dodavanju transakcije: ${res.status} ${text}`);
+    });
   }
-
+  return res.text();
+})
+.then((msg) => {
+  alert(msg || "Uspešno dodata transakcija.");
+  setPopupOpen(false);
+  setTransakcije((prev) => [...prev, transakcija]);
+  setUkupnoStanje((prev) => prev + iznos);
+})
+.catch((err) => {
+  console.error(err);
+  alert("Greška prilikom slanja transakcije.");
+});
+  }
   return (
     <>
       <HederLogovan />

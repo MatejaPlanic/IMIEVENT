@@ -1,145 +1,188 @@
-import React from 'react';
-import { View, Text, TextInput, ScrollView, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  ScrollView,
+  StyleSheet,
+  Image,
+  TouchableOpacity,
+  SafeAreaView,
+  Platform
+} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import KarticaPocetna from '../komponente/KarticaPocetna';
-import DugmeKategorije from '../komponente/DugmeKategorije';
 import Kartica from '../komponente/KarticaPocetna';
-import { useNavigation } from '@react-navigation/native';
+import DugmeKategorije from '../komponente/DugmeKategorije';
 
-const PocetnaStrana = () => {
+const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
+  const [termin, setTermin] = useState('');
+  const [dogadjaji, setDogadjaji] = useState([]);
 
-  const navigation = useNavigation();
+  useEffect(() => {
+    fetch('http://192.168.1.3:5167/api/IstaknutiDogadjaji')
+      .then(res => res.json())
+      .then(data => setDogadjaji(data))
+      .catch(err => console.log('Greška prilikom dohvatanja istaknutih događaja:', err));
+  }, []);
 
-  const dogadjaji = [
-  {
-    id: 1,
-    naziv: 'Arsenal Fest Kragujevac',
-    lokacija: 'Knežev Arsenal',
-    datum: '26–28 Jun',
-    cena: '3000 RSD',
-    ucesnika: '50K+',
-    slika: require('../assets/arsenal.jpg')
-  },
-  {
-    id: 2,
-    naziv: 'Studentski protest',
-    lokacija: 'Kragujevac',
-    datum: 'Jul 29 2025',
-    cena: '0 RSD',
-    ucesnika: '50K+',
-    slika: require('../assets/protesti.jpg')
-  },
-  {
-    id: 3,
-    naziv: 'Sajam automobila',
-    lokacija: 'Beograd',
-    datum: 'Okt 29 2025',
-    cena: '1500 RSD',
-    ucesnika: '50K+',
-    slika: require('../assets/sajam.jpg')
-  }
-  ];
+  useEffect(() => {
+    if (termin.trim() === '') {
+      fetch('http://192.168.1.3:5167/api/IstaknutiDogadjaji')
+        .then(res => res.json())
+        .then(data => setDogadjaji(data));
+      return;
+    }
+    const timeout = setTimeout(() => {
+      fetch(`http://192.168.1.3:5167/api/PretraziDogadjaje?termin=${termin}`)
+        .then(res => res.json())
+        .then(data => setDogadjaji(data))
+        .catch(err => console.log('Greška prilikom pretrage događaja:', err));
+    }, 500);
+    return () => clearTimeout(timeout);
+  }, [termin]);
 
+  const renderHeaderButtons = () => {
+    if (isLoggedIn) {
+      return (
+        <View style={styles.iconsContainer}>
+          <TouchableOpacity style={styles.iconBtn} onPress={() => {/* otvori korpu */}}>
+            <Icon name="cart-outline" size={24} color="#4A628A" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconBtn} onPress={() => {/* otvori profil */}}>
+            <Icon name="person-outline" size={24} color="#4A628A" />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.iconBtn}
+            onPress={() => {
+              setIsLoggedIn(false);
+              alert('Odjavljeni ste!');
+            }}>
+            <Icon name="log-out-outline" size={24} color="#E95A5A" />
+          </TouchableOpacity>
+        </View>
+      );
+    } else {
+      return (
+        <View style={styles.iconsContainer}>
+          <TouchableOpacity style={styles.headerBtn} onPress={() => navigation.navigate('Login')}>
+            <Text style={styles.linkText}>Login</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.headerBtn} onPress={() => navigation.navigate('Registracija')}>
+            <Text style={styles.linkText}>Registracija</Text>
+          </TouchableOpacity>
+        </View>
+      );
+    }
+  };
 
   return (
-    <ScrollView style={styles.container}>
-
-      <View style={styles.icons}>
-         <Image
-        source={require('../assets/logoo.png')}
-        style={{ width: 40, height: 40 }}
-        />
-        <View style={styles.iconsContainer}>
-        <TouchableOpacity>
-          <Icon name="cart-outline" size={24} color="#9ED6DE" />
-        </TouchableOpacity>
-        <TouchableOpacity style={{ marginLeft: 16 }}>
-          <Icon name="person-outline" size={24} color="#9ED6DE" />
-        </TouchableOpacity>
+    <SafeAreaView style={styles.safe}>
+      <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
+        <View style={styles.headerRow}>
+          <Image source={require('../assets/logo.png')} style={styles.logo} />
+          {renderHeaderButtons()}
         </View>
-      </View>
-      <View style={styles.header}>
-        <Text style={styles.title}>Pronađi</Text>
-        <Text style={styles.subtitle}>popularne događaje</Text>
-      </View>
 
-      <View style={styles.searchContainer}>
-        <Icon name="search" size={20} color="#999" />
-        <TextInput placeholder="Pretraži događaje..." style={styles.searchInput} />
-      </View>
+        <View style={styles.headerTextBlock}>
+          <Text style={styles.title}>Pronađi</Text>
+          <Text style={styles.subtitle}>popularne događaje</Text>
+        </View>
 
-      <View style={styles.categories}>
-        <DugmeKategorije label="Muzički koncerti " color="#EDEBFF" />
-        <DugmeKategorije label="Sajmovi " color="#FFF6D6" />
-        <DugmeKategorije label="Festivali " color="#FFE8ED" />
-        <DugmeKategorije label="Utakmice " color="#E7FCEB" />
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Popularni događaji</Text>
-        <TouchableOpacity><Text style={styles.link}>Vidi sve</Text></TouchableOpacity>
-      </View>
-         <Kartica backgroundImage={require('../assets/arsenal.jpg')} 
-           title="Arsenal Fest Kragujevac"
-           location="Knežev Arsenal"
-           dateRange="26–28 Jun"
-           price="3000"
-               onPress={() =>
-          navigation.navigate('Dogadjaj', {
-            naziv: 'Arsenal Fest Kragujevac',
-            lokacija: 'Knežev Arsenal',
-            datum: '26–28 Jun',
-            cena: '3000 RSD',
-            ucesnika: '50K+',
-            slika: require('../assets/arsenal.jpg')
-          })
-        }></Kartica>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Događaji u Srbiji</Text>
-        <TouchableOpacity><Text style={styles.link}>Vidi sve</Text></TouchableOpacity>
-      </View>
-      <ScrollView horizontal>
-       {dogadjaji.map((d) => (
-          <Kartica
-            backgroundImage={d.slika}
-            title={d.naziv}
-            location={d.lokacija}
-            dateRange={d.datum}
-            price={d.cena}
-            onPress={() => navigation.navigate('Dogadjaj', { ...d })}
+        <View style={styles.searchContainer}>
+          <Icon name="search" size={20} color="#999" />
+          <TextInput
+            placeholder="Pretraži događaje..."
+            style={styles.searchInput}
+            value={termin}
+            onChangeText={setTermin}
+            placeholderTextColor="#B2BDD8"
           />
-      ))}
+        </View>
 
+        <View style={styles.categories}>
+          <DugmeKategorije label="Muzički koncerti " color="#EDEBFF" />
+          <DugmeKategorije label="Sajmovi " color="#FFF6D6" />
+          <DugmeKategorije label="Festivali " color="#FFE8ED" />
+          <DugmeKategorije label="Utakmice " color="#E7FCEB" />
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Popularni događaji</Text>
+          <TouchableOpacity><Text style={styles.link}>Vidi sve</Text></TouchableOpacity>
+        </View>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {dogadjaji.map((d, index) => {
+            const base64Image = d.slike?.[0]
+              ? `data:image/jpeg;base64,${d.slike[0].$binary?.base64 || d.slike[0]}`
+              : null;
+            return (
+              <Kartica
+                key={d._id || d.id || index}
+                backgroundImage={
+                  base64Image
+                    ? { uri: base64Image }
+                    : require('../assets/default.jpg')
+                }
+                title={d.nazivDogadjaja || d.naziv}
+                location={d.lokacija}
+                dateRange={d.sesije?.[0]?.datum || d.datum || 'N/A'}
+                price={(d.karte?.[0]?.cena ?? d.cena ?? 'Besplatno') + ' RSD'}
+                onPress={() => navigation.navigate('Dogadjaj', { ...d })}
+              />
+            );
+          })}
+        </ScrollView>
       </ScrollView>
-    </ScrollView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 16,
-    backgroundColor: '#fff',
-    marginBottom: 10
+  safe: {
+    flex: 1,
+    backgroundColor: '#F8FAFF',
+    paddingTop: Platform.OS === 'ios' ? 50 : 32,
   },
-  icons: {
-    marginTop: 30,
+  container: { 
+    paddingHorizontal: 16, 
+    backgroundColor: '#F8FAFF', 
+    marginBottom: 10,
+    flex: 1
+  },
+  headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center'
+    alignItems: 'center',
+    marginTop: 12,
+    marginBottom: 6,
   },
-  iconsContainer:{
-    marginTop: 16,
-    paddingHorizontal: 16,
+  logo: {
+    width: 63,
+    height: 63,
+    resizeMode: 'contain',
+  },
+  iconsContainer: {
     flexDirection: 'row',
-    alignItems: 'center'
+    alignItems: 'center',
   },
-  header: {
+  iconBtn: {
+    marginLeft: 18,
+    padding: 6,
+  },
+  headerBtn: {
+    marginLeft: 12,
+    backgroundColor: '#EAF0FA',
+    paddingVertical: 7,
+    paddingHorizontal: 15,
+    borderRadius: 9
+  },
+  headerTextBlock: {
     marginTop: 10,
     marginBottom: 10
   },
   title: {
-    fontSize: 26,
+    fontSize: 27,
     fontWeight: 'bold'
   },
   subtitle: {
@@ -151,18 +194,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 10,
     backgroundColor: '#F5F5F5',
-    borderRadius: 10,
+    borderRadius: 11,
     marginVertical: 12
   },
   searchInput: {
     marginLeft: 8,
-    flex: 1
+    flex: 1,
+    fontSize: 16,
+    color: '#22324D'
   },
   categories: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    marginBottom: 20
+    marginBottom: 18
   },
   section: {
     flexDirection: 'row',
@@ -176,6 +221,11 @@ const styles = StyleSheet.create({
   },
   link: {
     color: '#6EA8DA'
+  },
+  linkText: {
+    color: '#4A628A',
+    fontWeight: '600',
+    fontSize: 16
   }
 });
 

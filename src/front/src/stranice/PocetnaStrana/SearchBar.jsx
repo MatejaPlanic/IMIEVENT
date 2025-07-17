@@ -4,7 +4,13 @@ import lupa from './slike/lupa.png';
 import lokacija from './slike/lokacija.png';
 import strelica from './slike/strelica.png';
 
-function SearchBar() {
+function SearchBar({onChangeSearch}) {
+
+  const handleChange=(e)=>
+  {
+      onChangeSearch(e.target.value);
+  };
+
   return (
     <div className="search-bar-container">
       <p className="subtitle">Najbolji događaji na jednom mestu</p>
@@ -15,6 +21,7 @@ function SearchBar() {
           type="text"
           placeholder="Pretraži događaje..."
           className="search-input"
+          onChange={handleChange}
         />
         
         <div className="location">

@@ -1,25 +1,34 @@
-import { StyleSheet, Text, View } from 'react-native';
-import React from 'react';
-import { SafeAreaView, StatusBar } from 'react-native';
-import PocetnaStrana from './stranice/PocetnaStrana';
-import DogadjajStranica from './stranice/StranicaDogadjaj';
+import React, { useState } from 'react';
+import { StatusBar } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import PocetnaStrana from './stranice/PocetnaStrana';
+import DogadjajStranica from './stranice/StranicaDogadjaj';
+import RegisterStrana from './stranice/RegisterStrana';
+import LoginStrana from './stranice/LoginStrana';
 
 const Stack = createNativeStackNavigator();
 
 const App = () => {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
   return (
     <NavigationContainer>
       <StatusBar barStyle="dark-content" />
-      <Stack.Navigator initialRouteName="Pocetna">
-        <Stack.Screen name="Pocetna" component={PocetnaStrana} options={{ title: 'Početna' }} />
-        <Stack.Screen name="Dogadjaj" component={DogadjajStranica} options={{ title: 'Detalji događaja' }} />
+      <Stack.Navigator initialRouteName="Pocetna" screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="Pocetna">
+          {props => <PocetnaStrana {...props} isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />}
+        </Stack.Screen>
+        <Stack.Screen name="Dogadjaj" component={DogadjajStranica} />
+        <Stack.Screen name="Registracija">
+          {props => <RegisterStrana {...props} setIsLoggedIn={setIsLoggedIn} />}
+        </Stack.Screen>
+        <Stack.Screen name="Login">
+          {props => <LoginStrana {...props} setIsLoggedIn={setIsLoggedIn} />}
+        </Stack.Screen>
       </Stack.Navigator>
     </NavigationContainer>
   );
 };
 
 export default App;
-
-

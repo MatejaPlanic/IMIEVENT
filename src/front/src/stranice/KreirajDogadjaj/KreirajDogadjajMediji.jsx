@@ -1,34 +1,49 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
 import "./KreirajDogadjajMediji.css";
 import { useNavigate } from "react-router-dom";
 import { IoDownloadOutline } from "react-icons/io5";
-export default function Mediji() {
-  const fileInput = useRef();
+import { useDogadjaj } from "./DogadjajContext";
 
-  const handleDropzoneClick = () => {
-    fileInput.current.click();
-  };
+export default function KreirajDogadjajMediji() {
+  const fileInput = useRef();
+  const [files, setFiles] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+  const { dogadjaj, updateField, setDogadjaj } = useDogadjaj();
 
   const handleFileChange = (e) => {
-    const files = e.target.files;
-    if (files && files.length > 0) {
-      alert(`Izabrano fajlova: ${files.length}`);
-    }
+    const selected = Array.from(e.target.files);
+    setFiles(selected);
+    const readerPromises = selected.map(
+      file =>
+        new Promise(resolve => {
+          const reader = new FileReader();
+          reader.onload = (ev) => resolve(ev.target.result.split(",")[1]); // skini "data:image/png;base64,"
+          reader.readAsDataURL(file);
+        })
+    );
+    Promise.all(readerPromises).then(base64Slike => {
+      updateField("Slike", base64Slike);
+    });
   };
+  const handleSave = async () => {
+  setLoading(true);
+  navigate("/kreiraj-dogadjaj-pregled")
+};
+
+  const handleDropzoneClick = () => fileInput.current.click();
 
   return (
     <div className="mediji-page">
       <HederLogovan />
       <div className="mediji-bg">
         <div className="mediji-content">
-          {/* Naslov */}
           <div className="mediji-title-row">
-            <button className="mediji-back">&larr;</button>
+            <button className="mediji-back" onClick={() => navigate(-1)}>&larr;</button>
             <h1 className="mediji-title">Kreiraj svoj događaj</h1>
           </div>
-
           {/* Progress bar */}
           <div className="mediji-progressbar">
             <div className="progress-item">
@@ -51,7 +66,6 @@ export default function Mediji() {
               <span className="progress-label">Mediji</span>
             </div>
           </div>
-
           {/* Dropzone */}
           <div className="dropzone-wrap">
             <input
@@ -76,13 +90,30 @@ export default function Mediji() {
                 <div className="dropzone-text">
                   Ubaci fajlove koje želiš da dodaš (slika-snimak)
                 </div>
+                {files.length > 0 && (
+                  <div style={{ marginTop: 18, display: "flex", gap: 12, flexWrap: "wrap" }}>
+                    {files.map((f, i) => (
+                      <div key={i} style={{ width: 60, height: 60, borderRadius: 8, overflow: "hidden", border: "1px solid #b6b6b6", background: "#fafafa" }}>
+                        {f.type.startsWith("image") ? (
+                          <img src={URL.createObjectURL(f)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        ) : (
+                          <video src={URL.createObjectURL(f)} style={{ width: "100%", height: "100%" }} controls />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
-
           <div className="form-btn-row right">
-            <button type="button" className="submit-btn big">
-              Sačuvaj i nastavi
+            <button
+              type="button"
+              className="submit-btn big"
+              disabled={loading}
+              onClick={handleSave}
+            >
+              {loading ? "Čuvam..." : "Sačuvaj i završi"}
             </button>
           </div>
         </div>

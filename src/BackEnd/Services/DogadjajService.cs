@@ -22,7 +22,7 @@ namespace BackEnd.Services
             await _dogadjaji.InsertOneAsync(dogadjaj);
         }
 
-        public async Task<(List<Dogadjaj> Dogadjaji, bool HasNextPage)> VratiDogadjajeFiltrirano(DogadjajFilter filter)
+        public async Task<(List<DogadjajPreview> Dogadjaji, bool HasNextPage)> VratiDogadjajeFiltrirano(DogadjajFilter filter)
         {
             var builder = Builders<Dogadjaj>.Filter;
             var filters = new List<FilterDefinition<Dogadjaj>>();
@@ -57,9 +57,18 @@ namespace BackEnd.Services
             int skip = (filter.Strana - 1) * filter.VelicinaStrane;
 
             var dogadjajiPlusJedan = await _dogadjaji.Find(combinedFilter)
-                                            .Skip(skip)
-                                            .Limit(filter.VelicinaStrane + 1)
-                                            .ToListAsync();
+                .Skip(skip)
+                .Limit(filter.VelicinaStrane + 1)
+                .Project(d => new DogadjajPreview
+                {
+                    Id = d.Id,
+                    Kategorija = d.Kategorija,
+                    Naziv = d.Naziv,
+                    Lokacija = d.Lokacija,
+                    Slika = d.Slike != null && d.Slike.Count > 0 ? d.Slike[0] : null,
+                    Karta = d.Karte != null && d.Karte.Count > 0 ? d.Karte[0] : null,
+                })
+                .ToListAsync();
 
             bool hasNextPage = dogadjajiPlusJedan.Count > filter.VelicinaStrane;
 

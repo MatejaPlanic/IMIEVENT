@@ -33,6 +33,8 @@ function Dogadjaji() {
   const [datumFilter, setDatumFilter] = useState("");
   const [kategorijeFilter,setKategorije] = useState([])
 
+  const [strana, setStrana] = useState(1);
+  const velicinaStrane = 12;
 
 
     useEffect(() => {
@@ -77,7 +79,9 @@ function Dogadjaji() {
               cenaDogadjaja:cenaFilter,
               datumOd: datumOd ? datumOd.toISOString() : null,
               datumDo: datumDo ? datumDo.toISOString() : null, 
-              interesovanja: kategorijeFilter
+              interesovanja: kategorijeFilter,
+              strana: strana,
+              velicinaStrane: velicinaStrane
             }),
           });
 
@@ -93,26 +97,7 @@ function Dogadjaji() {
       
           fetchFiltered();
 
-  }, [searchTerm,cenaFilter,datumFilter,kategorijeFilter]);
-
-
-
-
-  useEffect(() => {
-    const fetchDogadjaji = async () => {
-      try {
-        const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/svi");
-        if (!res.ok) throw new Error("Neuspešan fetch");
-        const data = await res.json();
-        setDogadjaji(data);
-      } catch (err) {
-        console.error("Greška prilikom učitavanja događaja:", err);
-      }
-    };
-
-    fetchDogadjaji();
-  }, []);
-
+  }, [searchTerm,cenaFilter,datumFilter,kategorijeFilter,strana]);
 
   return (
     <div className="app-root">
@@ -236,6 +221,16 @@ function Dogadjaji() {
                 );
               })}
             </div>
+            <div className="pagination-buttons" style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
+            {strana > 1 && (
+              <button onClick={() => setStrana(strana - 1)}>
+                Prethodna strana
+              </button>
+            )}
+            <button onClick={() => setStrana(strana + 1)}>
+              Sledeća strana
+            </button>
+          </div>
           </div>
         </div>
       </div>

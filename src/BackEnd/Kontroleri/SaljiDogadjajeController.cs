@@ -18,8 +18,13 @@ namespace BackEnd.Kontroleri
         [HttpPost("filtrirani")]
         public async Task<IActionResult> VratiFiltriraneDogadjaje([FromBody] DogadjajFilter filter)
         {
-            var rezultat = await _dogadjajService.VratiDogadjajeFiltrirano(filter);
-            return Ok(rezultat);
+            var (dogadjaji, hasNextPage) = await _dogadjajService.VratiDogadjajeFiltrirano(filter);
+
+            return Ok(new
+            {
+                dogadjaji,
+                hasNextPage
+            });
         }
     }
 }

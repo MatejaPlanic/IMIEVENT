@@ -22,9 +22,8 @@ namespace BackEnd.Services
             await _dogadjaji.InsertOneAsync(dogadjaj);
         }
 
-        public async Task<List<Dogadjaj>> VratiDogadjajeFiltrirano(DogadjajFilter filter)
+        public async Task<(List<Dogadjaj> Dogadjaji, bool HasNextPage)> VratiDogadjajeFiltrirano(DogadjajFilter filter)
         {
-
             var builder = Builders<Dogadjaj>.Filter;
             var filters = new List<FilterDefinition<Dogadjaj>>();
 
@@ -57,11 +56,19 @@ namespace BackEnd.Services
 
             int skip = (filter.Strana - 1) * filter.VelicinaStrane;
 
-            return await _dogadjaji.Find(combinedFilter)
-                            .Skip(skip)
-                            .Limit(filter.VelicinaStrane)
-                            .ToListAsync();
+            var dogadjajiPlusJedan = await _dogadjaji.Find(combinedFilter)
+                                            .Skip(skip)
+                                            .Limit(filter.VelicinaStrane + 1)
+                                            .ToListAsync();
+
+            bool hasNextPage = dogadjajiPlusJedan.Count > filter.VelicinaStrane;
+
+            var dogadjaji = dogadjajiPlusJedan.Take(filter.VelicinaStrane).ToList();
+
+            return (dogadjaji, hasNextPage);
         }
+
+
 
     }
 }

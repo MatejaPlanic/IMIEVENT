@@ -32,17 +32,18 @@ function Dogadjaji() {
   const [cenaFilter, setCenaFilter] = useState("");
   const [datumFilter, setDatumFilter] = useState("");
   const [kategorijeFilter,setKategorije] = useState([])
-
+  const [imaJos, setImaJos] = useState(false);
   const [strana, setStrana] = useState(1);
   const velicinaStrane = 12;
-
+  const [loading, setLoading] = useState(false);
 
     useEffect(() => {
     let datumOd = null;
     let datumDo = null;
     const danas = new Date();
     danas.setHours(0, 0, 0, 0);
-
+    setImaJos(false);
+    setLoading(true);
     switch (datumFilter) {
       case "Danas":
         datumOd = new Date(danas);
@@ -88,9 +89,12 @@ function Dogadjaji() {
           if (!res.ok) throw new Error("Greška pri fetch-u filtriranih događaja");
 
           const data = await res.json();
-          setDogadjaji(data);
+         setDogadjaji(data.dogadjaji);
+         setImaJos(data.hasNextPage);
         } catch (err) {
           console.error("Greška:", err);
+        }finally{
+          setLoading(false);
         }
       };
 
@@ -222,14 +226,16 @@ function Dogadjaji() {
               })}
             </div>
             <div className="pagination-buttons" style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
-            {strana > 1 && (
+            {!loading&&strana > 1 && (
               <button onClick={() => setStrana(strana - 1)}>
                 Prethodna strana
               </button>
             )}
-            <button onClick={() => setStrana(strana + 1)}>
-              Sledeća strana
-            </button>
+            {!loading&&imaJos && (
+              <button onClick={() => setStrana(strana + 1)}>
+                Sledeća strana
+              </button>
+            )}
           </div>
           </div>
         </div>

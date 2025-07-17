@@ -14,11 +14,10 @@ namespace DTO.Parcijalna
         [BsonRepresentation(BsonType.ObjectId)]
         public string? id { get; set; }
         public string? naziv { get; set; }
-        public Sesija[]? nizSesija { get; set; }
         public string? lokacija { get; set; }
-        public Cena[]? nizCena { get; set; }
+        public string? opis { get; set; }   
         public List<byte[]>? slike { get; set; }
-
+        public List<string>? Kategorije { get; set; }
     }
 
 }

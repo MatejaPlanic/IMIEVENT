@@ -109,7 +109,6 @@ function Dogadjaji() {
         console.error("Greška prilikom učitavanja događaja:", err);
       }
     };
-
     fetchDogadjaji();
   }, []);
 

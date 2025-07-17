@@ -1,3 +1,4 @@
+using DTO.Parcijalna;
 using DTO.Usluga;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson.IO;
@@ -10,12 +11,11 @@ namespace BackEnd.Kontroleri
 
     public class VratiParcijalno : ControllerBase
     {
-        [HttpGet]
-        public IActionResult VratiParcijalnoFunk()
-        {
-
-            var usluge = KonekcijaiRadSaBazom.VratiParcijalnoResurse();
-            return Ok(usluge);
-        }
+        [HttpPost]
+public async Task<IActionResult> VratiParcijalnoFunk([FromBody] ParcijalnaUsluga filter)
+{
+    var usluge = await KonekcijaiRadSaBazom.VratiUslugePrikaz(filter);
+    return Ok(usluge);
+}
     }
 }

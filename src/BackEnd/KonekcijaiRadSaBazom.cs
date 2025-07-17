@@ -74,7 +74,7 @@ namespace RadSaBazom
             kolekcijaUsluga.InsertOne(usluga);
         }
 
-        public static List<ParcijalnaUsluga> VratiParcijalnoResurse()
+        /*public static List<ParcijalnaUsluga> VratiParcijalnoResurse()
         {
             var lista = kolekcijaUsluga.Find(FilterDefinition<Usluga>.Empty)
                 .Project(u => new ParcijalnaUsluga
@@ -89,6 +89,33 @@ namespace RadSaBazom
                 .ToList();
 
             return lista;
+        }*/
+
+        public static async Task<List<Usluga>> VratiUslugePrikaz(ParcijalnaUsluga? usluga)
+        {
+            var builders = Builders<Usluga>.Filter;
+            var filter = new List<FilterDefinition<Usluga>>();
+            if(usluga.id=="")
+            {
+                Console.WriteLine("Ne postoji id");
+                return null;
+            }
+            if(usluga.lokacija!=null)
+            {
+                filter.Add(builders.Regex(d => d.lokacija, new BsonRegularExpression(usluga.lokacija, "i")));
+            }
+            if (usluga.naziv != null)
+            {
+                filter.Add(builders.Regex(d => d.naziv, new BsonRegularExpression(usluga.naziv, "i")));
+            }
+            if (usluga.Kategorije != null && usluga.Kategorije.Any())
+            { 
+
+                filter.Add(builders.In(f => f.kategorija, usluga.Kategorije));
+            }
+            var combinedFilter = filter.Any() ? builders.And(filter) : builders.Empty;
+
+            return await kolekcijaUsluga.Find(combinedFilter).ToListAsync();
         }
 
         public static Usluga? VratiUslugu(string id)

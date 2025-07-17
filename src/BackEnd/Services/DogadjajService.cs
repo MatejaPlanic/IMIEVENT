@@ -55,7 +55,12 @@ namespace BackEnd.Services
 
             var combinedFilter = filters.Any() ? builder.And(filters) : builder.Empty;
 
-            return await _dogadjaji.Find(combinedFilter).ToListAsync();
+            int skip = (filter.Strana - 1) * filter.VelicinaStrane;
+
+            return await _dogadjaji.Find(combinedFilter)
+                            .Skip(skip)
+                            .Limit(filter.VelicinaStrane)
+                            .ToListAsync();
         }
 
     }

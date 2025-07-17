@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="MobilnaFrontEnd">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/src/MobilnaFrontEnd.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

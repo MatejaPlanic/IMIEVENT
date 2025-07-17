@@ -7,7 +7,7 @@ using RadSaBazom;
 namespace BackEnd.Kontroleri
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/PrimajDogadjaj")]
     public class PrimajDogadjaj : ControllerBase
     {
         [HttpPost]

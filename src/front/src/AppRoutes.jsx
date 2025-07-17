@@ -21,6 +21,7 @@ import PrivatnaRuta from './komponente/PrivatnaRuta';
 import Karte from './stranice/Karte/Karte';
 import PregledUsluge from './stranice/Usluge/PregledUsluge';
 import Novcanik from './stranice/Novcanik/Novcanik';
+import UslugeStranica from './stranice/Usluge/UslugeStranica'
 
 function AppRoutes() {
   return (
@@ -46,6 +47,7 @@ function AppRoutes() {
       <Route path='/karte' element={<PrivatnaRuta><Karte/></PrivatnaRuta>}/>  
       <Route path='/pregled-usluge' element={<PrivatnaRuta><PregledUsluge/></PrivatnaRuta>}/>   
       <Route path='/novcanik' element={<PrivatnaRuta><Novcanik/></PrivatnaRuta>}/>
+      <Route path='/sve-usluge' element={<PrivatnaRuta><UslugeStranica/></PrivatnaRuta>}/>
 
    </Routes>
   );

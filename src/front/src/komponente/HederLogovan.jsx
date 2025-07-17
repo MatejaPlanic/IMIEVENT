@@ -44,7 +44,7 @@ function HederLogovan(){
                 <li><Link className='vasi-dog'>Vaši <br /> Događaji</Link></li>
                 <li><Link to="/kalendar">Kalendar</Link></li>
                 <li><Link to="/dogadjaji">Događaji</Link></li>
-                <li><Link to="/kontakt">Usluge</Link></li>
+                <li><Link to="/sve-usluge">Usluge</Link></li>
                 
             </ul>
 

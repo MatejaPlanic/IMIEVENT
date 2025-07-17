@@ -61,7 +61,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 
       if (token) {
         sessionStorage.setItem("token", token); 
-        alert("Korisnik uspešno ulogovan!");
+        
         postavi();
       } else {
         alert("Token nije dobijen.");

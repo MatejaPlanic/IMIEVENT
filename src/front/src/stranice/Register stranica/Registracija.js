@@ -102,7 +102,7 @@ const navigate = useNavigate();
 
         if (token) {
           sessionStorage.setItem("token", token); 
-          alert("Korisnik uspešno ulogovan!");
+          
           postavi();
         } else {
           alert("Token nije dobijen.");

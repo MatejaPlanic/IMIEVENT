@@ -13,6 +13,7 @@ namespace BackEnd.Kontroleri
         [HttpPost]
         public IActionResult KreirajDogadjaj([FromForm] string dogadjaj, [FromForm] List<IFormFile> slike)
         {
+
             if (string.IsNullOrWhiteSpace(dogadjaj))
                 return BadRequest("Dogadjaj nije poslat.");
 
@@ -21,6 +22,7 @@ namespace BackEnd.Kontroleri
             {
                 dogadjajObj = JsonConvert.DeserializeObject<Dogadjaj>(dogadjaj);
             }
+
             catch (JsonException)
             {
                 return BadRequest("Neispravan JSON za dogadjaj.");
@@ -36,6 +38,9 @@ namespace BackEnd.Kontroleri
                     dogadjajObj.Slike.Add(ms.ToArray());
                 }
             }
+            Console.WriteLine($"Primljeno slika: {slike?.Count ?? 0}");
+            Console.WriteLine($"Dogadjaj naziv: {dogadjajObj.Naziv}");
+            Console.WriteLine($"Dogadjaj sadrži {dogadjajObj.Slike?.Count ?? 0} slika");
 
             KonekcijaiRadSaBazom.SacuvajDogadjaj(dogadjajObj);
 

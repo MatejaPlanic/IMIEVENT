@@ -25,7 +25,7 @@ import PregledUsluge from './stranice/Usluge/PregledUsluge';
 import Novcanik from './stranice/Novcanik/Novcanik';
 import RutaSign from './komponente/RutaSign';
 import IzgledDogadjaj from './stranice/KreirajDogadjaj/IzgledDogadjaj';
-
+import UslugeStranica from './stranice/Usluge/UslugeStranica';
 
 function AppRoutes() {
   return (

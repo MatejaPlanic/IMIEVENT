@@ -6,7 +6,7 @@
 }
 
 .filteri-levo {
-  width: 250px;
+  min-width: 150px;
   display: flex;
   flex-direction: column;
   gap: 25px;
@@ -35,12 +35,15 @@
   flex-wrap: wrap;
   flex-direction: column;
   padding: 20px;
+  width: 100%;
+  
 }
 
 .sortiranje {
   display: flex;
-  justify-content: flex-end;
+  justify-content: right;
   align-items: center;
+  right: 10px;
   margin-bottom: 20px;
   gap: 10px;
 }
@@ -52,6 +55,7 @@
 }
 
 .dogadjaji-grid {
+  
   display: flex;
   
   flex-wrap: wrap;
@@ -61,9 +65,11 @@
 }
 
 .dogadjaj-kartica {
+  justify-content: flex-start;
   display: flex;
   flex-direction: column;
   align-items: center;
+  
   gap: 6px;
   text-align: center;
 }

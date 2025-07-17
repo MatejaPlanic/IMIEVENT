@@ -1,50 +1,18 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 // import uslugePodaci from './usluge';
 import UslugaKartica from '../../komponente/UslugaKartica';
 import './UslugeStranica.css';
 import HederLogovan from '../../komponente/HederLogovan';
+import { useFetcher } from 'react-router-dom';
 
 const UslugeStranica = () => {
   const [pretraga, setPretraga] = useState('');
   const [kategorija, setKategorija] = useState('');
   const [lokacija, setLokacija] = useState('');
 
-    const uslugePodaci = [
-    {
-      id: 1,
-      naziv: "Ozvučenje za koncert",
-      kategorija: "Tehnička podrška",
-      datum: "2025-08-15",
-      lokacija: "Novi Sad",
-      opis: "Kompletno ozvučenje za događaje do 500 ljudi, uključuje miksete, zvučnike i tehničku podršku."
-    },
-    {
-      id: 2,
-      naziv: "Ketering za poslovne događaje",
-      kategorija: "Hrana i piće",
-      datum: "2025-09-01",
-      lokacija: "Beograd",
-      opis: "Luksuzni ketering za poslovne sastanke i korporativne skupove sa posluženjem."
-    },
-    {
-        id: 4,
-        naziv: "Profesionalni fotograf",
-        kategorija: "Foto i video",
-        datum: "2025-07-28",
-        lokacija: "Kragujevac",
-        opis: "Fotografisanje događaja sa profesionalnom opremom i isporukom digitalnih fotografija."
-    },
-    {
-        id: 4,
-        naziv: "Profesionalni fotograf",
-        kategorija: "Foto i video",
-        datum: "2025-07-28",
-        lokacija: "Beograd",
-        opis: "Fotografisanje događaja sa profesionalnom opremom i isporukom digitalnih fotografija."
-    }
-    
-  ];
+  const [uslugePodaci,setUslugePodaci] =useState([]);
 
+  
   const filtrirane = uslugePodaci.filter(usluga => {
     const nazivMatch = usluga.naziv.toLowerCase().includes(pretraga.toLowerCase());
     const katMatch = kategorija === '' || usluga.kategorija === kategorija;
@@ -55,6 +23,33 @@ const UslugeStranica = () => {
   const sveKategorije = [...new Set(uslugePodaci.map(u => u.kategorija))];
   const sveLokacije = [...new Set(uslugePodaci.map(u => u.lokacija))];
 
+
+  useEffect(()=>{
+
+    const fetchFiltered = async () => {
+
+try{
+    const res = await fetch("http://localhost:5167/api/VratiParcijalnoUsluge",{
+      method:"POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        naziv:pretraga,
+        lokacija:lokacija,
+        opis:"",
+        Kategorije:null
+      })
+    });
+
+    const data=await res.json();
+    setUslugePodaci(data);
+}
+catch(err){
+
+}
+  };
+fetchFiltered();
+},[]);
+ 
   
 
   return (

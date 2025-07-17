@@ -95,6 +95,10 @@ namespace RadSaBazom
         {
             var builders = Builders<Usluga>.Filter;
             var filter = new List<FilterDefinition<Usluga>>();
+            if (usluga == null)
+            {
+                return await kolekcijaUsluga.Find(Builders<Usluga>.Filter.Empty).ToListAsync();
+            }
             if(usluga.id=="")
             {
                 Console.WriteLine("Ne postoji id");
@@ -108,13 +112,7 @@ namespace RadSaBazom
             {
                 filter.Add(builders.Regex(d => d.naziv, new BsonRegularExpression(usluga.naziv, "i")));
             }
-            if (usluga.Kategorije != null && usluga.Kategorije.Any())
-            { 
-
-                filter.Add(builders.In(f => f.kategorija, usluga.Kategorije));
-            }
             var combinedFilter = filter.Any() ? builders.And(filter) : builders.Empty;
-
             return await kolekcijaUsluga.Find(combinedFilter).ToListAsync();
         }
 

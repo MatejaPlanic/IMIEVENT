@@ -36,30 +36,34 @@
   font-size: 16px;
 }
 
-.popup-button {
-  background-color: #ff9f00;
+.otvaranje {
+  background-color: #ffc107;
   color: white;
   border: none;
-  padding: 10px 20px;
+  padding: 7px 20px;
   border-radius: 8px;
   font-size: 16px;
   cursor: pointer;
 }
 
 .popup-close {
+   background-color: #ffc107;
   position: absolute;
-  top: 8px;
-  right: 12px;
-  height: 10px;
-  width: 10px;
+  top: 8.5px;
+  right: 11.5px;
+  height: 20px;
+  width: 20px;
   font-size: 20px;
   border: none;
-  background: transparent;
+  display: flex;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  border-radius: 5px;
 }
 
 .popup-close span{
-  position:relative;
-  bottom: 11px;
-  right: 5px;
+  color: #fff;
+  
 }

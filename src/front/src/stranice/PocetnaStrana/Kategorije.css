@@ -4,7 +4,9 @@
   background-image: url("pexels-souvenirpixels-417074.jpg");
   background-size: cover;
 }
-
+.body{
+  font-family: 'Montserrat', Arial, sans-serif !important;
+}
 .categories-section h2 {
   font-size: 2vw;
   margin-bottom: 20px;
@@ -38,10 +40,6 @@
   
 }
 
-.category-item:hover {
-  
- 
-}
 
 .category-item img {
   width: 100%;
@@ -49,7 +47,8 @@
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
-  transition: box-shadow 0.2s;
+  transition: border 0.2s;
+  margin: 2px 2px;
 
 }
 .category-item img:hover {

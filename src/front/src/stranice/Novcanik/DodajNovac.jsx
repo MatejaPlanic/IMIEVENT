@@ -16,11 +16,7 @@ const DodajNovac = ({ onClose, onSubmit }) => {
   return (
     <div className="popup-overlay">
       <div className="popup-content">
-        <img
-          src="https://cdn-icons-png.flaticon.com/512/1906/1906425.png"
-          alt="Add money"
-          className="popup-icon"
-        />
+        
         <h3>Dodaj novac na račun</h3>
         <input
           type="number"
@@ -29,7 +25,7 @@ const DodajNovac = ({ onClose, onSubmit }) => {
           value={iznos}
           onChange={(e) => setIznos(e.target.value)}
         />
-        <button className="popup-button" onClick={handleSubmit}>
+        <button className="otvaranje" onClick={handleSubmit}>
           Nastavi
         </button>
         <button className="popup-close" onClick={onClose}><span>×</span></button>

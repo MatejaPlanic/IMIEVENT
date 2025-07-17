@@ -134,7 +134,7 @@ useEffect(() => {
             <h2>{ukupnoStanje.toFixed(2)} RSD</h2>
             <p>Ukupno stanje na računu</p>
           </span>
-          <button onClick={() => setPopupOpen(true)}> + Dodaj novac na račun </button>
+          <button className="dugme"onClick={() => setPopupOpen(true)}> + Dodaj novac na račun </button>
 
           {popupOpen && (
             <DodajNovac

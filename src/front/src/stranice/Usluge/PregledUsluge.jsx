@@ -44,7 +44,7 @@ export default function PregledUsluge() {
             if (currentStep > 1) {
               setCurrentStep(prev => prev - 1);
             }
-            navigate("/mediji");
+            navigate("-1");
           }} />
           <p id="tekst-dogadjaj">Pregled usluge</p>
         </div>

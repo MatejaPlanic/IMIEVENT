@@ -31,6 +31,7 @@
 
 /* Kartice desno */
 .kartice {
+  
   flex: 1; 
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -39,12 +40,12 @@
 } 
 
 /* Stil za pojedinačnu karticu */
-/* .usluga-kartica {
-  border: 1px solid #ccc;
+ .usluga-kartica {
+  border: 1px solid #a33737;
   padding: 15px;
   border-radius: 8px;
-  box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.1);
-  background-color: #fff;
+  box-shadow: 1px 1px 4px rgb(255, 238, 0);
+  background-color: #f6ffd480;
 }
 
 .usluga-kartica h2 {
@@ -56,4 +57,4 @@
 .usluga-kartica .lokacija {
   font-size: 14px;
   color: gray;
-} */
+} 

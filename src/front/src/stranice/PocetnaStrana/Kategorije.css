@@ -1,12 +1,14 @@
 .categories-section {
   text-align: center;
   padding: 40px 20px;
-  background: #eef5f1;
+  background-image: url("pexels-souvenirpixels-417074.jpg");
+  background-size: cover;
 }
 
 .categories-section h2 {
   font-size: 2vw;
   margin-bottom: 20px;
+  
   text-align: left;
   padding-left: 20%;
   padding-bottom: 2%;
@@ -15,24 +17,30 @@
 .categories-list {
   
   display: flex;
+  padding: 10px 0px;
   justify-content: space-evenly;
   flex-wrap: wrap;
-  
+  border-radius: 20px;
+  background-color: rgba(250, 235, 215, 0.352);
 }
 
 .category-item {
   text-wrap: nowrap;
   width: 10%;
   display: flex;
+  padding: 4px 4px;
   flex-direction: column;
   align-items: center;
   text-decoration: none;
-  color: black;
+  color: rgb(0, 0, 0);
   transition: transform 0.2s;
+  font-weight: bold;
+  
 }
 
 .category-item:hover {
-  transform: scale(1.05);
+  
+ 
 }
 
 .category-item img {
@@ -41,13 +49,18 @@
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #ccc;
+  transition: box-shadow 0.2s;
+
 }
+.category-item img:hover {
+ box-shadow: 0px 0px 20px #efc017;
+}
+
 
 .category-item .label {
   margin-top: 10px;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 1000;
 }
 
 @media (max-width: 600px){

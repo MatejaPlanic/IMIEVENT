@@ -11,7 +11,7 @@ function PocetnaLogovan() {
   return (
     <div id='pocetna'>
       <HederLogovan></HederLogovan>
-      <SearchBar/>
+      
       <Kategorije/>
       <Aktivizam/>
       <InteresovanjaZuto/>

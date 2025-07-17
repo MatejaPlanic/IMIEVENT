@@ -25,7 +25,7 @@ function PocetnaStrana() {
     <div id='pocetna'>
       <div>
       <Heder></Heder>
-      <SearchBar/>
+     
       <Kategorije/>
       <Aktivizam/>
       <InteresovanjaZuto/>

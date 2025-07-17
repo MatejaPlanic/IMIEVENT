@@ -249,7 +249,7 @@ export default function Profil() {
                     <StatCard label="Broj kreiranih događaja" value={profil.brojKreiranihDogadjaja} />
                     <StatCard label="Broj zapraćenih korisnika" value={profil.brojZapracenihKorisnika} />
                     <StatCard label="Broj kreiranih resursa" value={profil.brojKreiranihResursa} />
-                    <StatCard label="Broj posećenih događaja" value={profil.brojPosecenihDogadjaja} />
+                    <StatCard label="Broj sačuvanih događaja" value={profil.brojPosecenihDogadjaja} />
                 </div>
 
                 <button className="profil-save-btn" onClick={handleSave}>

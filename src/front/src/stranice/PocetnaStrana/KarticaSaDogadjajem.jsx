@@ -24,7 +24,8 @@ export default function EventCard({
           <span><FaCalendarDays /> {datumDetalj}</span>
         </div>
         <div className="event-card-vecod">
-          Već od <span>{cena} rsd</span>
+          {(cena === "Besplatno") && <p><span>{cena}</span></p>}
+          {(cena != "Besplatno") && <p>Već od <span>{cena} rsd</span></p>}
         </div>
       </div>
       <div className="event-card-title">{title}</div>

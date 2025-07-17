@@ -77,7 +77,6 @@ function Novcanik() {
   return res.text();
 })
 .then((msg) => {
-  alert(msg || "Uspešno dodata transakcija.");
   setPopupOpen(false);
   setTransakcije((prev) => [...prev, transakcija]);
   setUkupnoStanje((prev) => prev + iznos);

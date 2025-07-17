@@ -80,12 +80,14 @@ fetchFiltered();
         </select>
       </div>
 
-      {/* Desna strana: kartice */}
+   
       <div className="kartice">
         {filtrirane.map(usluga => (
           <UslugaKartica key={usluga.id} usluga={usluga} />
         ))}
       </div>
+      
+    
     </div>
     </>
     

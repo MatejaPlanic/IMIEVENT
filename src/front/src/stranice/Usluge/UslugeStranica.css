@@ -1,3 +1,4 @@
+
 .usluge-stranica {
   display: flex;
   gap: 20px;
@@ -31,7 +32,6 @@
 
 /* Kartice desno */
 .kartice {
-  
   flex: 1; 
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -39,13 +39,15 @@
   max-height: 180px;
 } 
 
+
 /* Stil za pojedinačnu karticu */
  .usluga-kartica {
   border: 1px solid #a33737;
   padding: 15px;
   border-radius: 8px;
-  box-shadow: 1px 1px 4px rgb(255, 238, 0);
+  box-shadow: 1px 1px 4px rgba(197, 187, 55, 0.623);
   background-color: #f6ffd480;
+  
 }
 
 .usluga-kartica h2 {

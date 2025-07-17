@@ -53,6 +53,7 @@ function AppRoutes() {
       <Route path='/karte' element={<PrivatnaRuta><Karte/></PrivatnaRuta>}/>  
       <Route path='/pregled-usluge' element={<PrivatnaRuta><PregledUsluge/></PrivatnaRuta>}/>   
       <Route path='/novcanik' element={<PrivatnaRuta><Novcanik/></PrivatnaRuta>}/>
+      <Route path='/sve-usluge' element={<PrivatnaRuta><UslugeStranica/></PrivatnaRuta>}/>
 
    </Routes>
   );

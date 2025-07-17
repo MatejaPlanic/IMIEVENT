@@ -190,7 +190,8 @@ function Dogadjaji() {
 
             <div className="dogadjaji-grid">
               {dogadjaji.map((dogadjaj, i) => {
-                const prvaSesija = dogadjaj.sesije?.[0];
+                const prvaSesija = dogadjaj.sesija;
+                console.log(prvaSesija)
                 const datumDetalj = prvaSesija
                   ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
                       day: "2-digit",
@@ -205,10 +206,10 @@ function Dogadjaji() {
                       year: "numeric",
                     })
                   : "";
-                const cena = dogadjaj.karte?.[0]?.cena ?? "Besplatno";
+                const cena = dogadjaj.karta?.cena ?? "Besplatno";
 
-                const imageBase64 = dogadjaj.slike?.[0]
-                  ? `data:image/jpeg;base64,${dogadjaj.slike[0]}`
+                const imageBase64 = dogadjaj.slika
+                  ? `data:image/jpeg;base64,${dogadjaj.slika}`
                   : undefined;
 
                 return (

@@ -49,7 +49,6 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
         Alert.alert('Greška', 'Pogrešan email ili šifra!');
       } else if (res.ok) {
         setIsLoggedIn && setIsLoggedIn(true);
-        Alert.alert('Uspeh', 'Uspešno ste ulogovani!');
         navigation.navigate('Pocetna');
       } else {
         Alert.alert('Greška', 'Greška na serveru!');

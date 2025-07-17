@@ -55,7 +55,6 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
             style={styles.iconBtn}
             onPress={() => {
               setIsLoggedIn(false);
-              alert('Odjavljeni ste!');
             }}>
             <Icon name="log-out-outline" size={24} color="#E95A5A" />
           </TouchableOpacity>

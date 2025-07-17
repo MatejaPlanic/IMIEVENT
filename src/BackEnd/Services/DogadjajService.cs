@@ -59,7 +59,10 @@ namespace BackEnd.Services
             var dogadjajiPlusJedan = await _dogadjaji.Find(combinedFilter)
                 .Skip(skip)
                 .Limit(filter.VelicinaStrane + 1)
-                .Project(d => new DogadjajPreview
+                .ToListAsync();
+
+            var dogadjaji = dogadjajiPlusJedan
+                .Select(d => new DogadjajPreview
                 {
                     Id = d.Id,
                     Kategorija = d.Kategorija,
@@ -67,12 +70,12 @@ namespace BackEnd.Services
                     Lokacija = d.Lokacija,
                     Slika = d.Slike != null && d.Slike.Count > 0 ? d.Slike[0] : null,
                     Karta = d.Karte != null && d.Karte.Count > 0 ? d.Karte[0] : null,
+                    Sesija = d.Sesije?.FirstOrDefault()
                 })
-                .ToListAsync();
+                .Take(filter.VelicinaStrane)
+                .ToList();
 
             bool hasNextPage = dogadjajiPlusJedan.Count > filter.VelicinaStrane;
-
-            var dogadjaji = dogadjajiPlusJedan.Take(filter.VelicinaStrane).ToList();
 
             return (dogadjaji, hasNextPage);
         }

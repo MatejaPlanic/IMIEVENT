@@ -11,5 +11,7 @@ namespace BackEnd.DTO
         public List<string>? Interesovanja { get; set; }
 
         public string ? cenaDogadjaja { get;set;}
+        public int Strana { get; set; } = 1;        
+        public int VelicinaStrane { get; set; } = 12;
     }
 }

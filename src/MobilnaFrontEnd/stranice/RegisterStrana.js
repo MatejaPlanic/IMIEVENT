@@ -62,7 +62,6 @@ const RegisterStrana = ({ navigation, setIsLoggedIn }) => {
         Alert.alert('Greška', 'Korisnik već postoji!');
       } else if (res.ok) {
         setIsLoggedIn && setIsLoggedIn(true);
-        Alert.alert('Uspeh', 'Uspešno ste registrovani!');
         navigation.navigate('Pocetna');
       } else {
         Alert.alert('Greška', 'Greška na serveru!');

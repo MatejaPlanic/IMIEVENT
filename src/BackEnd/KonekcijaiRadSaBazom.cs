@@ -98,33 +98,54 @@ namespace RadSaBazom
             return lista;
         }*/
 
-        public static async Task<List<Usluga>> VratiUslugePrikaz(ParcijalnaUsluga? usluga)
+        public static async Task<List<ParcijalnaUsluga>> VratiUslugePrikaz(ParcijalnaUsluga? usluga)
         {
             var builders = Builders<Usluga>.Filter;
             var filter = new List<FilterDefinition<Usluga>>();
             if (usluga == null)
             {
-                return await kolekcijaUsluga.Find(Builders<Usluga>.Filter.Empty).ToListAsync();
-            }
-            if(usluga.id=="")
-            {
-                Console.WriteLine("Ne postoji id");
-                return null;
+                var sveUslugee = await kolekcijaUsluga.Find(Builders<Usluga>.Filter.Empty).ToListAsync();
+                var FiltriraneUslugee = sveUslugee.Select(u => new ParcijalnaUsluga
+                {
+                    id = u.id,
+                    naziv = u.naziv,
+                    lokacija = u.lokacija,
+                    opis = u.opis,
+                    Kategorije = u.Kategorije,
+                    kategorija = u.kategorija,
+                    Sesija = u.nizSesija?.FirstOrDefault()
+
+                }).ToList();
+                return FiltriraneUslugee;
             }
             if(usluga.lokacija!=null)
             {
+                
                 filter.Add(builders.Regex(d => d.lokacija, new BsonRegularExpression(usluga.lokacija, "i")));
             }
             if (usluga.naziv != null)
             {
+                
                 filter.Add(builders.Regex(d => d.naziv, new BsonRegularExpression(usluga.naziv, "i")));
             }
-            if (usluga.kategorija !=null)
+
+            if (!string.IsNullOrEmpty(usluga.kategorija))
             {
-                filter.Add(builders.Eq(e => e.kategorija, usluga.kategorija));
+                filter.Add(builders.AnyEq(e => e.Kategorije, usluga.kategorija));
             }
             var combinedFilter = filter.Any() ? builders.And(filter) : builders.Empty;
-            return await kolekcijaUsluga.Find(combinedFilter).ToListAsync();
+            var sveUsluge = await kolekcijaUsluga.Find(combinedFilter).ToListAsync();
+            var FiltriraneUsluge = sveUsluge.Select(u => new ParcijalnaUsluga
+            {
+                id = u.id,
+                naziv = u.naziv,
+                lokacija = u.lokacija,
+                opis = u.opis,
+                Kategorije = u.Kategorije,
+                kategorija = u.kategorija,
+                Sesija = u.nizSesija?.FirstOrDefault()
+            }).ToList();
+            return FiltriraneUsluge;
         }
 
         public static Usluga? VratiUslugu(string id)

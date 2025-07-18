@@ -3,11 +3,11 @@ import './UslugaKartica.css';
 
 
 const UslugaKartica = ({ usluga }) => {
-  const prvaSesija = usluga.nizSesija[0];
+  const prvaSesija = usluga.sesija;
             const datum = prvaSesija
                     ? new Date(prvaSesija.datum).toLocaleDateString()
                     : "";
-                    console.log(datum)
+                    
                     return(
   <div className="usluga-kartica">
     <h2>{usluga.naziv}</h2>

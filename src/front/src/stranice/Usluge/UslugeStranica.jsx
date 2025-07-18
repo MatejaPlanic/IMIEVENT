@@ -12,21 +12,10 @@ const UslugeStranica = () => {
 
   const [uslugePodaci,setUslugePodaci] =useState([]);
 
-  
-  const filtrirane = uslugePodaci.filter(usluga => {
-    const nazivMatch = usluga.naziv.toLowerCase().includes(pretraga.toLowerCase());
-    const katMatch = kategorija === '' || usluga.kategorija === kategorija;
-    const lokMatch = lokacija === '' || usluga.lokacija === lokacija;
-    return nazivMatch && katMatch && lokMatch;
-  });
+  const sveKategorije = ["Ketering","Pića"];
+  const sveLokacije = ["Beograd","Kragujevac","Novi Sad","Nis","uueuue"];
 
-  const sveKategorije = [...new Set(uslugePodaci.map(u => u.kategorija))];
-  const sveLokacije = [...new Set(uslugePodaci.map(u => u.lokacija))];
-
-
-  useEffect(()=>{
-
-    const fetchFiltered = async () => {
+const fetchFiltered = async () => {
 
 try{
     const res = await fetch("http://localhost:5167/api/VratiParcijalnoUsluge",{
@@ -35,7 +24,8 @@ try{
       body: JSON.stringify({
         naziv:pretraga,
         lokacija:lokacija,
-        opis:""
+        opis:"",
+        kategorija:kategorija
       })
     });
 
@@ -45,9 +35,14 @@ try{
 catch(err){
 
 }
-  };
+
+console.log(kategorija);
+};
+
+
+useEffect(()=>{
 fetchFiltered();
-},[]);
+},[pretraga,kategorija,lokacija]);
  
   
 
@@ -65,7 +60,7 @@ fetchFiltered();
           value={pretraga}
           onChange={(e) => setPretraga(e.target.value)}
         />
-
+        {console.log(sveKategorije)}
         <label>Kategorija:</label>
         <select value={kategorija} onChange={(e) => setKategorija(e.target.value)}>
           <option value="">Sve</option>
@@ -81,7 +76,7 @@ fetchFiltered();
 
    
       <div className="kartice">
-        {filtrirane.map(usluga => {
+        {uslugePodaci.map(usluga => {
           console.log(usluga);
           
                   return(

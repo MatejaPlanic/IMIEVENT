@@ -1,0 +1,84 @@
+.dogadjaj-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem;
+  font-family: sans-serif;
+}
+
+.slike-grid {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.slike-grid img {
+  width: 100%;
+  max-width: 300px;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.podnaslov {
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+}
+
+.info-grupa {
+  display: flex;
+  justify-content: space-between;
+  margin: 1.5rem 0;
+}
+
+.badge {
+  background: #eee;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.lokacija-blok, .opis-blok, .kategorije-blok {
+  margin-bottom: 1.5rem;
+}
+
+.kategorije .badge {
+  margin-right: 0.5rem;
+}
+
+.usluge-blok {
+  margin-top: 2rem;
+}
+
+.usluga-kartica {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+}
+
+.usluga-kartica img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.usluga-info h4 {
+  font-size: 1.2rem;
+  margin-bottom: 0.25rem;
+}
+
+.usluga-opis {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.usluga-cena {
+  font-weight: bold;
+  margin-top: 0.5rem;
+}
+
+.usluga-vreme {
+  color: #666;
+  font-size: 0.85rem;
+}

@@ -26,6 +26,8 @@ import Novcanik from './stranice/Novcanik/Novcanik';
 import RutaSign from './komponente/RutaSign';
 import IzgledDogadjaj from './stranice/KreirajDogadjaj/IzgledDogadjaj';
 import UslugeStranica from './stranice/Usluge/UslugeStranica';
+import DogadjajKlik from './stranice/Dogadjaji/DogadjajKlik';
+
 
 function AppRoutes() {
   return (
@@ -54,7 +56,7 @@ function AppRoutes() {
       <Route path='/pregled-usluge' element={<PrivatnaRuta><PregledUsluge/></PrivatnaRuta>}/>   
       <Route path='/novcanik' element={<PrivatnaRuta><Novcanik/></PrivatnaRuta>}/>
       <Route path='/sve-usluge' element={<PrivatnaRuta><UslugeStranica/></PrivatnaRuta>}/>
-
+      <Route path='/dogadjaj/:id' element={<PrivatnaRuta><DogadjajKlik/></PrivatnaRuta>}/>
    </Routes>
   );
 }

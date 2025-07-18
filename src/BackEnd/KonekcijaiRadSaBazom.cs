@@ -271,6 +271,14 @@ namespace RadSaBazom
             return korisnik?.Interesovanja;
         }
 
+        public static Dogadjaj? VratiDogadjajSaId(string id)
+        {
+            var filter = Builders<Dogadjaj>.Filter.Eq(d => d.Id, id);
+
+            return (kolekcijaDogadjaj.Find(filter).FirstOrDefault());
+        }
+
+
         public static Novcanik KreirajNovcanik(string IdKorisnika)
         {
             var novcanik = new Novcanik

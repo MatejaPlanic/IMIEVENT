@@ -35,8 +35,7 @@ try{
       body: JSON.stringify({
         naziv:pretraga,
         lokacija:lokacija,
-        opis:"",
-        Kategorije:null
+        opis:""
       })
     });
 
@@ -82,9 +81,13 @@ fetchFiltered();
 
    
       <div className="kartice">
-        {filtrirane.map(usluga => (
+        {filtrirane.map(usluga => {
+          console.log(usluga);
+          
+                  return(
           <UslugaKartica key={usluga.id} usluga={usluga} />
-        ))}
+                  );
+})}
       </div>
       
     

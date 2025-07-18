@@ -1,8 +1,9 @@
-using System;
-using MongoDB.Driver;
+using BackEnd.DTO;
+using DTO.Usluga;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
-using DTO.Usluga;
+using MongoDB.Driver;
+using System;
 
 namespace DTO.Parcijalna
 {
@@ -17,6 +18,8 @@ namespace DTO.Parcijalna
         public string? lokacija { get; set; }
         public string? opis { get; set; }   
         public List<string>? Kategorije { get; set; }
+
+        public Sesija? Sesija { get; set; }
     }
 
 }

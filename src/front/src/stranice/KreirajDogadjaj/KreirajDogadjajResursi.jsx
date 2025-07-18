@@ -14,27 +14,31 @@ export default function KreirajDogadjajResursi() {
   const { dogadjaj, updateUsluge } = useDogadjaj();
 
   useEffect(() => {
-    fetch("http://localhost:5167/api/VratiParcijalnoUsluge", {
-    method: "POST",
-    headers: {
-        "Content-Type": "application/json"
-    },
-        body: JSON.stringify({})
-    })
-    .then(r => r.json())
-    .then(data => setDostupneUsluge(data || []))
-    .catch(() => setDostupneUsluge([]));
+  const fetchUsluge = async () => {
+    try {
+      const response = await fetch("http://localhost:5167/api/VratiUsluguZaPrikaz");
+      if (!response.ok) throw new Error("Greška prilikom dohvatanja usluga");
+      const data = await response.json();
+      setDostupneUsluge(data || []);
+    } catch (error) {
+      console.error("Neuspešan fetch usluga:", error);
+      setDostupneUsluge([]);
+    }
+  };
 
-  }, []);
+  fetchUsluge();
+}, []);
 
   function handleAddResurs(resurs, paket) {
+
+    const base64slika = resurs.slike && resurs.slike.length > 0 ? resurs.slike[0] : null;
     const noviNiz = [
       ...(dogadjaj.Usluge || []),
       {
         id: resurs.id,
         naziv: resurs.naziv,
         lokacija: resurs.lokacija,
-        slika: resurs.slike && resurs.slike.length > 0 ? resurs.slike[0] : null,
+        slika: base64slika,
         opis: resurs.opis || "",
         izabraniPaket: paket
       }

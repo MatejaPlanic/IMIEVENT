@@ -156,6 +156,27 @@ namespace RadSaBazom
             return usluga;
         }
 
+
+        public static async Task<List<UslugaPrikaz>> VratiUslugePrikaz()
+        {
+            var sveUsluge = await kolekcijaUsluga.Find(Builders<Usluga>.Filter.Empty).ToListAsync();
+
+            var uslugeZaPrikaz = sveUsluge.Select(u => new UslugaPrikaz
+            {
+                id = u.id,
+                KorisnikId = u.KorisnikId,
+                naziv = u.naziv,
+                lokacija = u.lokacija,
+                opis = u.opis,
+                Slike = u.Slike,
+                SlikeBase64 = u.Slike?.Select(s => Convert.ToBase64String(s)).ToList(),
+                nizCena = u.nizCena
+            }).ToList();
+
+            return uslugeZaPrikaz;
+        }
+
+
         public static ParcijalniKorisnik? VratiParcijalnogKorisnika(string username)
         {
 

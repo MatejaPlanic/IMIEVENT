@@ -6,6 +6,7 @@ using DTO.Usluga;
 using DTO.Parcijalna;
 using DTO.Korisnik;
 using BackEnd.DTO;
+using Microsoft.AspNetCore.StaticFiles;
 
 namespace RadSaBazom
 {
@@ -117,6 +118,10 @@ namespace RadSaBazom
             if (usluga.naziv != null)
             {
                 filter.Add(builders.Regex(d => d.naziv, new BsonRegularExpression(usluga.naziv, "i")));
+            }
+            if (usluga.kategorija !=null)
+            {
+                filter.Add(builders.Eq(e => e.kategorija, usluga.kategorija));
             }
             var combinedFilter = filter.Any() ? builders.And(filter) : builders.Empty;
             return await kolekcijaUsluga.Find(combinedFilter).ToListAsync();

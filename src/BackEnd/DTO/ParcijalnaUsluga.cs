@@ -18,7 +18,7 @@ namespace DTO.Parcijalna
         public string? lokacija { get; set; }
         public string? opis { get; set; }   
         public List<string>? Kategorije { get; set; }
-
+        public string? kategorija { get; set; }
         public Sesija? Sesija { get; set; }
     }
 

@@ -3,9 +3,13 @@ using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using System.IO;
 using RadSaBazom;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+
 
 namespace BackEnd.Kontroleri
 {
+    [Authorize]
     [ApiController]
     [Route("api/PrimajDogadjaj")]
     public class PrimajDogadjaj : ControllerBase
@@ -21,6 +25,10 @@ namespace BackEnd.Kontroleri
             try
             {
                 dogadjajObj = JsonConvert.DeserializeObject<Dogadjaj>(dogadjaj);
+                var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (string.IsNullOrEmpty(userId))
+                    return Unauthorized();
+                dogadjajObj.KorisnikId = userId;
             }
 
             catch (JsonException)

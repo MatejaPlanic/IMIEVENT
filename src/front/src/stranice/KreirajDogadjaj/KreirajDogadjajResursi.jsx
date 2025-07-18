@@ -14,10 +14,17 @@ export default function KreirajDogadjajResursi() {
   const { dogadjaj, updateUsluge } = useDogadjaj();
 
   useEffect(() => {
-    fetch("http://localhost:5167/api/VratiParcijalnoUsluge")
-      .then(r => r.json())
-      .then(data => setDostupneUsluge(data || []))
-      .catch(() => setDostupneUsluge([]));
+    fetch("http://localhost:5167/api/VratiParcijalnoUsluge", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+        body: JSON.stringify({})
+    })
+    .then(r => r.json())
+    .then(data => setDostupneUsluge(data || []))
+    .catch(() => setDostupneUsluge([]));
+
   }, []);
 
   function handleAddResurs(resurs, paket) {

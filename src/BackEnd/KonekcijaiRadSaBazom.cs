@@ -68,10 +68,16 @@ namespace RadSaBazom
 
             return korisnik;
         }
-
+        public static void UvecajBrojKreiranihResursa(string korisnikId)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, korisnikId);
+            var update = Builders<Korisnik>.Update.Inc(k => k.BrojKreiranihResursa, 1);
+            kolekcijaKorisnika.UpdateOne(filter, update);
+        }
         public static void RegistrujResurs(Usluga usluga)
         {
             kolekcijaUsluga.InsertOne(usluga);
+            KonekcijaiRadSaBazom.UvecajBrojKreiranihResursa(usluga.KorisnikId);
         }
 
         /*public static List<ParcijalnaUsluga> VratiParcijalnoResurse()
@@ -209,10 +215,18 @@ namespace RadSaBazom
 
             return rezultat.ModifiedCount > 0;
         }
+        public static void UvecajBrojKreiranihDogadjaja(string korisnikId)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, korisnikId);
+            var update = Builders<Korisnik>.Update.Inc(k => k.BrojKreiranihDogadjaja, 1);
+
+            kolekcijaKorisnika.UpdateOne(filter, update);
+        }
         private static IMongoCollection<Dogadjaj> kolekcijaDogadjaj = baza.GetCollection<Dogadjaj>("Dogadjaj");
         public static void SacuvajDogadjaj(BackEnd.DTO.Dogadjaj dogadjaj)
         {
             kolekcijaDogadjaj.InsertOne(dogadjaj);
+            KonekcijaiRadSaBazom.UvecajBrojKreiranihDogadjaja(dogadjaj.KorisnikId);
         }
 
       

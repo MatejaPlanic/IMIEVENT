@@ -170,7 +170,6 @@ namespace RadSaBazom
                 opis = u.opis,
                 Slike = u.Slike,
                 SlikeBase64 = u.Slike?.Select(s => Convert.ToBase64String(s)).ToList(),
-                nizCena = u.nizCena
             }).ToList();
 
             return uslugeZaPrikaz;

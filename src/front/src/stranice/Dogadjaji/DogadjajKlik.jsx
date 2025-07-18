@@ -71,7 +71,7 @@ function DogadjajKlik() {
           <h3>Uključene usluge:</h3>
           {dogadjaj.usluge.map((usluga, idx) => (
             <div className="usluga-kartica" key={idx}>
-              <img src={`data:image/jpeg;base64,${usluga.slikeBase64?.[0]}`} alt="usluga" />
+              <img src={`data:image/jpeg;base64,${usluga.slike?.[0]}`} alt="usluga" />
               <div className="usluga-info">
                 <h4>{usluga.naziv}</h4>
                 <p className="usluga-opis">Pogledajte više o resursu</p>

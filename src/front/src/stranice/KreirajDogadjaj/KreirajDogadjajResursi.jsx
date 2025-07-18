@@ -31,16 +31,16 @@ export default function KreirajDogadjajResursi() {
 
   function handleAddResurs(resurs, paket) {
 
-    const base64slika = resurs.slike && resurs.slike.length > 0 ? resurs.slike[0] : null;
+    const base64slike = resurs.slike && resurs.slike.length > 0 ? resurs.slike : null;
     const noviNiz = [
       ...(dogadjaj.Usluge || []),
       {
         id: resurs.id,
         naziv: resurs.naziv,
         lokacija: resurs.lokacija,
-        slika: base64slika,
+        slike: base64slike,
         opis: resurs.opis || "",
-        izabraniPaket: paket
+        izabraniPaket: paket,
       }
     ];
     updateUsluge(noviNiz);
@@ -109,9 +109,9 @@ export default function KreirajDogadjajResursi() {
                     key={r.id + "-" + (r.izabraniPaket?.nazivUsluge || idx)}
                     className="resurs-kartica small"
                   >
-                    {r.slika ? (
+                    {r.slike ? (
                       <img
-                        src={`data:image/jpeg;base64,${r.slika}`}
+                        src={`data:image/jpeg;base64,${r.slike[0]}`}
                         alt={r.naziv}
                         className="resurs-slika"
                       />

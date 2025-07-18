@@ -24,6 +24,7 @@ export default function IzgledDogadjaj() {
   return new File([u8arr], filename, { type: mime });
 }
 
+  console.log(dogadjaj)
 
   const handleSave = async () => {
     setLoading(true);
@@ -139,7 +140,7 @@ export default function IzgledDogadjaj() {
                     <div className="event-service-card" key={i}>
                       <img
                         className="event-preview-image"
-                        src={`data:image/jpeg;base64,${usluga.slika}`}
+                        src={`data:image/jpeg;base64,${usluga.slike[0]}`}
                         alt={usluga.naziv || "Usluga"}
                       />
                       <div className="event-service-info">

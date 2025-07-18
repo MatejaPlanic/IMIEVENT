@@ -39,47 +39,63 @@ export default function Profil() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        async function fetchProfil() {
-            try {
-            
-                const res = await fetch(`${API_URL}/api/DajKorisnika`, {
-                    headers: {
-                        Authorization: `Bearer ${sessionStorage.getItem("token")}`
-                    }
-                });
-                const k = await res.json();
-                setProfil((p) => ({
-                    ...p,
-                    ime: k.ime || "",
-                    prezime: k.prezime || "",
-                    datumRodjenja: k.datumRodjenja || "",
-                    zanimanje: k.zanimanje || "",
-                    oMeni: k.omeni || "",
-                    brojKreiranihDogadjaja: k.brojKreiranihDogadjaja || 0,
-                    brojZapracenihKorisnika: k.brojZapracenihKorisnika || 0,
-                    brojKreiranihResursa: k.brojKreiranihResursa || 0,
-                    brojPosecenihDogadjaja: k.brojPosecenihDogadjaja || 0,
-                    profilnaSlika: k.slikaBase64
-                        ? `data:image/jpeg;base64,${k.slikaBase64}`
-                        : Logo,
-                    profilnaSlikaBase64: null,
-                }));
+    async function fetchProfil() {
+        try {
+            // FETCH PROFIL
+            const res = await fetch(`${API_URL}/api/DajKorisnika`, {
+                headers: {
+                    Authorization: `Bearer ${sessionStorage.getItem("token")}`
+                }
+            });
 
-                const intRes = await fetch(`${API_URL}/api/VratiInteresovanje`, {
-                    headers: {
-                        Authorization: `Bearer ${sessionStorage.getItem("token")}`
-                    }
-                });
-                const intData = await intRes.json()
+            if (!res.ok) throw new Error("Neuspešan zahtev za korisnika.");
+
+            const tekst = await res.text();
+            if (!tekst) throw new Error("Prazan odgovor za korisnika.");
+
+            const k = JSON.parse(tekst);
+            setProfil((p) => ({
+                ...p,
+                ime: k.ime || "",
+                prezime: k.prezime || "",
+                datumRodjenja: k.datumRodjenja || "",
+                zanimanje: k.zanimanje || "",
+                oMeni: k.omeni || "",
+                brojKreiranihDogadjaja: k.brojKreiranihDogadjaja || 0,
+                brojZapracenihKorisnika: k.brojZapracenihKorisnika || 0,
+                brojKreiranihResursa: k.brojKreiranihResursa || 0,
+                brojPosecenihDogadjaja: k.brojPosecenihDogadjaja || 0,
+                profilnaSlika: k.slikaBase64
+                    ? `data:image/jpeg;base64,${k.slikaBase64}`
+                    : Logo,
+                profilnaSlikaBase64: null,
+            }));
+
+           
+            const intRes = await fetch(`${API_URL}/api/VratiInteresovanje`, {
+                headers: {
+                    Authorization: `Bearer ${sessionStorage.getItem("token")}`
+                }
+            });
+
+            const intText = await intRes.text();
+            if (intText) {
+                const intData = JSON.parse(intText);
                 setInteresovanja(intData || []);
-            } catch {
-                setPoruka("Greška prilikom učitavanja profila! (Uloguj se ponovo)");
-            } finally {
-                setLoading(false);
+            } else {
+                setInteresovanja([]); 
             }
+
+        } catch (err) {
+            console.log(err);
+            setPoruka("Greška prilikom učitavanja profila! (Uloguj se ponovo)");
+        } finally {
+            setLoading(false);
         }
-        fetchProfil();
-    }, []);
+    }
+    fetchProfil();
+}, []);
+
 
     const handleImageClick = () => fileInputRef.current.click();
 

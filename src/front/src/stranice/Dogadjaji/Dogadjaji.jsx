@@ -5,8 +5,6 @@ import "./Dogadjaji.css";
 import EventCard from "../PocetnaStrana/KarticaSaDogadjajem"
 import {useState,useEffect} from "react";
 
-
-
 function Dogadjaji() {
 
   const [prikaziSveKategorije, setPrikaziSveKategorije] = useState(false);

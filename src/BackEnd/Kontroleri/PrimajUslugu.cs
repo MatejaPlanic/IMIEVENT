@@ -3,9 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson.IO;
 using RadSaBazom;
 using Newtonsoft.Json;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace BackEnd.Kontroleri
 {
+    [Authorize]
     [ApiController]
     [Route("api/RegistrujUslugu")]
 
@@ -18,6 +21,11 @@ namespace BackEnd.Kontroleri
             {
                 return BadRequest("Nisu poslati podaci.");
             }
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
+
+            usluga.KorisnikId = userId;
 
             if (usluga.SlikeBase64 != null && usluga.SlikeBase64.Count > 0)
             {

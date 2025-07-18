@@ -23,6 +23,10 @@ namespace Kontroleri
 
         public IActionResult RegistrujKorisnika([FromBody] Korisnik korisnik)
         {
+            korisnik.BrojKreiranihDogadjaja = 0;
+            korisnik.BrojZapracenihKorisnika = 0;
+            korisnik.BrojKreiranihResursa = 0;
+            korisnik.BrojPosecenihDogadjaja = 0;
             Korisnik? pomocna = KonekcijaiRadSaBazom.RegistrujKorisnika(korisnik);
             if (pomocna == null)
             {

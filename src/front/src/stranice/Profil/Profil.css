@@ -277,3 +277,11 @@
     margin: 64px auto 0 auto;
     color: #4A628A;
 }
+.profil-poruka {
+    margin: 20px auto 0 auto;
+    text-align: center;
+    font-weight: 500;
+    font-size: 1.09rem;
+    max-width: 350px;
+    display: block;
+}

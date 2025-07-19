@@ -113,7 +113,7 @@ namespace RadSaBazom
                     opis = u.opis,
                     Kategorije = u.Kategorije,
                     kategorija = u.kategorija,
-                    Sesija = u.nizSesija?.FirstOrDefault()
+                    Sesija = u.nizSesija?.FirstOrDefault(),
 
                 }).ToList();
                 return FiltriraneUslugee;
@@ -170,6 +170,7 @@ namespace RadSaBazom
                 opis = u.opis,
                 Slike = u.Slike,
                 SlikeBase64 = u.Slike?.Select(s => Convert.ToBase64String(s)).ToList(),
+                nizCena = u.nizCena,
             }).ToList();
 
             return uslugeZaPrikaz;

@@ -7,6 +7,7 @@ export default function ProfilUsluge() {
     return (
         <>
         <Heder></Heder>
+         
         <div className="ProfilUsluge">
             <div className="Uslugaa">
             <div className="Usluga">
@@ -21,11 +22,61 @@ export default function ProfilUsluge() {
               <div className="Ovojejakoh5">
                 <h5>Ovaj dogadjaj morate videti zato sto je on mnogo lud i bas je onako potreban svuda i ovde ce stojati opis neke usluge</h5>
               </div>
+             
+            
+            </div>
+            <div className="NajjeftinijaKarta">
+                <p>
+            Ovo je karta neka
+            </p>
             </div>
             </div>
             <div className="Podaci">
-               Lorem ipsum dolor, sit amet consectetur adipisicing elit. Perferendis, fugit voluptate saepe animi laboriosam ratione quis. Illo atque ad, illum sequi molestiae ab quae maxime. Ipsa itaque odit maiores commodi?
+            <div className="Meni">
+              <div className="Karticazacene">
+                <div className="slika"></div>
+                <div className="opiscene">
+                    <h6>Ovo je naziv cene i sta radi usluga</h6>
+                    <p>Ovo je koliko kosta</p>
+                </div>
+                
+              </div>
+              <div className="Karticazacene">
+                <div className="slika"></div>
+                <div className="opiscene">
+                    <h6>Ovo je naziv cene i sta radi usluga</h6>
+                    <p>Ovo je koliko kosta</p>
+                </div>
+                
+              </div>
+              <div className="Karticazacene">
+                <div className="slika"></div>
+                <div className="opiscene">
+                    <h6>Ovo je naziv cene i sta radi usluga</h6>
+                    <p>Ovo je koliko kosta</p>
+                </div>
+                </div>
             </div>
+            <div className="ProfilKorisnika">
+                <div className="BoxLevaStrana">
+                    <div id="slika">
+                    <img src={slika1} alt="" className="aa"/>
+                    </div>
+                    <div className="manjestvari">
+                    <h3>Ime</h3>
+                    <p>Kratak opis</p>
+                    </div>
+                </div>
+                <div className="OpisKorisnika">
+                    <div className="Opis">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Iure culpa enim quis ducimus, tempore tenetur maiores quaerat </div>
+                    <div className="Opis">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Iure culpa enim quis ducimus, tempore tenetur maiores quaerat</div>
+                    <div className="Opis">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Iure culpa enim quis ducimus, tempore tenetur maiores quaerat</div>
+                </div>
+            </div>
+            </div>
+            
+            
+            
 
         </div>
         </>

@@ -9,7 +9,7 @@ const UslugaKartica = ({ usluga }) => {
                     : "";
                     
                     return(
-  <div className="usluga-kartica">
+  <div className="usluga-karticaa">
     <h2>{usluga.naziv}</h2>
     <p className="datum">{datum}</p>
     <p className="lokacija">{usluga.lokacija}</p>

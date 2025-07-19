@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: row;
   justify-content: space-between;
+  flex-wrap: wrap;
 }
 
 .Uslugaa {
@@ -9,6 +10,7 @@
 }
 
 .Usluga {
+
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -36,7 +38,7 @@
 
 .Podaci {
   width: 50%;
-  height: 1000px;
+  
 }
 
 .Ovojejako h2 {
@@ -51,3 +53,115 @@
   text-align: center;
   font-weight: 100;
 }
+.NajjeftinijaKarta{
+    width: 80%;
+    margin-top:90vh ;
+    margin-left: 35%;
+    position: sticky;
+    bottom: 1vh;
+    box-shadow: 1px 1px 5px red;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    border-radius: 10px;
+}
+.Podaci{
+    margin-top: 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-wrap: wrap;
+    
+}
+.Meni{
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1vh;
+}
+.Karticazacene{
+    border-radius: 10px;
+    padding: 20px;
+    width: 80%;
+    /*box-shadow: 1px 1px 5px  rgba(255, 217, 25, 0.557);
+    */display: flex;
+    align-items: center;
+    gap: 40px;
+}
+.Karticazacene .slika{
+    
+    border-radius: 15px;
+    width: 15vh;
+    height: 15vh;
+ background-image: url("./concert.jpg");
+    background-size: cover;
+}
+.Karticazacene .opiscene
+{
+    display: flex;
+    flex-direction: column;
+    justify-content: left;
+    
+    gap: 10px;
+}
+
+.Karticazacene .opiscene h6
+{
+    font-size: 18px;
+}
+.Karticazacene .opiscene p
+{
+    font-style: italic;
+}
+.ProfilKorisnika{
+    gap: 20px;
+    margin-top: 5vh;
+    width: 100%;
+    padding: 10px;
+    display: flex;
+}
+.BoxLevaStrana{
+    width: 40%;
+    padding: 20px;
+    padding-bottom: 30px;
+    border-radius: 5lvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    
+    box-shadow: 0 6px 20px #4a628a2a;
+}
+.BoxLevaStrana #slika{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+   width: 20vh;
+    height: 20vh;
+    
+}
+.BoxLevaStrana #slika .aa{
+   width: 100%;
+   height: auto;
+   object-fit: fill;
+   clip-path: circle(40%);
+      
+}
+
+.BoxLevaStrana .manjestvari{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+}
+.BoxLevaStrana .manjestvari h3{
+    font-size: 4vh;
+}
+.OpisKorisnika{
+    width: 50%;
+    display: grid;
+    gap: 10px;
+}
+

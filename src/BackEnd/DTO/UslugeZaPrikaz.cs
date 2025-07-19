@@ -19,6 +19,8 @@ namespace DTO.Usluga
         [BsonIgnore]
         public List<string>? SlikeBase64 { get; set; }
 
+        public Cena[]? nizCena { get; set; }
+
     }
 
 }

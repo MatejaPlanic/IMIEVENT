@@ -26,11 +26,12 @@ import Novcanik from './stranice/Novcanik/Novcanik';
 import RutaSign from './komponente/RutaSign';
 import IzgledDogadjaj from './stranice/KreirajDogadjaj/IzgledDogadjaj';
 import UslugeStranica from './stranice/Usluge/UslugeStranica';
-
+import ProfilUsluge from './stranice/ProfilUsluge/ProfilUsluga';
 function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<PocetnaStrana/>} />
+      <Route path='/usluga' element={<ProfilUsluge/>}></Route>
       <Route path="/kalendar" element={<PrivatnaRuta><Kalendar /></PrivatnaRuta>} />
       <Route path="/dogadjaji" element={<PrivatnaRuta><Dogadjaji /></PrivatnaRuta>} />
       <Route path="/kontakt" element={<PrivatnaRuta><Kontakt /></PrivatnaRuta>} />

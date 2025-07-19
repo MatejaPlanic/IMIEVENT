@@ -42,7 +42,7 @@
 .profil-app-root .profil-card-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 38px;
+    justify-content: space-evenly;
     background: #fff;
     border-radius: 18px;
     box-shadow: 0 2px 16px #c8ff0021;
@@ -55,7 +55,7 @@
     
     flex: 2;
     min-width: 260px;
-    max-width: 400px;
+    max-width: 350px;
 }
 .profil-app-root .profil-form-group {
     margin-bottom: 20px;
@@ -271,7 +271,7 @@
     color: #e24444;
 }
 
-.profil-app-root .profil-loading {
+ .profil-loading {
     text-align: center;
     font-size: 1.4rem;
     margin: 64px auto 0 auto;

@@ -363,6 +363,25 @@ namespace RadSaBazom
             return listaTransakcija;
         }
 
+        public static ParcijalniKorisnik? VratiIdKorisnik(string IdKorisnika)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, IdKorisnika);
+
+            var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
+
+            if (korisnik == null)
+                return null;
+
+            return new ParcijalniKorisnik
+            {
+                Id = korisnik.Id,
+                Username = korisnik.Username,
+                Email = korisnik.Email,
+                Slika = korisnik.Slika
+            };
+
+        }
+
 
 
     }

@@ -3,12 +3,27 @@
   margin: 0 auto;
   padding: 2rem;
   font-family: sans-serif;
+  margin-top: 30px;
 }
 
 .slike-grid {
   display: flex;
   gap: 10px;
   margin-bottom: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.dogadjaj-container h1,
+.podnaslov {
+  text-align: center;
+}
+
+.podnaslov {
+  margin-top: 10px;
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
 }
 
 .slike-grid img {
@@ -19,53 +34,136 @@
   border-radius: 12px;
 }
 
-.podnaslov {
-  font-size: 1.2rem;
-  margin-bottom: 1rem;
+.opis-ispod-naslova {
+  font-size: 1rem;
+  margin: 10px 0 20px 0;
+  color: #444;
+}
+
+.opis-box {
+  background-color: #f7f7f7;
+  padding: 1rem;
+  border-radius: 12px;
+  margin: 1.5rem 0;
+  text-align: center;
 }
 
 .info-grupa {
   display: flex;
   justify-content: space-between;
-  margin: 1.5rem 0;
+  align-items: flex-start;
+  gap: 40px;
+  margin: 2rem 0;
+  padding: 0 40px;
+  flex-wrap: wrap;
 }
 
-.badge {
-  background: #eee;
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-size: 0.85rem;
+.info-blok-levo,
+.info-blok-desno {
+  flex: 1;
+  min-width: 300px;
+  max-width: 48%;
 }
 
-.lokacija-blok, .opis-blok, .kategorije-blok {
+.info-blok-levo h3,
+.info-blok-desno h3 {
+  font-size: 20px;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 6px;
+  margin-bottom: 0.75rem;
+}
+
+.lokacija-blok,
+.karte-blok {
   margin-bottom: 1.5rem;
 }
 
-.kategorije .badge {
-  margin-right: 0.5rem;
+
+/* Organizator sekcija */
+.organizator-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
 }
 
-.usluge-blok {
+.organizator-slika {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.zaprati-btn {
+  background: #111;
+  color: #fff;
+  border: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 5px;
+}
+
+.karte-blok {
   margin-top: 2rem;
+}
+
+.karta-red {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+
+.dodaj-korpa {
+  background: #222;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+/* Usluge sekcija */
+.usluge-blok {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-width: 100%;
 }
 
 .usluga-kartica {
   display: flex;
-  align-items: center;
-  margin-bottom: 1.5rem;
+  align-items: flex-start;
+  background-color: #f9f9f9;
+  border-radius: 12px;
+  padding: 12px;
   gap: 1rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
 }
 
 .usluga-kartica img {
-  width: 100px;
-  height: 100px;
+  width: 80px;
+  height: 80px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 10px;
+}
+
+.usluga-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
 }
 
 .usluga-info h4 {
-  font-size: 1.2rem;
-  margin-bottom: 0.25rem;
+  font-size: 1.1rem;
+  margin: 0;
+  color: #222;
 }
 
 .usluga-opis {
@@ -75,10 +173,69 @@
 
 .usluga-cena {
   font-weight: bold;
-  margin-top: 0.5rem;
+  color: #222;
+  font-size: 0.9rem;
 }
 
-.usluga-vreme {
-  color: #666;
+.usluga-vreme,
+.usluga-lokacija {
   font-size: 0.85rem;
+  color: #666;
+}
+
+/* Karte besplatne */
+.karta-besplatna {
+  background-color: #e6f5e6;
+  color: #2e7d32;
+  padding: 12px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: bold;
+  border: 1px solid #cce5cc;
+}
+
+/* Galerija */
+.slika-solo {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.slika-duo {
+  width: 49%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.slika-grid-item {
+  width: 32%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+/* Badge */
+.badge {
+  background: #eee;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.kategorije .badge {
+  margin-right: 0.5rem;
+}
+
+.info-blok-desno {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem; 
+}
+
+.info-blok-levo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }

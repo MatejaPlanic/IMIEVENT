@@ -1,4 +1,53 @@
-.ProfilUsluge{
-    display: flex;
-    flex-direction: row;
+.ProfilUsluge {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.Uslugaa {
+  width: 40%;
+}
+
+.Usluga {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+  padding-top: 2rem;
+  margin-left: 35%;
+  margin-top: 10px;
+  width: 80%;
+  position: sticky;
+  top: 1rem;
+  gap: 2rem;
+}
+
+.Usluga .Slikaklasa {
+  width: 100%;
+}
+
+.Usluga .Slikaklasa .Slika {
+  width: 100%;
+  height: 15rem;
+  border-radius: 15px;
+  object-fit: cover;
+}
+
+.Podaci {
+  width: 50%;
+  height: 1000px;
+}
+
+.Ovojejako h2 {
+  font-size: 1.8rem;
+  font-weight: lighter;
+  text-align: center;
+}
+
+.Ovojejakoh5 h5 {
+  font-size: 1.2rem;
+  color: rgb(132, 132, 132);
+  text-align: center;
+  font-weight: 100;
 }

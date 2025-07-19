@@ -4,6 +4,7 @@ import SearchBar from "../PocetnaStrana/SearchBar";
 import "./Dogadjaji.css";
 import EventCard from "../PocetnaStrana/KarticaSaDogadjajem"
 import {useState,useEffect} from "react";
+import {useNavigate } from 'react-router-dom';
 
 function Dogadjaji() {
 
@@ -25,7 +26,7 @@ function Dogadjaji() {
 
   const prikazaneKategorije = prikaziSveKategorije ? kategorije : kategorije.slice(0, 4); 
 
-
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [cenaFilter, setCenaFilter] = useState("");
   const [datumFilter, setDatumFilter] = useState("");
@@ -189,7 +190,6 @@ function Dogadjaji() {
             <div className="dogadjaji-grid">
               {dogadjaji.map((dogadjaj, i) => {
                 const prvaSesija = dogadjaj.sesija;
-                console.log(prvaSesija)
                 const datumDetalj = prvaSesija
                   ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
                       day: "2-digit",
@@ -220,6 +220,7 @@ function Dogadjaji() {
                     datumDetalj={datumDetalj}
                     cena={cena}
                     image={imageBase64}
+                    onClickFun={()=>navigate(`/dogadjaj/${dogadjaj.id}`)}
                   />
                 );
               })}

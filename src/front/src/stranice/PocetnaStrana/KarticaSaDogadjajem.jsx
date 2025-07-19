@@ -12,10 +12,11 @@ export default function EventCard({
   tip = "Protest",
   lokacija = "Knežev Arsenal",
   datumDetalj = "15/16 Februar",
-  cena = "3000"
+  cena = "3000",
+  onClickFun,
 }) {
   return (
-    <div className="event-card">
+    <div className="event-card" onClick={onClickFun}>
       <div className="event-card-bg" style={{ backgroundImage: `url(${image})` }} />
       <div className="event-card-hover">
         <div className="event-card-tip">{tip}</div>

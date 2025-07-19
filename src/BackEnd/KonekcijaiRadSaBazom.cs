@@ -156,6 +156,26 @@ namespace RadSaBazom
             return usluga;
         }
 
+
+        public static async Task<List<UslugaPrikaz>> VratiUslugePrikaz()
+        {
+            var sveUsluge = await kolekcijaUsluga.Find(Builders<Usluga>.Filter.Empty).ToListAsync();
+
+            var uslugeZaPrikaz = sveUsluge.Select(u => new UslugaPrikaz
+            {
+                id = u.id,
+                KorisnikId = u.KorisnikId,
+                naziv = u.naziv,
+                lokacija = u.lokacija,
+                opis = u.opis,
+                Slike = u.Slike,
+                SlikeBase64 = u.Slike?.Select(s => Convert.ToBase64String(s)).ToList(),
+            }).ToList();
+
+            return uslugeZaPrikaz;
+        }
+
+
         public static ParcijalniKorisnik? VratiParcijalnogKorisnika(string username)
         {
 
@@ -271,6 +291,14 @@ namespace RadSaBazom
             return korisnik?.Interesovanja;
         }
 
+        public static Dogadjaj? VratiDogadjajSaId(string id)
+        {
+            var filter = Builders<Dogadjaj>.Filter.Eq(d => d.Id, id);
+
+            return (kolekcijaDogadjaj.Find(filter).FirstOrDefault());
+        }
+
+
         public static Novcanik KreirajNovcanik(string IdKorisnika)
         {
             var novcanik = new Novcanik
@@ -333,6 +361,25 @@ namespace RadSaBazom
 
             List<Transakcija> listaTransakcija = rezultat?.Transakcije ?? new List<Transakcija>();
             return listaTransakcija;
+        }
+
+        public static ParcijalniKorisnik? VratiIdKorisnik(string IdKorisnika)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, IdKorisnika);
+
+            var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
+
+            if (korisnik == null)
+                return null;
+
+            return new ParcijalniKorisnik
+            {
+                Id = korisnik.Id,
+                Username = korisnik.Username,
+                Email = korisnik.Email,
+                Slika = korisnik.Slika
+            };
+
         }
 
 

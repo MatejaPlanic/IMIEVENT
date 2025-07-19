@@ -13,6 +13,10 @@
   transition: box-shadow 0.3s;
 }
 
+.event-card:hover{
+  cursor: pointer;
+}
+
 .event-card-bg {
   width: 100%;
   height: 170px;

@@ -24,6 +24,7 @@ export default function IzgledDogadjaj() {
   return new File([u8arr], filename, { type: mime });
 }
 
+  console.log(dogadjaj)
 
   const handleSave = async () => {
     setLoading(true);
@@ -42,7 +43,6 @@ export default function IzgledDogadjaj() {
       const file = base64ToFile(fullBase64, `slika${i}.jpg`);
       formData.append("slike", file);
     });
-      console.log("Token:", sessionStorage.getItem("token"));
       const res = await fetch("http://localhost:5167/api/PrimajDogadjaj", {
         method: "POST",
         headers: {
@@ -64,6 +64,7 @@ export default function IzgledDogadjaj() {
     }
   };
 
+  console.log(dogadjaj)
   return (
     <div className="app-root">
       <HederLogovan />
@@ -139,7 +140,7 @@ export default function IzgledDogadjaj() {
                     <div className="event-service-card" key={i}>
                       <img
                         className="event-preview-image"
-                        src={`data:image/jpeg;base64,${usluga.slika}`}
+                        src={`data:image/jpeg;base64,${usluga.slike[0]}`}
                         alt={usluga.naziv || "Usluga"}
                       />
                       <div className="event-service-info">

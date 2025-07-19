@@ -14,7 +14,7 @@ namespace BackEnd.Kontroleri
 
         public PretraziDogadjajeController()
         {
-            var client = new MongoClient("mongodb+srv://arsenijevicmladengimkm:EVfjtL3CGQn9Nxmp@korisnik.73bmzey.mongodb.net/");
+            var client = new MongoClient("mongodb://localhost:27017/");
             var database = client.GetDatabase("Organizacija");
             _dogadjaji = database.GetCollection<Dogadjaj>("Dogadjaj");
         }

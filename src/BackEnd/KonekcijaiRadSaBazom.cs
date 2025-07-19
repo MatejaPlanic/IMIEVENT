@@ -13,7 +13,7 @@ namespace RadSaBazom
     public class KonekcijaiRadSaBazom
     {
        
-        private static MongoClient _client = new MongoClient("mongodb+srv://arsenijevicmladengimkm:EVfjtL3CGQn9Nxmp@korisnik.73bmzey.mongodb.net/");
+        private static MongoClient _client = new MongoClient("mongodb://localhost:27017/");
        private static IMongoDatabase baza = _client.GetDatabase("Organizacija");
        private static IMongoCollection<Korisnik> kolekcijaKorisnika = baza.GetCollection<Korisnik>("Korisnik");
        private static IMongoCollection<Usluga> kolekcijaUsluga = baza.GetCollection<Usluga>("Resurs");

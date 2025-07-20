@@ -56,15 +56,14 @@
 .NajjeftinijaKarta{
     width: 80%;
    margin-top: 24vh;
-    
-  
-    
     box-shadow: 1px 1px 5px red;
     display: flex;
     justify-content: center;
     align-items: center;
+    flex-direction: column;
     padding: 20px;
     border-radius: 10px;
+    text-align: center;
 }
 .Podaci{
     margin-top: 50px;

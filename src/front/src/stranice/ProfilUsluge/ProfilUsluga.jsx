@@ -1,9 +1,35 @@
-import React from "react";
+import React, { useState,useEffect } from "react";
 import "./ProfilUsluge.css";
 import slika1 from "./concert.jpg";
 import Heder from "../../komponente/Heder";
 import Footer from "../../komponente/Footer";
+import { useParams } from "react-router-dom";
 export default function ProfilUsluge() {
+ const { id } = useParams();
+ const [usluga,setUsluga] = useState();
+ const [Sslike,setSslike]= useState();
+ const [PocetnaSlika,setPocetnaSlika]=useState();
+useEffect(() =>{
+    
+    const UzmiUslugu = async()=>{
+        console.log("id iz URL-a:", id);
+        const resultat = await fetch(`http://localhost:5167/api/VratiUslugu?id=${id}`, {
+        }
+        ).then((resultat)=>resultat.json())
+        .then((data)=>{
+            setUsluga(data);
+            console.log(data);
+            
+        }).catch((err) => {
+      console.error("Greška prilikom dohvatanja transakcija:", err);
+    });
+};
+    if(id) {UzmiUslugu();
+    
+}
+
+ },[id])
+ 
 
     return (
         <>
@@ -13,20 +39,20 @@ export default function ProfilUsluge() {
             <div className="Uslugaa">
             <div className="Usluga">
             <div className="Slikaklasa">
-              <img src={slika1} className="Slika" alt="aa" >
+              <img src={usluga?.slike ? `data:image/jpeg;base64,${usluga?.slike[0]}` : "" } className="Slika" alt="aa" >
               </img>
               </div>
               <div className="Ovojejako">
-                <h2>Ovo je dogadjaj koji morate posetiti</h2>
-                
+                <h2>{usluga?.naziv}</h2>
               </div>
               <div className="Ovojejakoh5">
-                <h5>Ovaj dogadjaj morate videti zato sto je on mnogo lud i bas je onako potreban svuda i ovde ce stojati opis neke usluge</h5>
+                <h5>{usluga?.opis}</h5>
               </div>
              
             <div className="NajjeftinijaKarta">
+                <h4>{usluga?.nizCena[0].nazivUsluge}</h4>
                 <p>
-            Ovo je karta neka
+            {usluga?.nizCena[0].cenaUsluge} - {usluga?.nizCena[0].nacinNaplacivanja}
             </p>
             </div>
             </div>
@@ -34,29 +60,24 @@ export default function ProfilUsluge() {
             </div>
             <div className="Podaci">
             <div className="Meni">
-              <div className="Karticazacene">
-                <div className="slika"></div>
+              {usluga?.nizCena.map((cena,i) => {
+                return(<div className="Karticazacene">
+                <img
+                 src={
+                    usluga?.slike?.[i]
+                    ? `data:image/jpeg;base64,${usluga?.slike[i]}`
+                    : `data:image/jpeg;base64,${usluga?.slike?.[usluga?.slike?.length - 1] || ""}`}
+                    alt=""
+                    className="slika"
+                    />
                 <div className="opiscene">
-                    <h6>Ovo je naziv cene i sta radi usluga</h6>
-                    <p>Ovo je koliko kosta</p>
+                    <h6>{cena.nazivUsluge}</h6>
+                    <p>{cena.cenaUsluge} - {cena.nacinNaplacivanja}</p>
                 </div>
                 
-              </div>
-              <div className="Karticazacene">
-                <div className="slika"></div>
-                <div className="opiscene">
-                    <h6>Ovo je naziv cene i sta radi usluga</h6>
-                    <p>Ovo je koliko kosta</p>
-                </div>
-                
-              </div>
-              <div className="Karticazacene">
-                <div className="slika"></div>
-                <div className="opiscene">
-                    <h6>Ovo je naziv cene i sta radi usluga</h6>
-                    <p>Ovo je koliko kosta</p>
-                </div>
-                </div>
+              </div>)
+              })}
+              
             </div>
             <div className="ProfilKorisnika">
                 <div className="BoxLevaStrana">
@@ -116,4 +137,4 @@ export default function ProfilUsluge() {
         </>
     );
 
-};
+}

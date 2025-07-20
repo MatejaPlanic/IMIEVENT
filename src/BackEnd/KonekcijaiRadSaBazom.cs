@@ -392,6 +392,8 @@ namespace RadSaBazom
 
             var kasa = kolekcijaKasa.Find(filter).FirstOrDefault();
 
+            karta.Id = ObjectId.GenerateNewId().ToString();
+
             if (kasa == null)
             {
                 var novaKasa = new Kasa
@@ -431,6 +433,37 @@ namespace RadSaBazom
                 kolekcijaKasa.UpdateOne(filter, update);
             }
 
+
+        }
+
+        public static void IzbaciIzKase(int kolicina,string IdKarte,string IdKorisnika)
+        {
+            var filter = Builders<Kasa>.Filter.Eq(k => k.KorisnikId, IdKorisnika);
+            var kasa = kolekcijaKasa.Find(filter).FirstOrDefault();
+
+            if (kasa == null || kasa.nizKarata == null)
+                return;
+
+           
+            var karta = kasa.nizKarata.FirstOrDefault(k => k.Id == IdKarte);
+
+            if (karta == null)
+                return;
+
+            if (karta.kolicina - kolicina <= 0)
+            {
+               
+                kasa.nizKarata.RemoveAll(k => k.Id == IdKarte);
+            }
+            else
+            {
+               
+                karta.kolicina -= kolicina;
+            }
+
+            
+            var update = Builders<Kasa>.Update.Set(k => k.nizKarata, kasa.nizKarata);
+            kolekcijaKasa.UpdateOne(filter, update);
 
         }
 

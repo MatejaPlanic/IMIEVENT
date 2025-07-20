@@ -8,6 +8,10 @@ namespace DTO.Karta
 
     public class RezervisanaKarta
     {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string? Id { get; set; }
+        public string? idDogadjaja {  get; set; }
         public string? nazivDogadjaja { get; set; }
         public int? kolicina { get; set; }
         public Karta? karta { get; set; }

@@ -4,6 +4,7 @@ import slika1 from "./concert.jpg";
 import Heder from "../../komponente/Heder";
 import Footer from "../../komponente/Footer";
 import { useParams } from "react-router-dom";
+import HederLogovan from "../../komponente/HederLogovan";
 
 export default function ProfilUsluge() {
  const { id } = useParams();
@@ -67,7 +68,7 @@ useEffect(() => {
 
     return (
         <>
-        <Heder></Heder>
+        <HederLogovan></HederLogovan>
          
         <div className="ProfilUsluge">
             <div className="Uslugaa">
@@ -84,9 +85,9 @@ useEffect(() => {
               </div>
              
             <div className="NajjeftinijaKarta">
-                <h4>{usluga?.nizCena[0].nazivUsluge}</h4>
+                <h4>{usluga?.nizCena[0]?.nazivUsluge}</h4>
                 <p>
-            {usluga?.nizCena[0].cenaUsluge} - {usluga?.nizCena[0].nacinNaplacivanja}
+            {usluga?.nizCena[0]?.cenaUsluge} - {usluga?.nizCena[0]?.nacinNaplacivanja}
             </p>
             </div>
             </div>

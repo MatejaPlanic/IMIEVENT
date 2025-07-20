@@ -117,7 +117,9 @@ useEffect(() => {
             <div className="ProfilKorisnika">
                 <div className="BoxLevaStrana">
                     <div id="slika">
-                    <img src={slika1} alt="" className="aa"/>
+                    <img src={ korisnik?.slika
+                    ? `data:image/jpeg;base64,${korisnik?.slika}`
+                    : `data:image/jpeg;base64,${korisnik?.slika || ""}`} alt="" className="aa"/>
                     </div>
                     <div className="manjestvari">
                     <h3>{korisnik?.username}</h3>
@@ -132,7 +134,7 @@ useEffect(() => {
 </div>
 
             </div>
-            
+           
             <div className="Galerija">
                 
                 <h2>Galerija</h2>

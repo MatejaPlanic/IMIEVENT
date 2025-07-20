@@ -106,8 +106,8 @@ useEffect(() => {
                     className="slika"
                     />
                 <div className="opiscene">
-                    <h6>{cena?.nazivUsluge}</h6>
-                    <p>{cena?.cenaUsluge} - {cena?.nacinNaplacivanja}</p>
+                    <h6>{cena?.nazivUsluge ? cena?.nazivUsluge : ""}</h6>
+                    <p>{cena?.cenaUsluge ? cena?.cenaUsluge : ""} - {cena?.nacinNaplacivanja? cena?.nacinNaplacivanja : ""}</p>
                 </div>
                 
               </div>)

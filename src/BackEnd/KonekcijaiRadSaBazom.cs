@@ -383,6 +383,27 @@ namespace RadSaBazom
 
         }
 
+        public static KorisnikUsluga? VratiKorisnikUslugu(string IdKorisnika)
+        {
+
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, IdKorisnika);
+
+            var projection = Builders<Korisnik>.Projection
+                .Include(k => k.Id)
+                .Include(k => k.Username)
+                .Include(k => k.Email)
+                .Include(k => k.Slika).Include(k => k.Omeni).Include(k => k.Zanimanje);
+
+
+
+            var rezultat = kolekcijaKorisnika
+                .Find(filter)
+                .Project<KorisnikUsluga>(projection)
+                .FirstOrDefault();
+            Console.WriteLine(rezultat.Username);
+            return rezultat;
+        }
+
 
 
     }

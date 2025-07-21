@@ -343,3 +343,61 @@ label {
 .datetime-remove-btn:hover {
   background: #e5c7c7;
 }
+.map-feature-card {
+  margin-top: 22px;
+  padding: 20px 28px;
+  border-radius: 18px;
+  background: #f5f7fb;
+  box-shadow: 0 2px 16px 0 rgba(74, 98, 138, 0.10);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  justify-content: flex-start;
+  border: 1.2px solid #e6e9f2;
+}
+
+.map-feature-btn {
+  background: linear-gradient(90deg, #4967a8 60%, #5e77be 100%);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 30px;
+  font-weight: 600;
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  transition: background 0.18s, box-shadow 0.17s;
+  cursor: pointer;
+  box-shadow: 0 2px 12px 0 rgba(74,98,138,0.11);
+  letter-spacing: 0.01em;
+  outline: none;
+}
+.map-feature-btn:hover {
+  background: linear-gradient(90deg, #384e7e 60%, #4e5f99 100%);
+  box-shadow: 0 3px 20px 0 rgba(74,98,138,0.14);
+}
+
+.map-saved-status {
+  display: flex;
+  align-items: center;
+  color: #27c66d;
+  background: #ebfff3;
+  border-radius: 7px;
+  font-size: 1.06rem;
+  font-weight: 500;
+  padding: 6px 18px 6px 10px;
+  margin-left: 12px;
+  letter-spacing: 0.01em;
+  border: 1px solid #bbf5d6;
+  box-shadow: 0 1.5px 6px 0 rgba(39,198,109,0.07);
+}
+
+@media (max-width: 600px) {
+  .map-feature-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 13px 8px;
+  }
+}

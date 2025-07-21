@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
 import { useNavigate } from "react-router-dom";
-import { FiCalendar, FiClock, FiPlusCircle, FiTrash2 } from "react-icons/fi";
+import { FiCalendar, FiClock, FiPlusCircle, FiTrash2, FiMapPin, FiCheckCircle } from "react-icons/fi";
 import { useDogadjaj } from "./DogadjajContext";
 import "./KreirajDogadjaj.css";
 
@@ -184,7 +184,9 @@ export default function KreirajDogadjaj() {
                 <div className="formcard-title">Lokacija</div>
                 <div className="form-row">
                   <div className="form-col">
-                    <label>Gde će se vaš događaj održati <span className="required">*</span></label>
+                    <label>
+                      Gde će se vaš događaj održati <span className="required">*</span>
+                    </label>
                     <select
                       name="lokacija"
                       value={dogadjaj.Lokacija}
@@ -199,6 +201,23 @@ export default function KreirajDogadjaj() {
                       <option value="Drugo">Drugo</option>
                     </select>
                   </div>
+                </div>
+                {/* MODERNA KARTICA ZA MAPU */}
+                <div className="map-feature-card">
+                  <button
+                    type="button"
+                    className="map-feature-btn"
+                    onClick={() => navigate("/kreiraj-mapu")}
+                  >
+                    <FiMapPin style={{ marginRight: 8, marginBottom: -2 }} />
+                    {dogadjaj.Mapa ? "Izmeni mapu događaja" : "Dodaj mapu događaja"}
+                  </button>
+                  {dogadjaj.Mapa &&
+                    <span className="map-saved-status">
+                      <FiCheckCircle style={{ color: "#27c66d", marginRight: 5, marginBottom: -2 }} />
+                      Sačuvano
+                    </span>
+                  }
                 </div>
               </div>
               {/* DODATNE INFORMACIJE */}

@@ -1,26 +1,11 @@
-// import HederLogovan from "../../komponente/HederLogovan";
-// import KupljenaKarta from '../../komponente/KupljenaKarta';
-
-// function VasiDogadjaji(){
-
-//     return(
-//         <>
-//         <HederLogovan/>
-        
-
-
-//         </>
-//     );
-
-// }
-// export default VasiDogadjaji;
-
-import React, { useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import "./VasiDogadjaji.css";
 import KupljenaKarta from '../../komponente/KupljenaKarta';
 import HederLogovan from "../../komponente/HederLogovan";
 import EventCard from "../PocetnaStrana/KarticaSaDogadjajem"
 // import Karta from "../komponente/Karta";
+
+
 
 const VasiDogadjaji = () => {
   useEffect(() => {
@@ -42,15 +27,42 @@ const VasiDogadjaji = () => {
     return () => window.removeEventListener("scroll", revealOnScroll);
   }, []);
 
-  const dogadjaji = [
-    { id: 1, naziv: "Festival Svetlosti", datum: "2025-08-20", lokacija: "Beograd" },
-    { id: 2, naziv: "IT Konferencija", datum: "2025-09-10", lokacija: "Novi Sad" },
-  ];
+    const sekcijaRefs = {
+        nalog: useRef(null),
+        karte: useRef(null),
+        dogadjaji: useRef(null),
+        interesovanja: useRef(null),
+        istrazite: useRef(null),
+    };
 
-  const karte = [
-    { id: 1, naziv: "Rock koncert", datum: "2025-08-05", sediste: "A12", mesto: "Niš" },
-    { id: 2, naziv: "Stand-up", datum: "2025-08-22", sediste: "C3", mesto: "Zrenjanin" },
-  ];
+    const skrolujDo = (ime) => {
+        sekcijaRefs[ime].current?.scrollIntoView({ behavior: "smooth" });
+    };
+
+    // const [aktivnaSekcija, setAktivnaSekcija] = useState("nalog");
+
+    // // Posmatraj sekcije koje ulaze u viewport
+    // useEffect(() => {
+    //     const observer = new IntersectionObserver(
+    //     (entries) => {
+    //         entries.forEach((entry) => {
+    //         if (entry.isIntersecting) {
+    //             const id = entry.target.getAttribute("data-id");
+    //             setAktivnaSekcija(id);
+    //         }
+    //         });
+    //     },
+    //     { threshold: 0.6 }
+    //     );
+
+    //     Object.entries(sekcijaRefs).forEach(([ime, ref]) => {
+    //     if (ref.current) {
+    //         observer.observe(ref.current);
+    //     }
+    //     });
+
+    //     return () => observer.disconnect();
+    // }, []);
 
   return (
     <div className="vasi-dogadjaji">
@@ -60,25 +72,32 @@ const VasiDogadjaji = () => {
         <p>Pregled događaja koje ste kreirali i karata za nadolazeće događaje.</p>
       </section>
 
-     
+    <div className="horizontalni-meni">
+        {[ "dogadjaji", "karte", "nalog", "interesovanja", "istrazite"].map((ime) => (
+          <button key={ime} onClick={() => skrolujDo(ime)} > {/*className={aktivnaSekcija === ime ? "aktivno" : ""}*/}
+            {ime === "nalog" ? "👤 Moj nalog" :
+             ime === "karte" ? "🎟 Moje karte" :
+             ime === "dogadjaji" ? "🎤 Moji događaji" :
+             ime === "interesovanja" ? "⭐ Interesovanja" :
+             "🔍 Istražite"}
+          </button>
+        ))}
+      </div>
 
-      <section className="sekcija reveal">
+      <section ref={sekcijaRefs.dogadjaji} data-id="dogadjaji" className="sekcija reveal">
         <h2> Moji događaji</h2>
         <div className="grid-karticaa">
             <EventCard/>
             <EventCard/>
             <EventCard/>
             <EventCard/>
-          {/* {dogadjaji.map((d) => (
-            <Karta key={d.id} {...d} />
-          ))} */}
         </div>
         <div className="center">
           <button className="dodaj-dugme">+ Dodaj novi događaj</button>
         </div>
       </section>
 
-      <section className="sekcija reveal">
+      <section ref={sekcijaRefs.karte} data-id="karte" className="sekcija reveal">
         <h2> Moje karte</h2>
         <div className="grid-kartica">
           <KupljenaKarta
@@ -108,9 +127,19 @@ const VasiDogadjaji = () => {
         </div>
       </section>
 
-       <section className="sekcija reveal">
-        <h2> Istražite</h2>
-        
+      <section ref={sekcijaRefs.nalog} data-id="nalog" className="sekcija">
+        <h2>👤 Moj nalog</h2>
+        <p>Informacije o korisniku, podešavanja itd.</p>
+      </section>
+
+       <section ref={sekcijaRefs.interesovanja} data-id="interesovanja" className="sekcija">
+        <h2>⭐ Interesovanja</h2>
+        <p>Lista interesovanja korisnika (npr. muzika, sport...)</p>
+      </section>
+
+      <section ref={sekcijaRefs.istrazite} data-id="istrazite" className="sekcija">
+        <h2>🔍 Istražite</h2>
+        <p>Preporuke za događaje, novi trendovi, itd.</p>
       </section>
     </div>
   );

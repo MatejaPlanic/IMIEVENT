@@ -92,12 +92,12 @@ export default function Korpa() {
                 </td>
                 <td>{karta.cena}</td>
                 <td><div className="brojac-container">
-     <div key={karta.id} className="karta-red">
-          <span className="karta-naziv">{karta.naziv}</span>
+     <div key={karta.id} className="kartaa-red">
+         
           <div className="brojac-container">
-            <button onClick={() => smanji(karta.id)} className="brojac-btn">−</button>
+            <button onClick={() => smanji(karta.id)} className="brojac-btn" id='manje'>−</button>
             <span className="brojac-broj">{karta.kolicina}</span>
-            <button onClick={() => povecaj(karta.id)} className="brojac-btn">＋</button>
+            <button onClick={() => povecaj(karta.id)} className="brojac-btn" id='povecaj'>＋</button>
           </div>
         </div>
     </div></td>

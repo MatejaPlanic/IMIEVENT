@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
 import { CiLocationOn } from "react-icons/ci";
@@ -35,8 +35,12 @@ export default function Korpa() {
   }
 ]);
 
-
-  const ukupno = karte.reduce((acc, karta) => acc + karta.cena, 0);
+const [stanje,setStanje] = useState(0);
+const [ukupno,setUkupno] = useState(0);
+  useEffect(() => {
+  const u = karte.reduce((suma, karta) => suma + karta.cena * karta.kolicina, 0);
+  setUkupno(u);
+  })
   const navigate = useNavigate();
   
   const povecaj = (id) => {
@@ -111,7 +115,7 @@ export default function Korpa() {
 
       <div className="ukupno-sekcija">
         <span>Ukupno za plaćanje:</span>
-        <strong>{ukupno.toLocaleString()} din.</strong>
+        <strong>{ukupno} din.</strong>
       </div>
 
       <button className="plati-dugme" onClick={() => navigate('/placanje')}>Plati</button>

@@ -53,11 +53,25 @@
     height: 3vh;
     border-radius: 5px;
 }
+.event-card {
+  width: 300px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 28px #0001;
+  background: #fff;
+  font-family: 'Montserrat', Arial, sans-serif;
+  text-align: center;
+  margin: 0 auto;
+  position: relative;
+  transition: box-shadow 0.3s;
+  
+}
 
 .dogadjaji-grid {
   
   display: flex;
   
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 20px;
   
@@ -66,12 +80,18 @@
 .dogadjaj-kartica {
   justify-content: flex-start;
   display: flex;
+  flex-wrap: wrap;
   flex-direction: column;
   align-items: center;
   gap: 6px;
   text-align: center;
 }
-
+.dogadjaj-kartica .event-card{
+  display: flex;
+  flex-wrap: wrap;
+  justify-self: left;
+  margin: 0;
+}
 .dogadjaj-kartica img {
   width: 100%;
   height: 130px;

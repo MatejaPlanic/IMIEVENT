@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using MongoDB.Driver;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
@@ -387,7 +387,28 @@ namespace RadSaBazom
 
         }
 
-        public static void NapraviIliDodajuKasu(string IdKorisnika, RezervisanaKarta karta)
+        public static KorisnikUsluga? VratiKorisnikUslugu(string IdKorisnika)
+        {
+
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, IdKorisnika);
+
+            var projection = Builders<Korisnik>.Projection
+                .Include(k => k.Id)
+                .Include(k => k.Username)
+                .Include(k => k.Email)
+                .Include(k => k.Slika).Include(k => k.Omeni).Include(k => k.Zanimanje);
+
+
+
+            var rezultat = kolekcijaKorisnika
+                .Find(filter)
+                .Project<KorisnikUsluga>(projection)
+                .FirstOrDefault();
+            Console.WriteLine(rezultat.Username);
+            return rezultat;
+        }
+
+    public static void NapraviIliDodajuKasu(string IdKorisnika, RezervisanaKarta karta)
         {
             var filter = Builders<Kasa>.Filter.Eq(k => k.KorisnikId, IdKorisnika);
 

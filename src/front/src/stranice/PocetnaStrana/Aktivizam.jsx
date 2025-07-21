@@ -1,74 +1,108 @@
-import React from "react";
-import KarticaSaDogadjajem from "./KarticaSaDogadjajem"
-import "./Aktivizam.css"
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import KarticaSaDogadjajem from "./KarticaSaDogadjajem";
+import "./Aktivizam.css";
 
-export default function Aktivizam()
-{
-// const dogadjaji = [
-//   {
-//     naziv: "Koncert",
-//     datum: "28. Jun",
-//     lokacija: "Knežev Arsenal",
-//     cena: "3000 rsd",
-//     slika: "/slike/koncert1.jpg"
-//   },
-//   {
-//     naziv: "Protest za pravdu",
-//     datum: "29. Jun",
-//     lokacija: "Trg Republike",
-//     cena: "Besplatno",
-//     slika: "/slike/protest.jpg"
-//   },
-//   {
-//     naziv: "Ekološki skup",
-//     datum: "30. Jun",
-//     lokacija: "Zeleni Venac",
-//     cena: "100 rsd",
-//     slika: "/slike/ekoloski.jpg"
-//   },
-//   {
-//     naziv: "Radionica aktivizma",
-//     datum: "1. Jul",
-//     lokacija: "Impact Hub",
-//     cena: "500 rsd",
-//     slika: "/slike/radionica.jpg"
-//   },
-//   {
-//     naziv: "Marš solidarnosti",
-//     datum: "2. Jul",
-//     lokacija: "Knez Mihailova",
-//     cena: "Besplatno",
-//     slika: "/slike/mars.jpg"
-//   },
-//   {
-//     naziv: "Filmsko veče aktivizma",
-//     datum: "3. Jul",
-//     lokacija: "Dom omladine",
-//     cena: "300 rsd",
-//     slika: "/slike/film.jpg"
-//   }
-// ];
+export default function Aktivizam() {
+  const navigate = useNavigate();
 
+  const [dogadjajiBeograd, setDogadjajiBeograd] = useState([]);
+  const [dogadjajiKragujevac, setDogadjajiKragujevac] = useState([]);
+  const [dogadjajiFilter, setDogadjajiFilter] = useState([]);
 
-    return(
-        <div id="aktivizam">
+  const handleClick = (dogadjaj) => {
+    navigate(`/dogadjaj/${dogadjaj.id}`);
+  };
 
-            <h3> Istražite <b>Aktivizam</b> </h3>        
-        
+  const fetchFiltered = async (grad, setGrad,interesovanje) => {
+    try {
+      const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          naziv: "",
+          cenaDogadjaja: null,
+          lokacija: grad ? grad : "",
+          datumOd: null,
+          datumDo: null,
+          interesovanja: interesovanje ? interesovanje : null,
+          strana: 1,
+          velicinaStrane: 6
+        }),
+      });
 
-            <div id="kartice">
-                <p>‹</p>
-                <div id="grid">
-                    <KarticaSaDogadjajem/>
-                    <KarticaSaDogadjajem/>
-                    <KarticaSaDogadjajem/>
-                    <KarticaSaDogadjajem/>
-                    <KarticaSaDogadjajem/>
-                    <KarticaSaDogadjajem/>
-                </div>
-                <p>›</p>
-            </div>
+      if (!res.ok) throw new Error(`Greška za grad: ${grad}`);
+      const data = await res.json();
+      setGrad(data.dogadjaji);
+    } catch (err) {
+      console.error("Fetch greška:", err);
+    }
+  };
+
+  // Fetch za oba grada
+  useEffect(() => {
+    fetchFiltered("Beograd", setDogadjajiBeograd,null);
+    fetchFiltered("Kragujevac", setDogadjajiKragujevac,null);
+     fetchFiltered("", setDogadjajiFilter,["Drugo"]);
+  }, []);
+
+  const renderDogadjaji = (naslov, lista) => (
+    <div id="aktivizamdeo">
+      <h3>
+        Istražite <b>{naslov}</b>
+      </h3>
+      <div id="kartice">
+        <p>‹</p>
+        <div id="grid">
+          {lista.slice(0, 6).map((dogadjaj, index) => {
+            const prvaSesija = dogadjaj.sesija;
+            const datumDetalj = prvaSesija
+              ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
+                  day: "2-digit",
+                  month: "2-digit",
+                })
+              : "";
+
+            const datum = prvaSesija
+              ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })
+              : "";
+
+            const cena = dogadjaj.karta?.cena ?? "Besplatno";
+            const imageBase64 = dogadjaj.slika
+              ? `data:image/jpeg;base64,${dogadjaj.slika}`
+              : undefined;
+
+            return (
+                <div className="Aktivizam">
+              <KarticaSaDogadjajem 
+                key={index}
+                image={imageBase64}
+                title={dogadjaj.naziv || "?????"}
+                date={datum}
+                tip={dogadjaj.tip}
+                lokacija={dogadjaj.lokacija}
+                datumDetalj={datumDetalj}
+                cena={cena}
+                onClickFun={() => handleClick(dogadjaj)}
+               />
+               </div>
+            );
+          })}
         </div>
+        <p>›</p>
+      </div>
+    </div>
+  );
 
-    );
+  return (
+    <div id="aktivizam">
+      {renderDogadjaji("Beograd", dogadjajiBeograd)}
+      {renderDogadjaji("Kragujevac", dogadjajiKragujevac)}
+      {renderDogadjaji("Drugo", dogadjajiFilter)}
+    </div>
+  );
 }

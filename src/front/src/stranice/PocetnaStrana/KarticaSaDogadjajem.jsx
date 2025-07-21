@@ -13,7 +13,7 @@ export default function EventCard({
   lokacija = "Knežev Arsenal",
   datumDetalj = "15/16 Februar",
   cena = "3000",
-  onClickFun,
+  onClickFun
 }) {
   return (
     <div className="event-card" onClick={onClickFun}>

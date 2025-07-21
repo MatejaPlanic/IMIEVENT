@@ -34,7 +34,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<PocetnaStrana/>} />
-      <Route path='/usluga' element={<ProfilUsluge/>}></Route>
+      <Route path='/usluga/:id' element={<ProfilUsluge/>}></Route>
       <Route path="/kalendar" element={<PrivatnaRuta><Kalendar /></PrivatnaRuta>} />
       <Route path="/dogadjaji" element={<PrivatnaRuta><Dogadjaji /></PrivatnaRuta>} />
       <Route path="/kontakt" element={<PrivatnaRuta><Kontakt /></PrivatnaRuta>} />

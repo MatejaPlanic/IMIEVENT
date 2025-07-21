@@ -128,7 +128,10 @@ useEffect(() => {
                                 </p>
                             </div>
                         </div>
-
+                        <div className="tekstistanje">
+  <div className="SveTransakcije">
+          <h2>Sve Transakcije</h2>
+        </div>
         <div className="Stanje">
           <span className="Ukupno">
             <h2>{ukupnoStanje.toFixed(2)} RSD</h2>
@@ -143,10 +146,8 @@ useEffect(() => {
             />
           )}
         </div>
-
-        <span className="SveTransakcije">
-          <h2>Sve Transakcije</h2>
-        </span>
+</div>
+        
         <div className="TabelaTransakcija">
           <table className="custom-table">
             <thead>

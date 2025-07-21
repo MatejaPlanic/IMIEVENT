@@ -80,7 +80,127 @@
     font-size: 22px;
     margin-bottom: 10px;
   }
+
+  .karte-lista {
+    margin-top: 30px;
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  margin-bottom: 100px;
+  margin-left: 40px;
+  margin-right: 40px;
+  }
+   .karte-lista table {
+    width: 100%;
+  }
   
+.karte-lista th{
+    text-align: left;
+  padding: 12px 16px;
+  color: #555;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  }
+  .karte-lista td{
+    padding: 50px 16px;
+  border-bottom: 1px solid #eee;
+  font-size: 15px;
+  color: #333;
+  }
+  .karte-lista td:first-child{
+    width: 40%;
+  }
+  .karte-lista td:nth-child(3){
+    width: 20%;
+  }
+  .karte-lista td:last-child{
+    width: 20%;
+  }
+  .karte-lista td .Artikal{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: 5%;
+    
+    
+  }
+  .kontejner-karti {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 300px;
+  margin: 20px auto;
+}
+
+ .Artikal.kontejner-karti.kartaa-red {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #ddd;
+  padding: 10px 15px;
+  border-radius: 10px;
+  background-color: #fafafa;
+}
+
+.karta-naziv {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.brojac-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brojac-btn {
+  display: flex;
+  align-items: center;
+  justify-content:center;
+  width: 4vh;
+  height: 4vh;
+  font-size: 20px;
+  border: none;
+  background: #eeeeee;
+  border-radius: 5px;
+  padding: 4px 10px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.brojac-btn:hover {
+  background-color: #ce1818;
+}
+.brojac-btn#manje:hover {
+  background-color: #bc5555;
+}
+.brojac-btn#povecaj:hover {
+  background-color: #5eb158;
+}
+
+
+
+.brojac-broj {
+  border-bottom: 1px solid black;
+  min-width: 20px;
+  text-align: center;
+  font-weight: bold;
+}
+  .karte-lista td .Artikal img{
+    width: 60%;
+    height: auto;
+    min-height: 5rem;
+    min-width: 5rem;
+    object-fit: fill;
+  }
+
+  .karte-lista td .Artikal .tekst {
+    font-size: 1rem;
+    width: 100%;
+  }
   .karta .info p {
     margin: 2px 0;
   }

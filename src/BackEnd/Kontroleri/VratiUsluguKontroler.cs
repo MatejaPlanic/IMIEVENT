@@ -11,7 +11,7 @@ namespace BackEnd.Kontroleri
     public class VratiUsluguKontroler : ControllerBase
     {
         [HttpGet]
-        public IActionResult VratiUslugu(string id)
+        public IActionResult VratiUslugu([FromQuery]string id)
         {
             var usluga = KonekcijaiRadSaBazom.VratiUslugu(id);
 

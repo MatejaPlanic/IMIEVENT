@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using MongoDB.Driver;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
@@ -7,19 +7,23 @@ using DTO.Parcijalna;
 using DTO.Korisnik;
 using BackEnd.DTO;
 using Microsoft.AspNetCore.StaticFiles;
+using DTO.Karta;
+using DTO.Kupljena;
 
 namespace RadSaBazom
 {
     public class KonekcijaiRadSaBazom
     {
-       
+
         private static MongoClient _client = new MongoClient("mongodb://localhost:27017/");
-       private static IMongoDatabase baza = _client.GetDatabase("Organizacija");
-       private static IMongoCollection<Korisnik> kolekcijaKorisnika = baza.GetCollection<Korisnik>("Korisnik");
-       private static IMongoCollection<Usluga> kolekcijaUsluga = baza.GetCollection<Usluga>("Resurs");
+        private static IMongoDatabase baza = _client.GetDatabase("Organizacija");
+        private static IMongoCollection<Korisnik> kolekcijaKorisnika = baza.GetCollection<Korisnik>("Korisnik");
+        private static IMongoCollection<Usluga> kolekcijaUsluga = baza.GetCollection<Usluga>("Resurs");
         private static IMongoCollection<Novcanik> kolekcijaNovcanika = baza.GetCollection<Novcanik>("Novcanik");
+        private static IMongoCollection<Kasa> kolekcijaKasa = baza.GetCollection<Kasa>("Kasa");
+
         public static Korisnik? RegistrujKorisnika(Korisnik korisnik)
-       {   
+        {
             var filterUser = Builders<Korisnik>.Filter.Eq(k => k.Username, korisnik.Username);
             var postojeciUser = kolekcijaKorisnika.Find(filterUser).FirstOrDefault();
 
@@ -42,9 +46,9 @@ namespace RadSaBazom
 
         public static Korisnik? UlogujKorisnika(Korisnik korisnik)
         {
-           var filter = Builders<Korisnik>.Filter.And(
-            Builders<Korisnik>.Filter.Eq(k => k.Email, korisnik.Email)
-            );
+            var filter = Builders<Korisnik>.Filter.And(
+             Builders<Korisnik>.Filter.Eq(k => k.Email, korisnik.Email)
+             );
 
 
             var postojeci = kolekcijaKorisnika.Find(filter).FirstOrDefault();
@@ -53,7 +57,7 @@ namespace RadSaBazom
 
             if (postojeci == null)
                 return null;
-            
+
             bool isValid = BCrypt.Net.BCrypt.Verify(korisnik.Sifra, postojeci.Sifra);
 
             return isValid ? postojeci : null;
@@ -118,14 +122,14 @@ namespace RadSaBazom
                 }).ToList();
                 return FiltriraneUslugee;
             }
-            if(usluga.lokacija!=null)
+            if (usluga.lokacija != null)
             {
-                
+
                 filter.Add(builders.Regex(d => d.lokacija, new BsonRegularExpression(usluga.lokacija, "i")));
             }
             if (usluga.naziv != null)
             {
-                
+
                 filter.Add(builders.Regex(d => d.naziv, new BsonRegularExpression(usluga.naziv, "i")));
             }
 
@@ -255,7 +259,7 @@ namespace RadSaBazom
                 updateDefinicije.Add(builder.Set(k => k.DogadjajiPoseceniId, noviPodaci.DogadjajiPoseceniId));
 
             if (!updateDefinicije.Any())
-                return true; 
+                return true;
 
             var combinedUpdate = builder.Combine(updateDefinicije);
             var rezultat = kolekcijaKorisnika.UpdateOne(filter, combinedUpdate);
@@ -276,7 +280,7 @@ namespace RadSaBazom
             KonekcijaiRadSaBazom.UvecajBrojKreiranihDogadjaja(dogadjaj.KorisnikId);
         }
 
-      
+
 
         public static List<InteresovanjeGrupa> vratiInteresovanja(string username)
         {
@@ -315,7 +319,7 @@ namespace RadSaBazom
 
         public static async Task<Novcanik> DodajTransakcijuUNovcanikuAsync(string korisnikId, Transakcija transakcija)
         {
-           
+
             var filter = Builders<Novcanik>.Filter.Eq(n => n.IdKorisnika, korisnikId);
 
             var novcanik = await kolekcijaNovcanika.Find(filter).FirstOrDefaultAsync();
@@ -334,14 +338,14 @@ namespace RadSaBazom
             }
             Console.WriteLine(novcanik.Id);
             // Prvo izračunaj novo stanje
-           double novoStanje = novcanik.Stanje + transakcija.Iznos;
+            double novoStanje = novcanik.Stanje + transakcija.Iznos;
             Console.WriteLine(transakcija.Id);
             // Ažuriraj stanje i dodaj transakciju u jednom update-u
             var update = Builders<Novcanik>.Update
                 .Set(n => n.Stanje, novoStanje)
                 .Push(n => n.Transakcije, transakcija);
-            
-             kolekcijaNovcanika.UpdateOne(filter, update);
+
+            kolekcijaNovcanika.UpdateOne(filter, update);
 
             // Vrati ažuriran novčanik
             return await kolekcijaNovcanika.Find(filter).FirstOrDefaultAsync();
@@ -353,7 +357,7 @@ namespace RadSaBazom
 
             var projection = Builders<Novcanik>.Projection
                 .Include(n => n.Transakcije)
-                .Exclude(n => n.Id); 
+                .Exclude(n => n.Id);
 
             var rezultat = await kolekcijaNovcanika
                 .Find(filter)
@@ -404,14 +408,151 @@ namespace RadSaBazom
             return rezultat;
         }
 
+    public static void NapraviIliDodajuKasu(string IdKorisnika, RezervisanaKarta karta)
+        {
+            var filter = Builders<Kasa>.Filter.Eq(k => k.KorisnikId, IdKorisnika);
 
+            var kasa = kolekcijaKasa.Find(filter).FirstOrDefault();
+
+            karta.Id = ObjectId.GenerateNewId().ToString();
+
+            if (kasa == null)
+            {
+                var novaKasa = new Kasa
+                {
+                    KorisnikId = IdKorisnika,
+                    nizKarata = new List<RezervisanaKarta> { karta }
+                };
+
+                kolekcijaKasa.InsertOne(novaKasa);
+            }
+
+            else
+            {
+                if (kasa.nizKarata == null)
+                {
+                    kasa.nizKarata = new List<RezervisanaKarta>();
+                }
+
+                 var postojecaKarta = kasa.nizKarata.FirstOrDefault(rk =>
+                     rk.nazivDogadjaja == karta.nazivDogadjaja &&
+                     rk.karta?.naziv == karta.karta?.naziv
+                 );
+
+                if (postojecaKarta != null)
+                {
+                    
+                    postojecaKarta.kolicina += karta.kolicina;
+                }
+                else
+                {
+                    
+                    kasa.nizKarata.Add(karta);
+                }
+
+
+                var update = Builders<Kasa>.Update.Set(k => k.nizKarata, kasa.nizKarata);
+                kolekcijaKasa.UpdateOne(filter, update);
+            }
+
+
+        }
+
+        public static void IzbaciIzKase(int kolicina,string IdKarte,string IdKorisnika)
+        {
+            var filter = Builders<Kasa>.Filter.Eq(k => k.KorisnikId, IdKorisnika);
+            var kasa = kolekcijaKasa.Find(filter).FirstOrDefault();
+
+            if (kasa == null || kasa.nizKarata == null)
+                return;
+
+           
+            var karta = kasa.nizKarata.FirstOrDefault(k => k.Id == IdKarte);
+
+            if (karta == null)
+                return;
+
+            if (kolicina == 0)
+            {
+               
+                kasa.nizKarata.RemoveAll(k => k.Id == IdKarte);
+            }
+            else
+            {
+               
+                karta.kolicina = kolicina;
+            }
+
+            
+            var update = Builders<Kasa>.Update.Set(k => k.nizKarata, kasa.nizKarata);
+            kolekcijaKasa.UpdateOne(filter, update);
+
+        }
+
+        public static bool KupiIzKase(string korisnikId,int ukupnoPara,string ime,string user)
+        {
+            var filter = Builders<Kasa>.Filter.Eq(k => k.KorisnikId, korisnikId);
+            var kasa = kolekcijaKasa.Find(filter).FirstOrDefault();
+
+            var filter3 = Builders<Korisnik>.Filter.Eq(k=> k.Id, korisnikId);
+            var korisnik = kolekcijaKorisnika.Find(filter3).FirstOrDefault();
+
+
+            if (kasa == null || kasa.nizKarata == null)
+                return false;
+
+
+            var kupljeneKarte = new List<KupljenaKarta>();
+
+            foreach (var karta in kasa.nizKarata)
+            {
+                for(int i=0;i<karta.kolicina;i++)
+                {
+                    var kupljena = new KupljenaKarta
+                    {
+                        id = ObjectId.GenerateNewId().ToString(),
+                        imeKorisnika = ime,
+                        lokacijaDogadjaja = karta.lokacijaDogadjaja,
+                        vremeOdrzavanja = karta.karta.sesije[0].vremePocetka + karta.karta.sesije[0].vremeKraja,
+                        datumOdrzavanja = karta.karta.sesije[0].datum,
+                        nazivDogadjaja = karta.nazivDogadjaja,
+                        SlikaDogadjaja = karta.slika,
+                        narudzbenica = karta.Id,
+                        username = user,
+                    };
+
+                    kupljeneKarte.Add(kupljena);
+                }
+            }
+
+            if (kupljeneKarte.Count > 0)
+            {
+                if (korisnik.nizKupljenihKarata == null)
+                    korisnik.nizKupljenihKarata = new List<KupljenaKarta>();
+
+                korisnik.nizKupljenihKarata.AddRange(kupljeneKarte);
+
+                
+                var updateKorisnik = Builders<Korisnik>.Update.Set(k => k.nizKupljenihKarata, korisnik.nizKupljenihKarata);
+                kolekcijaKorisnika.UpdateOne(filter3, updateKorisnik);
+            }
+
+            var update = Builders<Kasa>.Update.Set(k => k.nizKarata, new List<RezervisanaKarta>());
+            kolekcijaKasa.UpdateOne(filter, update);
+
+            var transakcija = new Transakcija
+            {
+                Id = ObjectId.GenerateNewId().ToString(),
+
+                Naziv = "Kupovina",
+                Iznos = -ukupnoPara,
+                Datum = DateTime.Today,
+            };
+            DodajTransakcijuUNovcanikuAsync(korisnikId,transakcija);
+
+            return true;
+
+        }
 
     }
-
-
-
-
-
-
-
 }

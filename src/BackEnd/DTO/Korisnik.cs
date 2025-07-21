@@ -2,6 +2,8 @@ using System;
 using MongoDB.Driver;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using DTO.Kupljena;
+
 
 namespace DTO.Korisnik
 {
@@ -37,6 +39,7 @@ namespace DTO.Korisnik
         public byte[]? Slika { get; set; }
         [Newtonsoft.Json.JsonIgnore]
         public string? SlikaBase64 { get; set; }
+        public List<KupljenaKarta>? nizKupljenihKarata { get; set; }
 
     }
 

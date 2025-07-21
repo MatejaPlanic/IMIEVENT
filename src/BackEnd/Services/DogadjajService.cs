@@ -19,6 +19,9 @@ namespace BackEnd.Services
 
         public async Task KreirajDogadjaj(Dogadjaj dogadjaj)
         {
+
+
+
             await _dogadjaji.InsertOneAsync(dogadjaj);
         }
 

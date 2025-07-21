@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-// import uslugePodaci from './usluge';
 import UslugaKartica from '../../komponente/UslugaKartica';
 import './UslugeStranica.css';
 import HederLogovan from '../../komponente/HederLogovan';
@@ -9,14 +8,16 @@ const UslugeStranica = () => {
   const [pretraga, setPretraga] = useState('');
   const [kategorija, setKategorija] = useState('');
   const [lokacija, setLokacija] = useState('');
-
+  const [strana,setStrana] = useState(1);
   const [uslugePodaci,setUslugePodaci] =useState([]);
-
+  const velicinaStrane = 12;
   const sveKategorije = ["Ketering","Pića"];
   const sveLokacije = ["Beograd","Kragujevac","Novi Sad","Nis","uueuue"];
+  const [imaJos, setImaJos] = useState(false);
+
 
 const fetchFiltered = async () => {
-
+setImaJos(false);
 try{
     const res = await fetch("http://localhost:5167/api/VratiParcijalnoUsluge",{
       method:"POST",
@@ -25,12 +26,15 @@ try{
         naziv:pretraga,
         lokacija:lokacija,
         opis:"",
-        kategorija:kategorija
+        kategorija:kategorija,
+        strana:strana,
+        velicinastrane:velicinaStrane
       })
     });
 
     const data=await res.json();
-    setUslugePodaci(data);
+    setUslugePodaci(data.usluge);
+    setImaJos(data.hasNextPage)
 }
 catch(err){
 
@@ -42,7 +46,7 @@ console.log(kategorija);
 
 useEffect(()=>{
 fetchFiltered();
-},[pretraga,kategorija,lokacija]);
+},[pretraga,kategorija,lokacija,strana]);
  
   
 
@@ -82,11 +86,24 @@ fetchFiltered();
                   return(
           <UslugaKartica key={usluga.id} usluga={usluga} />
                   );
-})}
+          })}
+          
       </div>
       
-    
+      
     </div>
+    <div className="pagination-buttons-loading" style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
+            {strana > 1 && (
+              <button onClick={() => setStrana(strana - 1)}>
+                Prethodna strana
+              </button>
+            )}
+            {imaJos && (
+              <button onClick={() => setStrana(strana + 1)}>
+                Sledeća strana
+              </button>
+            )}
+          </div>
     </>
     
   );

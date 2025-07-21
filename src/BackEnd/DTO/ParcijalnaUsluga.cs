@@ -20,6 +20,8 @@ namespace DTO.Parcijalna
         public List<string>? Kategorije { get; set; }
         public string? kategorija { get; set; }
         public Sesija? Sesija { get; set; }
+        public int Strana { get; set; } = 1;
+        public int VelicinaStrane { get; set; } = 12;
     }
 
 }

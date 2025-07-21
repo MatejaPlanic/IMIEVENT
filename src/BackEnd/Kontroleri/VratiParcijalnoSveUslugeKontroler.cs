@@ -1,3 +1,4 @@
+using BackEnd.Services;
 using DTO.Parcijalna;
 using DTO.Usluga;
 using Microsoft.AspNetCore.Mvc;
@@ -14,8 +15,13 @@ namespace BackEnd.Kontroleri
         [HttpPost]
 public async Task<IActionResult> VratiParcijalnoFunk([FromBody] ParcijalnaUsluga filter)
 {
-    var usluge = await KonekcijaiRadSaBazom.VratiUslugePrikaz(filter);
-    return Ok(usluge);
-}
+            var (usluge, hasNextPage) = await KonekcijaiRadSaBazom.VratiUslugePrikaz(filter);
+            return Ok(new
+            {
+                usluge,
+                hasNextPage
+            });
+
+        }
     }
 }

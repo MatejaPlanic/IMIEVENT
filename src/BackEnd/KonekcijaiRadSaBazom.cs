@@ -102,14 +102,39 @@ namespace RadSaBazom
             return lista;
         }*/
 
-        public static async Task<List<ParcijalnaUsluga>> VratiUslugePrikaz(ParcijalnaUsluga? usluga)
+        public static async Task<(List<ParcijalnaUsluga> Usluge, bool HasNextPage)> VratiUslugePrikaz(ParcijalnaUsluga? usluga)
         {
             var builders = Builders<Usluga>.Filter;
             var filter = new List<FilterDefinition<Usluga>>();
-            if (usluga == null)
+
+            if (usluga?.lokacija != null)
             {
-                var sveUslugee = await kolekcijaUsluga.Find(Builders<Usluga>.Filter.Empty).ToListAsync();
-                var FiltriraneUslugee = sveUslugee.Select(u => new ParcijalnaUsluga
+                filter.Add(builders.Regex(d => d.lokacija, new BsonRegularExpression(usluga.lokacija, "i")));
+            }
+
+            if (usluga?.naziv != null)
+            {
+                filter.Add(builders.Regex(d => d.naziv, new BsonRegularExpression(usluga.naziv, "i")));
+            }
+
+            if (!string.IsNullOrEmpty(usluga?.kategorija))
+            {
+                filter.Add(builders.AnyEq(e => e.Kategorije, usluga.kategorija));
+            }
+
+            var combinedFilter = filter.Any() ? builders.And(filter) : builders.Empty;
+
+            int skip = (usluga.Strana - 1) * (usluga.VelicinaStrane);
+            int limit = (usluga.VelicinaStrane) + 1;
+
+            var uslugePlusJedna = await kolekcijaUsluga
+                .Find(combinedFilter)
+                .Skip(skip)
+                .Limit(limit)
+                .ToListAsync();
+
+            var filtrirane = uslugePlusJedna
+                .Select(u => new ParcijalnaUsluga
                 {
                     id = u.id,
                     naziv = u.naziv,
@@ -117,40 +142,16 @@ namespace RadSaBazom
                     opis = u.opis,
                     Kategorije = u.Kategorije,
                     kategorija = u.kategorija,
-                    Sesija = u.nizSesija?.FirstOrDefault(),
+                    Sesija = u.nizSesija?.FirstOrDefault()
+                })
+                .Take(usluga.VelicinaStrane)
+                .ToList();
 
-                }).ToList();
-                return FiltriraneUslugee;
-            }
-            if (usluga.lokacija != null)
-            {
+            bool hasNextPage = uslugePlusJedna.Count > (usluga.VelicinaStrane);
 
-                filter.Add(builders.Regex(d => d.lokacija, new BsonRegularExpression(usluga.lokacija, "i")));
-            }
-            if (usluga.naziv != null)
-            {
-
-                filter.Add(builders.Regex(d => d.naziv, new BsonRegularExpression(usluga.naziv, "i")));
-            }
-
-            if (!string.IsNullOrEmpty(usluga.kategorija))
-            {
-                filter.Add(builders.AnyEq(e => e.Kategorije, usluga.kategorija));
-            }
-            var combinedFilter = filter.Any() ? builders.And(filter) : builders.Empty;
-            var sveUsluge = await kolekcijaUsluga.Find(combinedFilter).ToListAsync();
-            var FiltriraneUsluge = sveUsluge.Select(u => new ParcijalnaUsluga
-            {
-                id = u.id,
-                naziv = u.naziv,
-                lokacija = u.lokacija,
-                opis = u.opis,
-                Kategorije = u.Kategorije,
-                kategorija = u.kategorija,
-                Sesija = u.nizSesija?.FirstOrDefault()
-            }).ToList();
-            return FiltriraneUsluge;
+            return (filtrirane, hasNextPage);
         }
+
 
         public static Usluga? VratiUslugu(string id)
         {

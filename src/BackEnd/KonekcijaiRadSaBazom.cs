@@ -8,6 +8,7 @@ using DTO.Korisnik;
 using BackEnd.DTO;
 using Microsoft.AspNetCore.StaticFiles;
 using DTO.Karta;
+using DTO.Kupljena;
 
 namespace RadSaBazom
 {
@@ -450,7 +451,7 @@ namespace RadSaBazom
             if (karta == null)
                 return;
 
-            if (karta.kolicina - kolicina <= 0)
+            if (kolicina == 0)
             {
                
                 kasa.nizKarata.RemoveAll(k => k.Id == IdKarte);
@@ -458,7 +459,7 @@ namespace RadSaBazom
             else
             {
                
-                karta.kolicina -= kolicina;
+                karta.kolicina = kolicina;
             }
 
             
@@ -467,11 +468,70 @@ namespace RadSaBazom
 
         }
 
+        public static bool KupiIzKase(string korisnikId,int ukupnoPara,string ime,string user)
+        {
+            var filter = Builders<Kasa>.Filter.Eq(k => k.KorisnikId, korisnikId);
+            var kasa = kolekcijaKasa.Find(filter).FirstOrDefault();
+
+            var filter3 = Builders<Korisnik>.Filter.Eq(k=> k.Id, korisnikId);
+            var korisnik = kolekcijaKorisnika.Find(filter3).FirstOrDefault();
 
 
+            if (kasa == null || kasa.nizKarata == null)
+                return false;
 
 
+            var kupljeneKarte = new List<KupljenaKarta>();
 
+            foreach (var karta in kasa.nizKarata)
+            {
+                for(int i=0;i<karta.kolicina;i++)
+                {
+                    var kupljena = new KupljenaKarta
+                    {
+                        id = ObjectId.GenerateNewId().ToString(),
+                        imeKorisnika = ime,
+                        lokacijaDogadjaja = karta.lokacijaDogadjaja,
+                        vremeOdrzavanja = karta.karta.sesije[0].vremePocetka + karta.karta.sesije[0].vremeKraja,
+                        datumOdrzavanja = karta.karta.sesije[0].datum,
+                        nazivDogadjaja = karta.nazivDogadjaja,
+                        SlikaDogadjaja = karta.slika,
+                        narudzbenica = karta.Id,
+                        username = user,
+                    };
+
+                    kupljeneKarte.Add(kupljena);
+                }
+            }
+
+            if (kupljeneKarte.Count > 0)
+            {
+                if (korisnik.nizKupljenihKarata == null)
+                    korisnik.nizKupljenihKarata = new List<KupljenaKarta>();
+
+                korisnik.nizKupljenihKarata.AddRange(kupljeneKarte);
+
+                
+                var updateKorisnik = Builders<Korisnik>.Update.Set(k => k.nizKupljenihKarata, korisnik.nizKupljenihKarata);
+                kolekcijaKorisnika.UpdateOne(filter3, updateKorisnik);
+            }
+
+            var update = Builders<Kasa>.Update.Set(k => k.nizKarata, new List<RezervisanaKarta>());
+            kolekcijaKasa.UpdateOne(filter, update);
+
+            var transakcija = new Transakcija
+            {
+                Id = ObjectId.GenerateNewId().ToString(),
+
+                Naziv = "Kupovina",
+                Iznos = -ukupnoPara,
+                Datum = DateTime.Today,
+            };
+            DodajTransakcijuUNovcanikuAsync(korisnikId,transakcija);
+
+            return true;
+
+        }
 
     }
 }

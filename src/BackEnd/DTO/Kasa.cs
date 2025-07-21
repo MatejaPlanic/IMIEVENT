@@ -13,7 +13,9 @@ namespace DTO.Karta
         public string? Id { get; set; }
         public string? idDogadjaja {  get; set; }
         public string? nazivDogadjaja { get; set; }
+        public string? lokacijaDogadjaja { get; set; }
         public int? kolicina { get; set; }
+        public byte[] slika { get; set; }
         public Karta? karta { get; set; }
     }
 

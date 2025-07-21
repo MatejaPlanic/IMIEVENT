@@ -77,7 +77,8 @@ export default function Aktivizam() {
               : undefined;
 
             return (
-              <KarticaSaDogadjajem
+                <div className="Aktivizam">
+              <KarticaSaDogadjajem 
                 key={index}
                 image={imageBase64}
                 title={dogadjaj.naziv || "?????"}
@@ -87,7 +88,8 @@ export default function Aktivizam() {
                 datumDetalj={datumDetalj}
                 cena={cena}
                 onClickFun={() => handleClick(dogadjaj)}
-              />
+               />
+               </div>
             );
           })}
         </div>

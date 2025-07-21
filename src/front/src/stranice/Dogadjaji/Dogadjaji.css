@@ -53,6 +53,19 @@
     height: 3vh;
     border-radius: 5px;
 }
+.event-card {
+  width: 300px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 28px #0001;
+  background: #fff;
+  font-family: 'Montserrat', Arial, sans-serif;
+  text-align: center;
+  margin: 0 auto;
+  position: relative;
+  transition: box-shadow 0.3s;
+  
+}
 
 .dogadjaji-grid {
   

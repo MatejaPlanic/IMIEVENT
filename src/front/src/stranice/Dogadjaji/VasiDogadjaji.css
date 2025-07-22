@@ -7,8 +7,8 @@
 }
 
 .hero-section {
-  padding: 100px 20px 60px;
-  background: linear-gradient(135deg, #f6f9ff, #e9f2ff);
+  padding: 120px 20px;
+  background-color: #e9f2ff;
   text-align: center;
 }
 
@@ -77,7 +77,7 @@
   overflow-x: auto;
   gap: 20px;
   padding: 12px 16px;
-  background-color: #f8f9fa;
+  background-color: #e9f2ff;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -103,18 +103,102 @@
 
 .sekcija {
   padding: 60px 20px;
-  scroll-margin-top: 80px; /* da ne prekrije sticky meni */
+  scroll-margin-top: 80px; 
 }
 
 .horizontalni-meni button.aktivno {
-  background-color: #4f46e5;
+  background-color: gold;
   color: white;
-  border-color: #4f46e5;
+  border-color: gold;
   font-weight: bold;
   transform: scale(1.05);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
+.meni-dugme {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid #ccc;
+  border-radius: 2rem;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
 
+/* .meni-dugme:hover {
+  background-color: #f5f5f5;
+  transform: scale(1.05);
+} */
+
+.ikonica {
+  font-size: 1.2rem;
+  padding-top: 5px;
+}
+
+/* Aktivnosti */
+.aktivnosti-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.aktivnost-kartica {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.6s ease;
+  background: white;
+  padding: 15px 20px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+
+.aktivnost-kartica.vidljivo {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.aktivnost-levo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 120px;
+}
+
+.datum {
+  font-size: 0.9rem;
+  color: #888;
+  margin-bottom: 5px;
+}
+
+.ikona {
+  font-size: 1.8rem;
+  color: #4a90e2;
+}
+
+.aktivnost-desno {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #333;
+}
+
+.list-categories {
+  z-index: 2;
+  display: flex;
+  padding: 10px 0px;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  border-radius: 20px;
+  backdrop-filter: sepia(90%);
+  background-color: white;
+}
 
 
 

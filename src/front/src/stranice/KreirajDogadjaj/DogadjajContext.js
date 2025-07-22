@@ -16,6 +16,7 @@ export function DogadjajProvider({ children }) {
     Usluge: [],
     Karte: [],
     Slike: [],
+    Mapa: null,
   });
 
   function updateField(field, value) {
@@ -27,12 +28,16 @@ export function DogadjajProvider({ children }) {
   function updateUsluge(usluge) {
     setDogadjaj(prev => ({ ...prev, Usluge: usluge }));
   }
+  function updateMapa(mapa) {
+    setDogadjaj(prev => ({ ...prev, Mapa: mapa }));
+  }
   return (
     <DogadjajContext.Provider value={{
       dogadjaj,
       updateField,
       updateSesije,
       updateUsluge,
+      updateMapa,
       setDogadjaj
     }}>
       {children}

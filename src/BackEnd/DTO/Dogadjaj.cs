@@ -26,5 +26,6 @@ namespace BackEnd.DTO
         public List<Karta>? Karte { get; set; }
 
         public List<byte[]>? Slike { get; set; }
+        public EventMapDto? Mapa { get; set; }
     }
 }

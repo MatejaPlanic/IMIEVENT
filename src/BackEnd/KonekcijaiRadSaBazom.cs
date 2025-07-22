@@ -9,6 +9,7 @@ using BackEnd.DTO;
 using Microsoft.AspNetCore.StaticFiles;
 using DTO.Karta;
 using DTO.Kupljena;
+using System.Net.NetworkInformation;
 
 namespace RadSaBazom
 {
@@ -553,6 +554,22 @@ namespace RadSaBazom
 
             return true;
 
+        }
+
+        public static List<RezervisanaKarta>? VratiKarteIzKase(string id)
+        {
+            var filter = Builders<Kasa>.Filter.Eq(k => k.KorisnikId, id);
+            var kasa = kolekcijaKasa.Find(filter).FirstOrDefault();
+
+            return kasa.nizKarata;
+        }
+
+        public static List<KupljenaKarta>? VratiKarteKupljene(string id)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k=> k.Id, id);
+            var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
+
+            return korisnik.nizKupljenihKarata;
         }
 
     }

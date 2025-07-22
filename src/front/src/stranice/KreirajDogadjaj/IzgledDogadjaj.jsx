@@ -5,44 +5,49 @@ import { useNavigate } from "react-router-dom";
 import { useDogadjaj } from "./DogadjajContext";
 import "./IzgledDogadjaj.css";
 
+import PrikazDogadjajMape from "./PrikazDogadjajMape";
+
 export default function IzgledDogadjaj() {
   const fileInput = useRef();
-  const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { dogadjaj, updateField, setDogadjaj } = useDogadjaj();
+  const { dogadjaj, setDogadjaj } = useDogadjaj();
 
   function base64ToFile(base64String, filename) {
-  const arr = base64String.split(',');
-  const mime = arr[0].match(/:(.*?);/)[1];
-  const bstr = atob(arr[1]);
-  let n = bstr.length;
-  const u8arr = new Uint8Array(n);
-  while (n--) {
-    u8arr[n] = bstr.charCodeAt(n);
+    const arr = base64String.split(',');
+    const mime = arr[0].match(/:(.*?);/)[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new File([u8arr], filename, { type: mime });
   }
-  return new File([u8arr], filename, { type: mime });
-}
-
-  console.log(dogadjaj)
-
+  console.log("DOGADJAJ KOJI SE SALJE:", {
+    ...dogadjaj,
+    Mapa: dogadjaj.Mapa,   // mora da postoji!
+  });
   const handleSave = async () => {
     setLoading(true);
     try {
       const formData = new FormData();
+
+      // === OVDE UBACUJES Mapa: dogadjaj.Mapa! ===
       formData.append(
         "dogadjaj",
         JSON.stringify({
           ...dogadjaj,
+          Mapa: dogadjaj.Mapa,   // <--- DODATO, ovo je KLJUČNO!
           Slike: undefined,
         })
       );
-      dogadjaj.Slike.forEach((slika, i) => {
-      const isFullBase64 = slika.startsWith("data:");
-      const fullBase64 = isFullBase64 ? slika : `data:image/jpeg;base64,${slika}`;
-      const file = base64ToFile(fullBase64, `slika${i}.jpg`);
-      formData.append("slike", file);
-    });
+      dogadjaj.Slike?.forEach((slika, i) => {
+        const isFullBase64 = slika.startsWith("data:");
+        const fullBase64 = isFullBase64 ? slika : `data:image/jpeg;base64,${slika}`;
+        const file = base64ToFile(fullBase64, `slika${i}.jpg`);
+        formData.append("slike", file);
+      });
       const res = await fetch("http://localhost:5167/api/PrimajDogadjaj", {
         method: "POST",
         headers: {
@@ -64,7 +69,6 @@ export default function IzgledDogadjaj() {
     }
   };
 
-  console.log(dogadjaj)
   return (
     <div className="app-root">
       <HederLogovan />
@@ -155,6 +159,14 @@ export default function IzgledDogadjaj() {
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* === PRIKAZ DOGADJAJ MAPE (READONLY) === */}
+            {dogadjaj.Mapa && (
+              <div className="event-preview-section">
+                <label className="event-preview-label">Mapa događaja:</label>
+                <PrikazDogadjajMape mapa={dogadjaj.Mapa} />
               </div>
             )}
 

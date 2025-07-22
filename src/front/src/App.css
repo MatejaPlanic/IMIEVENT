@@ -11,6 +11,9 @@ body{
 .sadrzaj {
   flex: 1;
 }
+.leaflet-pm-marker {
+  display: none !important;
+}
 
 
 

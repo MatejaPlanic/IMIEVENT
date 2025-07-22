@@ -16,7 +16,9 @@ namespace BackEnd.DTO
 
         public List<Pin> Pinovi { get; set; } = new List<Pin>();
 
-        public List<PinType> Tipovi { get; set; } = new List<PinType>();
+        public List<PinTip> Tipovi { get; set; } = new List<PinTip>();
+        public List<double> Centar { get; set; } = new List<double>(); // [lat, lng]
+        public int Zoom { get; set; } = 5;
     }
 
     public class Zona
@@ -32,7 +34,7 @@ namespace BackEnd.DTO
         public string Id { get; set; }
         public string Opis { get; set; }
         public string TipId { get; set; }
-        public List<double> Pzicija { get; set; }
+        public List<double> Pozicija { get; set; }
         public string ZoneId { get; set; }
     }
 

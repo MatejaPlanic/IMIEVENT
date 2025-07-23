@@ -410,7 +410,7 @@ namespace RadSaBazom
             return rezultat;
         }
 
-    public static void NapraviIliDodajuKasu(string IdKorisnika, RezervisanaKarta karta)
+        public static void NapraviIliDodajuKasu(string IdKorisnika, RezervisanaKarta karta)
         {
             var filter = Builders<Kasa>.Filter.Eq(k => k.KorisnikId, IdKorisnika);
 
@@ -436,19 +436,19 @@ namespace RadSaBazom
                     kasa.nizKarata = new List<RezervisanaKarta>();
                 }
 
-                 var postojecaKarta = kasa.nizKarata.FirstOrDefault(rk =>
-                     rk.nazivDogadjaja == karta.nazivDogadjaja &&
-                     rk.karta?.naziv == karta.karta?.naziv
-                 );
+                var postojecaKarta = kasa.nizKarata.FirstOrDefault(rk =>
+                    rk.nazivDogadjaja == karta.nazivDogadjaja &&
+                    rk.karta?.naziv == karta.karta?.naziv
+                );
 
                 if (postojecaKarta != null)
                 {
-                    
+
                     postojecaKarta.kolicina += karta.kolicina;
                 }
                 else
                 {
-                    
+
                     kasa.nizKarata.Add(karta);
                 }
 
@@ -460,7 +460,7 @@ namespace RadSaBazom
 
         }
 
-        public static void IzbaciIzKase(int kolicina,string IdKarte,string IdKorisnika)
+        public static void IzbaciIzKase(int kolicina, string IdKarte, string IdKorisnika)
         {
             var filter = Builders<Kasa>.Filter.Eq(k => k.KorisnikId, IdKorisnika);
             var kasa = kolekcijaKasa.Find(filter).FirstOrDefault();
@@ -468,7 +468,7 @@ namespace RadSaBazom
             if (kasa == null || kasa.nizKarata == null)
                 return;
 
-           
+
             var karta = kasa.nizKarata.FirstOrDefault(k => k.Id == IdKarte);
 
             if (karta == null)
@@ -476,27 +476,27 @@ namespace RadSaBazom
 
             if (kolicina == 0)
             {
-               
+
                 kasa.nizKarata.RemoveAll(k => k.Id == IdKarte);
             }
             else
             {
-               
+
                 karta.kolicina = kolicina;
             }
 
-            
+
             var update = Builders<Kasa>.Update.Set(k => k.nizKarata, kasa.nizKarata);
             kolekcijaKasa.UpdateOne(filter, update);
 
         }
 
-        public static bool KupiIzKase(string korisnikId,int ukupnoPara,string ime,string user)
+        public static bool KupiIzKase(string korisnikId, int ukupnoPara, string ime, string user)
         {
             var filter = Builders<Kasa>.Filter.Eq(k => k.KorisnikId, korisnikId);
             var kasa = kolekcijaKasa.Find(filter).FirstOrDefault();
 
-            var filter3 = Builders<Korisnik>.Filter.Eq(k=> k.Id, korisnikId);
+            var filter3 = Builders<Korisnik>.Filter.Eq(k => k.Id, korisnikId);
             var korisnik = kolekcijaKorisnika.Find(filter3).FirstOrDefault();
 
 
@@ -508,7 +508,7 @@ namespace RadSaBazom
 
             foreach (var karta in kasa.nizKarata)
             {
-                for(int i=0;i<karta.kolicina;i++)
+                for (int i = 0; i < karta.kolicina; i++)
                 {
                     var kupljena = new KupljenaKarta
                     {
@@ -534,7 +534,7 @@ namespace RadSaBazom
 
                 korisnik.nizKupljenihKarata.AddRange(kupljeneKarte);
 
-                
+
                 var updateKorisnik = Builders<Korisnik>.Update.Set(k => k.nizKupljenihKarata, korisnik.nizKupljenihKarata);
                 kolekcijaKorisnika.UpdateOne(filter3, updateKorisnik);
             }
@@ -550,7 +550,7 @@ namespace RadSaBazom
                 Iznos = -ukupnoPara,
                 Datum = DateTime.Today,
             };
-            DodajTransakcijuUNovcanikuAsync(korisnikId,transakcija);
+            DodajTransakcijuUNovcanikuAsync(korisnikId, transakcija);
 
             return true;
 
@@ -566,11 +566,16 @@ namespace RadSaBazom
 
         public static List<KupljenaKarta>? VratiKarteKupljene(string id)
         {
-            var filter = Builders<Korisnik>.Filter.Eq(k=> k.Id, id);
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, id);
             var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
 
             return korisnik.nizKupljenihKarata;
         }
+        public static Korisnik DajKorisnikaPoId(string id)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(x => x.Id, id);
+            return kolekcijaKorisnika.Find(filter).FirstOrDefault();
+        }
+        }
 
     }
-}

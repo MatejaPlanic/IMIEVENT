@@ -10,7 +10,6 @@ namespace Kontroleri
 
     public class InfoKontroler : ControllerBase
     {
-
         [HttpGet]
         [Authorize]
         public IActionResult KorisnikInfo()
@@ -28,8 +27,21 @@ namespace Kontroleri
             kor.SlikaBase64 = kor.Slika != null ? Convert.ToBase64String(kor.Slika) : null;
             
             return Ok(kor);
+        }
 
+        [HttpGet("po-id/{id}")]
+        [Authorize]
+        public IActionResult DajKorisnikaPoId(string id)
+        {
+            var kor = KonekcijaiRadSaBazom.DajKorisnikaPoId(id);
+
+            if (kor == null)
+                return NotFound("Korisnik nije pronađen.");
+
+            kor.Sifra = null;
+            kor.SlikaBase64 = kor.Slika != null ? Convert.ToBase64String(kor.Slika) : null;
+
+            return Ok(kor);
         }
     }
 }
-

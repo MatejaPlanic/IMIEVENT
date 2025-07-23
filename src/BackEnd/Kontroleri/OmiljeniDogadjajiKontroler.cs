@@ -47,5 +47,18 @@ namespace BackEnd.Kontroleri
             return Ok("Događaj uklonjen iz omiljenih.");
         }
 
+        public IActionResult VratiOmiljene()
+        {
+            var username = User.FindFirst(ClaimTypes.Name)?.Value;
+            if (string.IsNullOrEmpty(username))
+                return Unauthorized("Niste autorizovani.");
+
+            var korisnik = KonekcijaiRadSaBazom.DajKorisnika(username);
+            if (korisnik == null)
+                return NotFound("Korisnik nije pronađen.");
+
+            return Ok(korisnik.OmiljeniDogadjaji ?? new List<string>());
+        }
+
     }
 }

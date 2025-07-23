@@ -1,67 +1,155 @@
 import React, { useEffect } from 'react';
 import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
-import { CiLocationOn } from "react-icons/ci";
-import { FaCalendarAlt } from "react-icons/fa";
-import { IoTicketOutline } from "react-icons/io5";
-import { IoMdPricetag } from "react-icons/io";
-import { RiDeleteBin6Line } from "react-icons/ri";
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import './Kasa.css';
 
 
 export default function Korpa() {
-  const [karte,setKarte] = useState( [
-  {
-    id: 1,
-    naziv: "Koncert",
-    lokacija: "Knežev Arsenal",
-    datum: "26˙28 Jun",
-    tip: "Regular 3-Day ticket",
-    kolicina:4,
-    cena: 3000,
-    slika: "https://images.unsplash.com/photo-1542751110-97427bbecf20"
-  },
-  {
-    id: 2,
-    naziv: "Koncert",
-    lokacija: "Knežev Arsenal",
-    datum: "26˙28 Jun",
-    tip: "Regular 3-Day ticket",
-    kolicina:3,
-    cena: 3000,
-    slika: "https://images.unsplash.com/photo-1542751110-97427bbecf20"
-  }
-]);
+  const [karte,setKarte] = useState([]);
 
 const [stanje,setStanje] = useState(0);
 const [ukupno,setUkupno] = useState(0);
   useEffect(() => {
-  const u = karte.reduce((suma, karta) => suma + karta.cena * karta.kolicina, 0);
-  setUkupno(u);
-  })
+    const fetchData = async () => {
+      try {
+        const res = await fetch("http://localhost:5167/api/VratiKarte/Kasa", {
+          headers: {
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          }
+        });
+
+        if (!res.ok) throw new Error("Greška pri fetch-u filtriranih događaja");
+
+        const data = await res.json();
+
+        const konvertovaneKarte = data.map(karta => {
+          const base64String = karta.slika
+            ? `data:image/jpeg;base64,${karta.slika}`
+            : null;
+
+          return { ...karta, slikaBase64: base64String };
+        });
+
+        setKarte(konvertovaneKarte);
+      } catch (err) {
+        console.error("Greška:", err);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+    const azurirajKolicinu = async (id, novaKolicina) => {
+    try {
+      const res = await fetch("http://localhost:5167/api/IzbaciIzKase", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        },
+        body: JSON.stringify({
+          idkarta: id,
+          kolicina: novaKolicina
+        })
+      });
+
+      if (!res.ok) {
+        throw new Error("Greška pri ažuriranju količine.");
+      }
+    } catch (err) {
+      console.error("Greška:", err);
+    }
+  };
+
+  useEffect(() => {
+    const u = karte.reduce((suma, karta) => suma + karta.karta.cena * karta.kolicina, 0);
+    setUkupno(u);
+  }, [karte]);
   const navigate = useNavigate();
   
-  const povecaj = (id) => {
-    setKarte(prev =>
-      prev.map(karta =>
-        karta.id === id ? { ...karta, kolicina: karta.kolicina + 1 } : karta
-      )
-    );
+  const povecaj = async (id) => {
+  setKarte(prev => {
+    const novaLista = prev
+      .map(karta => {
+        if (karta.id === id) {
+          const novaKolicina = karta.kolicina + 1;
+
+          
+          if (novaKolicina > 5) {
+            azurirajKolicinu(id, 5); 
+            return { ...karta, kolicina: 5 }; 
+          } else {
+            azurirajKolicinu(id, novaKolicina);
+            return { ...karta, kolicina: novaKolicina };
+          }
+        }
+        return karta;
+      })
+      .filter(karta => karta !== null); 
+
+    return novaLista;
+  });
+};
+
+  const smanji = async (id) => {
+  setKarte(prev => {
+    const novaLista = prev
+      .map(karta => {
+        if (karta.id === id) {
+          const novaKolicina = karta.kolicina - 1;
+
+          
+          if (novaKolicina <= 0) {
+            azurirajKolicinu(id, 0); 
+            return null; 
+          } else {
+            azurirajKolicinu(id, novaKolicina);
+            return { ...karta, kolicina: novaKolicina };
+          }
+        }
+        return karta;
+      })
+      .filter(karta => karta !== null); 
+
+    return novaLista;
+  });
+};
+
+  const [greska, setGreska] = useState("");
+  const plati = async (ukupnoPare) => {
+    try {
+      console.log(ukupnoPare)
+      const res = await fetch("http://localhost:5167/api/KupiKarte", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        },
+        body: JSON.stringify(ukupnoPare) 
+      });
+
+      if (!res.ok) {
+        setGreska("Nemate dovoljno novca!!!");
+        return;
+      }
+
+      const odgovor = await res.text(); 
+      console.log("Plaćanje uspešno:", odgovor);
+
+      
+      setKarte([]);
+      setUkupno(0);
+
+     
+
+    } catch (error) {
+      console.error("Greška prilikom plaćanja:", error);
+      alert("Došlo je do greške prilikom plaćanja.");
+    }
   };
-
-  const smanji = (id) => {
-    setKarte(prev =>
-      prev.map(karta =>
-        karta.id === id
-          ? { ...karta, kolicina: karta.kolicina > 0 ? karta.kolicina - 1 : 0 }
-          : karta
-      )
-    );
-  };
-
-
+  
   return (
     <div className='app-root'>
         <HederLogovan/>
@@ -82,19 +170,19 @@ const [ukupno,setUkupno] = useState(0);
               </tr>
             </thead>
             {karte.map((karta) => (
-              <tbody>
+              <tbody key={karta.id}>
                 <tr>
                 <td>
                   <div className='Artikal'>
-                    
-                  <img src={karta.slika} alt="aaa" />
+                  
+                  <img src={karta.slikaBase64} alt="aaa" />
                   <div className='tekst'>
-                  <h3>{karta.naziv}</h3>
-                  <p>{karta.tip}</p>
+                  <h3>{karta.nazivDogadjaja}</h3>
+                  <p>{karta.karta.naziv}</p>
                   </div>
                   </div>
                 </td>
-                <td>{karta.cena}</td>
+                <td>{karta.karta.cena}</td>
                 <td><div className="brojac-container">
      <div key={karta.id} className="kartaa-red">
          
@@ -105,7 +193,7 @@ const [ukupno,setUkupno] = useState(0);
           </div>
         </div>
     </div></td>
-                <td>{karta.kolicina*karta.cena} RSD</td>
+                <td>{karta.kolicina*karta.karta.cena} RSD</td>
                 </tr>
               </tbody>
           ))}
@@ -118,7 +206,8 @@ const [ukupno,setUkupno] = useState(0);
         <strong>{ukupno} din.</strong>
       </div>
 
-      <button className="plati-dugme" onClick={() => navigate('/placanje')}>Plati</button>
+      <button className="plati-dugme" onClick={() => plati(ukupno)}>Plati</button>
+      {greska && <div className="greska-poruka">{greska}</div>}
     </div>
     </div>
     <Footer/>

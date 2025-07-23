@@ -258,7 +258,7 @@ const navigate = useNavigate();
       <p>
         Imate nalog?<b/>
         <span className="login-link">
-          <a href ="#">Ulogujte se</a>
+          <a href="/login">Ulogujte se</a>
         </span>
       </p>
       </div>

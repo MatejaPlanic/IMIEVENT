@@ -335,7 +335,7 @@ namespace RadSaBazom
 
             if (transakcija.Iznos < 0 && Math.Abs(transakcija.Iznos) > novcanik.Stanje)
             {
-                Console.WriteLine("AAA");
+                Console.WriteLine("ABA");
                 return null; // Nema dovoljno novca
             }
             Console.WriteLine(novcanik.Id);
@@ -491,7 +491,7 @@ namespace RadSaBazom
 
         }
 
-        public static bool KupiIzKase(string korisnikId, int ukupnoPara, string ime, string user)
+        public static async Task<bool> KupiIzKase(string korisnikId, int ukupnoPara, string ime, string user)
         {
             var filter = Builders<Kasa>.Filter.Eq(k => k.KorisnikId, korisnikId);
             var kasa = kolekcijaKasa.Find(filter).FirstOrDefault();
@@ -499,10 +499,14 @@ namespace RadSaBazom
             var filter3 = Builders<Korisnik>.Filter.Eq(k => k.Id, korisnikId);
             var korisnik = kolekcijaKorisnika.Find(filter3).FirstOrDefault();
 
-
             if (kasa == null || kasa.nizKarata == null)
                 return false;
 
+            var filterNovcanik = Builders<Novcanik>.Filter.Eq(n => n.IdKorisnika, korisnikId);
+            var novcanik = await kolekcijaNovcanika.Find(filterNovcanik).FirstOrDefaultAsync();
+
+            if (novcanik == null || novcanik.Stanje < ukupnoPara)
+                return false;
 
             var kupljeneKarte = new List<KupljenaKarta>();
 
@@ -534,7 +538,6 @@ namespace RadSaBazom
 
                 korisnik.nizKupljenihKarata.AddRange(kupljeneKarte);
 
-
                 var updateKorisnik = Builders<Korisnik>.Update.Set(k => k.nizKupljenihKarata, korisnik.nizKupljenihKarata);
                 kolekcijaKorisnika.UpdateOne(filter3, updateKorisnik);
             }
@@ -545,16 +548,16 @@ namespace RadSaBazom
             var transakcija = new Transakcija
             {
                 Id = ObjectId.GenerateNewId().ToString(),
-
                 Naziv = "Kupovina",
                 Iznos = -ukupnoPara,
                 Datum = DateTime.Today,
             };
-            DodajTransakcijuUNovcanikuAsync(korisnikId, transakcija);
+
+            var kupio = await DodajTransakcijuUNovcanikuAsync(korisnikId, transakcija);
 
             return true;
-
         }
+
 
         public static List<RezervisanaKarta>? VratiKarteIzKase(string id)
         {

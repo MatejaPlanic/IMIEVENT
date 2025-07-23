@@ -41,7 +41,7 @@ function HederLogovan(){
             </div>
             
             <ul className={isOpen ? "linkovi active" : "linkovi"}>
-                <li><Link className='vasi-dog'>Vaši <br /> Događaji</Link></li>
+                <li><Link to="/vasi-dogadjaji" className='vasi-dog'>Vaši <br /> Događaji</Link></li>
                 <li><Link to="/kalendar">Kalendar</Link></li>
                 <li><Link to="/dogadjaji">Događaji</Link></li>
                 <li><Link to="/sve-usluge">Usluge</Link></li>

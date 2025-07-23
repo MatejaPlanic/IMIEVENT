@@ -1,0 +1,259 @@
+.vasi-dogadjaji {
+  background-color: #fdfdfd;
+  color: #222;
+  padding: 0;
+  margin: 0;
+}
+
+.hero-section {
+  padding: 120px 20px;
+  background: linear-gradient(to bottom, #eef4ff, #dceaff);
+  text-align: center;
+}
+
+.hero-section h1 {
+  font-size: 48px;
+  margin-bottom: 12px;
+  animation: fadeInDown 1s ease;
+}
+
+.hero-section p {
+  font-size: 18px;
+  color: #666;
+  animation: fadeInUp 1.5s ease;
+}
+
+.sekcija {
+  padding: 60px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.sekcija h2 {
+  font-size: 28px;
+  margin-bottom: 24px;
+  border-left: 4px solid #007bff;
+  padding-left: 12px;
+}
+
+.grid-kartica {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(650px, 1fr));
+  gap: 30px;
+  justify-items: center;
+}
+
+.grid-karticaa {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 30px;
+  justify-items: center;
+}
+
+.center {
+  text-align: center;
+}
+
+.dodaj-dugme {
+  background-color: #007bff;
+  color: white;
+  padding: 12px 24px;
+  border: none;
+  font-size: 16px;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.dodaj-dugme:hover {
+  background-color: #0056b3;
+}
+
+
+
+.horizontalni-meni {
+  display: flex;
+  overflow-x: auto;
+  gap: 20px;
+  padding: 12px 16px;
+  background-color: #e9f2ff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid #ddd;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.horizontalni-meni button {
+  flex: 0 0 auto;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.horizontalni-meni button:hover {
+  background: #e0e0e0;
+}
+
+.sekcija {
+  padding: 60px 20px;
+  scroll-margin-top: 80px; 
+}
+
+.horizontalni-meni button.aktivno {
+  background-color: gold;
+  color: white;
+  border: none;
+  font-weight: bold;
+  transform: scale(1.05);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.meni-dugme {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid #ccc;
+  border-radius: 2rem;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+/* .meni-dugme:hover {
+  background-color: #f5f5f5;
+  transform: scale(1.05);
+} */
+
+.ikonica {
+  font-size: 1.2rem;
+  padding-top: 5px;
+}
+
+.interesovanja{
+    display: flex;
+    flex-direction: row;
+    gap: 15px;
+    margin: 40px 50px;
+}
+
+.interesovanja button{
+    flex: 0 0 auto;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+
+/* Aktivnosti */
+.aktivnosti-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.aktivnost-kartica {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.6s ease;
+  background: white;
+  padding: 15px 20px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+
+.aktivnost-kartica.vidljivo {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.aktivnost-levo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 120px;
+}
+
+.datum {
+  font-size: 0.9rem;
+  color: #888;
+  margin-bottom: 5px;
+}
+
+.ikona {
+  font-size: 1.8rem;
+  color: #4a90e2;
+}
+
+.aktivnost-desno {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #333;
+}
+
+.list-categories {
+  z-index: 2;
+  display: flex;
+  padding: 10px 0px;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  border-radius: 20px;
+  backdrop-filter: sepia(90%);
+  background-color: white;
+}
+
+
+
+/* Animacije */
+.reveal {
+  opacity: 0;
+  transform: translateY(60px);
+  transition: all 0.8s ease;
+}
+
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Mobilna podrška */
+@media (max-width: 768px) {
+  .hero-section h1 {
+    font-size: 32px;
+  }
+
+  .sekcija h2 {
+    font-size: 22px;
+  }
+
+  .dodaj-dugme {
+    width: 100%;
+    border-radius: 8px;
+  }
+}

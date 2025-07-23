@@ -1,5 +1,4 @@
 .vasi-dogadjaji {
-  font-family: 'Segoe UI', sans-serif;
   background-color: #fdfdfd;
   color: #222;
   padding: 0;
@@ -8,7 +7,7 @@
 
 .hero-section {
   padding: 120px 20px;
-  background-color: #e9f2ff;
+  background: linear-gradient(to bottom, #eef4ff, #dceaff);
   text-align: center;
 }
 
@@ -109,7 +108,7 @@
 .horizontalni-meni button.aktivno {
   background-color: gold;
   color: white;
-  border-color: gold;
+  border: none;
   font-weight: bold;
   transform: scale(1.05);
   display: flex;
@@ -139,6 +138,25 @@
   font-size: 1.2rem;
   padding-top: 5px;
 }
+
+.interesovanja{
+    display: flex;
+    flex-direction: row;
+    gap: 15px;
+    margin: 40px 50px;
+}
+
+.interesovanja button{
+    flex: 0 0 auto;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
 
 /* Aktivnosti */
 .aktivnosti-lista {

@@ -135,7 +135,7 @@ const VasiDogadjaji = () => {
         <HederLogovan/>
       <section className="hero-section reveal">
         <h1>Svi vaši događaji na jednom mestu</h1>
-        <p>Pregled događaja koje ste kreirali i karata za nadolazeće događaje.</p>
+        <p>Organizujte, pratite i istražujte događaje koji vas inspirišu</p>
       </section>
 
     <div className="horizontalni-meni">
@@ -217,6 +217,11 @@ const VasiDogadjaji = () => {
 
        <section ref={sekcijaRefs.interesovanja} data-id="interesovanja" className="sekcija">
         <h2> Interesovanja</h2>
+        <div className="interesovanja">
+            <button>Koncert</button>
+            <button>Tehnologija</button>
+            <button>Umetnost</button>
+        </div>
         <div className="grid-karticaa">
             <EventCard/>
             <EventCard/>

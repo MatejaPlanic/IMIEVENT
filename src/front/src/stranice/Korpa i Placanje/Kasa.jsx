@@ -92,7 +92,7 @@ const [ukupno,setUkupno] = useState(0);
     return novaLista;
   });
 };
-
+  const [greska, setGreska] = useState("");
   const smanji = async (id) => {
   setKarte(prev => {
     const novaLista = prev
@@ -112,12 +112,12 @@ const [ukupno,setUkupno] = useState(0);
         return karta;
       })
       .filter(karta => karta !== null); 
-
+    setGreska("");
     return novaLista;
   });
 };
 
-  const [greska, setGreska] = useState("");
+ 
   const plati = async (ukupnoPare) => {
     try {
       console.log(ukupnoPare)

@@ -1,183 +1,435 @@
+import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { useEffect, useState } from "react";
-import "./DogadjajKlik.css";
 import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
+import { MapContainer, TileLayer, Polygon, Marker, Popup } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import "./DogadjajKlik.css";
 
-function DogadjajKlik() {
-  const [organizator, setOrganizator] = useState(null);
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl:
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
+  iconUrl:
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
+  shadowUrl:
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
+});
+
+const TABOVI = [
+  "O događaju",
+  "Mapa",
+  "Karte",
+  "Galerija",
+  "Resursi",
+  "O organizatoru",
+];
+
+function formatDatum(dt) {
+  if (!dt) return "";
+  const d = new Date(dt);
+  return `${d.getDate().toString().padStart(2, "0")}.${(d.getMonth() + 1)
+    .toString()
+    .padStart(2, "0")}.${d.getFullYear()}`;
+}
+function formatVreme(vreme) {
+  if (!vreme) return "";
+  if (vreme.length > 5) return vreme.substring(0, 5);
+  return vreme;
+}
+function sesijePeriod(sesije) {
+  if (!sesije?.length) return "";
+  const datumi = sesije.map((s) => new Date(s.datum));
+  const min = new Date(Math.min(...datumi));
+  const max = new Date(Math.max(...datumi));
+  if (min.getTime() === max.getTime()) return formatDatum(min);
+  return `${formatDatum(min)} - ${formatDatum(max)}`;
+}
+function minCenaKarta(karte) {
+  if (!karte?.length) return null;
+  let min = Math.min(...karte.map((k) => +k.cena || 0));
+  return min;
+}
+
+export default function DogadjajKlik() {
   const { id } = useParams();
+  const [activeTab, setActiveTab] = useState(0);
   const [dogadjaj, setDogadjaj] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchOrganizator = async () => {
-      try {
-        const res = await fetch("http://localhost:5167/api/VratiKorisnikaId", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + localStorage.getItem("token"),
-          },
-          body: JSON.stringify(dogadjaj.korisnikId),
-        });
-        if (!res.ok) throw new Error("Greška prilikom dohvatanja korisnika");
-        const data = await res.json();
-        setOrganizator(data);
-      } catch (err) {
-        console.error("Greška organizator:", err);
-      }
-    };
-
-    if (dogadjaj?.korisnikId) fetchOrganizator();
-  }, [dogadjaj?.korisnikId]);
-
-  useEffect(() => {
-    const fetchDogadjaj = async () => {
-      try {
-        const res = await fetch(`http://localhost:5167/api/VratiDogadjajId/${id}`);
-        if (!res.ok) throw new Error("Greška u odgovoru sa servera");
-        const data = await res.json();
+    if (!id) return;
+    fetch(`http://localhost:5167/api/VratiDogadjajId/${id}`)
+      .then((res) => res.json())
+      .then((data) => {
         setDogadjaj(data);
-      } catch (err) {
-        console.error("Greška prilikom učitavanja događaja:", err);
-      }
-    };
-    if (id) fetchDogadjaj();
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
   }, [id]);
 
-  if (!dogadjaj) return <p>Učitavanje...</p>;
+  if (loading)
+    return (
+      <>
+        <HederLogovan />
+        <div className="main-1200"><div className="tab-sadrzaj">Učitavanje...</div></div>
+        <Footer />
+      </>
+    );
+  if (!dogadjaj)
+    return (
+      <>
+        <HederLogovan />
+        <div className="main-1200"><div className="tab-sadrzaj">Događaj nije pronađen</div></div>
+        <Footer />
+      </>
+    );
 
   return (
-    <div className="app-root">
+    <>
       <HederLogovan />
-      <div className="sadrzaj">
-        <div className="dogadjaj-container">
-          <div className="slike-grid">
-            {dogadjaj.slike?.length === 1 && (
-              <img
-                className="slika-solo"
-                src={`data:image/jpeg;base64,${dogadjaj.slike[0]}`}
-                alt="Dogadjaj"
-              />
-            )}
-            {dogadjaj.slike?.length === 2 &&
-              dogadjaj.slike.map((slika, i) => (
-                <img
-                  key={i}
-                  className="slika-duo"
-                  src={`data:image/jpeg;base64,${slika}`}
-                  alt={`Slika ${i}`}
-                />
-              ))}
-            {dogadjaj.slike?.length >= 3 &&
-              dogadjaj.slike.slice(0, 3).map((slika, i) => (
-                <img
-                  key={i}
-                  className="slika-grid-item"
-                  src={`data:image/jpeg;base64,${slika}`}
-                  alt={`Slika ${i}`}
-                />
-              ))}
-          </div>
-
-          <h1>{dogadjaj.naziv}</h1>
-          <p className="podnaslov">
-            Pridružite nam se u gradu {dogadjaj.lokacija}
-          </p>
-
-          <div className="opis-box">
-            <p>{dogadjaj.opis}</p>
-          </div>
-
-          
-          <div className="info-grupa">
-            <div className="info-blok-levo">
-              <h3>Organizatori</h3>
-              {organizator ? (
-                <div className="organizator-box">
-                  <img
-                    src={`data:image/jpeg;base64,${organizator.slika}`}
-                    alt="Organizator"
-                    className="organizator-slika"
-                  />
-                  <div>
-                    <p>{organizator.username}</p>
-                    <button className="zaprati-btn">+ Zaprati</button>
-                  </div>
-                </div>
-              ) : (
-                <span className="badge">Učitavanje...</span>
-              )}
-
-              <div className="lokacija-blok" style={{ marginTop: "1.5rem" }}>
-                <h3>Lokacija</h3>
-                <p>{dogadjaj.lokacija}</p>
-              </div>
-            </div>
-
-            <div className="info-blok-desno">
-              <h3>Datum i Vreme</h3>
-              {dogadjaj.sesije?.length > 0 && (
-                <p>
-                  {new Date(dogadjaj.sesije[0].datum).toLocaleDateString()} <br />
-                  {dogadjaj.sesije[0].vremePocetka} - {dogadjaj.sesije[0].vremeKraja}
-                </p>
-              )}
-
-              {dogadjaj.usluge?.length > 0 && (
-                <div className="usluge-blok" style={{ marginTop: "1.5rem" }}>
-                  <h3>Unajmljene usluge</h3>
-                  {dogadjaj.usluge.map((usluga, idx) => (
-                    <div key={idx} className="usluga-kartica">
-                      {usluga.Slike?.length > 0 && (
-                        <img
-                          src={`data:image/jpeg;base64,${usluga.Slike[0]}`}
-                          alt={usluga.naziv}
-                        />
-                      )}
-                      <div className="usluga-info">
-                        <h4>
-                          {usluga.izabraniPaket?.nazivUsluge || usluga.naziv}
-                        </h4>
-                        <p className="usluga-opis">{usluga.opis}</p>
-                        <p className="usluga-lokacija">
-                          <strong>Lokacija:</strong> {usluga.lokacija}
-                        </p>
-                        <p className="usluga-cena">
-                          {usluga.izabraniPaket?.cenaUsluge} RSD /{" "}
-                          {usluga.izabraniPaket?.nacinNaplacivanja}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="karte-blok">
-            <h3>Karte</h3>
-            {dogadjaj.karte?.length > 0 ? (
-              dogadjaj.karte.every((k) => k.besplatna) ? (
-                <div className="karta-besplatna">Ovaj događaj je besplatan.</div>
-              ) : (
-                dogadjaj.karte.map((karta, idx) => (
-                  <div key={idx} className="karta-red">
-                    <span>{karta.naziv || "Karta"}</span>
-                    <span>{karta.cena} RSD</span>
-                    <button className="dodaj-korpa">Dodaj u korpu</button>
-                  </div>
-                ))
-              )
-            ) : (
-              <p>Nema dostupnih karata</p>
-            )}
-          </div>
+      <div className="main-1200">
+        <div className="dogadjajklik-tabovi-bar">
+          {TABOVI.map((tab, i) => (
+            <button
+              className={activeTab === i ? "tab-btn active-tab" : "tab-btn"}
+              key={i}
+              onClick={() => setActiveTab(i)}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+        <div className="tab-sadrzaj">
+          {activeTab === 0 && <TabOdogadjaju dogadjaj={dogadjaj} />}
+          {activeTab === 1 && <TabMapa mapa={dogadjaj.mapa} />}
+          {activeTab === 2 && (
+            <TabKarte
+              dogadjajId={id}
+              karte={dogadjaj.karte}
+              sesije={dogadjaj.sesije}
+              dogadjaj={dogadjaj}
+            />
+          )}
+          {activeTab === 3 && <TabGalerija slike={dogadjaj.slike} />}
+          {activeTab === 4 && <TabResursi resursi={dogadjaj.usluge} />}
+          {activeTab === 5 && <TabOrganizator kreatorId={dogadjaj.korisnikId} />}
         </div>
       </div>
       <Footer />
+    </>
+  );
+}
+
+function TabOdogadjaju({ dogadjaj }) {
+  const glavnaSlika = dogadjaj.slike?.length
+    ? `data:image/jpeg;base64,${dogadjaj.slike[0]}`
+    : "https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=cover&w=900&q=80";
+  return (
+    <section className="dogadjajtab-maininfo">
+      <div className="dogadjajtab-mainimg-wrap">
+        <img className="dogadjajtab-mainimg" src={glavnaSlika} alt="Slika događaja" />
+      </div>
+      <div className="dogadjajtab-mainblock">
+        <div className="dogadjajtab-titleline">
+          <span className="dogadjajtab-kat">{dogadjaj.kategorija}</span>
+          {dogadjaj.karte?.length > 0 && minCenaKarta(dogadjaj.karte) > 0 && (
+            <span className="dogadjajtab-karteinfoline">
+              🎫 Karte već od <b>{minCenaKarta(dogadjaj.karte)} RSD</b>
+            </span>
+          )}
+          {(!dogadjaj.karte || minCenaKarta(dogadjaj.karte) === 0) && (
+            <span className="dogadjajtab-karteinfoline-besplatno">
+              BESPLATAN DOGAĐAJ
+            </span>
+          )}
+        </div>
+        <h1 className="dogadjajtab-naziv">{dogadjaj.naziv}</h1>
+        <div className="dogadjajtab-infobar">
+          <span>📍 {dogadjaj.lokacija}</span>
+          <span>📅 {sesijePeriod(dogadjaj.sesije)}</span>
+          <span>🕓 {dogadjaj.sesije?.length || 0} dana</span>
+        </div>
+        <div className="dogadjajtab-opis">{dogadjaj.opis}</div>
+        <div className="dogadjajtab-sesije">
+          <b>Sesije:</b>
+          <ul>
+            {dogadjaj.sesije?.length > 0
+              ? dogadjaj.sesije.map((s, i) => (
+                  <li key={i}>
+                    {formatDatum(s.datum)} | {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
+                  </li>
+                ))
+              : <li>Nema sesija.</li>}
+          </ul>
+        </div>
+        <div className="dogadjajtab-brojke">
+          <span><b>Resursa:</b> {dogadjaj.usluge?.length || 0}</span>
+          <span><b>Slika:</b> {dogadjaj.slike?.length || 0}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// MAPA
+function TabMapa({ mapa }) {
+  if (
+    !mapa ||
+    ((!mapa.zone || mapa.zone.length === 0) &&
+      (!mapa.pinovi || mapa.pinovi.length === 0))
+  ) {
+    return (
+      <div className="dogadjajtab-mapa-wrap">
+        <span className="dogadjajtab-mapablank">Nema mape za ovaj događaj.</span>
+      </div>
+    );
+  }
+  // Mala/velika slova fallback
+  const zone = mapa.zone || mapa.Zone || [];
+  const pinovi = mapa.pinovi || mapa.Pinovi || [];
+  const tipovi = mapa.tipovi || mapa.Tipovi || [];
+  const centar = mapa.centar || mapa.Centar || [44.0128, 20.9110];
+  const zoom = mapa.zoom || mapa.Zoom || 14;
+  const getPinTip = (tipId) => tipovi.find((t) => (t.Id || t.id) === (tipId || t.TipId));
+
+  return (
+    <div className="dogadjajtab-mapa-bigwrap">
+      <MapContainer
+        center={centar}
+        zoom={zoom}
+        style={{ width: "100%", height: 450, borderRadius: "22px" }}
+        scrollWheelZoom={false}
+        dragging={false}
+        doubleClickZoom={false}
+        zoomControl={false}
+        attributionControl={false}
+      >
+        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        {zone.map((zona) => (
+          <Polygon
+            key={zona.Id || zona.id}
+            positions={zona.Tacke || zona.tacke}
+            pathOptions={{
+              color: zona.Boja || zona.boja || "#2196f3",
+              fillColor: zona.Boja || zona.boja || "#2196f3",
+              fillOpacity: 0.21,
+              weight: 2,
+            }}
+          >
+            <Popup>
+              <b>{zona.Opis || zona.opis}</b>
+            </Popup>
+          </Polygon>
+        ))}
+        {pinovi.map((pin) => {
+          const tip = getPinTip(pin.TipId || pin.tipId);
+          return (
+            <Marker
+              key={pin.Id || pin.id}
+              position={pin.Pozicija || pin.pozicija}
+              icon={L.divIcon({
+                className: "",
+                html: `<div style="
+                  background:transparent;
+                  border:none;
+                  border-radius:16px;
+                  font-size:2rem;
+                  padding:2px 6px;
+                  ">${
+                    tip?.Emoji || tip?.emoji || "📍"
+                  }</div>`,
+                iconSize: [36, 36],
+                iconAnchor: [18, 36],
+              })}
+            >
+              <Popup>
+                <b>{tip?.Naziv || tip?.naziv || "Pin"}</b>
+                <br />
+                {pin.Opis || pin.opis}
+              </Popup>
+            </Marker>
+          );
+        })}
+      </MapContainer>
+      <div className="dogadjajtab-mapa-legenda">
+        <span><b>PINOVI:</b> {tipovi.map((t, i) => (
+          <span key={i} className="dogadjajtab-pinlegend"><span className="dogadjajtab-pinicon">{t.Emoji || t.emoji}</span> {t.Naziv || t.naziv}</span>
+        ))}</span>
+        <span style={{marginLeft:40}}><b>ZONE:</b> {zone.map((z, i) => (
+          <span key={i} className="dogadjajtab-zonelegend"><span style={{background:z.Boja || z.boja}} className="dogadjajtab-zonecolor"></span> {z.Opis || z.opis}</span>
+        ))}</span>
+      </div>
     </div>
   );
 }
 
-export default DogadjajKlik;
+function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
+  const [kolicine, setKolicine] = useState({});
+  const [dodato, setDodato] = useState({});
+  if (!karte?.length || minCenaKarta(karte) === 0) {
+    return <div className="karte-besplatno">Ovaj događaj je <b>besplatan</b>.</div>;
+  }
+  const handleKolicina = (id, v) =>
+    setKolicine({ ...kolicine, [id]: Math.max(1, +v || 1) });
+
+  const dodajUKasu = (karta) => {
+    const rezervisana = {
+      nazivDogadjaja: dogadjaj.naziv,
+      lokacijaDogadjaja: dogadjaj.lokacija,
+      karta: karta,
+      kolicina: kolicine[karta.id] || 1,
+      slika: dogadjaj.slike?.[0] || "",
+    };
+    fetch("http://localhost:5167/api/DodajKasu", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + sessionStorage.getItem("token"),
+      },
+      body: JSON.stringify(rezervisana),
+    }).then((res) =>
+      setDodato((d) => ({ ...d, [karta.id]: res.ok ? true : false }))
+    );
+    setKolicine({ ...kolicine, [karta.id]: 1 }); // Reset posle dodavanja
+  };
+
+  return (
+    <div className="karte-mainlist">
+      {karte.map((karta, i) => (
+        <div className="karte-card-long" key={i}>
+          <div className="karte-row1">
+            <span className="karte-naziv">{karta.naziv}</span>
+            <span className="karte-cena">{karta.cena} RSD</span>
+            <span className="karte-tip">{karta.tip}</span>
+          </div>
+          <div className="karte-row2">
+            <div>
+              <b>Važi za:</b>
+              <ul>
+                {karta.sesije?.length
+                  ? karta.sesije.map((s, si) => (
+                      <li key={si}>
+                        {formatDatum(s.datum)} | {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
+                      </li>
+                    ))
+                  : sesije?.map((s, si) => (
+                      <li key={si}>
+                        {formatDatum(s.datum)} | {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
+                      </li>
+                    ))}
+              </ul>
+            </div>
+            <div className="karte-odabir-wrap">
+              <input
+                type="number"
+                min="1"
+                value={kolicine[karta.id] || 1}
+                onChange={(e) => handleKolicina(karta.id, e.target.value)}
+                className="karte-kolicina"
+              />
+              <button
+                onClick={() => dodajUKasu(karta)}
+                className="karte-dodaj"
+              >
+                {dodato[karta.id] ? "Dodato!" : "Dodaj"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function TabGalerija({ slike }) {
+  if (!slike || slike.length === 0)
+    return <div className="galerija-blank">Nema slika za prikaz.</div>;
+  return (
+    <div className="galerija-grid">
+      {slike.map((slika, i) => (
+        <img
+          key={i}
+          src={`data:image/jpeg;base64,${slika}`}
+          alt={`Slika ${i + 1}`}
+          className="galerija-img"
+        />
+      ))}
+    </div>
+  );
+}
+function TabResursi({ resursi }) {
+  if (!resursi?.length)
+    return <div className="resursi-blank">Nema resursa za ovaj događaj.</div>;
+  return (
+    <div className="resursi-grid">
+      {resursi.map((r, i) => (
+        <div className="resurs-card" key={i}>
+          <div className="resurs-naziv">{r.naziv}</div>
+          <div className="resurs-tip">{r.tip}</div>
+          <div className="resurs-opis">{r.opis}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+function TabOrganizator({ kreatorId }) {
+  const [org, setOrg] = useState(null);
+  const [greska, setGreska] = useState(false);
+  useEffect(() => {
+    if (!kreatorId) {
+      setGreska(true);
+      return;
+    }
+    fetch(`http://localhost:5167/api/DajKorisnika/po-id/${kreatorId}`, {
+      headers: {
+        Authorization: "Bearer " + sessionStorage.getItem("token"),
+      },
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          setGreska(true);
+          return;
+        }
+        const text = await response.text();
+        if (!text) {
+          setGreska(true);
+          return;
+        }
+        try {
+          const data = JSON.parse(text);
+          setOrg(data);
+        } catch {
+          setGreska(true);
+        }
+      })
+      .catch(() => setGreska(true));
+  }, [kreatorId]);
+  if (greska)
+    return (
+      <div className="org-blank">Organizator nije pronađen ili nemate pristup.</div>
+    );
+  if (!org) return <div className="org-loading">Učitavanje...</div>;
+  return (
+    <div className="org-card">
+      <img
+        src={
+          org.slikaBase64
+            ? `data:image/jpeg;base64,${org.slikaBase64}`
+            : "https://ui-avatars.com/api/?name=" +
+              encodeURIComponent(org.ime || org.username || "Korisnik")
+        }
+        alt="Organizator"
+        className="org-img"
+      />
+      <div className="org-info">
+        <div className="org-ime">{org.ime} {org.prezime}</div>
+        <div className="org-username">@{org.username}</div>
+        <div className="org-email">{org.email}</div>
+        <div className="org-zanimanje">{org.zanimanje}</div>
+        <div className="org-omeni">{org.omeni}</div>
+      </div>
+    </div>
+  );
+}

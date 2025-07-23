@@ -1,241 +1,366 @@
-.dogadjaj-container {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 2rem;
-  font-family: sans-serif;
-  margin-top: 30px;
-}
-
-.slike-grid {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
-  justify-content: center;
-  flex-wrap: wrap;
-  text-align: center;
-}
-
-.dogadjaj-container h1,
-.podnaslov {
-  text-align: center;
-}
-
-.podnaslov {
-  margin-top: 10px;
-  font-size: 1.2rem;
-  margin-bottom: 1rem;
-}
-
-.slike-grid img {
+.main-1200 {
   width: 100%;
-  max-width: 300px;
-  height: 180px;
+  max-width: 1200px;
+  margin: 0 auto 40px auto;
+  min-height: 75vh;
+}
+
+.dogadjajklik-tabovi-bar {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 36px 0 30px 0;
+}
+
+.tab-btn {
+  padding: 18px 46px;
+  background: #f3f5f8;
+  border-radius: 28px 28px 0 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+  border: none;
+  color: #334056;
+  transition: background 0.13s, color 0.13s;
+  cursor: pointer;
+}
+.tab-btn.active-tab {
+  background: #445b84;
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(68,91,132,.09);
+}
+
+.tab-sadrzaj {
+  min-height: 520px;
+  padding: 0 32px 32px 32px;
+}
+
+.dogadjajtab-maininfo {
+  display: flex;
+  align-items: flex-start;
+  gap: 46px;
+  padding: 38px 0 20px 0;
+}
+
+.dogadjajtab-mainimg-wrap {
+  flex: 0 0 420px;
+  display: flex;
+  justify-content: center;
+}
+
+.dogadjajtab-mainimg {
+  width: 420px;
+  height: 340px;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: 32px;
+  box-shadow: 0 3px 22px #d2dbe933;
 }
 
-.opis-ispod-naslova {
-  font-size: 1rem;
-  margin: 10px 0 20px 0;
-  color: #444;
+.dogadjajtab-mainblock {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 18px;
+  font-size: 1.22rem;
+  padding-top: 12px;
 }
 
-.opis-box {
-  background-color: #f7f7f7;
-  padding: 1rem;
-  border-radius: 12px;
-  margin: 1.5rem 0;
+.dogadjajtab-titleline {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 1.08rem;
+}
+.dogadjajtab-kat {
+  background: #445b84;
+  color: #fff;
+  border-radius: 15px;
+  padding: 4px 22px;
+  margin-right: 8px;
+  font-weight: 500;
+}
+.dogadjajtab-karteinfoline {
+  background: #e5eafc;
+  color: #334056;
+  border-radius: 14px;
+  padding: 4px 14px;
+  font-weight: 600;
+}
+.dogadjajtab-karteinfoline-besplatno {
+  background: #d7ffe6;
+  color: #1b5e20;
+  border-radius: 14px;
+  padding: 4px 14px;
+  font-weight: 600;
+}
+
+.dogadjajtab-naziv {
+  font-size: 2.55rem;
+  font-weight: bold;
+  margin: 0 0 10px 0;
+  color: #222e3c;
+  letter-spacing: -.5px;
+}
+
+.dogadjajtab-infobar {
+  display: flex;
+  gap: 28px;
+  font-size: 1.09rem;
+  color: #626e88;
+}
+
+.dogadjajtab-opis {
+  margin: 10px 0 8px 0;
+  color: #313e51;
+  font-size: 1.14rem;
+}
+
+.dogadjajtab-sesije {
+  font-size: 1.06rem;
+}
+.dogadjajtab-sesije ul {
+  margin: 0;
+  padding-left: 24px;
+}
+.dogadjajtab-brojke {
+  margin-top: 10px;
+  color: #7a7a7a;
+  font-size: 1.04rem;
+  display: flex;
+  gap: 22px;
+}
+
+/* MAPA */
+.dogadjajtab-mapa-bigwrap {
+  margin: 30px 0 10px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.dogadjajtab-mapa-legenda {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 28px;
+  margin: 18px 0 0 0;
+  font-size: 1.16rem;
+  font-weight: 500;
+  width: 90%;
+}
+.dogadjajtab-pinlegend, .dogadjajtab-zonelegend {
+  margin-left: 18px;
+  font-weight: 400;
+}
+.dogadjajtab-pinicon {
+  display: inline-block;
+  font-size: 1.6rem;
+  margin-right: 5px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: #fff;
+  border: 2px solid #c8d3e6;
+  vertical-align: middle;
+}
+.dogadjajtab-zonecolor {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 2px solid #b1bed7;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+
+.dogadjajtab-mapablank {
+  display: block;
+  font-size: 1.3rem;
   text-align: center;
+  color: #6b7a90;
+  margin: 100px 0;
 }
 
-.info-grupa {
+/* KARTE */
+.karte-mainlist {
+  display: flex;
+  flex-direction: column;
+  gap: 38px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding-top: 30px;
+}
+.karte-card-long {
+  background: #eef5fd;
+  border-radius: 24px;
+  box-shadow: 0 3px 18px #b3c1dc19;
+  padding: 28px 38px;
+  font-size: 1.22rem;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  align-items: flex-start;
+}
+.karte-row1 {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+.karte-naziv {
+  font-weight: 600;
+  font-size: 1.25rem;
+  color: #273450;
+}
+.karte-cena {
+  font-weight: 700;
+  color: #4caf50;
+  font-size: 1.27rem;
+  background: #d4ffe7;
+  padding: 2px 14px;
+  border-radius: 8px;
+  margin-left: 10px;
+}
+.karte-tip {
+  color: #5c627b;
+  font-size: 1.11rem;
+}
+.karte-row2 {
+  width: 100%;
   display: flex;
   justify-content: space-between;
+  gap: 22px;
+}
+.karte-odabir-wrap {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.karte-kolicina {
+  width: 56px;
+  padding: 7px 0;
+  font-size: 1.08rem;
+  border-radius: 8px;
+  border: 1px solid #c9d2e3;
+  margin-right: 8px;
+  text-align: center;
+}
+.karte-dodaj {
+  background: #445b84;
+  color: #fff;
+  font-weight: 600;
+  font-size: 1.11rem;
+  border: none;
+  border-radius: 14px;
+  padding: 7px 28px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.karte-dodaj:hover {
+  background: #273450;
+}
+.karte-besplatno {
+  font-size: 1.37rem;
+  color: #159147;
+  margin: 70px auto 0 auto;
+  text-align: center;
+}
+
+/* GALERIJA */
+.galerija-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 34px;
+  max-width: 970px;
+  margin: 34px auto;
+}
+.galerija-img {
+  width: 100%;
+  max-width: 470px;
+  height: 320px;
+  object-fit: cover;
+  border-radius: 25px;
+  box-shadow: 0 3px 18px #c9dbe219;
+  background: #eee;
+}
+.galerija-blank {
+  font-size: 1.2rem;
+  text-align: center;
+  color: #758399;
+  margin: 60px 0;
+}
+
+/* RESURSI */
+.resursi-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 36px;
+  margin: 36px auto;
+  justify-content: center;
+  max-width: 1000px;
+}
+.resurs-card {
+  background: #f7faff;
+  border-radius: 18px;
+  padding: 23px 40px;
+  min-width: 200px;
+  max-width: 300px;
+  box-shadow: 0 3px 14px #c2c8d514;
+  font-size: 1.13rem;
+}
+.resurs-naziv {
+  font-weight: 700;
+  font-size: 1.19rem;
+  margin-bottom: 4px;
+}
+.resurs-tip {
+  color: #445b84;
+  font-size: 1.08rem;
+}
+.resurs-opis {
+  margin-top: 8px;
+  color: #5a5a5a;
+}
+
+/* ORGANIZATOR */
+.org-card {
+  display: flex;
   align-items: flex-start;
   gap: 40px;
-  margin: 2rem 0;
-  padding: 0 40px;
-  flex-wrap: wrap;
+  margin: 60px auto 0 auto;
+  background: #f2f7ff;
+  border-radius: 26px;
+  padding: 38px 44px;
+  max-width: 670px;
+  box-shadow: 0 3px 24px #cad4e714;
 }
-
-.info-blok-levo,
-.info-blok-desno {
-  flex: 1;
-  min-width: 300px;
-  max-width: 48%;
-}
-
-.info-blok-levo h3,
-.info-blok-desno h3 {
-  font-size: 20px;
-  border-bottom: 1px solid #ccc;
-  padding-bottom: 6px;
-  margin-bottom: 0.75rem;
-}
-
-.lokacija-blok,
-.karte-blok {
-  margin-bottom: 1.5rem;
-}
-
-
-/* Organizator sekcija */
-.organizator-box {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.organizator-slika {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
+.org-img {
+  width: 160px;
+  height: 160px;
   object-fit: cover;
+  border-radius: 22px;
+  background: #e0e7ef;
 }
-
-.zaprati-btn {
-  background: #111;
-  color: #fff;
-  border: none;
-  padding: 4px 10px;
-  border-radius: 6px;
-  cursor: pointer;
-  margin-top: 5px;
-}
-
-.karte-blok {
-  margin-top: 2rem;
-}
-
-.karta-red {
-  display: flex;
-  justify-content: space-between;
-  padding: 12px;
-  border: 1px solid #eee;
-  border-radius: 8px;
-  margin-bottom: 10px;
-  align-items: center;
-}
-
-.dodaj-korpa {
-  background: #222;
-  color: white;
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: none;
-  cursor: pointer;
-}
-
-/* Usluge sekcija */
-.usluge-blok {
+.org-info {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  max-width: 100%;
+  gap: 11px;
 }
-
-.usluga-kartica {
-  display: flex;
-  align-items: flex-start;
-  background-color: #f9f9f9;
-  border-radius: 12px;
-  padding: 12px;
-  gap: 1rem;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+.org-ime {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #263351;
 }
-
-.usluga-kartica img {
-  width: 80px;
-  height: 80px;
-  object-fit: cover;
-  border-radius: 10px;
+.org-username {
+  font-size: 1.14rem;
+  color: #5370b7;
+  margin-bottom: 2px;
 }
-
-.usluga-info {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
+.org-email, .org-zanimanje, .org-omeni {
+  font-size: 1.13rem;
+  color: #606981;
 }
-
-.usluga-info h4 {
-  font-size: 1.1rem;
-  margin: 0;
-  color: #222;
-}
-
-.usluga-opis {
-  font-size: 0.9rem;
-  color: #555;
-}
-
-.usluga-cena {
-  font-weight: bold;
-  color: #222;
-  font-size: 0.9rem;
-}
-
-.usluga-vreme,
-.usluga-lokacija {
-  font-size: 0.85rem;
-  color: #666;
-}
-
-/* Karte besplatne */
-.karta-besplatna {
-  background-color: #e6f5e6;
-  color: #2e7d32;
-  padding: 12px;
-  border-radius: 8px;
+.org-blank, .org-loading {
+  font-size: 1.22rem;
+  margin: 60px auto;
   text-align: center;
-  font-weight: bold;
-  border: 1px solid #cce5cc;
-}
-
-/* Galerija */
-.slika-solo {
-  width: 100%;
-  height: 300px;
-  object-fit: cover;
-  border-radius: 12px;
-}
-
-.slika-duo {
-  width: 49%;
-  height: 180px;
-  object-fit: cover;
-  border-radius: 12px;
-}
-
-.slika-grid-item {
-  width: 32%;
-  height: 180px;
-  object-fit: cover;
-  border-radius: 12px;
-}
-
-/* Badge */
-.badge {
-  background: #eee;
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-}
-
-.kategorije .badge {
-  margin-right: 0.5rem;
-}
-
-.info-blok-desno {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem; 
-}
-
-.info-blok-levo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  color: #7283a1;
 }

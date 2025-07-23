@@ -31,12 +31,14 @@ export default function KreirajDogadjaj() {
     vremeKraja: "",
   });
 
-  // Kad se korisnik vrati sa mape sa sačuvanim podacima
   useEffect(() => {
-    if (location.state) {
-      updateField("Mapa", location.state);
-    }
-  }, [location.state, updateField]);
+  if (
+    location.state &&
+    (!dogadjaj.Mapa || JSON.stringify(dogadjaj.Mapa) !== JSON.stringify(location.state))
+  ) {
+    updateField("Mapa", location.state);
+  }
+  }, [location.state]);
 
   function handleAddSesija() {
     if (!novaSesija.datum || !novaSesija.vremePocetka) return;

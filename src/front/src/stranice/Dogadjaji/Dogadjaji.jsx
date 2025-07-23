@@ -33,7 +33,7 @@ function Dogadjaji() {
   const [kategorijeFilter,setKategorije] = useState([])
   const [imaJos, setImaJos] = useState(false);
   const [strana, setStrana] = useState(1);
-  const velicinaStrane = 12;
+  const velicinaStrane = 15;
   const [loading, setLoading] = useState(false);
 
     useEffect(() => {

@@ -134,7 +134,7 @@ useEffect(() => {
 </div>
 
             </div>
-           
+           <div className="Zajedno">
             <div className="Galerija">
                 
                 <h2>Galerija</h2>
@@ -174,6 +174,7 @@ useEffect(() => {
             <p>{usluga?.opis}</p>
             <p>{usluga?.lokacija}</p>
             </div>
+        </div>
         </div>
         </div>
 

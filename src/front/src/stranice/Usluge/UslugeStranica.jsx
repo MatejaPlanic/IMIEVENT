@@ -56,7 +56,7 @@ fetchFiltered();
     <div className="usluge-stranica">
       {/* Leva strana: filteri */}
       <div className="filteri">
-        <h3>Filteri</h3>
+        
 
         <label>Pretraga:</label>
         <input

@@ -29,7 +29,7 @@ namespace BackEnd.Kontroleri
             KonekcijaiRadSaBazom.IzmeniKorisnika(username, korisnik);
             return Ok("Događaj dodat u omiljene.");
         }
-
+        [HttpDelete("UkloniOmiljeni")]
         public IActionResult UkloniOmiljeni([FromQuery] string dogadjajId)
         {
             var username = User.FindFirst(ClaimTypes.Name)?.Value;
@@ -47,6 +47,7 @@ namespace BackEnd.Kontroleri
             return Ok("Događaj uklonjen iz omiljenih.");
         }
 
+        [HttpGet("VratiOmiljene")]
         public IActionResult VratiOmiljene()
         {
             var username = User.FindFirst(ClaimTypes.Name)?.Value;

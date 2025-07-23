@@ -119,6 +119,10 @@ const [ukupno,setUkupno] = useState(0);
 
  
   const plati = async (ukupnoPare) => {
+    if (karte.length === 0) {
+      setGreska("Nemate nijednu kartu u korpi.");
+      return;
+    }
     try {
       console.log(ukupnoPare)
       const res = await fetch("http://localhost:5167/api/KupiKarte", {

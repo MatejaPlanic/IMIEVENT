@@ -502,6 +502,12 @@ namespace RadSaBazom
             if (kasa == null || kasa.nizKarata == null)
                 return false;
 
+            var filterNovcanik = Builders<Novcanik>.Filter.Eq(n => n.IdKorisnika, korisnikId);
+            var novcanik = await kolekcijaNovcanika.Find(filterNovcanik).FirstOrDefaultAsync();
+
+            if (novcanik == null || novcanik.Stanje < ukupnoPara)
+                return false;
+
             var kupljeneKarte = new List<KupljenaKarta>();
 
             foreach (var karta in kasa.nizKarata)
@@ -549,10 +555,6 @@ namespace RadSaBazom
 
             var kupio = await DodajTransakcijuUNovcanikuAsync(korisnikId, transakcija);
 
-            if (kupio == null)
-            {
-                return false;
-            }
             return true;
         }
 

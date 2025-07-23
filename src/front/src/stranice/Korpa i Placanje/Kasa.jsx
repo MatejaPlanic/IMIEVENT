@@ -117,7 +117,7 @@ const [ukupno,setUkupno] = useState(0);
   });
 };
 
-
+  const [greska, setGreska] = useState("");
   const plati = async (ukupnoPare) => {
     try {
       console.log(ukupnoPare)
@@ -131,7 +131,8 @@ const [ukupno,setUkupno] = useState(0);
       });
 
       if (!res.ok) {
-        throw new Error("Greška prilikom plaćanja");
+        setGreska("Nemate dovoljno novca!!!");
+        return;
       }
 
       const odgovor = await res.text(); 
@@ -206,6 +207,7 @@ const [ukupno,setUkupno] = useState(0);
       </div>
 
       <button className="plati-dugme" onClick={() => plati(ukupno)}>Plati</button>
+      {greska && <div className="greska-poruka">{greska}</div>}
     </div>
     </div>
     <Footer/>

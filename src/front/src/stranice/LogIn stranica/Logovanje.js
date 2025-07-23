@@ -160,7 +160,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
       <p>
         Nemate nalog?<b/>
         <span className="login-link">
-          <a href ="#">Kreirajte nalog</a>
+          <a href="/signup">Kreirajte nalog</a>
         </span>
       </p>
       </div>

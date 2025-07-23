@@ -11,7 +11,7 @@ namespace BackEnd.Kontroleri
     public class OmiljeniDogadjajiKontroler : ControllerBase
     {
         [HttpPost("Dodaj")]
-        [Authorize]
+        
         public IActionResult DodajOmiljeni([FromQuery] string dogadjajId)
         {
             var username = User.FindFirst(ClaimTypes.Name)?.Value;

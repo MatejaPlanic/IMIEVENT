@@ -29,5 +29,23 @@ namespace BackEnd.Kontroleri
             KonekcijaiRadSaBazom.IzmeniKorisnika(username, korisnik);
             return Ok("Događaj dodat u omiljene.");
         }
+
+        public IActionResult UkloniOmiljeni([FromQuery] string dogadjajId)
+        {
+            var username = User.FindFirst(ClaimTypes.Name)?.Value;
+            if (string.IsNullOrEmpty(username))
+                return Unauthorized("Niste autorizovani.");
+
+            var korisnik = KonekcijaiRadSaBazom.DajKorisnika(username);
+            if (korisnik == null)
+                return NotFound("Korisnik nije pronađen.");
+
+            if (korisnik.OmiljeniDogadjaji != null && korisnik.OmiljeniDogadjaji.Contains(dogadjajId))
+                korisnik.OmiljeniDogadjaji.Remove(dogadjajId);
+
+            KonekcijaiRadSaBazom.IzmeniKorisnika(username, korisnik);
+            return Ok("Događaj uklonjen iz omiljenih.");
+        }
+
     }
 }

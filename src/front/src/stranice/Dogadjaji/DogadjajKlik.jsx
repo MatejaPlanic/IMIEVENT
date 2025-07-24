@@ -325,6 +325,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
               <input
                 type="number"
                 min="1"
+                max="5"
                 value={kolicine[karta.id] || 1}
                 onChange={(e) => handleKolicina(karta.id, e.target.value)}
                 className="karte-kolicina"

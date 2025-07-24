@@ -12,8 +12,7 @@ namespace BackEnd.Kontroleri
     public class VratiKorisnikaUsluga : ControllerBase
     {
         [HttpGet]
-       
-        public async Task<IActionResult> KorisnikUslugaInfo([FromQuery]string idKorisnika)
+        public  IActionResult KorisnikUslugaInfo([FromQuery]string idKorisnika)
         {
            
             if (string.IsNullOrEmpty(idKorisnika))

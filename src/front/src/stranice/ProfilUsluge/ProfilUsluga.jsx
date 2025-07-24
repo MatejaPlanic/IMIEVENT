@@ -24,40 +24,25 @@ export default function ProfilUsluge() {
     .slice(0, 3);
 }
 useEffect(() => {
-  const token = sessionStorage.getItem("token");
-    console.log(token);
-     const UzmiUslugu = async () => {
+  const UzmiUsluguIKorisnika = async () => {
     try {
-      const res = await fetch(`http://localhost:5167/api/VratiUslugu?id=${id}`);
-      const data = await res.json();
-      setUsluga(data);
-      console.log(data.korisnikId);
-      setKorisnikid(data.korisnikId);
-    } catch (err) {
-      console.error("Greška prilikom dohvatanja usluge:", err);
-    }
-  };
-UzmiUslugu();
-       
-}, [id]);
+      const resUsluga = await fetch(`http://localhost:5167/api/VratiUslugu?id=${id}`);
+      const dataUsluga = await resUsluga.json();
+      const korisnikId = dataUsluga.korisnikId;
+      setUsluga(dataUsluga);
+      const resKorisnik = await fetch(`http://localhost:5167/api/VratiKorisnikaUsluga?idKorisnika=${korisnikId}`);
+      const dataKorisnik = await resKorisnik.json();
+      setKorisnik(dataKorisnik);
+      console.log("aaa");
+      setKorisnikopis(dataKorisnik.omeni || "");
 
-useEffect(() =>{
-const UzmiKorisnika = async () => {
-    try {
-      const res = await fetch(`http://localhost:5167/api/VratiKorisnikaUsluga?idKorisnika=${korisnikid}`, {
-        headers: {
-        },
-      });
-      const data = await res.json();
-      setKorisnik(data);
-      console.log(data)
-      setKorisnikopis(data.omeni ?data.omeni : "" );
     } catch (err) {
-      console.error("Greška prilikom dohvatanja korisnika:", err);
+      console.error("Greška:", err);
     }
   };
-  UzmiKorisnika();
-},[korisnikid])
+
+  UzmiUsluguIKorisnika();
+}, [id]);
 
 useEffect(() => {
   

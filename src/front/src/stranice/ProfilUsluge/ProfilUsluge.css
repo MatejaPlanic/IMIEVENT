@@ -57,7 +57,7 @@ justify-content: center;
   color: rgb(132, 132, 132);
   text-align: center;
   font-weight: 100;
-  inline-size: 20vh;
+  inline-size: 40vh;
   overflow-wrap: break-word;
   
 }
@@ -274,7 +274,8 @@ justify-content: center;
    overflow-wrap: break-word;
 }
 .Podaci .iznadTagovi .opissire p{
-   
+   justify-content: center;
+   text-align: center;
     inline-size: 20vh;
    overflow-wrap: break-word;
 }

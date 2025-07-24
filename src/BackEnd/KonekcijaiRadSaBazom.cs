@@ -564,7 +564,7 @@ namespace RadSaBazom
             var filter = Builders<Kasa>.Filter.Eq(k => k.KorisnikId, id);
             var kasa = kolekcijaKasa.Find(filter).FirstOrDefault();
 
-            return kasa.nizKarata;
+            return kasa?.nizKarata;
         }
 
         public static List<KupljenaKarta>? VratiKarteKupljene(string id)

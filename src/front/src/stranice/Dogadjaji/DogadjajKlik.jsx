@@ -279,7 +279,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
       nazivDogadjaja: dogadjaj.naziv,
       lokacijaDogadjaja: dogadjaj.lokacija,
       karta: karta,
-      kolicina: kolicine[karta.id] || 1,
+      kolicina: kolicine[karta.naziv] || 1,
       slika: dogadjaj.slike?.[0] || "",
     };
     fetch("http://localhost:5167/api/DodajKasu", {
@@ -290,7 +290,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
       },
       body: JSON.stringify(rezervisana),
     }).then((res) =>
-      setDodato((d) => ({ ...d, [karta.id]: res.ok ? true : false }))
+      setDodato((d) => ({ ...d, [karta.naziv]: res.ok ? true : false }))
     );
     setKolicine({ ...kolicine, [karta.id]: 1 }); // Reset posle dodavanja
   };
@@ -326,15 +326,15 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
                 type="number"
                 min="1"
                 max="5"
-                value={kolicine[karta.id] || 1}
-                onChange={(e) => handleKolicina(karta.id, e.target.value)}
+                value={kolicine[karta.naziv] || 1}
+                onChange={(e) => handleKolicina(karta.naziv, e.target.value)}
                 className="karte-kolicina"
               />
               <button
                 onClick={() => dodajUKasu(karta)}
                 className="karte-dodaj"
               >
-                {dodato[karta.id] ? "Dodato!" : "Dodaj"}
+                {dodato[karta.naziv] ? "Dodato!" : "Dodaj"}
               </button>
             </div>
           </div>

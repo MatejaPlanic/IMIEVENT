@@ -48,7 +48,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
           <TouchableOpacity style={styles.iconBtn} onPress={() => {/* otvori korpu */}}>
             <Icon name="cart-outline" size={24} color="#4A628A" />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.iconBtn} onPress={() => {/* otvori profil */}}>
+          <TouchableOpacity style={styles.iconBtn} onPress={() => {navigation.navigate('Profil')}}>
             <Icon name="person-outline" size={24} color="#4A628A" />
           </TouchableOpacity>
           <TouchableOpacity

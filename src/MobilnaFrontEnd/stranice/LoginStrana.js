@@ -13,6 +13,7 @@ import {
   Platform
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
@@ -48,6 +49,8 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
       if (res.status === 409) {
         Alert.alert('Greška', 'Pogrešan email ili šifra!');
       } else if (res.ok) {
+        const data = await res.json();
+        await AsyncStorage.setItem('jwt_token', data.token);
         setIsLoggedIn && setIsLoggedIn(true);
         navigation.navigate('Pocetna');
       } else {

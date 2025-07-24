@@ -6,16 +6,16 @@ import { useNavigate } from 'react-router-dom';
 const UslugaKartica = ({ usluga }) => {
   const navigate = useNavigate();
   const prvaSesija = usluga.sesija;
-            const datum = prvaSesija
+  const datum = prvaSesija
                     ? new Date(prvaSesija.datum).toLocaleDateString()
                     : "";
-                    
+  const skraceniTekst = usluga.opis.length > 30 ? usluga.opis.slice(0, 30) + "..." : usluga.opis;
                     return(
   <div className="usluga-karticaa" onClick={()=>navigate(`/usluga/${usluga.id}`) }>
     <h2>{usluga.naziv}</h2>
     <p className="datum">{datum}</p>
     <p className="lokacija">{usluga.lokacija}</p>
-    <p>{usluga.opis}</p>
+    <p>{skraceniTekst}</p>
   </div>);
 };
 

@@ -9,171 +9,176 @@ import DodajNovac from "./DodajNovac";
 function Novcanik() {
   const navigate = useNavigate();
   const [popupOpen, setPopupOpen] = useState(false);
-  const [korisnik, setKorisnik] = useState(
-    {
-      id:'',
-      username:'',
-      email:'',
-      slika:null
-    })
+  const [korisnik, setKorisnik] = useState({
+    id: "",
+    username: "",
+    email: "",
+    slika: null,
+  });
   const [transakcije, setTransakcije] = useState([]);
   const [ukupnoStanje, setUkupnoStanje] = useState(0);
 
- useEffect(() => {
-  const token = sessionStorage.getItem("token");
-
-  fetch("http://localhost:5167/api/DajKorisnikaParcijalno", {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-    .then((res) => res.json())
-    .then((data) => {
-      console.log("Dohvaćen korisnik:", data);
-      setKorisnik({
-        id: data.id,
-        username: data.username,
-        email: data.email,
-        slika: data.slika
-      });
-      console.log("Dohvaćen korisnikk:", korisnik);
-
+  useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    fetch("http://localhost:5167/api/DajKorisnikaParcijalno", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     })
-    .catch((err) => {
-      console.error("Greška prilikom dohvatanja korisnika:", err);
-    });
-}, []);
-
+      .then((res) => res.json())
+      .then((data) => {
+        setKorisnik({
+          id: data.id,
+          username: data.username,
+          email: data.email,
+          slika: data.slika,
+        });
+      })
+      .catch((err) => {
+        console.error("Greška prilikom dohvatanja korisnika:", err);
+      });
+  }, []);
 
   function posaljiTransakciju(iznos) {
     const token = sessionStorage.getItem("token");
-
     const transakcija = {
       naziv: "Uplata na račun",
       iznos: iznos,
       datum: new Date().toISOString(),
     };
-
     if (!korisnik?.id) {
-      console.log(korisnik);
       alert("Korisnik nije učitan.");
       return;
     }
-
-   fetch(`http://localhost:5167/api/DodajTransakciju?korisnikId=${korisnik.id}`, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${token}`,
-  },
-  body: JSON.stringify(transakcija),
-})
-.then((res) => {
-  if (!res.ok) {
-    return res.text().then(text => {
-      throw new Error(`Greška u dodavanju transakcije: ${res.status} ${text}`);
-    });
+    fetch(
+      `http://localhost:5167/api/DodajTransakciju?korisnikId=${korisnik.id}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(transakcija),
+      }
+    )
+      .then((res) => {
+        if (!res.ok) {
+          return res.text().then((text) => {
+            throw new Error(
+              `Greška u dodavanju transakcije: ${res.status} ${text}`
+            );
+          });
+        }
+        return res.text();
+      })
+      .then(() => {
+        setPopupOpen(false);
+        setTransakcije((prev) => [...prev, transakcija]);
+        setUkupnoStanje((prev) => prev + iznos);
+      })
+      .catch((err) => {
+        console.error(err);
+        alert("Greška prilikom slanja transakcije.");
+      });
   }
-  return res.text();
-})
-.then((msg) => {
-  setPopupOpen(false);
-  setTransakcije((prev) => [...prev, transakcija]);
-  setUkupnoStanje((prev) => prev + iznos);
-})
-.catch((err) => {
-  console.error(err);
-  alert("Greška prilikom slanja transakcije.");
-});
-  }
 
-useEffect(() => {
-  if (!korisnik.id) {
-    console.log("AAAA");return;}
+  useEffect(() => {
+    if (!korisnik.id) return;
+    const token = sessionStorage.getItem("token");
+    fetch(
+      `http://localhost:5167/api/PosaljiSveTransakcije?IdKorisnika=${korisnik.id}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
+      .then((res) => res.json())
+      .then((data) => {
+        setTransakcije(data);
+        const ukupno = data.reduce((acc, t) => acc + t.iznos, 0);
+        setUkupnoStanje(ukupno);
+      })
+      .catch((err) => {
+        console.error("Greška prilikom dohvatanja transakcija:", err);
+      });
+  }, [korisnik.id]);
 
-  const token = sessionStorage.getItem("token");
-
-  fetch(`http://localhost:5167/api/PosaljiSveTransakcije?IdKorisnika=${korisnik.id}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-    .then((res) => res.json())
-    .then((data) => {
-      setTransakcije(data);
-      console.log(transakcije)
-      const ukupno = data.reduce((acc, t) => acc + t.iznos, 0);
-      setUkupnoStanje(ukupno);
-    })
-    .catch((err) => {
-      console.error("Greška prilikom dohvatanja transakcija:", err);
-    });
-}, [korisnik.id]);
-  
   return (
-    <>
+    <div className="app-root">
       <HederLogovan />
-      <div className="Novcanik">
-        <div className="profil-header-row">
-                            <img
-                                src={Strelica}
-                                className="profil-back-arrow"
-                                onClick={() => navigate(-1)}
-                                alt="nazad"
-                            />
-                            <div>
-                                <h2 className="profil-title">Profil</h2>
-                                <p className="profil-desc">
-                                    Opišite sebe, vaša interesovanja i povežite se sa drugim korisnicima sa istim zanimanjima!
-                                </p>
-                            </div>
-                        </div>
-                        <div className="tekstistanje">
-  <div className="SveTransakcije">
-          <h2>Sve Transakcije</h2>
-        </div>
-        <div className="Stanje">
-          <span className="Ukupno">
-            <h2>{ukupnoStanje.toFixed(2)} RSD</h2>
-            <p>Ukupno stanje na računu</p>
-          </span>
-          <button className="dugme"onClick={() => setPopupOpen(true)}> + Dodaj novac na račun </button>
-
-          {popupOpen && (
-            <DodajNovac
-              onClose={() => setPopupOpen(false)}
-              onSubmit={posaljiTransakciju}
+      <div className="sadrzaj">
+        <div className="Novcanik">
+          <div className="profil-header-row">
+            <img
+              src={Strelica}
+              className="profil-back-arrow"
+              onClick={() => navigate(-1)}
+              alt="nazad"
             />
-          )}
-        </div>
-</div>
-        
-        <div className="TabelaTransakcija">
-          <table className="custom-table">
-            <thead>
-              <tr>
-                <th>Naziv transakcije</th>
-                <th>Isplata</th>
-                <th>Uplata</th>
-                <th>Datum</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...transakcije].reverse().map((transakcija, index) => (
-              <tr key={index}>
-                <td>{transakcija.naziv}</td>
-                 <td>{transakcija.iznos < 0 ? `${-transakcija.iznos} RSD` : "-"}</td>
-                <td>{transakcija.iznos > 0 ? `${transakcija.iznos} RSD` : "-"}</td>
-                <td>{new Date(transakcija.datum).toLocaleDateString("sr-RS")}</td>
-               </tr>
-))}
-            </tbody>
-          </table>
-        </div>
+            <div>
+              <h2 className="profil-title">Profil</h2>
+              <p className="profil-desc">
+                Opišite sebe, vaša interesovanja i povežite se sa drugim korisnicima sa istim zanimanjima!
+              </p>
+            </div>
+          </div>
 
-        <Footer />
+          <div className="tekstistanje">
+            <div className="SveTransakcije">
+              <h2>Sve Transakcije</h2>
+            </div>
+            <div className="Stanje">
+              <span className="Ukupno">
+                <h2>{ukupnoStanje.toFixed(2)} RSD</h2>
+                <p>Ukupno stanje na računu</p>
+              </span>
+              <button className="dugme" onClick={() => setPopupOpen(true)}>
+                + Dodaj novac na račun
+              </button>
+              {popupOpen && (
+                <DodajNovac
+                  onClose={() => setPopupOpen(false)}
+                  onSubmit={posaljiTransakciju}
+                />
+              )}
+            </div>
+          </div>
+
+          <div className="TabelaTransakcija">
+            <table className="custom-table">
+              <thead>
+                <tr>
+                  <th>Naziv transakcije</th>
+                  <th>Isplata</th>
+                  <th>Uplata</th>
+                  <th>Datum</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...transakcije].reverse().map((transakcija, index) => (
+                  <tr key={index}>
+                    <td>{transakcija.naziv}</td>
+                    <td>
+                      {transakcija.iznos < 0 ? `${-transakcija.iznos} RSD` : "-"}
+                    </td>
+                    <td>
+                      {transakcija.iznos > 0 ? `${transakcija.iznos} RSD` : "-"}
+                    </td>
+                    <td>
+                      {new Date(transakcija.datum).toLocaleDateString("sr-RS")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
       </div>
-    </>
+      <Footer />
+    </div>
   );
 }
+
 export default Novcanik;

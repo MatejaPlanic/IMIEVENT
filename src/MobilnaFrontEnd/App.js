@@ -6,6 +6,7 @@ import PocetnaStrana from './stranice/PocetnaStrana';
 import DogadjajStranica from './stranice/StranicaDogadjaj';
 import RegisterStrana from './stranice/RegisterStrana';
 import LoginStrana from './stranice/LoginStrana';
+import ProfilMobilni from './stranice/ProfilMobilni';
 
 const Stack = createNativeStackNavigator();
 
@@ -26,6 +27,7 @@ const App = () => {
         <Stack.Screen name="Login">
           {props => <LoginStrana {...props} setIsLoggedIn={setIsLoggedIn} />}
         </Stack.Screen>
+        <Stack.Screen name="Profil" component={ProfilMobilni} />
       </Stack.Navigator>
     </NavigationContainer>
   );

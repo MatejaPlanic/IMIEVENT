@@ -4,11 +4,11 @@
 justify-content: center;
   flex-wrap: wrap;
   gap: 4vh;
-
+  background-color: hsla(182, 100%, 79%, 0.381);;
 }
 
 .Uslugaa {
-  width: 30%;
+  width: 40%;
 }
 
 .Usluga {
@@ -44,6 +44,13 @@ justify-content: center;
   
 }
 
+.Ovojejako
+{
+  border-radius: 10px;
+  padding: 5vh;
+  box-shadow: 1px 0px 4px rgb(124, 186, 16);
+}
+
 .Ovojejako h2 {
   font-size: 1.8rem;
   font-weight: lighter;
@@ -57,48 +64,44 @@ justify-content: center;
   color: rgb(132, 132, 132);
   text-align: center;
   font-weight: 100;
-  inline-size: 40vh;
+  line-break: anywhere;
   overflow-wrap: break-word;
   
 }
-.NajjeftinijaKarta{
-    width: 80%;
-   margin-top: 50%;
-    box-shadow: 1px 1px 5px red;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    padding: 20px;
-    border-radius: 10px;
-    text-align: center;
-}
+
 .Podaci{
     margin-top: 50px;
     display: flex;
     flex-direction: column;
     align-items: center;
     flex-wrap: wrap;
+    
     margin-right: 4vh;
 }
 .Meni{
+  padding: 40px 20px;
+  border-radius: 20px;
+  background-color: rgba(148, 251, 255, 0.621);
     width: 100%;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     gap: 1vh;
 }
 .Karticazacene{
-    border-radius: 10px;
+    border-radius: 20px;
     padding: 20px;
-    width: 100%;
+  background-color: rgba(0, 38, 99, 0.621);
+    color: white;
     /*box-shadow: 1px 1px 5px  rgba(255, 217, 25, 0.557);
     */display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 40px;
+    box-shadow: 0 6px 20px #4a628a2a;
 }
 .Karticazacene:hover{
-    box-shadow: 0 4px 10px #ffff1395;
-    background-color: rgba(239, 239, 239, 0.473);
+  color:rgba(0, 38, 99, 0.621) ;
+    background-color: rgba(255, 255, 255, 0.473);
 }
 .Karticazacene .slika{
     
@@ -128,8 +131,8 @@ justify-content: center;
 .ProfilKorisnika{
     gap: 20px;
     margin-top: 10vh;
-    width: 80%;
-    padding: 10px;
+    width: 100%;
+    padding: 3vh;
     display: flex;
 }
 .BoxLevaStrana{
@@ -187,8 +190,9 @@ justify-content: center;
 }
 
 .Galerija{
+  width: 100%;
    padding: 30px;
-  max-width: 600px;
+
   margin: 0 auto;
 }
 .Galerija h2{
@@ -257,10 +261,10 @@ justify-content: center;
 }
 .Podaci .iznadTagovi{
     display: flex;
-    width: 90%;
-    padding-right: 5vh;
+    width: 100%;
+    padding: 0px 30px;
     flex-direction: row;
-    justify-content: space-evenly;
+    justify-content: flex-start;
     gap: 5vh;
 }
 .Podaci .iznadTagovi .opissire{

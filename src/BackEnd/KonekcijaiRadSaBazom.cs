@@ -22,7 +22,7 @@ namespace RadSaBazom
         private static IMongoCollection<Usluga> kolekcijaUsluga = baza.GetCollection<Usluga>("Resurs");
         private static IMongoCollection<Novcanik> kolekcijaNovcanika = baza.GetCollection<Novcanik>("Novcanik");
         private static IMongoCollection<Kasa> kolekcijaKasa = baza.GetCollection<Kasa>("Kasa");
-
+        private static IMongoCollection<DanDogadjaji> kolekcijaKalendar = baza.GetCollection<DanDogadjaji>("Kalendar");
         public static Korisnik? RegistrujKorisnika(Korisnik korisnik)
         {
             var filterUser = Builders<Korisnik>.Filter.Eq(k => k.Username, korisnik.Username);
@@ -579,6 +579,76 @@ namespace RadSaBazom
             var filter = Builders<Korisnik>.Filter.Eq(x => x.Id, id);
             return kolekcijaKorisnika.Find(filter).FirstOrDefault();
         }
+
+        public static void UpisiDogadjajePoDatumu()
+        {
+           
+
+            if (kolekcijaKalendar.Find(_ => true).Limit(1).Any())
+            {
+                return;
+            }
+
+            var sviDogadjaji = kolekcijaDogadjaj.Find(_ => true).ToList();
+
+            var rezultat = new Dictionary<string, List<DogadjajPreview>>();
+
+            foreach (var dogadjaj in sviDogadjaji)
+            {
+                if (dogadjaj.Sesije == null)
+                    continue;
+
+                foreach(var sesija in dogadjaj.Sesije)
+                {
+                    string datumKey = sesija.datum.Value.Date.ToString("yyyy-MM-dd");
+
+                    var preview = new DogadjajPreview
+                    {
+                        Id = dogadjaj.Id,
+                        Kategorija = dogadjaj.Kategorija,
+                        Naziv = dogadjaj.Naziv,
+                        Sesija = sesija,
+                        Lokacija = dogadjaj.Lokacija,
+                        Karta = dogadjaj.Karte?.FirstOrDefault(),
+                        Slika = dogadjaj.Slike?.FirstOrDefault()
+                    };
+
+                    if (!rezultat.ContainsKey(datumKey))
+                        rezultat[datumKey] = new List<DogadjajPreview>();
+
+                    rezultat[datumKey].Add(preview);
+                }
+            }
+
+            kolekcijaKalendar.DeleteMany(_ => true);
+
+            
+            var dani = rezultat.Select(g => new DanDogadjaji
+            {
+                Datum = g.Key,
+                Dogadjaji = g.Value
+            }).ToList();
+
+            if (dani.Any())
+                kolekcijaKalendar.InsertMany(dani);
         }
+
+        public static List<DanDogadjaji> VratiDogadjajePoMesecu(int godina,int mesec)
+        {
+            var start = new DateTime(godina, mesec, 1);
+            var end = start.AddMonths(1);
+
+            var filterBuilder = Builders<DanDogadjaji>.Filter;
+            var filter = filterBuilder.Gte(d => d.Datum, start.ToString("yyyy-MM-dd")) &
+                         filterBuilder.Lt(d => d.Datum, end.ToString("yyyy-MM-dd"));
+
+            var dogadjaji = kolekcijaKalendar.Find(filter).ToList();
+
+            return dogadjaji;
+
+        }
+
+
+      }
 
     }

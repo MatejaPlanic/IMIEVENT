@@ -514,12 +514,15 @@ namespace RadSaBazom
             {
                 for (int i = 0; i < karta.kolicina; i++)
                 {
+                    var datumi = karta.karta.sesije?.Select(s => s.datum ?? "").ToList() ?? new List<string>();
+                    var vremena = karta.karta.sesije?.Select(s => $"{s.vremePocetka} - {s.vremeKraja}").ToList() ?? new List<string>();
+
                     var kupljena = new KupljenaKarta
                     {
                         id = ObjectId.GenerateNewId().ToString(),
                         lokacijaDogadjaja = karta.lokacijaDogadjaja,
-                        vremeOdrzavanja = karta.karta.sesije[0].vremePocetka +" - "+ karta.karta.sesije[0].vremeKraja,
-                        datumOdrzavanja = karta.karta.sesije[0].datum,
+                        vremeOdrzavanja = vremena,
+                        datumOdrzavanja = datumi,
                         nazivDogadjaja = karta.nazivDogadjaja,
                         SlikaDogadjaja = karta.slika,
                         narudzbenica = karta.Id,

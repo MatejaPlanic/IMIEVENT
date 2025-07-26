@@ -7,13 +7,44 @@ import Traka from "../../komponente/TrakaUsluge";
 import { useStep } from './StepContext';
 import NextButton from '../../komponente/Dugme';
 import { useNavigate } from "react-router-dom";
+import IzborKategorijaPopup from "../KreirajDogadjaj/IzborKategorijaPopup";
 
 const kategorije = {
-  "Hrana": ["Ketering", "Piće", "Specijaliteti"],
-  "Lokacija": ["Na otvorenom", "Sala", "Hotel", "Konferencijska soba"],
-  "Oprema": ["Razglas", "Rasveta", "Šatori", "Projekcija"],
-  "Ljudski resursi": ["Voditelj", "DJ", "Animatori", "Bezbednost"],
-  "Dogadjaj": ["Festival", "Sajam", "Koncert", "Radionica"],
+  "Kreativne i umetničke": [
+    "Fotografisanje",
+    "Dizajn",
+    "Umetničke radionice",
+    "Šminkanje",
+    "Frizura"
+  ],
+  "Profesionalne": [
+    "Programiranje",
+    "Konsalting",
+    "Pisanje",
+    "Prevod",
+    "Pravno savetovanje",
+    "Edukacija i časovi"
+  ],
+  "Kućne usluge": [
+    "Čišćenje",
+    "Popravke",
+    "Selidbe",
+    "Vrtlarstvo"
+  ],
+  "Organizacija događaja": [
+    "Dekoracije",
+    "Ketering",
+    "DJ",
+    "Bend",
+    "Iznajmljivanje prostora"
+  ],
+  "Osobne usluge": [
+    "Negovatelji",
+    "Šetanje pasa",
+    "Čuvanje dece",
+    "Masaža",
+    "Relaksacija"
+  ],
   "Drugo": []
 };
 
@@ -25,6 +56,15 @@ function Usluge() {
   const [vremePocetno, setVremePocetno] = useState("");
   const [vremeKrajnje, setVremeKrajnje] = useState("");
   const [izabraneKategorije, setIzabraneKategorije] = useState(uslugaPodaci.Kategorije || []);
+  const [popupOtvoren, setPopupOtvoren] = useState(false);
+
+
+  useEffect(() => {
+    if (izabraneKategorije.length > 0) {
+      setUslugaPodaci(prev => ({ ...prev, Kategorije: izabraneKategorije }));
+    }
+  }, [izabraneKategorije]);
+
 
   const toggleKategorija = (kategorija) => {
   setIzabraneKategorije(prev =>
@@ -124,52 +164,19 @@ function Usluge() {
           />
         </div>
 
-      <div className="forma-red">
-        <label className="label-levo">Kategorija</label>
-        <div className="dropdown-kategorije">
-          <div className="tagovi-container">
-            {izabraneKategorije.map(k => (
-              <span className="tag" key={k}>
-                {k} <button onClick={() => removeKategorija(k)}>×</button>
-              </span>
-            ))}
-          </div>
-          <div className="dropdown-lista">
-            {Object.entries(kategorije).map(([glavna, podkategorije]) => (
-            <div
-              key={glavna}
-              className={`kategorija-grupa ${glavna === "Drugo" ? "drugo-izdvojeno" : ""}`}
-            >
-                {podkategorije.length > 0 ? (
-                  <>
-                    <strong>{glavna}</strong>
-                    {podkategorije.map(pod => (
-                      <label key={pod} className="checkbox-label">
-                        <input
-                          type="checkbox"
-                          checked={izabraneKategorije.includes(pod)}
-                          onChange={() => toggleKategorija(pod)}
-                        />
-                        {pod}
-                      </label>
-                    ))}
-                  </>
-                ) : (
-                  <label className="checkbox-label">
-                    <input
-                      type="checkbox"
-                      checked={izabraneKategorije.includes(glavna)}
-                      onChange={() => toggleKategorija(glavna)}
-                    />
-                    <span>{glavna}</span>
-                  </label>
-                )}
-              </div>
-            ))}
-
-          </div>
+          <div className="forma-red">
+          <label className="label-levo">Kategorije <span className="zvezdica">*</span></label>
+          <input
+            className="input-siroki"
+            type="text"
+            readOnly
+            value={izabraneKategorije.join(", ")}
+            placeholder="Izaberite kategorije"
+            onClick={() => setPopupOtvoren(true)}
+          />
         </div>
-    </div>
+        
+    
 
         <h2 className="sekcija-naslov">Datum i vreme</h2>
         <div className="forma-red">
@@ -242,7 +249,13 @@ function Usluge() {
           <NextButton onValidate={validate} nextPage={'/cene-usluge'} />
         </div>
       </div>
-
+      <IzborKategorijaPopup
+        otvoren={popupOtvoren}
+        onZatvori={() => setPopupOtvoren(false)}
+        kategorije={kategorije}
+        izabrane={izabraneKategorije}
+        setIzabrane={setIzabraneKategorije}
+      />
       <Footer />
     </>
   );

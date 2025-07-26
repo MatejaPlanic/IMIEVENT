@@ -276,6 +276,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
 
   const dodajUKasu = (karta) => {
     const rezervisana = {
+      idDogadjaja: dogadjajId,
       nazivDogadjaja: dogadjaj.naziv,
       lokacijaDogadjaja: dogadjaj.lokacija,
       karta: karta,

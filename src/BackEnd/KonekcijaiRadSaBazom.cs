@@ -520,6 +520,7 @@ namespace RadSaBazom
                     var kupljena = new KupljenaKarta
                     {
                         id = ObjectId.GenerateNewId().ToString(),
+                        idDogadjaja = karta.idDogadjaja,
                         lokacijaDogadjaja = karta.lokacijaDogadjaja,
                         vremeOdrzavanja = vremena,
                         datumOdrzavanja = datumi,

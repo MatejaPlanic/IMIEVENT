@@ -8,8 +8,10 @@ const KupljenaKarta = ({
   datum,
   vreme,
   sediste,
-  sektor
+  sektor,
+  slika
 }) => {
+  console.log(slika);
   return (
     <div className="karta-container">
       <div className="karta">
@@ -25,7 +27,7 @@ const KupljenaKarta = ({
                     <strong>{datum}</strong>
                 </div>
                 <div>
-                    <p>Sektor</p>
+                    <p>Datum</p>
                     <strong>{sektor}</strong>
                 </div>
             </div>
@@ -35,26 +37,23 @@ const KupljenaKarta = ({
                     <strong>{brojNarudzbenice}</strong>
                 </div>
                 <div>
-                    <p>Vreme</p>
+                    <p>Lokacija</p>
                     <strong>{vreme}</strong>
                 </div>
                 <div>
-                    <p>Sediste</p>
+                    <p>Vreme</p>
                     <strong>{sediste}</strong>
                 </div>
             </div>
           </div>
 
-          <div className="karta-barcode">
-            <div className="barcode" />
-          </div>
+       
         </div>
 
         <div className="karta-slika-container">
-          <img src={kartaSlika} alt="Arsenal Fest" className="karta-slika" />
+          <img src={slika} alt="Arsenal Fest" className="karta-slika" />
           <div className="karta-naslov">
-            <strong>Arsenal Fest 2023</strong>
-            <p>Nov 15 2023 – Hala jezero, Kragujevac</p>
+           
           </div>
         </div>
       </div>

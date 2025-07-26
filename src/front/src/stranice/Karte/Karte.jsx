@@ -42,6 +42,7 @@ fetch(`http://localhost:5167/api/VratiKarte/Kupljene`,{
             vreme={karta.lokacijaDogadjaja}
             sediste={karta.vremeOdrzavanja}
             sektor={karta.datumOdrzavanja}
+            slika={`data:image/jpeg;base64,${karta.slikaDogadjaja}`}
           />
         ))}
           

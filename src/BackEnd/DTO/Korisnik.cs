@@ -40,6 +40,7 @@ namespace DTO.Korisnik
         [Newtonsoft.Json.JsonIgnore]
         public string? SlikaBase64 { get; set; }
         public List<KupljenaKarta>? nizKupljenihKarata { get; set; }
+        public List<string>? OmiljeniDogadjaji { get; set; }
 
     }
 

@@ -17,11 +17,11 @@ const KupljenaKarta = ({
           <div className="karta-tbl">
             <div className="kolona1">
                 <div>
-                    <p>Ime</p>
+                    <p>Naziv</p>
                     <strong>{ime}</strong>
                 </div>
                 <div>
-                    <p>Datum</p>
+                    <p>Kupac</p>
                     <strong>{datum}</strong>
                 </div>
                 <div>

@@ -519,7 +519,7 @@ namespace RadSaBazom
                         id = ObjectId.GenerateNewId().ToString(),
                         imeKorisnika = ime,
                         lokacijaDogadjaja = karta.lokacijaDogadjaja,
-                        vremeOdrzavanja = karta.karta.sesije[0].vremePocetka + karta.karta.sesije[0].vremeKraja,
+                        vremeOdrzavanja = karta.karta.sesije[0].vremePocetka +" - "+ karta.karta.sesije[0].vremeKraja,
                         datumOdrzavanja = karta.karta.sesije[0].datum,
                         nazivDogadjaja = karta.nazivDogadjaja,
                         SlikaDogadjaja = karta.slika,

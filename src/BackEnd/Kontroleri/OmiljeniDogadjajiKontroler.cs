@@ -6,6 +6,7 @@ using System.Security.Claims;
 
 namespace BackEnd.Kontroleri
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class OmiljeniDogadjajiKontroler : ControllerBase

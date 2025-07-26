@@ -9,7 +9,8 @@ export function useDogadjaj() {
 export function DogadjajProvider({ children }) {
   const [dogadjaj, setDogadjaj] = useState({
     Naziv: "",
-    Kategorija: "",
+    Kategorija: [],
+    Kategorije:[],
     Sesije: [],
     Lokacija: "",
     Opis: "",

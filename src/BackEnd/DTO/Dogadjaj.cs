@@ -16,7 +16,8 @@ namespace BackEnd.DTO
         [BsonRepresentation(BsonType.ObjectId)]
         public string? Id { get; set; }
         public string? KorisnikId { get; set; }
-        public string? Kategorija { get; set; }
+        public List<string>? Kategorija { get; set; }
+        public List<string>? Kategorije { get; set; }
         public string? Naziv { get; set; }
         public List<DogadjajSesija>? Sesije { get; set; }
         public string? Lokacija { get; set; }

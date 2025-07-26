@@ -278,6 +278,7 @@ namespace RadSaBazom
         private static IMongoCollection<Dogadjaj> kolekcijaDogadjaj = baza.GetCollection<Dogadjaj>("Dogadjaj");
         public static void SacuvajDogadjaj(BackEnd.DTO.Dogadjaj dogadjaj)
         {
+           
             kolekcijaDogadjaj.InsertOne(dogadjaj);
             KonekcijaiRadSaBazom.UvecajBrojKreiranihDogadjaja(dogadjaj.KorisnikId);
         }
@@ -608,7 +609,7 @@ namespace RadSaBazom
                     var preview = new DogadjajPreview
                     {
                         Id = dogadjaj.Id,
-                        Kategorija = dogadjaj.Kategorija,
+                        Kategorija = dogadjaj.Kategorija[0],
                         Naziv = dogadjaj.Naziv,
                         Sesija = sesija,
                         Lokacija = dogadjaj.Lokacija,
@@ -666,7 +667,7 @@ namespace RadSaBazom
                 var preview = new DogadjajPreview
                 {
                     Id = dogadjaj.Id,
-                    Kategorija = dogadjaj.Kategorija,
+                    Kategorija = dogadjaj.Kategorija[0],
                     Naziv = dogadjaj.Naziv,
                     Sesija = sesija,
                     Lokacija = dogadjaj.Lokacija,

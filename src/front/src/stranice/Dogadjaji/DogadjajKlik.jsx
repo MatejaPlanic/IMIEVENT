@@ -133,7 +133,10 @@ function TabOdogadjaju({ dogadjaj }) {
       </div>
       <div className="dogadjajtab-mainblock">
         <div className="dogadjajtab-titleline">
-          <span className="dogadjajtab-kat">{dogadjaj.kategorija}</span>
+          {dogadjaj.kategorija.map((kategorija,i) => (
+          <span className="dogadjajtab-kat">{kategorija}</span>
+          ))
+          }
           {dogadjaj.karte?.length > 0 && minCenaKarta(dogadjaj.karte) > 0 && (
             <span className="dogadjajtab-karteinfoline">
               🎫 Karte već od <b>{minCenaKarta(dogadjaj.karte)} RSD</b>

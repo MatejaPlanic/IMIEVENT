@@ -116,11 +116,11 @@ export default function KreirajDogadjaj() {
     navigate("/kreiraj-mapu", { state: mapaState });
   }
 const [popupOtvoren, setPopupOtvoren] = useState(false);
-const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj.Kategorija ? [dogadjaj.Kategorija] : []);
+const [izabraneKategorije, setIzabraneKategorije] = useState([]);
 
 useEffect(() => {
   if (izabraneKategorije.length > 0) {
-    updateField("Kategorija", izabraneKategorije.join(", "));
+     updateField("Kategorija", [...(dogadjaj.Kategorija || []), ...izabraneKategorije]);
   }
 }, [izabraneKategorije]);
   return (
@@ -182,10 +182,11 @@ useEffect(() => {
   <label>
     Kategorija događaja <span className="required">*</span>
   </label>
+  {console.log(izabraneKategorije)}
   <input
     type="text"
     readOnly
-    value={izabraneKategorije.join(", ")}
+    value={izabraneKategorije.join(",")}
     onClick={() => setPopupOtvoren(true)}
     placeholder="Izaberite kategoriju"
     required

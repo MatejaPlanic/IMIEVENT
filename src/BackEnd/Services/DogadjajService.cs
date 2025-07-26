@@ -21,7 +21,7 @@ namespace BackEnd.Services
         {
 
 
-
+           
             await _dogadjaji.InsertOneAsync(dogadjaj);
         }
 
@@ -44,7 +44,7 @@ namespace BackEnd.Services
 
             if (filter.Interesovanja != null && filter.Interesovanja.Any())
             {
-                filters.Add(builder.In(d => d.Kategorija, filter.Interesovanja));
+                filters.Add(builder.AnyIn(d => d.Kategorija, filter.Interesovanja));
             }
 
             if (!string.IsNullOrEmpty(filter.cenaDogadjaja))
@@ -68,7 +68,7 @@ namespace BackEnd.Services
                 .Select(d => new DogadjajPreview
                 {
                     Id = d.Id,
-                    Kategorija = d.Kategorija,
+                    Kategorija = d.Kategorija[0],
                     Naziv = d.Naziv,
                     Lokacija = d.Lokacija,
                     Slika = d.Slike != null && d.Slike.Count > 0 ? d.Slike[0] : null,

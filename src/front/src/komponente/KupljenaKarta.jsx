@@ -3,15 +3,15 @@ import './KupljenaKarta.css';
 import kartaSlika from './arsenal.jpg'; 
 
 const KupljenaKarta = ({
-  ime,
+  nazivDogadjaja,
   brojNarudzbenice,
-  datum,
-  vreme,
-  sediste,
-  sektor,
+  Kupac,
+  Lokacija,
+  Datum=[],
+  vreme=[],
   slika
 }) => {
-  console.log(slika);
+
   return (
     <div className="karta-container">
       <div className="karta">
@@ -20,15 +20,15 @@ const KupljenaKarta = ({
             <div className="kolona1">
                 <div>
                     <p>Naziv</p>
-                    <strong>{ime}</strong>
+                    <strong>{nazivDogadjaja}</strong>
                 </div>
                 <div>
                     <p>Kupac</p>
-                    <strong>{datum}</strong>
+                    <strong>{Kupac}</strong>
                 </div>
                 <div>
-                    <p>Datum</p>
-                    <strong>{sektor}</strong>
+                    <p>Datum pocetka</p>
+                    <strong>{Datum[0]}</strong>
                 </div>
             </div>
             <div className="kolona2">
@@ -38,11 +38,11 @@ const KupljenaKarta = ({
                 </div>
                 <div>
                     <p>Lokacija</p>
-                    <strong>{vreme}</strong>
+                    <strong>{Lokacija}</strong>
                 </div>
                 <div>
-                    <p>Vreme</p>
-                    <strong>{sediste}</strong>
+                    <p>Datum Kraja</p>
+                    <strong>{Datum[Datum.length-1]}</strong>
                 </div>
             </div>
           </div>

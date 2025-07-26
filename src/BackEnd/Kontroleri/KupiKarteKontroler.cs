@@ -18,9 +18,9 @@ namespace Kontroleri
         {
             var idkor = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             var username = User.FindFirst(ClaimTypes.Name)?.Value;
-            var ime = User.FindFirst("ime")?.Value;
+            
 
-            var radi = await KonekcijaiRadSaBazom.KupiIzKase(idkor, pare, ime,username);
+            var radi = await KonekcijaiRadSaBazom.KupiIzKase(idkor, pare,username);
 
             if(radi == false)
             {

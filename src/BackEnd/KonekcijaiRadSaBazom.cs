@@ -491,7 +491,7 @@ namespace RadSaBazom
 
         }
 
-        public static async Task<bool> KupiIzKase(string korisnikId, int ukupnoPara, string ime, string user)
+        public static async Task<bool> KupiIzKase(string korisnikId, int ukupnoPara, string user)
         {
             var filter = Builders<Kasa>.Filter.Eq(k => k.KorisnikId, korisnikId);
             var kasa = kolekcijaKasa.Find(filter).FirstOrDefault();

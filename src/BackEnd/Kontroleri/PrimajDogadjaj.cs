@@ -52,7 +52,7 @@ namespace BackEnd.Kontroleri
 
             KonekcijaiRadSaBazom.SacuvajDogadjaj(dogadjajObj);
 
-            return Ok(new { poruka = "Događaj uspešno kreiran." });
+            return Ok(dogadjajObj.Id);
         }
     }
 }

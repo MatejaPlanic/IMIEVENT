@@ -39,7 +39,6 @@ export default function Aktivizam() {
     }
   };
 
-  // Fetch za oba grada
   useEffect(() => {
     fetchFiltered("Beograd", setDogadjajiBeograd,null);
     fetchFiltered("Kragujevac", setDogadjajiKragujevac,null);

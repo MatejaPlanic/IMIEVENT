@@ -136,3 +136,22 @@
   pointer-events: none;
   user-select: none;
 }
+
+#dogadjaji-lista{
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#dogadjaji-lista h3{
+  align-self: center;
+  margin-top: 1vw;
+}
+
+#dogadjaji-klik-kalendar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start; 
+  gap: 34px;
+
+}

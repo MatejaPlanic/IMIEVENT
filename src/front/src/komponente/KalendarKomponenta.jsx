@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import {useNavigate } from 'react-router-dom';
 import {
   startOfMonth,
   endOfMonth,
@@ -13,15 +14,14 @@ import {
 } from "date-fns";
 import "./Kalendar.css";
 
-// Pretpostavimo da imas EventCard komponentu importovanu
 import EventCard from "../stranice/PocetnaStrana/KarticaSaDogadjajem";
 
 const KalendarKomponenta = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [dogadjajiPoDanu, setDogadjajiPoDanu] = useState({}); // broj dogadjaja po danu
-  const [sviDogadjaji, setSviDogadjaji] = useState({}); // ceo niz dogadjaja po datumu
-  const [izabraniDan, setIzabraniDan] = useState(null); // string "yyyy-MM-dd"
-
+  const [dogadjajiPoDanu, setDogadjajiPoDanu] = useState({}); 
+  const [sviDogadjaji, setSviDogadjaji] = useState({}); 
+  const [izabraniDan, setIzabraniDan] = useState(null); 
+  const navigate = useNavigate();
   const pragovi = [0, 1, 3, 5, 7];
   const boje = [
     "transparent",
@@ -180,45 +180,48 @@ const KalendarKomponenta = () => {
       {izabraniDan && sviDogadjaji[izabraniDan] && (
         <div id="dogadjaji-lista">
           <h3>Događaji za {format(new Date(izabraniDan), "d. MMMM yyyy.")}</h3>
-          {sviDogadjaji[izabraniDan].map((dogadjaj, index) => {
-            const prvaSesija = dogadjaj.sesija;
-            const datumDetalj = prvaSesija
-              ? new Date(prvaSesija.datum.slice(0, 10)).toLocaleDateString(
-                  "sr-RS",
-                  {
-                    day: "2-digit",
-                    month: "2-digit",
-                  }
-                )
-              : "";
+          <div id="dogadjaji-klik-kalendar">
+            {sviDogadjaji[izabraniDan].map((dogadjaj, index) => {
+              const prvaSesija = dogadjaj.sesija;
+              const datumDetalj = prvaSesija
+                ? new Date(prvaSesija.datum.slice(0, 10)).toLocaleDateString(
+                    "sr-RS",
+                    {
+                      day: "2-digit",
+                      month: "2-digit",
+                    }
+                  )
+                : "";
 
-            const datum = prvaSesija
-              ? new Date(prvaSesija.datum.slice(0, 10)).toLocaleDateString(
-                  "sr-RS",
-                  {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
+              const datum = prvaSesija
+                ? new Date(prvaSesija.datum.slice(0, 10)).toLocaleDateString(
+                    "sr-RS",
+                    {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    }
+                  )
+                : "";
+              return (
+                <EventCard
+                  key={index}
+                  image={
+                    dogadjaj.slika
+                      ? `data:image/jpeg;base64,${dogadjaj.slika}`
+                      : undefined
                   }
-                )
-              : "";
-            return (
-              <EventCard
-                key={index}
-                image={
-                  dogadjaj.slika
-                    ? `data:image/jpeg;base64,${dogadjaj.slika}`
-                    : undefined
-                }
-                title={dogadjaj.naziv || "Naziv događaja"}
-                date={datum}
-                tip={dogadjaj.kategorija || "Tip"}
-                lokacija={dogadjaj.lokacija || "Lokacija"}
-                datumDetalj={datumDetalj}
-                cena={dogadjaj.karta.cena || "Besplatno"}
-              />
-            );
-          })}
+                  title={dogadjaj.naziv || "Naziv događaja"}
+                  date={datum}
+                  tip={dogadjaj.kategorija || "Tip"}
+                  lokacija={dogadjaj.lokacija || "Lokacija"}
+                  datumDetalj={datumDetalj}
+                  cena={dogadjaj.karta.cena || "Besplatno"}
+                  onClickFun={()=>navigate(`/dogadjaj/${dogadjaj.id}`)}
+                />
+              );
+            })}
+            </div>
         </div>
       )}
     </div>

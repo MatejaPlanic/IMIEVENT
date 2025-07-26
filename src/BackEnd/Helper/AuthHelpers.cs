@@ -24,7 +24,6 @@ namespace Backend.Helper
             new Claim(ClaimTypes.NameIdentifier, user.Id),
             new Claim(ClaimTypes.Name, user.Username ?? ""),
             new Claim(ClaimTypes.Email, user.Email ?? ""),
-            new Claim("ime",user.Ime ?? ""),
         };
             var jwtToken = new JwtSecurityToken(
                 claims: claims,

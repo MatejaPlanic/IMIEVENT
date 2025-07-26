@@ -34,6 +34,16 @@ namespace BackEnd.Kontroleri
             return Ok(dogadjaji);
         }
 
+        [HttpPost("Novi")]
+        public IActionResult DodajNoviDogadjaj([FromBody]Dogadjaj dogadjaj)
+        {
+            var pom = KonekcijaiRadSaBazom.DodajDogadjajDatumi(dogadjaj);
+
+            if (pom)
+                return Ok("USPESNO");
+            else return BadRequest("NEUSPESNO");
+        }
+
 
 
     }

@@ -517,7 +517,6 @@ namespace RadSaBazom
                     var kupljena = new KupljenaKarta
                     {
                         id = ObjectId.GenerateNewId().ToString(),
-                        imeKorisnika = ime,
                         lokacijaDogadjaja = karta.lokacijaDogadjaja,
                         vremeOdrzavanja = karta.karta.sesije[0].vremePocetka + karta.karta.sesije[0].vremeKraja,
                         datumOdrzavanja = karta.karta.sesije[0].datum,
@@ -648,6 +647,53 @@ namespace RadSaBazom
 
         }
 
+        public static bool DodajDogadjajDatumi(Dogadjaj dogadjaj)
+        {
+            if (dogadjaj.Sesije == null || dogadjaj.Sesije.Count == 0)
+                return false;
+
+            foreach (var sesija in dogadjaj.Sesije)
+            {
+                if (!sesija.datum.HasValue)
+                    continue;
+
+                string datumKey = sesija.datum.Value.Date.ToString("yyyy-MM-dd");
+
+                var preview = new DogadjajPreview
+                {
+                    Id = dogadjaj.Id,
+                    Kategorija = dogadjaj.Kategorija,
+                    Naziv = dogadjaj.Naziv,
+                    Sesija = sesija,
+                    Lokacija = dogadjaj.Lokacija,
+                    Karta = dogadjaj.Karte?.FirstOrDefault(),
+                    Slika = dogadjaj.Slike?.FirstOrDefault()
+                };
+
+                var danPostoji = kolekcijaKalendar.Find(x => x.Datum == datumKey).FirstOrDefault();
+
+                if (danPostoji != null)
+                {
+                    danPostoji.Dogadjaji.Add(preview);
+                    var filter = Builders<DanDogadjaji>.Filter.Eq(x => x.Datum, datumKey);
+                    var update = Builders<DanDogadjaji>.Update.Set(x => x.Dogadjaji, danPostoji.Dogadjaji);
+                    kolekcijaKalendar.UpdateOne(filter, update);
+                }
+                else
+                {
+                    var noviDan = new DanDogadjaji
+                    {
+                        Datum = datumKey,
+                        Dogadjaji = new List<DogadjajPreview> { preview }
+                    };
+
+                    kolekcijaKalendar.InsertOne(noviDan);
+                }
+            }
+
+            return true;
+
+        }
 
       }
 

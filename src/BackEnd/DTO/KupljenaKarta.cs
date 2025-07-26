@@ -11,8 +11,8 @@ namespace DTO.Kupljena
         [BsonRepresentation(BsonType.ObjectId)]
         public string? id {  get; set; }
         public string? lokacijaDogadjaja { get; set; }
-        public string? vremeOdrzavanja { get; set; }
-        public string? datumOdrzavanja { get; set; }
+        public List<string>? vremeOdrzavanja { get; set; }
+        public List<string>? datumOdrzavanja { get; set; }
         public string? narudzbenica { get; set; }
         public string? username { get; set; }
         public byte[]? SlikaDogadjaja { get; set; }

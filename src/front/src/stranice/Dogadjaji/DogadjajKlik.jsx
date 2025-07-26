@@ -29,9 +29,9 @@ const TABOVI = [
 function formatDatum(dt) {
   if (!dt) return "";
   const d = new Date(dt);
-  return `${d.getDate().toString().padStart(2, "0")}.${(d.getMonth() + 1)
+  return `${d.getUTCDate().toString().padStart(2, "0")}.${(d.getUTCMonth() + 1)
     .toString()
-    .padStart(2, "0")}.${d.getFullYear()}`;
+    .padStart(2, "0")}.${d.getUTCFullYear()}`;
 }
 function formatVreme(vreme) {
   if (!vreme) return "";

@@ -56,17 +56,45 @@ export default function IzgledDogadjaj() {
         body: formData,
       });
 
-      if (res.ok) {
-        setDogadjaj({});
-        navigate("/pocetna");
-      } else {
-        alert("Greška pri čuvanju događaja.");
+      if (!res.ok) {
+         alert("Greška pri čuvanju događaja.");
+      } 
+      const noviId = await res.text();
+      
+      const preview =
+      {
+        Id: noviId,
+        Kategorija:dogadjaj.Kategorija,
+        Naziv: dogadjaj.Naziv,
+        Sesije: dogadjaj.Sesije,
+        Lokacija: dogadjaj.Lokacija,
+        Karte: dogadjaj.Karte,
+        Slike: dogadjaj.Slike,
       }
-    } catch (err) {
-      alert("Greška na serveru!");
-    } finally {
-      setLoading(false);
+      console.log("Preview koji šaljem:", JSON.stringify(preview));
+      const res2 = await fetch("http://localhost:5167/api/DodajDatume/Novi",{
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+          },
+        body: JSON.stringify(preview),
+      });
+
+      if(!res2.ok)
+      {
+        alert("DOGADJAJ NIJE SACUVAN LEPO");
+        return;
+      }
+
+      setDogadjaj({});
+      navigate("/pocetna");
+    } catch(err)
+    {
+      console.log("GRESKAA",err);
     }
+    finally {
+    setLoading(false);
+  }
   };
 
   return (

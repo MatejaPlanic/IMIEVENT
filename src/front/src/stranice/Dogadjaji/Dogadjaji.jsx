@@ -33,6 +33,11 @@ function Dogadjaji() {
   const [kategorijeFilter,setKategorije] = useState([])
   const [imaJos, setImaJos] = useState(false);
   const [strana, setStrana] = useState(1);
+
+  useEffect(() => {
+  setStrana(1);
+}, [searchTerm, cenaFilter, datumFilter, kategorijeFilter]);
+
   const velicinaStrane = 15;
   const [loading, setLoading] = useState(false);
 
@@ -191,19 +196,19 @@ function Dogadjaji() {
               {dogadjaji.map((dogadjaj, i) => {
                 const prvaSesija = dogadjaj.sesija;
                 const datumDetalj = prvaSesija
-                  ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
+                  ? new Date(prvaSesija.datum.slice(0, 10)).toLocaleDateString("sr-RS", {
                       day: "2-digit",
                       month: "2-digit",
                     })
                   : "";
 
                 const datum = prvaSesija
-                  ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })
-                  : "";
+                    ? new Date(prvaSesija.datum.slice(0, 10)).toLocaleDateString("sr-RS", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })
+                    : "";
                 const cena = dogadjaj.karta?.cena ?? "Besplatno";
 
                 const imageBase64 = dogadjaj.slika

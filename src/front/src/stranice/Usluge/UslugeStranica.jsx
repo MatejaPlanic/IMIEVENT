@@ -9,6 +9,9 @@ const UslugeStranica = () => {
   const [kategorija, setKategorija] = useState('');
   const [lokacija, setLokacija] = useState('');
   const [strana,setStrana] = useState(1);
+    useEffect(() => {
+      setStrana(1);
+    }, [pretraga,kategorija,lokacija]);
   const [uslugePodaci,setUslugePodaci] =useState([]);
   const velicinaStrane = 12;
   const sveKategorije = ["Ketering","Pića"];

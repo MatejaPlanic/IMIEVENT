@@ -10,9 +10,45 @@ import {
   FiMapPin,
   FiCheckCircle,
 } from "react-icons/fi";
+import IzborKategorijaPopup from "./IzborKategorijaPopup";
 import { useDogadjaj } from "./DogadjajContext";
 import "./KreirajDogadjaj.css";
-
+const kategorijeOpcije = {
+ "Kulturni i umetnički": [
+      "Koncerti",
+      "Predstave",
+      "Izložbe",
+      "Filmske projekcije",
+      "Festival"
+    ],
+    "Edukativni": [
+      "Radionice",
+      "Konferencije",
+      "Predavanja",
+      "Kursevi",
+      "Meetupi"
+    ],
+    "Društveni i aktivistički": [
+      "Protesti",
+      "Volontiranje",
+      "Eko akcije",
+      "Humanitarni događaji",
+      "Marševi"
+    ],
+    "Zdravlje i rekreacija": [
+      "Joga u parku",
+      "Sportski turniri",
+      "Planinarenje",
+      "Fitness događaji"
+    ],
+    "Komercijalni i zabavni": [
+      "Sajmovi",
+      "Žurke",
+      "Modne revije",
+      "Degustacije"
+    ],
+    "Drugo":[]
+};
 const LOKACIJE_KOORDINATE = {
   Kragujevac: [44.0128, 20.9110],
   Beograd: [44.8125, 20.4612],
@@ -79,7 +115,14 @@ export default function KreirajDogadjaj() {
 
     navigate("/kreiraj-mapu", { state: mapaState });
   }
+const [popupOtvoren, setPopupOtvoren] = useState(false);
+const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj.Kategorija ? [dogadjaj.Kategorija] : []);
 
+useEffect(() => {
+  if (izabraneKategorije.length > 0) {
+    updateField("Kategorija", izabraneKategorije.join(", "));
+  }
+}, [izabraneKategorije]);
   return (
     <div className="app-root">
       <div className="kreirajdogadjaj-page">
@@ -135,19 +178,19 @@ export default function KreirajDogadjaj() {
                       required
                     />
                   </div>
-                  <div className="form-col">
-                    <label>
-                      Kategorija događaja <span className="required">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="kategorija"
-                      value={dogadjaj.Kategorija}
-                      onChange={(e) => updateField("Kategorija", e.target.value)}
-                      placeholder="Izaberite kategoriju"
-                      required
-                    />
-                  </div>
+                 <div className="form-col">
+  <label>
+    Kategorija događaja <span className="required">*</span>
+  </label>
+  <input
+    type="text"
+    readOnly
+    value={izabraneKategorije.join(", ")}
+    onClick={() => setPopupOtvoren(true)}
+    placeholder="Izaberite kategoriju"
+    required
+  />
+</div>
                 </div>
               </div>
 
@@ -313,6 +356,14 @@ export default function KreirajDogadjaj() {
             </form>
           </div>
         </div>
+        <IzborKategorijaPopup
+  otvoren={popupOtvoren}
+  onZatvori={() => setPopupOtvoren(false)}
+  kategorije={kategorijeOpcije}
+  izabrane={izabraneKategorije}
+  setIzabrane={setIzabraneKategorije}
+/>
+
         <Footer />
       </div>
     </div>

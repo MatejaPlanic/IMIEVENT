@@ -1,54 +1,50 @@
+import { useEffect, useState } from 'react';
 import HederLogovan from '../../komponente/HederLogovan';
 import KupljenaKarta from '../../komponente/KupljenaKarta';
 import "./Karte.css";
 
 function Karte() {
+
+const [sveKarte,setSveKarte] = useState([]);
+
+useEffect(()=>{
+const token = sessionStorage.getItem("token");
+fetch(`http://localhost:5167/api/VratiKarte/Kupljene`,{
+  headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }).then((res) => res.json())
+      .then((data) => {
+        console.log(data);
+        setSveKarte(
+          data
+        );
+        
+
+      }).catch((err) => {
+        console.error("Greška prilikom dohvatanja karta:", err);
+      });
+}
+
+,[]);
   return (
 
     <div>
       <HederLogovan></HederLogovan>
         <h1 className="naslov-karte">Vaše karte</h1>
         <div className="karte">
+         { [...sveKarte].reverse().map((karta,i) =>(
           <KupljenaKarta
-            ime="Mateja Planić"
-            brojNarudzbenice="CLD09738PL"
-            datum="15. Novembar 2023"
-            vreme="21:00 h"
-            sediste="23"
-            sektor="Zapadni"
+            key={i}
+            ime={karta.nazivDogadjaja}
+            brojNarudzbenice={karta.id}
+            datum={karta.username}
+            vreme={karta.lokacijaDogadjaja}
+            sediste={karta.vremeOdrzavanja}
+            sektor={karta.datumOdrzavanja}
           />
-          <KupljenaKarta
-            ime="Mateja Planić"
-            brojNarudzbenice="CLD09738PL"
-            datum="15. Novembar 2023"
-            vreme="21:00 h"
-            sediste="23"
-            sektor="Zapadni"
-          />
-          <KupljenaKarta
-            ime="Mateja Planić"
-            brojNarudzbenice="CLD09738PL"
-            datum="15. Novembar 2023"
-            vreme="21:00 h"
-            sediste="23"
-            sektor="Zapadni"
-          />
-          <KupljenaKarta
-            ime="Mateja Planić"
-            brojNarudzbenice="CLD09738PL"
-            datum="15. Novembar 2023"
-            vreme="21:00 h"
-            sediste="23"
-            sektor="Zapadni"
-          />
-          <KupljenaKarta
-            ime="Mateja Planić"
-            brojNarudzbenice="CLD09738PL"
-            datum="15. Novembar 2023"
-            vreme="21:00 h"
-            sediste="23"
-            sektor="Zapadni"
-          />
+        ))}
+          
         </div>
         
 

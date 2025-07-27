@@ -23,17 +23,28 @@ export default function IzgledDogadjaj() {
     }
     return new File([u8arr], filename, { type: mime });
   }
-
+  function mapFrontendToBackendMap(mapa) {
+    if (!mapa) return null;
+    return {
+      Zone: mapa.zones || [],
+      Pinovi: mapa.pins || [],
+      Tipovi: mapa.pinTypes || [],
+      Centar: mapa.centar || [],
+      Zoom: mapa.zoom || 15,
+    };
+  }
   const handleSave = async () => {
     setLoading(true);
     try {
+      console.log("Šaljem dogadjaj:", dogadjaj);
+      console.log("Mapa koju šaljem:", dogadjaj.Mapa);
       const formData = new FormData();
 
       formData.append(
         "dogadjaj",
         JSON.stringify({
           ...dogadjaj,
-          Mapa: dogadjaj.Mapa,
+          Mapa: mapFrontendToBackendMap(dogadjaj.Mapa),
           Slike: undefined,
         })
       );

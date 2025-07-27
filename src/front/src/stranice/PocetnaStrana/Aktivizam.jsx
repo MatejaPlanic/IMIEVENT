@@ -18,7 +18,8 @@ export default function Aktivizam() {
     try {
       const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json"
+        },
         body: JSON.stringify({
           naziv: "",
           cenaDogadjaja: null,

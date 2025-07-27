@@ -28,10 +28,11 @@ const TABOVI = [
 
 function formatDatum(dt) {
   if (!dt) return "";
-  const d = new Date(dt);
-  return `${d.getUTCDate().toString().padStart(2, "0")}.${(d.getUTCMonth() + 1)
-    .toString()
-    .padStart(2, "0")}.${d.getUTCFullYear()}`;
+  return new Date(dt).toLocaleDateString("sr-RS", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 }
 function formatVreme(vreme) {
   if (!vreme) return "";

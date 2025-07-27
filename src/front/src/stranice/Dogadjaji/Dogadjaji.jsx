@@ -78,7 +78,8 @@ function Dogadjaji() {
         try {
           const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json",
+            },
             body: JSON.stringify({ 
               naziv: searchTerm,
               cenaDogadjaja:cenaFilter,
@@ -194,21 +195,21 @@ function Dogadjaji() {
 
             <div className="dogadjaji-grid">
               {dogadjaji.map((dogadjaj, i) => {
-                const prvaSesija = dogadjaj.sesija;
-                const datumDetalj = prvaSesija
-                  ? new Date(prvaSesija.datum.slice(0, 10)).toLocaleDateString("sr-RS", {
-                      day: "2-digit",
-                      month: "2-digit",
-                    })
-                  : "";
+               const prvaSesija = dogadjaj.sesija;
+            const datumDetalj = prvaSesija
+              ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
+                  day: "2-digit",
+                  month: "2-digit",
+                })
+              : "";
 
-                const datum = prvaSesija
-                    ? new Date(prvaSesija.datum.slice(0, 10)).toLocaleDateString("sr-RS", {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                      })
-                    : "";
+            const datum = prvaSesija
+              ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })
+              : "";
                 const cena = dogadjaj.karta?.cena ?? "Besplatno";
 
                 const imageBase64 = dogadjaj.slika

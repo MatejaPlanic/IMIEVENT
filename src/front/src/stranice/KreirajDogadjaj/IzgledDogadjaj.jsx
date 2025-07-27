@@ -115,9 +115,13 @@ export default function IzgledDogadjaj() {
               <p>{dogadjaj.Naziv || "Nije uneto"}</p>
             </div>
 
-            <div className="event-preview-section">
+           <div className="event-preview-section">
               <label className="event-preview-label">Kategorija:</label>
-              <p>{dogadjaj.Kategorija || "Nije uneto"}</p>
+              <p>
+                {Array.isArray(dogadjaj.Kategorija) && dogadjaj.Kategorija.length > 0
+                  ? dogadjaj.Kategorija.join(", ")
+                  : "Nije uneto"}
+              </p>
             </div>
 
             <div className="event-preview-section">

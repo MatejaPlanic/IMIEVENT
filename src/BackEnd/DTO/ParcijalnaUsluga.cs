@@ -22,6 +22,8 @@ namespace DTO.Parcijalna
         public Sesija? Sesija { get; set; }
         public int Strana { get; set; } = 1;
         public int VelicinaStrane { get; set; } = 12;
+
+        public string? korisnikId { get; set; }
     }
 
 }

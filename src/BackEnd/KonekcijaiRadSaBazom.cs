@@ -123,6 +123,11 @@ namespace RadSaBazom
                 filter.Add(builders.AnyEq(e => e.Kategorije, usluga.kategorija));
             }
 
+            if (!string.IsNullOrEmpty(usluga?.korisnikId))
+            {
+                filter.Add(builders.Eq(e => e.KorisnikId, usluga.korisnikId));
+            }
+
             var combinedFilter = filter.Any() ? builders.And(filter) : builders.Empty;
 
             int skip = (usluga.Strana - 1) * (usluga.VelicinaStrane);

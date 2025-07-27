@@ -6,6 +6,36 @@ import { useDogadjaj } from "./DogadjajContext";
 import "./IzgledDogadjaj.css";
 import PrikazDogadjajMape from "./PrikazDogadjajMape";
 
+// Helper za lep prikaz datuma/vremena
+function formatDatumSesije(d) {
+  if (!d) return "";
+  const datumStr = d.datum || d.Datum || d;
+  const poc = d.vremePocetka || d.VremePocetka || "";
+  const kraj = d.vremeKraja || d.VremeKraja || "";
+  if (!datumStr) return "";
+  const dat = new Date(datumStr);
+  if (isNaN(dat)) return "";
+  const dan = dat.getDate().toString().padStart(2, "0");
+  const mes = (dat.getMonth() + 1).toString().padStart(2, "0");
+  const god = dat.getFullYear();
+  let rez = `${dan}.${mes}.${god}.`;
+  if (poc) rez += ` (${poc}`;
+  if (kraj) rez += ` - ${kraj})`;
+  else if (poc) rez += `)`;
+  return rez;
+}
+
+function mapFrontendToBackendMap(mapa) {
+  if (!mapa) return null;
+  return {
+    Zone: mapa.zones || [],
+    Pinovi: mapa.pins || [],
+    Tipovi: mapa.pinTypes || [],
+    Centar: mapa.centar || [],
+    Zoom: mapa.zoom || 15,
+  };
+}
+
 export default function IzgledDogadjaj() {
   const fileInput = useRef();
   const [loading, setLoading] = useState(false);
@@ -13,7 +43,7 @@ export default function IzgledDogadjaj() {
   const { dogadjaj, setDogadjaj } = useDogadjaj();
 
   function base64ToFile(base64String, filename) {
-    const arr = base64String.split(',');
+    const arr = base64String.split(",");
     const mime = arr[0].match(/:(.*?);/)[1];
     const bstr = atob(arr[1]);
     let n = bstr.length;
@@ -23,21 +53,12 @@ export default function IzgledDogadjaj() {
     }
     return new File([u8arr], filename, { type: mime });
   }
-  function mapFrontendToBackendMap(mapa) {
-    if (!mapa) return null;
-    return {
-      Zone: mapa.zones || [],
-      Pinovi: mapa.pins || [],
-      Tipovi: mapa.pinTypes || [],
-      Centar: mapa.centar || [],
-      Zoom: mapa.zoom || 15,
-    };
-  }
+
   const handleSave = async () => {
     setLoading(true);
     try {
-      console.log("Šaljem dogadjaj:", dogadjaj);
-      console.log("Mapa koju šaljem:", dogadjaj.Mapa);
+      //console.log("Šaljem dogadjaj:", dogadjaj);
+      //console.log("Mapa koju šaljem:", dogadjaj.Mapa);
       const formData = new FormData();
 
       formData.append(
@@ -50,7 +71,9 @@ export default function IzgledDogadjaj() {
       );
       dogadjaj.Slike?.forEach((slika, i) => {
         const isFullBase64 = slika.startsWith("data:");
-        const fullBase64 = isFullBase64 ? slika : `data:image/jpeg;base64,${slika}`;
+        const fullBase64 = isFullBase64
+          ? slika
+          : `data:image/jpeg;base64,${slika}`;
         const file = base64ToFile(fullBase64, `slika${i}.jpg`);
         formData.append("slike", file);
       });
@@ -122,7 +145,9 @@ export default function IzgledDogadjaj() {
               {dogadjaj.Kategorija && dogadjaj.Kategorija.length > 0 ? (
                 <div className="event-preview-chips">
                   {dogadjaj.Kategorija.map((kat, idx) => (
-                    <span className="event-chip" key={idx}>{kat}</span>
+                    <span className="event-chip" key={idx}>
+                      {kat}
+                    </span>
                   ))}
                 </div>
               ) : (
@@ -157,17 +182,13 @@ export default function IzgledDogadjaj() {
               </div>
             )}
 
+            {/* Glavne sesije */}
             <div className="event-preview-section">
               <label className="event-preview-label">Sesije:</label>
               {dogadjaj.Sesije && dogadjaj.Sesije.length > 0 ? (
                 <ul className="event-preview-sessions">
                   {dogadjaj.Sesije.map((sesija, i) => (
-                    <li key={i}>
-                      {sesija.Datum
-                        ? new Date(sesija.Datum).toLocaleDateString()
-                        : "N/A"}
-                      : {sesija.VremePocetka || "N/A"} - {sesija.VremeKraja || "N/A"}
-                    </li>
+                    <li key={i}>{formatDatumSesije(sesija)}</li>
                   ))}
                 </ul>
               ) : (
@@ -175,6 +196,43 @@ export default function IzgledDogadjaj() {
               )}
             </div>
 
+            {/* KARTE PRIKAZ */}
+            {dogadjaj.Karte && dogadjaj.Karte.length > 0 && (
+              <div className="event-preview-section">
+                <label className="event-preview-label">Karte:</label>
+                <div className="event-preview-tickets">
+                  {dogadjaj.Karte.map((karta, idx) => (
+                    <div className="event-ticket-card" key={idx}>
+                      <div style={{ fontWeight: 600 }}>
+                        {karta.besplatna
+                          ? "Besplatna karta"
+                          : `${karta.naziv} – ${karta.cena} RSD`}
+                      </div>
+                      {karta.sesije && karta.sesije.length > 0 && (
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
+                          {karta.sesije.map((s, j) => (
+                            <span
+                              key={j}
+                              style={{
+                                background: "#eaf0fd",
+                                borderRadius: 7,
+                                padding: "2.5px 9px",
+                                fontSize: 14,
+                                marginTop: 4,
+                              }}
+                            >
+                              {formatDatumSesije(s)}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Usluge */}
             {dogadjaj.Usluge && dogadjaj.Usluge.length > 0 && (
               <div className="event-preview-section">
                 <label className="event-preview-label">Usluge:</label>
@@ -201,7 +259,7 @@ export default function IzgledDogadjaj() {
               </div>
             )}
 
-            {/* === PRIKAZ DOGADJAJ MAPE (READONLY) === */}
+            {/* PRIKAZ DOGADJAJ MAPE (READONLY) */}
             {dogadjaj.Mapa && (
               <div className="event-preview-section">
                 <label className="event-preview-label">Mapa događaja:</label>

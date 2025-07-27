@@ -28,5 +28,23 @@ namespace BackEnd.Kontroleri
             KonekcijaiRadSaBazom.IzmeniKorisnika(username, korisnik);
             return Ok("Uspešno ste zapratili korisnika.");
         }
+
+        [HttpDelete("Otprati")]
+        public IActionResult OtpratiKorisnika([FromQuery] string korisnikId)
+        {
+            var username = User.FindFirst(ClaimTypes.Name)?.Value;
+            if (string.IsNullOrEmpty(username))
+                return Unauthorized("Niste autorizovani.");
+
+            var korisnik = KonekcijaiRadSaBazom.DajKorisnika(username);
+            if (korisnik == null)
+                return NotFound("Vaš nalog nije pronađen.");
+
+            if (korisnik.PrijateljiId != null && korisnik.PrijateljiId.Contains(korisnikId))
+                korisnik.PrijateljiId.Remove(korisnikId);
+
+            KonekcijaiRadSaBazom.IzmeniKorisnika(username, korisnik);
+            return Ok("Uspešno ste otpratili korisnika.");
+        }
     }
 }

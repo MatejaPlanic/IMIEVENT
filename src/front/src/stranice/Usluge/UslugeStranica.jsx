@@ -14,8 +14,55 @@ const UslugeStranica = () => {
     }, [pretraga,kategorija,lokacija]);
   const [uslugePodaci,setUslugePodaci] =useState([]);
   const velicinaStrane = 12;
-  const sveKategorije = ["Ketering","Pića"];
-  const sveLokacije = ["Beograd","Kragujevac","Novi Sad","Nis","uueuue"];
+  const sveKategorije = [
+    "Fotografisanje",
+    "Dizajn",
+    "Umetničke ",
+    "Šminkanje",
+    "Frizura",
+    "Programiranje",
+    "Konsalting",
+    "Pisanje",
+    "Prevod",
+    "Pravno savetovanje",
+    "Edukacija i časovi",
+    "Čišćenje",
+    "Popravke",
+    "Selidbe",
+    "Vrtlarstvo",
+    "Dekoracije",
+    "Ketering",
+    "DJ",
+    "Bend",
+    "Iznajmljivanje prostora",
+    "Negovatelji",
+    "Šetanje pasa",
+    "Čuvanje dece",
+    "Masaža",
+    "Relaksacija",
+    "Drugo"
+  ];
+  const sveLokacije = [ "Beograd",
+  "Novi Sad",
+  "Niš",
+  "Kragujevac",
+  "Subotica",
+  "Zrenjanin",
+  "Pančevo",
+  "Čačak",
+  "Novi Pazar",
+  "Kraljevo",
+  "Smederevo",
+  "Leskovac",
+  "Užice",
+  "Valjevo",
+  "Vranje",
+  "Šabac",
+  "Požarevac",
+  "Sombor",
+  "Pirot",
+  "Zaječar",
+  "Drugo"];
   const [imaJos, setImaJos] = useState(false);
 
 

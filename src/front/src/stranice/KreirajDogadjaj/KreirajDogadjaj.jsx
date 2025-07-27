@@ -13,6 +13,28 @@ import {
 import IzborKategorijaPopup from "./IzborKategorijaPopup";
 import { useDogadjaj } from "./DogadjajContext";
 import "./KreirajDogadjaj.css";
+const gradovi = [ "Beograd",
+  "Novi Sad",
+  "Niš",
+  "Kragujevac",
+  "Subotica",
+  "Zrenjanin",
+  "Pančevo",
+  "Čačak",
+  "Novi Pazar",
+  "Kraljevo",
+  "Smederevo",
+  "Leskovac",
+  "Užice",
+  "Valjevo",
+  "Vranje",
+  "Šabac",
+  "Požarevac",
+  "Sombor",
+  "Pirot",
+  "Zaječar",
+  "Drugo"
+];
 const kategorijeOpcije = {
  "Kulturni i umetnički": [
       "Koncerti",
@@ -303,11 +325,10 @@ useEffect(() => {
                       required
                     >
                       <option value="">Izaberite lokaciju</option>
-                      <option value="Kragujevac">Kragujevac</option>
-                      <option value="Beograd">Beograd</option>
-                      <option value="Niš">Niš</option>
-                      <option value="NoviSad">Novi Sad</option>
-                      <option value="Drugo">Drugo</option>
+                      {gradovi.map((grad)=>(
+                      <option value={grad}>{grad}</option>
+                      
+                      ))}
                     </select>
                   </div>
                 </div>

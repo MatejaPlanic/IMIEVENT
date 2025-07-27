@@ -22,13 +22,13 @@ function getMarkerIcon(emoji, boja = "#222") {
 export default function PrikazDogadjajMape({ mapa }) {
   // Centar i zoom iz DTO-a (velika slova!)
   const center =
-    mapa && Array.isArray(mapa.Centar) && mapa.Centar.length === 2
-      ? mapa.Centar
-      : [44.0128, 20.911];
-  const zoom = mapa && mapa.Zoom ? mapa.Zoom : 16;
-  const zone = mapa?.Zone ?? [];
-  const pinovi = mapa?.Pinovi ?? [];
-  const tipovi = mapa?.Tipovi ?? [];
+  mapa?.Centar ||
+  mapa?.centar ||
+  [44.0128, 20.911];
+const zoom = mapa?.Zoom || mapa?.zoom || 16;
+const zone = mapa?.Zone || mapa?.zones || [];
+const pinovi = mapa?.Pinovi || mapa?.pins || [];
+const tipovi = mapa?.Tipovi || mapa?.pinTypes || [];
 
   return (
     <div style={{ width: "100%", maxWidth: 650, margin: "0 auto", marginTop: 24 }}>

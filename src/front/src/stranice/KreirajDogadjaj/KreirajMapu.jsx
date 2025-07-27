@@ -6,14 +6,25 @@ export default function KreirajMapuStranica() {
   const { updateMapa } = useDogadjaj();
   const navigate = useNavigate();
   const location = useLocation();
-  const initialCenter = location.state || { lat: 44.0128, lng: 20.9110 };
+
+  // default vrednosti ako nema state
+  const defaultMapa = {
+    centar: [44.0128, 20.9110],
+    zoom: 16,
+    zones: [],
+    pins: [],
+    pinTypes: [],
+  };
+
+  // Ako dolaziš iz dogadjaja, šalje ti state
+  const initialMapa = location.state || defaultMapa;
 
   return (
     <MapaDogadjaja
-      initialCenter={initialCenter}
+      mapa={initialMapa}
       onSave={(mapa) => {
         updateMapa(mapa);
-        navigate(-1); // vrati korisnika na prethodnu stranicu
+        navigate(-1);
       }}
     />
   );

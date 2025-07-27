@@ -13,7 +13,10 @@ import {
 import IzborKategorijaPopup from "./IzborKategorijaPopup";
 import { useDogadjaj } from "./DogadjajContext";
 import "./KreirajDogadjaj.css";
-const gradovi = [ "Beograd",
+
+// Lista gradova (mora da bude identična kao ključevi ispod)
+const gradovi = [
+  "Beograd",
   "Novi Sad",
   "Niš",
   "Kragujevac",
@@ -35,48 +38,75 @@ const gradovi = [ "Beograd",
   "Zaječar",
   "Drugo"
 ];
-const kategorijeOpcije = {
- "Kulturni i umetnički": [
-      "Koncerti",
-      "Predstave",
-      "Izložbe",
-      "Filmske projekcije",
-      "Festival"
-    ],
-    "Edukativni": [
-      "Radionice",
-      "Konferencije",
-      "Predavanja",
-      "Kursevi",
-      "Meetupi"
-    ],
-    "Društveni i aktivistički": [
-      "Protesti",
-      "Volontiranje",
-      "Eko akcije",
-      "Humanitarni događaji",
-      "Marševi"
-    ],
-    "Zdravlje i rekreacija": [
-      "Joga u parku",
-      "Sportski turniri",
-      "Planinarenje",
-      "Fitness događaji"
-    ],
-    "Komercijalni i zabavni": [
-      "Sajmovi",
-      "Žurke",
-      "Modne revije",
-      "Degustacije"
-    ],
-    "Drugo":[]
-};
+
+// Moraš da koristiš **ISTE ključeve** kao u selectu!
 const LOKACIJE_KOORDINATE = {
-  Kragujevac: [44.0128, 20.9110],
-  Beograd: [44.8125, 20.4612],
-  Niš: [43.3209, 21.8958],
-  NoviSad: [45.255, 19.845],
+  "Beograd": [44.8125, 20.4612],
+  "Novi Sad": [45.255, 19.845],
+  "Niš": [43.3209, 21.8958],
+  "Kragujevac": [44.0128, 20.9110],
+  "Subotica": [46.1003, 19.6657],
+  "Zrenjanin": [45.3836, 20.3991],
+  "Pančevo": [44.8708, 20.6403],
+  "Čačak": [43.8914, 20.3497],
+  "Novi Pazar": [43.1367, 20.5122],
+  "Kraljevo": [43.7244, 20.6870],
+  "Smederevo": [44.6636, 20.9275],
+  "Leskovac": [42.9981, 21.9461],
+  "Užice": [43.8546, 19.8488],
+  "Valjevo": [44.2751, 19.8980],
+  "Vranje": [42.5514, 21.8956],
+  "Šabac": [44.7503, 19.6906],
+  "Požarevac": [44.6213, 21.1878],
+  "Sombor": [45.7742, 19.1121],
+  "Pirot": [43.1531, 22.5859],
+  "Zaječar": [43.9036, 22.2736],
+  "Drugo": [44.8125, 20.4612] // fallback na Beograd
 };
+
+const kategorijeOpcije = {
+  "Kulturni i umetnički": [
+    "Koncerti",
+    "Predstave",
+    "Izložbe",
+    "Filmske projekcije",
+    "Festival"
+  ],
+  "Edukativni": [
+    "Radionice",
+    "Konferencije",
+    "Predavanja",
+    "Kursevi",
+    "Meetupi"
+  ],
+  "Društveni i aktivistički": [
+    "Protesti",
+    "Volontiranje",
+    "Eko akcije",
+    "Humanitarni događaji",
+    "Marševi"
+  ],
+  "Zdravlje i rekreacija": [
+    "Joga u parku",
+    "Sportski turniri",
+    "Planinarenje",
+    "Fitness događaji"
+  ],
+  "Komercijalni i zabavni": [
+    "Sajmovi",
+    "Žurke",
+    "Modne revije",
+    "Degustacije"
+  ],
+  "Drugo": []
+};
+
+function getKoordinateZaLokaciju(lokacija) {
+  if (!lokacija || !(lokacija in LOKACIJE_KOORDINATE)) {
+    return LOKACIJE_KOORDINATE["Beograd"];
+  }
+  return LOKACIJE_KOORDINATE[lokacija];
+}
 
 export default function KreirajDogadjaj() {
   const navigate = useNavigate();
@@ -89,13 +119,24 @@ export default function KreirajDogadjaj() {
     vremeKraja: "",
   });
 
+  // Kategorije popup
+  const [popupOtvoren, setPopupOtvoren] = useState(false);
+  const [izabraneKategorije, setIzabraneKategorije] = useState([]);
+
+  // Kad se menja popup, samo zapamti selektovane
   useEffect(() => {
-  if (
-    location.state &&
-    (!dogadjaj.Mapa || JSON.stringify(dogadjaj.Mapa) !== JSON.stringify(location.state))
-  ) {
-    updateField("Mapa", location.state);
-  }
+    updateField("Kategorija", izabraneKategorije);
+  }, [izabraneKategorije]);
+
+  // Syncovanje mape iz navigate (kada se vratimo sa mape)
+  useEffect(() => {
+    if (
+      location.state &&
+      (!dogadjaj.Mapa || JSON.stringify(dogadjaj.Mapa) !== JSON.stringify(location.state))
+    ) {
+      updateField("Mapa", location.state);
+    }
+    // eslint-disable-next-line
   }, [location.state]);
 
   function handleAddSesija() {
@@ -119,32 +160,17 @@ export default function KreirajDogadjaj() {
     navigate("/kreiraj-dogadjaj-resursi");
   }
 
-  function getKoordinateZaLokaciju(lokacija) {
-    if (!lokacija || lokacija === "Drugo" || !(lokacija in LOKACIJE_KOORDINATE)) {
-      return LOKACIJE_KOORDINATE["Beograd"];
-    }
-    return LOKACIJE_KOORDINATE[lokacija];
-  }
-
   function otvoriMapu() {
-    const mapaState = dogadjaj.Mapa || {
+    const mapaState = {
       initialCenter: getKoordinateZaLokaciju(dogadjaj.Lokacija),
-      initialZoom: 16,
-      zones: [],
-      pins: [],
-      pinTypes: [{ id: "stage", naziv: "Bina", emoji: "🎤", boja: "#F55656" }],
+      initialZoom: dogadjaj.Mapa?.zoom || dogadjaj.Mapa?.initialZoom || 16,
+      zones: dogadjaj.Mapa?.zones || [],
+      pins: dogadjaj.Mapa?.pins || [],
+      pinTypes: dogadjaj.Mapa?.pinTypes || [],
     };
-
     navigate("/kreiraj-mapu", { state: mapaState });
   }
-const [popupOtvoren, setPopupOtvoren] = useState(false);
-const [izabraneKategorije, setIzabraneKategorije] = useState([]);
 
-useEffect(() => {
-  if (izabraneKategorije.length > 0) {
-     updateField("Kategorija", [...(dogadjaj.Kategorija || []), ...izabraneKategorije]);
-  }
-}, [izabraneKategorije]);
   return (
     <div className="app-root">
       <div className="kreirajdogadjaj-page">
@@ -194,26 +220,25 @@ useEffect(() => {
                     <input
                       type="text"
                       name="naziv"
-                      value={dogadjaj.Naziv}
+                      value={dogadjaj.Naziv || ""}
                       onChange={(e) => updateField("Naziv", e.target.value)}
                       placeholder="Unesite naziv vašeg događaja"
                       required
                     />
                   </div>
-                 <div className="form-col">
-  <label>
-    Kategorija događaja <span className="required">*</span>
-  </label>
-  {console.log(izabraneKategorije)}
-  <input
-    type="text"
-    readOnly
-    value={izabraneKategorije.join(",")}
-    onClick={() => setPopupOtvoren(true)}
-    placeholder="Izaberite kategoriju"
-    required
-  />
-</div>
+                  <div className="form-col">
+                    <label>
+                      Kategorija događaja <span className="required">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      readOnly
+                      value={izabraneKategorije.join(", ")}
+                      onClick={() => setPopupOtvoren(true)}
+                      placeholder="Izaberite kategoriju"
+                      required
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -226,7 +251,6 @@ useEffect(() => {
                       Sesije<span className="required">*</span>
                     </label>
                   </div>
-
                   {/* Prikaz već dodatih sesija */}
                   {dogadjaj.Sesije &&
                     dogadjaj.Sesije.length > 0 &&
@@ -320,19 +344,17 @@ useEffect(() => {
                     </label>
                     <select
                       name="lokacija"
-                      value={dogadjaj.Lokacija}
+                      value={dogadjaj.Lokacija || ""}
                       onChange={(e) => updateField("Lokacija", e.target.value)}
                       required
                     >
                       <option value="">Izaberite lokaciju</option>
-                      {gradovi.map((grad)=>(
-                      <option value={grad}>{grad}</option>
-                      
+                      {gradovi.map((grad) => (
+                        <option value={grad} key={grad}>{grad}</option>
                       ))}
                     </select>
                   </div>
                 </div>
-
                 {/* KARTICA ZA MAPU */}
                 <div className="map-feature-card">
                   <button type="button" className="map-feature-btn" onClick={otvoriMapu}>
@@ -360,7 +382,7 @@ useEffect(() => {
                     </label>
                     <textarea
                       name="opis"
-                      value={dogadjaj.Opis}
+                      value={dogadjaj.Opis || ""}
                       onChange={(e) => updateField("Opis", e.target.value)}
                       placeholder="Ovde ostavljamo detaljan opis događaja"
                       rows={4}
@@ -379,13 +401,12 @@ useEffect(() => {
           </div>
         </div>
         <IzborKategorijaPopup
-  otvoren={popupOtvoren}
-  onZatvori={() => setPopupOtvoren(false)}
-  kategorije={kategorijeOpcije}
-  izabrane={izabraneKategorije}
-  setIzabrane={setIzabraneKategorije}
-/>
-
+          otvoren={popupOtvoren}
+          onZatvori={() => setPopupOtvoren(false)}
+          kategorije={kategorijeOpcije}
+          izabrane={izabraneKategorije}
+          setIzabrane={setIzabraneKategorije}
+        />
         <Footer />
       </div>
     </div>

@@ -46,5 +46,22 @@ namespace BackEnd.Kontroleri
             KonekcijaiRadSaBazom.IzmeniKorisnika(username, korisnik);
             return Ok("Uspešno ste otpratili korisnika.");
         }
+
+
+        [HttpGet("ListaZapracenih")]
+        public IActionResult VratiZapracene()
+        {
+            var username = User.FindFirst(ClaimTypes.Name)?.Value;
+            if (string.IsNullOrEmpty(username))
+                return Unauthorized();
+
+            var korisnik = KonekcijaiRadSaBazom.DajKorisnika(username);
+            if (korisnik == null)
+                return NotFound("Korisnik nije pronađen.");
+
+            return Ok(korisnik.PrijateljiId ?? new List<string>());
+        }
+
+
     }
 }

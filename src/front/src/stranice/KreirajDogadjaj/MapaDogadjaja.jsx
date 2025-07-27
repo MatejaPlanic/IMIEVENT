@@ -168,7 +168,7 @@ function EditableZones({ zones, setZones, setPendingZone, setPendingZoneModal })
       drawPolygon: true,
       drawRectangle: true,
       drawCircle: true,
-      drawPolyline: true,
+      drawPolyline: false,
       editMode: false,
       dragMode: false,
       cutPolygon: false,

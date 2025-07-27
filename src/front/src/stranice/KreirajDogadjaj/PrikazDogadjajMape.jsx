@@ -3,14 +3,13 @@ import {
   MapContainer,
   TileLayer,
   Polygon,
-  Circle,
-  Polyline,
   Marker,
   Popup,
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
+// Helper za ikonicu
 function getMarkerIcon(emoji, boja = "#222") {
   return new L.DivIcon({
     html: `<span style="font-size:27px;color:${boja}">${emoji || "📍"}</span>`,
@@ -19,16 +18,28 @@ function getMarkerIcon(emoji, boja = "#222") {
   });
 }
 
+// Validacija [lat, lng] para
+function isValidLatLngPair(arr) {
+  return (
+    Array.isArray(arr) &&
+    arr.length === 2 &&
+    typeof arr[0] === "number" &&
+    typeof arr[1] === "number" &&
+    !isNaN(arr[0]) &&
+    !isNaN(arr[1])
+  );
+}
+
 export default function PrikazDogadjajMape({ mapa }) {
-  // Centar i zoom iz DTO-a (velika slova!)
+  // Podesi centar/zoom i fallback
   const center =
-  mapa?.Centar ||
-  mapa?.centar ||
-  [44.0128, 20.911];
-const zoom = mapa?.Zoom || mapa?.zoom || 16;
-const zone = mapa?.Zone || mapa?.zones || [];
-const pinovi = mapa?.Pinovi || mapa?.pins || [];
-const tipovi = mapa?.Tipovi || mapa?.pinTypes || [];
+    mapa?.Centar ||
+    mapa?.centar ||
+    [44.0128, 20.911];
+  const zoom = mapa?.Zoom || mapa?.zoom || 16;
+  const zone = mapa?.Zone || mapa?.zones || [];
+  const pinovi = mapa?.Pinovi || mapa?.pins || [];
+  const tipovi = mapa?.Tipovi || mapa?.pinTypes || [];
 
   return (
     <div style={{ width: "100%", maxWidth: 650, margin: "0 auto", marginTop: 24 }}>
@@ -52,7 +63,7 @@ const tipovi = mapa?.Tipovi || mapa?.pinTypes || [];
         )}
         {zone.map((z) => (
           <div
-            key={z.Id}
+            key={z.Id || z.id}
             style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 3 }}
           >
             <div
@@ -60,13 +71,13 @@ const tipovi = mapa?.Tipovi || mapa?.pinTypes || [];
                 width: 22,
                 height: 22,
                 borderRadius: "50%",
-                background: z.Boja,
+                background: z.Boja || z.boja,
                 marginRight: 7,
                 display: "inline-block",
                 border: "1.3px solid #bbb",
               }}
             />
-            <span style={{ color: z.Boja, fontWeight: 600 }}>{z.Opis}</span>
+            <span style={{ color: z.Boja || z.boja, fontWeight: 600 }}>{z.Opis || z.opis}</span>
           </div>
         ))}
         <div
@@ -86,28 +97,28 @@ const tipovi = mapa?.Tipovi || mapa?.pinTypes || [];
         )}
         {tipovi.map((t) => (
           <div
-            key={t.Id}
+            key={t.Id || t.id}
             style={{ display: "flex", alignItems: "center", marginBottom: 3 }}
           >
             <span
               style={{
                 fontSize: 22,
                 marginRight: 8,
-                color: t.Boja,
+                color: t.Boja || t.boja,
                 filter: "drop-shadow(0 1px 2px #0001)",
               }}
             >
-              {t.Emoji}
+              {t.Emoji || t.emoji}
             </span>
             <span
               style={{
-                color: t.Boja,
+                color: t.Boja || t.boja,
                 fontWeight: 600,
                 marginRight: 6,
                 fontSize: 15,
               }}
             >
-              {t.Naziv}
+              {t.Naziv || t.naziv}
             </span>
           </div>
         ))}
@@ -123,7 +134,7 @@ const tipovi = mapa?.Tipovi || mapa?.pinTypes || [];
         }}
       >
         <MapContainer
-          center={center}
+          center={isValidLatLngPair(center) ? center : [44.0128, 20.911]}
           zoom={zoom}
           style={{ width: "100%", height: 410 }}
           scrollWheelZoom={false}
@@ -136,40 +147,52 @@ const tipovi = mapa?.Tipovi || mapa?.pinTypes || [];
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           {/* Prikaz zona */}
-          {zone.map((z) =>
-            z.Tacke && Array.isArray(z.Tacke) && z.Tacke.length > 0 ? (
-              <Polygon
-                key={z.Id}
-                positions={z.Tacke}
-                color={z.Boja}
-                fillColor={z.Boja}
-                fillOpacity={0.13}
-              >
-                <Popup>
-                  <b>{z.Opis}</b>
-                </Popup>
-              </Polygon>
-            ) : null
-          )}
+          {zone.map((z) => {
+            const tacke = z.Tacke || z.tacke;
+            if (
+              Array.isArray(tacke) &&
+              tacke.length > 2 &&
+              tacke.every(isValidLatLngPair)
+            ) {
+              return (
+                <Polygon
+                  key={z.Id || z.id}
+                  positions={tacke}
+                  color={z.Boja || z.boja}
+                  fillColor={z.Boja || z.boja}
+                  fillOpacity={0.13}
+                >
+                  <Popup>
+                    <b>{z.Opis || z.opis}</b>
+                  </Popup>
+                </Polygon>
+              );
+            }
+            return null;
+          })}
           {/* Prikaz pinova */}
           {pinovi.map((pin) => {
-            const tip = tipovi.find((t) => t.Id === pin.TipId);
-            return (
-              <Marker
-                key={pin.Id}
-                position={pin.Pozicija}
-                icon={getMarkerIcon(tip?.Emoji || "📍", tip?.Boja || "#222")}
-              >
-                <Popup>
-                  <div>
-                    <b>
-                      {tip?.Emoji || "📍"} {tip?.Naziv || ""}
-                    </b>
-                    <div style={{ color: "#555", marginTop: 5 }}>{pin.Opis}</div>
-                  </div>
-                </Popup>
-              </Marker>
-            );
+            const pozicija = pin.Pozicija || pin.pozicija;
+            const tip = tipovi.find((t) => (t.Id || t.id) === (pin.TipId || pin.tipId));
+            if (isValidLatLngPair(pozicija) && tip) {
+              return (
+                <Marker
+                  key={pin.Id || pin.id}
+                  position={pozicija}
+                  icon={getMarkerIcon(tip.Emoji || tip.emoji || "📍", tip.Boja || tip.boja || "#222")}
+                >
+                  <Popup>
+                    <div>
+                      <b>
+                        {tip.Emoji || tip.emoji || "📍"} {tip.Naziv || tip.naziv || ""}
+                      </b>
+                      <div style={{ color: "#555", marginTop: 5 }}>{pin.Opis || pin.opis}</div>
+                    </div>
+                  </Popup>
+                </Marker>
+              );
+            }
+            return null;
           })}
         </MapContainer>
       </div>

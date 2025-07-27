@@ -1,68 +1,140 @@
 .popup-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.5);
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(60, 70, 100, 0.17);
+  z-index: 9999;
   display: flex;
+  align-items: center;
   justify-content: center;
-  align-items: center;
-  z-index: 1000;
+  transition: background 0.25s;
 }
 
-.popup-kategorije {
-  background: white;
-  padding: 2rem;
-  border-radius: 12px;
-  width: 90%;
-  max-width: 600px;
-  max-height: 80vh;
+.popup-modal {
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 8px 44px #2c3e506c;
+  padding: 32px 26px 24px 26px;
+  min-width: 340px;
+  max-width: 95vw;
+  max-height: 95vh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   overflow-y: auto;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 }
 
-.kategorije-lista {
-  margin-top: 1rem;
+.popup-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #425ca8;
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+  text-align: center;
 }
 
-.kategorija-grupa {
-  margin-bottom: 1.2rem;
+.popup-cat-group {
+  margin-bottom: 14px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #f1f1f7;
+}
+.popup-cat-group:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
 }
 
-.kategorija-grupa label {
+/* Grupni checkbox red */
+.popup-cat-group-title-row {
   display: flex;
   align-items: center;
-  font-weight: bold;
-  gap: 0.5rem;
-  margin-bottom: 0.4rem;
+  gap: 7px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #7689bb;
+  margin-bottom: 5px;
+  cursor: pointer;
+  user-select: none;
+  padding: 3px 0;
+  border-radius: 5px;
+  transition: background 0.11s;
+}
+.popup-cat-group-title-row:hover {
+  background: #f4f7ff;
 }
 
-.podkategorije label {
-  display: block;
-  margin-left: 1.5rem;
-  font-weight: normal;
-  margin-bottom: 0.3rem;
+/* Grupni i pojedinačni checkbox */
+.popup-cat-group-title-row input[type="checkbox"],
+.popup-cat-label input[type="checkbox"] {
+  accent-color: #4A628A;
+  width: 17px;
+  height: 17px;
+  margin-right: 4px;
+  vertical-align: middle;
 }
 
-.popup-btns {
+/* Lista i pojedinačni checkbox */
+.popup-cat-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 14px;
+  margin-bottom: 3px;
+}
+.popup-cat-label {
+  font-size: 15px;
+  font-weight: 500;
+  color: #343c5a;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #f4f7ff;
+  padding: 6px 13px 6px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.17s, border-color 0.13s;
+  border: 1px solid transparent;
+}
+.popup-cat-label input[type="checkbox"] {
+  accent-color: #4A628A;
+  width: 17px;
+  height: 17px;
+  margin-right: 2px;
+}
+.popup-cat-label:hover {
+  background: #e9f1fd;
+  border-color: #c1d0f4;
+}
+
+.popup-cat-none {
+  font-size: 14px;
+  color: #bbb;
+  font-style: italic;
+}
+
+.popup-actions {
+  margin-top: 8px;
   display: flex;
   justify-content: flex-end;
-  gap: 1rem;
-  margin-top: 1.5rem;
+  gap: 10px;
 }
-
-.popup-btns button {
-  padding: 0.6rem 1.2rem;
+.popup-btn {
+  padding: 10px 28px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 16px;
   border: none;
-  border-radius: 8px;
-  background: #007bff;
-  color: white;
   cursor: pointer;
-  font-weight: bold;
+  transition: background 0.17s, color 0.14s;
 }
-
-.popup-btns button:last-child {
-  background: #ccc;
-  color: #333;
+.popup-btn.gray {
+  background: #eef1fa;
+  color: #4760a7;
+}
+.popup-btn.gray:hover {
+  background: #e0e8fa;
+}
+.popup-btn.blue {
+  background: #4A628A;
+  color: #fff;
+}
+.popup-btn.blue:hover {
+  background: #395084;
 }

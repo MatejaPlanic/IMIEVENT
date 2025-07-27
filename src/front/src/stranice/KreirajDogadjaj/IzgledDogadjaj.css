@@ -85,6 +85,27 @@
   color: #444;
 }
 
+/* === Prikaz izabranih kategorija (čipovi) === */
+.event-preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 13px;
+  margin-top: 2px;
+}
+.event-chip {
+  display: inline-block;
+  background: #eef1fa;
+  color: #425ca8;
+  font-weight: 600;
+  font-size: 0.98rem;
+  padding: 6px 18px;
+  border-radius: 16px;
+  border: 1.2px solid #d5d7e5;
+  box-shadow: 0 1px 5px #2c3e501a;
+  transition: background 0.16s;
+  letter-spacing: 0.02em;
+}
+
 .event-preview-action {
   display: flex;
   justify-content: flex-end;

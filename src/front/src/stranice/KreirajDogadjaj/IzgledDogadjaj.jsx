@@ -4,7 +4,6 @@ import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDogadjaj } from "./DogadjajContext";
 import "./IzgledDogadjaj.css";
-
 import PrikazDogadjajMape from "./PrikazDogadjajMape";
 
 export default function IzgledDogadjaj() {
@@ -24,21 +23,17 @@ export default function IzgledDogadjaj() {
     }
     return new File([u8arr], filename, { type: mime });
   }
-  console.log("DOGADJAJ KOJI SE SALJE:", {
-    ...dogadjaj,
-    Mapa: dogadjaj.Mapa,   // mora da postoji!
-  });
+
   const handleSave = async () => {
     setLoading(true);
     try {
       const formData = new FormData();
 
-      // === OVDE UBACUJES Mapa: dogadjaj.Mapa! ===
       formData.append(
         "dogadjaj",
         JSON.stringify({
           ...dogadjaj,
-          Mapa: dogadjaj.Mapa,   // <--- DODATO, ovo je KLJUČNO!
+          Mapa: dogadjaj.Mapa,
           Slike: undefined,
         })
       );
@@ -57,44 +52,39 @@ export default function IzgledDogadjaj() {
       });
 
       if (!res.ok) {
-         alert("Greška pri čuvanju događaja.");
-      } 
+        alert("Greška pri čuvanju događaja.");
+      }
       const noviId = await res.text();
-      
-      const preview =
-      {
+
+      const preview = {
         Id: noviId,
-        Kategorija:dogadjaj.Kategorija,
+        Kategorija: dogadjaj.Kategorija,
         Naziv: dogadjaj.Naziv,
         Sesije: dogadjaj.Sesije,
         Lokacija: dogadjaj.Lokacija,
         Karte: dogadjaj.Karte,
         Slike: dogadjaj.Slike,
-      }
-      console.log("Preview koji šaljem:", JSON.stringify(preview));
-      const res2 = await fetch("http://localhost:5167/api/DodajDatume/Novi",{
+      };
+      const res2 = await fetch("http://localhost:5167/api/DodajDatume/Novi", {
         method: "POST",
         headers: {
-            "Content-Type": "application/json",
-          },
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(preview),
       });
 
-      if(!res2.ok)
-      {
+      if (!res2.ok) {
         alert("DOGADJAJ NIJE SACUVAN LEPO");
         return;
       }
 
       setDogadjaj({});
       navigate("/pocetna");
-    } catch(err)
-    {
-      console.log("GRESKAA",err);
+    } catch (err) {
+      console.log("GRESKAA", err);
+    } finally {
+      setLoading(false);
     }
-    finally {
-    setLoading(false);
-  }
   };
 
   return (
@@ -115,10 +105,20 @@ export default function IzgledDogadjaj() {
               <p>{dogadjaj.Naziv || "Nije uneto"}</p>
             </div>
 
+            {/* -------- NOVI PRIKAZ KATEGORIJA -------- */}
             <div className="event-preview-section">
-              <label className="event-preview-label">Kategorija:</label>
-              <p>{dogadjaj.Kategorija || "Nije uneto"}</p>
+              <label className="event-preview-label">Kategorije:</label>
+              {dogadjaj.Kategorija && dogadjaj.Kategorija.length > 0 ? (
+                <div className="event-preview-chips">
+                  {dogadjaj.Kategorija.map((kat, idx) => (
+                    <span className="event-chip" key={idx}>{kat}</span>
+                  ))}
+                </div>
+              ) : (
+                <p>Nije uneto</p>
+              )}
             </div>
+            {/* ----------------------------------------- */}
 
             <div className="event-preview-section">
               <label className="event-preview-label">Lokacija:</label>

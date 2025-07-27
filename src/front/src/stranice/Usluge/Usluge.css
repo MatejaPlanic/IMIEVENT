@@ -24,10 +24,16 @@
 
 #forma-usluge {
   width: 80%;
-  margin: 50px auto;
+  margin: 10vh auto;
+  
   display: flex;
   flex-direction: column;
   gap: 30px;
+  justify-content: center;
+    border-radius: 12px;
+  box-shadow: 0 8px 32px #0001;
+  padding: 38px 42px 28px 42px;
+
 }
 
 
@@ -91,7 +97,9 @@ textarea {
   min-width: 120px;
   max-width: 200px;
 }
-
+.mini-blok input{
+  padding: 5px 10px;
+}
 
 textarea {
   height: 150px;

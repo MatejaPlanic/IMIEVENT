@@ -41,6 +41,10 @@ export default function IzgledDogadjaj() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { dogadjaj, setDogadjaj } = useDogadjaj();
+  function todayString() {
+    const d = new Date();
+    return d.toISOString().split("T")[0]; 
+  }
 
   function base64ToFile(base64String, filename) {
     const arr = base64String.split(",");
@@ -90,6 +94,19 @@ export default function IzgledDogadjaj() {
       }
       const noviId = await res.text();
 
+      await fetch("http://localhost:5167/api/Aktivnost", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + sessionStorage.getItem("token"),
+      },
+      body: JSON.stringify({
+        Tip: "Kreiranje Dogadjaja",
+        Aktinovst: `Kreirali ste događaj: ${dogadjaj.Naziv}`,
+        datum: todayString(),
+      }),
+    });
+
       const preview = {
         Id: noviId,
         Kategorija: dogadjaj.Kategorija,
@@ -98,7 +115,8 @@ export default function IzgledDogadjaj() {
         Lokacija: dogadjaj.Lokacija,
         Karte: dogadjaj.Karte,
         Slike: dogadjaj.Slike,
-      };
+      }
+
       const res2 = await fetch("http://localhost:5167/api/DodajDatume/Novi", {
         method: "POST",
         headers: {

@@ -29,7 +29,7 @@ export default function OmiljeniDogadjaji(){
           .catch((err) => {
             console.error("Greška prilikom dohvatanja omiljenih Dogadjaja:", err);
           });
-      }, [omiljeni]);
+      },[]);
 
     return(
     <div className="CelaStrana">

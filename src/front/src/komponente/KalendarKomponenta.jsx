@@ -206,6 +206,7 @@ const KalendarKomponenta = () => {
               return (
                 <EventCard
                   key={index}
+                  id={dogadjaj.id}
                   image={
                     dogadjaj.slika
                       ? `data:image/jpeg;base64,${dogadjaj.slika}`

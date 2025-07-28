@@ -66,7 +66,7 @@ namespace BackEnd.Kontroleri
             return Ok(korisnik.OmiljeniDogadjaji ?? new List<string>());
         }
 
-        [HttpPost("VratiOmiljeneDogadjaje")]
+        [HttpGet("VratiOmiljeneDogadjaje")]
         public IActionResult VratiOmiljeneDogadjaje()
         {
             var client = new MongoClient("mongodb://localhost:27017/");

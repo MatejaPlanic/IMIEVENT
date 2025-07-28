@@ -259,7 +259,11 @@ namespace RadSaBazom
             if (noviPodaci.DogadjajiPoseceniId != null &&
                 (postojeci.DogadjajiPoseceniId == null || !noviPodaci.DogadjajiPoseceniId.SequenceEqual(postojeci.DogadjajiPoseceniId)))
                 updateDefinicije.Add(builder.Set(k => k.DogadjajiPoseceniId, noviPodaci.DogadjajiPoseceniId));
-
+            if (noviPodaci.OmiljeniDogadjaji != null &&
+               (postojeci.OmiljeniDogadjaji == null || !noviPodaci.OmiljeniDogadjaji.SequenceEqual(postojeci.OmiljeniDogadjaji)))
+            {
+                updateDefinicije.Add(builder.Set(k => k.OmiljeniDogadjaji, noviPodaci.OmiljeniDogadjaji));
+            }
             if (!updateDefinicije.Any())
                 return true;
 

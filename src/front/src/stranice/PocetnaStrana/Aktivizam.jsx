@@ -79,7 +79,7 @@ export default function Aktivizam() {
                 <div className="Aktivizam">
               <KarticaSaDogadjajem 
                 key={index}
-                id={omiljen.id}
+                id={dogadjaj.id}
                 image={imageBase64}
                 title={dogadjaj.naziv || "?????"}
                 date={datum}

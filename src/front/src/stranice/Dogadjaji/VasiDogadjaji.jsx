@@ -21,6 +21,7 @@ import UslugaKartica from "../../komponente/UslugaKartica";
 
 
 const VasiDogadjaji = () => {
+
   const navigate = useNavigate();
   const [stranaUsluga,setStranaUsluga] = useState(1);
   const [nextPageUsluga,setUslugaPage] = useState(false);
@@ -61,11 +62,6 @@ const VasiDogadjaji = () => {
               "Authorization": `Bearer ${token}`
             },
             body: JSON.stringify({
-              naziv: null,
-              cenaDogadjaja: null,
-              datumOd: null,
-              datumDo: null,
-              interesovanja: [],
               strana: strana,
               velicinaStrane: velicinaStrane
             })
@@ -156,7 +152,7 @@ const VasiDogadjaji = () => {
               });
 
                 setAkivnosti(mapped);
-                console.log("Poslednje aktivnosti:", data);
+                
                 
               } catch (error) {
                 console.error("Greška prilikom preuzimanja aktivnosti:", error);
@@ -189,28 +185,6 @@ const VasiDogadjaji = () => {
     istrazite: <BiSearchAlt />
     };
 
-    // const aktivnosti = [
-    // {
-    //     datum: "22. jul 2025.",
-    //     ikona: <FaTicketAlt className="ikona" />,
-    //     tekst: 'Kupili ste kartu za: "Koncert Elektronske muzike"',
-    // },
-    // {
-    //     datum: "20. jul 2025.",
-    //     ikona: <MdEvent className="ikona" />,
-    //     tekst: 'Kreirali ste događaj: "Open Mic Night"',
-    // },
-    // {
-    //     datum: "19. jul 2025.",
-    //     ikona: <FaRegCalendarPlus className="ikona" />,
-    //     tekst: 'Kreirali ste uslugu: "Jazz muzika"',
-    // },
-    // {
-    //     datum: "18. jul 2025.",
-    //     ikona: <FiActivity className="ikona" />,
-    //     tekst: 'Pogledali ste detalje događaja: "Filmsko veče"',
-    // },
-    // ];
     const elementiRef = useRef([]);
 
     useEffect(() => {
@@ -262,6 +236,18 @@ const VasiDogadjaji = () => {
         return () => observer.disconnect();
     }, []);
 
+
+  const idiLevo = (trenutnaStrana, setStrana) => {
+    if (trenutnaStrana > 1) {
+      setStrana(trenutnaStrana - 1);
+    }
+  };
+
+  const idiDesno = (trenutnaStrana, setStrana, hasNextPage) => {
+    if (hasNextPage) {
+      setStrana(trenutnaStrana + 1);
+    }
+  };
   return (
     <div className="vasi-dogadjaji">
         <HederLogovan/>
@@ -287,6 +273,8 @@ const VasiDogadjaji = () => {
 
       <section ref={sekcijaRefs.dogadjaji} data-id="dogadjaji" className="sekcija reveal">
         <h2> Moji događaji</h2>
+            <div className="lista-sa-navigacijom">
+             <p onClick={()=>idiLevo(strana,setStrana)}>‹</p>
             <div className="grid-karticaa">
               {dogadjaji.length > 0 && (
                 dogadjaji.map((dogadjaj, i) => {
@@ -328,7 +316,8 @@ const VasiDogadjaji = () => {
                 })
               )}
             </div>
-
+           <p onClick={()=>idiDesno(strana,setStrana,hasNextPage)}>›</p>
+        </div>      
         <div className="center">
           <button className="dodaj-dugme" onClick={()=> navigate("/kreiraj-dogadjaj")}>+ Dodaj novi događaj</button>
         </div>
@@ -336,14 +325,18 @@ const VasiDogadjaji = () => {
 
       <section ref={sekcijaRefs.usluge} data-id="usluge" className="sekcija reveal">
         <h2> Moje usluge</h2>
-        <div className="grid-karticaa">
-              {usluge.map(usluga => {
-          
-          
-                  return(
-          <UslugaKartica key={usluga.id} usluga={usluga} />
-                  );
-          })}
+        <div className="lista-sa-navigacijom">
+          <p onClick={()=>idiLevo(stranaUsluga,setStranaUsluga)}>‹</p>
+          <div className="grid-karticaa">
+                {usluge.map(usluga => {
+            
+            
+                    return(
+            <UslugaKartica key={usluga.id} usluga={usluga} />
+                    );
+            })}
+          </div>
+          <p onClick={()=>idiDesno(stranaUsluga,setStranaUsluga,nextPageUsluga)}>›</p>
         </div>
          <div className="center">
           <button className="dodaj-dugme" onClick={()=> navigate("/usluge")}>+ Dodaj novu uslugu</button>

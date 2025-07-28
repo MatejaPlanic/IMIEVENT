@@ -31,6 +31,7 @@ import DogadjajKlik from './stranice/Dogadjaji/DogadjajKlik';
 import KreirajMapu from './stranice/KreirajDogadjaj/KreirajMapu';
 import VasiDogadjaji from './stranice/Dogadjaji/VasiDogadjaji';
 import OmiljeniDogadjaji from './stranice/OmiljeniDogadjaji/OmiljeniDogadjaji';
+import ProfilJavni from './stranice/Profil/ProfilJavni';
 
 
 function AppRoutes() {
@@ -65,6 +66,7 @@ function AppRoutes() {
       <Route path='/vasi-dogadjaji' element={<PrivatnaRuta><VasiDogadjaji/></PrivatnaRuta>}/>
       <Route path="/omiljeni-dogadjaji" element={<PrivatnaRuta><OmiljeniDogadjaji/></PrivatnaRuta>}/>
       <Route path='/kreiraj-mapu' element={<PrivatnaRuta><DogadjajProvider><KreirajMapu/></DogadjajProvider></PrivatnaRuta>}/>
+      <Route path='/profilJavni' element={<PrivatnaRuta><ProfilJavni></ProfilJavni></PrivatnaRuta>}></Route>
    </Routes>
   );
 }

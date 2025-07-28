@@ -24,6 +24,7 @@ const VasiDogadjaji = () => {
   const navigate = useNavigate();
   const [stranaUsluga,setStranaUsluga] = useState(1);
   const [nextPageUsluga,setUslugaPage] = useState(false);
+  const [aktivnosti,setAkivnosti] = useState([]);
   const [usluge,setUsluge] = useState([]);
   useEffect(() => {
     const elements = document.querySelectorAll(".reveal");
@@ -109,6 +110,64 @@ const VasiDogadjaji = () => {
       fetchDogadjaji();
     }, [stranaUsluga]);
 
+     useEffect(() => {
+          const fetchAktivnosti = async () => {
+              try {
+                const token = sessionStorage.getItem("token");
+
+                const res = await fetch("http://localhost:5167/api/Aktivnost/Poslednje", {
+                  method: "GET",
+                  headers: {
+                    "Authorization": `Bearer ${token}`,
+                  },
+                });
+
+                if (!res.ok) {
+                  throw new Error("Neuspešan zahtev");
+                }
+
+                const data = await res.json();
+                const mapped = data.map((a) => {
+                let ikona;
+                let tekst = a.aktivnost;
+
+                switch (a.tip) {
+                  case "Kupovina":
+                    ikona = <FaTicketAlt className="ikona" />;
+                    break;
+                  case "Pregled":
+                    ikona = <FiActivity className="ikona" />;
+                    break;
+                  case "Kreiranje Dogadjaja":
+                    ikona = <MdEvent className="ikona" />;
+                    break;
+                  case "Kreiranje Usluga":
+                    ikona = <FaRegCalendarPlus className="ikona" />;
+                    break;
+                  default:
+                    ikona = null;
+                }
+
+                return {
+                  datum: a.datum,
+                  ikona,
+                  tekst,
+                };
+              });
+
+                setAkivnosti(mapped);
+                console.log("Poslednje aktivnosti:", data);
+                
+              } catch (error) {
+                console.error("Greška prilikom preuzimanja aktivnosti:", error);
+              }
+           };
+
+      fetchAktivnosti();
+      
+    }, []);
+
+
 
     const sekcijaRefs = {
         aktivnosti: useRef(null),
@@ -130,28 +189,28 @@ const VasiDogadjaji = () => {
     istrazite: <BiSearchAlt />
     };
 
-    const aktivnosti = [
-    {
-        datum: "22. jul 2025.",
-        ikona: <FaTicketAlt className="ikona" />,
-        tekst: 'Kupili ste kartu za: "Koncert Elektronske muzike"',
-    },
-    {
-        datum: "20. jul 2025.",
-        ikona: <MdEvent className="ikona" />,
-        tekst: 'Kreirali ste događaj: "Open Mic Night"',
-    },
-    {
-        datum: "19. jul 2025.",
-        ikona: <AiOutlineStar className="ikona" />,
-        tekst: 'Dodali ste novo interesovanje: "Jazz muzika"',
-    },
-    {
-        datum: "18. jul 2025.",
-        ikona: <FiActivity className="ikona" />,
-        tekst: 'Pogledali ste detalje događaja: "Filmsko veče"',
-    },
-    ];
+    // const aktivnosti = [
+    // {
+    //     datum: "22. jul 2025.",
+    //     ikona: <FaTicketAlt className="ikona" />,
+    //     tekst: 'Kupili ste kartu za: "Koncert Elektronske muzike"',
+    // },
+    // {
+    //     datum: "20. jul 2025.",
+    //     ikona: <MdEvent className="ikona" />,
+    //     tekst: 'Kreirali ste događaj: "Open Mic Night"',
+    // },
+    // {
+    //     datum: "19. jul 2025.",
+    //     ikona: <FaRegCalendarPlus className="ikona" />,
+    //     tekst: 'Kreirali ste uslugu: "Jazz muzika"',
+    // },
+    // {
+    //     datum: "18. jul 2025.",
+    //     ikona: <FiActivity className="ikona" />,
+    //     tekst: 'Pogledali ste detalje događaja: "Filmsko veče"',
+    // },
+    // ];
     const elementiRef = useRef([]);
 
     useEffect(() => {
@@ -268,21 +327,6 @@ const VasiDogadjaji = () => {
                   );
                 })
               )}
-            </div>
-
-            <div className="paginacija center">
-              <button
-                disabled={strana === 1}
-                onClick={() => setStrana(prev => prev - 1)}
-              >
-                ◀
-              </button>
-              <button
-                disabled={!hasNextPage}
-                onClick={() => setStrana(prev => prev + 1)}
-              >
-                ▶
-              </button>
             </div>
 
         <div className="center">

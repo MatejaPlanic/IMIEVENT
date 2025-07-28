@@ -169,19 +169,16 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  opacity: 0;
-  transform: translateY(30px);
-  transition: all 0.6s ease;
   background: white;
   padding: 15px 20px;
   border-radius: 10px;
   box-shadow: 0 5px 15px rgba(0,0,0,0.05);
 }
 
-.aktivnost-kartica.vidljivo {
+/* .aktivnost-kartica.vidljivo {
   opacity: 1;
   transform: translateY(0);
-}
+} */
 
 .aktivnost-levo {
   display: flex;

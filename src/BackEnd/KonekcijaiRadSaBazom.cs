@@ -705,6 +705,77 @@ namespace RadSaBazom
 
         }
 
-      }
+        public static void DodajAktivnost(string aktivnost,string tip,string datum, string idKorisnika)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, idKorisnika);
+            var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
+
+            if (korisnik == null)
+                return;
+
+            if (korisnik.listaAktivnosti == null)
+                korisnik.listaAktivnosti = new List<Aktivnosti>();
+
+            var novaAktivnost = new Aktivnost
+            {
+                aktivnost = aktivnost,
+                Datum = datum
+            };
+
+
+            var postojecaAktivnost = korisnik.listaAktivnosti
+                .FirstOrDefault(a => a.Tip == tip);
+
+            if (postojecaAktivnost != null)
+            {
+                if (postojecaAktivnost.nizAktivnosti == null)
+                    postojecaAktivnost.nizAktivnosti = new List<Aktivnost>();
+
+                postojecaAktivnost.nizAktivnosti.Add(novaAktivnost);
+            }
+            else
+            {
+                korisnik.listaAktivnosti.Add(new Aktivnosti
+                {
+                    Tip = tip,
+                    nizAktivnosti = new List<Aktivnost> { novaAktivnost }
+                });
+            }
+
+            kolekcijaKorisnika.ReplaceOne(filter, korisnik);
+
+        }
+
+        public static List<(string Tip, string Aktivnost, string Datum)> VratiPoslednjuAktivnostPoTipu(string idKorisnika)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, idKorisnika);
+            var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
+
+            var rezultat = new List<(string Tip, string Aktivnost, string Datum)>();
+
+            if (korisnik?.listaAktivnosti != null)
+            {
+                foreach (var aktivnostGrupa in korisnik.listaAktivnosti)
+                {
+                    if (aktivnostGrupa?.nizAktivnosti != null && aktivnostGrupa.nizAktivnosti.Count > 0)
+                    {
+                        var poslednja = aktivnostGrupa.nizAktivnosti[^1];
+                        if (!string.IsNullOrEmpty(poslednja.aktivnost))
+                        {
+                            rezultat.Add((aktivnostGrupa.Tip ?? "", poslednja.aktivnost, poslednja.Datum ?? ""));
+                        }
+                    }
+                }
+            }
+
+            return rezultat;
+        }
+
+
+
+
+
 
     }
+
+}

@@ -26,6 +26,11 @@ const TABOVI = [
   "O organizatoru",
 ];
 
+function todayString() {
+  const d = new Date();
+  return d.toISOString().split("T")[0]; 
+}
+
 function formatDatum(dt) {
   if (!dt) return "";
   return new Date(dt).toLocaleDateString("sr-RS", {
@@ -66,6 +71,19 @@ export default function DogadjajKlik() {
       .then((data) => {
         setDogadjaj(data);
         setLoading(false);
+
+        fetch("http://localhost:5167/api/Aktivnost", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + sessionStorage.getItem("token"),
+        },
+        body: JSON.stringify({
+          Tip: "Pregled",
+          Aktinovst: `Pogledali ste detalje događaja: ${data.naziv}`,
+          datum: todayString(),
+        }),
+      });
       })
       .catch(() => setLoading(false));
   }, [id]);
@@ -86,6 +104,8 @@ export default function DogadjajKlik() {
         <Footer />
       </>
     );
+
+
 
   return (
     <>

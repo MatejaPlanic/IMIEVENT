@@ -14,6 +14,18 @@ namespace DTO.Korisnik
         public List<string>? Tagovi { get; set; }
     }
 
+    public class Aktivnost
+    {
+        public string? aktivnost { get; set; }
+        public string? Datum {  get; set; }
+    }
+
+    public class Aktivnosti
+    {
+        public string? Tip { get; set; }
+        public List<Aktivnost>? nizAktivnosti { get; set; }
+    }
+
     public class Korisnik
     {
         [BsonId]
@@ -42,6 +54,7 @@ namespace DTO.Korisnik
         public List<KupljenaKarta>? nizKupljenihKarata { get; set; }
         public List<string>? OmiljeniDogadjaji { get; set; }
 
+        public List<Aktivnosti>? listaAktivnosti { get; set; }
     }
 
 }

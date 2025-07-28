@@ -10,6 +10,10 @@ import config from "../../config";
 export default function PregledUsluge() {
   const navigate = useNavigate();
   const{uslugaPodaci,setUslugaPodaci,resetStep,currentStep,setCurrentStep} = useStep();
+  function todayString() {
+    const d = new Date();
+    return d.toISOString().split("T")[0]; 
+  }
 
    const handleSubmit = async () =>{
         try {
@@ -23,15 +27,31 @@ export default function PregledUsluge() {
             });
 
             if (res.ok) {
+                    await fetch("http://localhost:5167/api/Aktivnost", {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                        Authorization: "Bearer " + sessionStorage.getItem("token"),
+                      },
+                      body: JSON.stringify({
+                        Tip: "Kreiranje Usluga",
+                        Aktinovst: `Kreirali ste uslugu: ${uslugaPodaci.naziv}`,
+                        datum: todayString(),
+                      }),
+                    });
                 resetStep();
                 navigate("/pocetna")
             } else {
                 alert("Greška pri slanju");
             }
+
+            
         } 
         catch (err) {
             console.error("Greška:", err);
         }
+
+           
 
     }
 

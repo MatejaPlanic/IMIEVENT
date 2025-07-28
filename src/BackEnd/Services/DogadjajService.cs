@@ -42,6 +42,9 @@ namespace BackEnd.Services
                     s => s.datum >= filter.DatumOd.Value && s.datum <= filter.DatumDo.Value));
             }
 
+            if(!string.IsNullOrEmpty(filter.korisnikId))
+                filters.Add(builder.Eq(d => d.KorisnikId, filter.korisnikId));
+
             if (filter.Interesovanja != null && filter.Interesovanja.Any())
             {
                 filters.Add(builder.AnyIn(d => d.Kategorija, filter.Interesovanja));

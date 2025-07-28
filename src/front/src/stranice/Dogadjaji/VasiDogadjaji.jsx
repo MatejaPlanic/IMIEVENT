@@ -3,7 +3,7 @@ import "./VasiDogadjaji.css";
 import KupljenaKarta from '../../komponente/KupljenaKarta';
 import HederLogovan from "../../komponente/HederLogovan";
 import EventCard from "../PocetnaStrana/KarticaSaDogadjajem"
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FaTicketAlt } from "react-icons/fa";
 import { MdEvent } from "react-icons/md";
 import { AiFillStar } from "react-icons/ai";
@@ -16,8 +16,17 @@ import javninastup from '../PocetnaStrana/slike/office.webp';
 import sport from '../PocetnaStrana/slike/jokic.png';
 import umetnost from '../PocetnaStrana/slike/slika1.png';
 import planinarenje from '../PocetnaStrana/slike/tara.jpg';
+import { FaRegCalendarPlus } from "react-icons/fa6";
+import UslugaKartica from "../../komponente/UslugaKartica";
+
 
 const VasiDogadjaji = () => {
+
+  const navigate = useNavigate();
+  const [stranaUsluga,setStranaUsluga] = useState(1);
+  const [nextPageUsluga,setUslugaPage] = useState(false);
+  const [aktivnosti,setAkivnosti] = useState([]);
+  const [usluge,setUsluge] = useState([]);
   useEffect(() => {
     const elements = document.querySelectorAll(".reveal");
 
@@ -37,9 +46,128 @@ const VasiDogadjaji = () => {
     return () => window.removeEventListener("scroll", revealOnScroll);
   }, []);
 
+    const [dogadjaji, setDogadjaji] = useState([]);
+    const [strana, setStrana] = useState(1);
+    const velicinaStrane = 6;
+    const [hasNextPage, setHasNextPage] = useState(false);
+      useEffect(() => {
+      const fetchDogadjaji = async () => {
+        try {
+          const token = sessionStorage.getItem("token");
+
+          const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              strana: strana,
+              velicinaStrane: velicinaStrane
+            })
+          });
+
+          const data = await res.json();
+          setDogadjaji(data.dogadjaji);
+          setHasNextPage(data.hasNextPage);
+        } catch (error) {
+          console.error("Greška prilikom preuzimanja događaja:", error);
+        }
+      };
+
+      fetchDogadjaji();
+    }, [strana]);
+
+    useEffect(() => {
+      const fetchDogadjaji = async () => {
+        try {
+          const token = sessionStorage.getItem("token");
+
+          const res = await fetch("http://localhost:5167/api/VratiParcijalnoUsluge", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              strana: stranaUsluga,
+              velicinaStrane: velicinaStrane
+            })
+          });
+
+          const data = await res.json();
+          setUsluge(data.usluge);
+          setUslugaPage(data.hasNextPage);
+        } catch (error) {
+          console.error("Greška prilikom preuzimanja događaja:", error);
+        }
+      };
+
+      fetchDogadjaji();
+    }, [stranaUsluga]);
+
+     useEffect(() => {
+          const fetchAktivnosti = async () => {
+              try {
+                const token = sessionStorage.getItem("token");
+
+                const res = await fetch("http://localhost:5167/api/Aktivnost/Poslednje", {
+                  method: "GET",
+                  headers: {
+                    "Authorization": `Bearer ${token}`,
+                  },
+                });
+
+                if (!res.ok) {
+                  throw new Error("Neuspešan zahtev");
+                }
+
+                const data = await res.json();
+                const mapped = data.map((a) => {
+                let ikona;
+                let tekst = a.aktivnost;
+
+                switch (a.tip) {
+                  case "Kupovina":
+                    ikona = <FaTicketAlt className="ikona" />;
+                    break;
+                  case "Pregled":
+                    ikona = <FiActivity className="ikona" />;
+                    break;
+                  case "Kreiranje Dogadjaja":
+                    ikona = <MdEvent className="ikona" />;
+                    break;
+                  case "Kreiranje Usluga":
+                    ikona = <FaRegCalendarPlus className="ikona" />;
+                    break;
+                  default:
+                    ikona = null;
+                }
+
+                return {
+                  datum: a.datum,
+                  ikona,
+                  tekst,
+                };
+              });
+
+                setAkivnosti(mapped);
+                
+                
+              } catch (error) {
+                console.error("Greška prilikom preuzimanja aktivnosti:", error);
+              }
+           };
+
+      fetchAktivnosti();
+      
+    }, []);
+
+
+
     const sekcijaRefs = {
         aktivnosti: useRef(null),
-        karte: useRef(null),
+        usluge: useRef(null),
         dogadjaji: useRef(null),
         interesovanja: useRef(null),
         istrazite: useRef(null),
@@ -51,34 +179,12 @@ const VasiDogadjaji = () => {
 
     const ikonice = {
     aktivnosti: <BiHistory />,
-    karte: <FaTicketAlt />,
+    usluge: <FaRegCalendarPlus />,
     dogadjaji: <MdEvent />,
     interesovanja: <AiFillStar />,
     istrazite: <BiSearchAlt />
     };
 
-    const aktivnosti = [
-    {
-        datum: "22. jul 2025.",
-        ikona: <FaTicketAlt className="ikona" />,
-        tekst: 'Kupili ste kartu za: "Koncert Elektronske muzike"',
-    },
-    {
-        datum: "20. jul 2025.",
-        ikona: <MdEvent className="ikona" />,
-        tekst: 'Kreirali ste događaj: "Open Mic Night"',
-    },
-    {
-        datum: "19. jul 2025.",
-        ikona: <AiOutlineStar className="ikona" />,
-        tekst: 'Dodali ste novo interesovanje: "Jazz muzika"',
-    },
-    {
-        datum: "18. jul 2025.",
-        ikona: <FiActivity className="ikona" />,
-        tekst: 'Pogledali ste detalje događaja: "Filmsko veče"',
-    },
-    ];
     const elementiRef = useRef([]);
 
     useEffect(() => {
@@ -130,6 +236,18 @@ const VasiDogadjaji = () => {
         return () => observer.disconnect();
     }, []);
 
+
+  const idiLevo = (trenutnaStrana, setStrana) => {
+    if (trenutnaStrana > 1) {
+      setStrana(trenutnaStrana - 1);
+    }
+  };
+
+  const idiDesno = (trenutnaStrana, setStrana, hasNextPage) => {
+    if (hasNextPage) {
+      setStrana(trenutnaStrana + 1);
+    }
+  };
   return (
     <div className="vasi-dogadjaji">
         <HederLogovan/>
@@ -139,12 +257,12 @@ const VasiDogadjaji = () => {
       </section>
 
     <div className="horizontalni-meni">
-        {[ "dogadjaji", "karte", "aktivnosti", "interesovanja", "istrazite"].map((ime) => (
+        {[ "dogadjaji", "usluge", "aktivnosti", "interesovanja", "istrazite"].map((ime) => (
           <button key={ime} onClick={() => skrolujDo(ime)} className={aktivnaSekcija === ime ? "aktivno" : "meni-dugme"}> {/*className={aktivnaSekcija === ime ? "aktivno" : ""}*/}
             <span className="ikonica">{ikonice[ime]}</span>
             <span className="tekst">
                 {ime === "aktivnosti" ? "Aktivnosti" :
-                ime === "karte" ? "Moje karte" :
+                ime === "usluge" ? "Moje usluge" :
                 ime === "dogadjaji" ? "Moji događaji" :
                 ime === "interesovanja" ? "Interesovanja" :
                 "Istražite"}
@@ -155,44 +273,73 @@ const VasiDogadjaji = () => {
 
       <section ref={sekcijaRefs.dogadjaji} data-id="dogadjaji" className="sekcija reveal">
         <h2> Moji događaji</h2>
-        <div className="grid-karticaa">
-            <EventCard/>
-            <EventCard/>
-            <EventCard/>
-            <EventCard/>
-        </div>
+            <div className="lista-sa-navigacijom">
+             <p onClick={()=>idiLevo(strana,setStrana)}>‹</p>
+            <div className="grid-karticaa">
+              {dogadjaji.length > 0 && (
+                dogadjaji.map((dogadjaj, i) => {
+                  const prvaSesija = dogadjaj.sesija;
+                  const datumDetalj = prvaSesija
+                    ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
+                        day: "2-digit",
+                        month: "2-digit",
+                      })
+                    : "";
+
+                  const datum = prvaSesija
+                    ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })
+                    : "";
+
+                  const cena = dogadjaj.karta?.cena ?? "Besplatno";
+
+                  const imageBase64 = dogadjaj.slika
+                    ? `data:image/jpeg;base64,${dogadjaj.slika}`
+                    : undefined;
+
+                  return (
+                    <EventCard
+                      key={i}
+                      title={dogadjaj.naziv ? dogadjaj.naziv : "Dogadjaj"}
+                      tip={dogadjaj.kategorija}
+                      lokacija={dogadjaj.lokacija}
+                      date={datum}
+                      datumDetalj={datumDetalj}
+                      cena={cena}
+                      image={imageBase64}
+                      onClickFun={() => navigate(`/dogadjaj/${dogadjaj.id}`)}
+                    />
+                  );
+                })
+              )}
+            </div>
+           <p onClick={()=>idiDesno(strana,setStrana,hasNextPage)}>›</p>
+        </div>      
         <div className="center">
-          <button className="dodaj-dugme">+ Dodaj novi događaj</button>
+          <button className="dodaj-dugme" onClick={()=> navigate("/kreiraj-dogadjaj")}>+ Dodaj novi događaj</button>
         </div>
       </section>
 
-      <section ref={sekcijaRefs.karte} data-id="karte" className="sekcija reveal">
-        <h2> Moje karte</h2>
-        <div className="grid-kartica">
-          <KupljenaKarta
-            ime="Mateja Planić"
-            brojNarudzbenice="CLD09738PL"
-            datum="15. Novembar 2023"
-            vreme="21:00 h"
-            sediste="23"
-            sektor="Zapadni"
-          />
-          <KupljenaKarta
-            ime="Mateja Planić"
-            brojNarudzbenice="CLD09738PL"
-            datum="15. Novembar 2023"
-            vreme="21:00 h"
-            sediste="23"
-            sektor="Zapadni"
-          />
-          <KupljenaKarta
-            ime="Mateja Planić"
-            brojNarudzbenice="CLD09738PL"
-            datum="15. Novembar 2023"
-            vreme="21:00 h"
-            sediste="23"
-            sektor="Zapadni"
-          />
+      <section ref={sekcijaRefs.usluge} data-id="usluge" className="sekcija reveal">
+        <h2> Moje usluge</h2>
+        <div className="lista-sa-navigacijom">
+          <p onClick={()=>idiLevo(stranaUsluga,setStranaUsluga)}>‹</p>
+          <div className="grid-karticaa">
+                {usluge.map(usluga => {
+            
+            
+                    return(
+            <UslugaKartica key={usluga.id} usluga={usluga} />
+                    );
+            })}
+          </div>
+          <p onClick={()=>idiDesno(stranaUsluga,setStranaUsluga,nextPageUsluga)}>›</p>
+        </div>
+         <div className="center">
+          <button className="dodaj-dugme" onClick={()=> navigate("/usluge")}>+ Dodaj novu uslugu</button>
         </div>
       </section>
 

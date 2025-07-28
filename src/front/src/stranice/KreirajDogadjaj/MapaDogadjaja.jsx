@@ -15,7 +15,6 @@ import "leaflet.pm/dist/leaflet.pm.css";
 import "leaflet.pm";
 import { GeoSearchControl, OpenStreetMapProvider } from "leaflet-geosearch";
 import "leaflet-geosearch/dist/geosearch.css";
-import { useLocation, useNavigate } from "react-router-dom";
 
 const ZONE_COLORS = [
   "#4A628A", "#FFC15E", "#F55656", "#43aa8b", "#b5179e", "#457b9d"
@@ -24,6 +23,7 @@ const EMOJI_PICKER = [
   "🎤", "🍔", "🍺", "🚻", "🎫", "🚪", "🅿️", "⚡", "🔥", "🎪", "❓"
 ];
 
+// Ikonica za marker (fix za leaflet u React)
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
@@ -31,6 +31,7 @@ L.Icon.Default.mergeOptions({
   shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
 });
 
+// SEARCH CONTROL
 function SearchControlComponent({ setCurrentCenter, setCurrentZoom }) {
   const map = useMap();
   useEffect(() => {
@@ -56,6 +57,7 @@ function SearchControlComponent({ setCurrentCenter, setCurrentZoom }) {
   return null;
 }
 
+// MODAL
 function Modal({ title, children, onClose, onSave, onlyClose }) {
   return (
     <div style={{
@@ -115,6 +117,7 @@ function Modal({ title, children, onClose, onSave, onlyClose }) {
   );
 }
 
+// ZONE DRAW LOGIKA
 function EditableZones({ zones, setZones, setPendingZone, setPendingZoneModal }) {
   const map = useMap();
   const zoneLayersRef = useRef([]);
@@ -165,7 +168,7 @@ function EditableZones({ zones, setZones, setPendingZone, setPendingZoneModal })
       drawPolygon: true,
       drawRectangle: true,
       drawCircle: true,
-      drawPolyline: true,
+      drawPolyline: false,
       editMode: false,
       dragMode: false,
       cutPolygon: false,
@@ -225,38 +228,24 @@ function EditableZones({ zones, setZones, setPendingZone, setPendingZoneModal })
   return null;
 }
 
-function adaptirajMapuZaDTO(mapa) {
-  return {
-    Centar: mapa.centar,
-    Zoom: mapa.zoom,
-    Zone: (mapa.zones || []).map((z) => ({
-      Id: z.id, Opis: z.opis, Boja: z.boja, Tacke: z.tacke,
-      Center: z.center, Radius: z.radius, Type: z.type
-    })),
-    Pinovi: (mapa.pins || []).map((p) => ({
-      Id: p.id, Opis: p.opis, TipId: p.tipId, Pozicija: p.pozicija, ZoneId: p.zoneId,
-    })),
-    Tipovi: (mapa.pinTypes || []).map((t) => ({
-      Id: t.id, Naziv: t.naziv, Emoji: t.emoji, Boja: t.boja,
-    })),
-  };
-}
-
-export default function MapaDogadjaja({ onSave }) {
-  const location = useLocation();
-  const navigate = useNavigate();
+// G L A V N I   K O M P O N E N T A
+export default function MapaDogadjaja({ mapa, onSave }) {
   const {
-    initialCenter = [44.8125, 20.4612],
-    initialZoom = 16,
+    initialCenter,
+    initialZoom,
+    centar = [44.8125, 20.4612],
+    zoom = 16,
     zones: initialZones = [],
     pins: initialPins = [],
-    pinTypes: initialPinTypes = []
-  } = location.state || {};
-  const [currentCenter, setCurrentCenter] = useState(initialCenter);
-  const [currentZoom, setCurrentZoom] = useState(initialZoom);
+    pinTypes: initialPinTypes = [],
+  } = mapa || {};
+
+  const [currentCenter, setCurrentCenter] = useState(initialCenter || centar || [44.8125, 20.4612]);
+  const [currentZoom, setCurrentZoom] = useState(initialZoom || zoom || 16);
   const [zones, setZones] = useState(initialZones);
   const [pins, setPins] = useState(initialPins);
   const [pinTypes, setPinTypes] = useState(initialPinTypes);
+
   const [showPinModal, setShowPinModal] = useState(false);
   const [pinModalValue, setPinModalValue] = useState({
     id: null, pozicija: null, opis: "", tipId: "", zoneId: null
@@ -271,6 +260,7 @@ export default function MapaDogadjaja({ onSave }) {
   const [pendingZoneColor, setPendingZoneColor] = useState(ZONE_COLORS[0]);
   const [showHelp, setShowHelp] = useState(false);
   const mapRef = useRef();
+
   function getZoneClickHandler(zone) {
     return {
       click: (e) => {
@@ -359,9 +349,10 @@ export default function MapaDogadjaja({ onSave }) {
       centar: realCenter,
       zoom: realZoom,
     };
-    if (onSave) onSave(adaptirajMapuZaDTO(mapaZaCuvanje));
-    navigate("/kreiraj-dogadjaj", { state: mapaZaCuvanje });
+    if (onSave) onSave(mapaZaCuvanje);
   };
+
+  // === RENDER UI, OVDE JE LEGENDA!!! ===
   return (
     <div style={{
       width: "100%",
@@ -379,6 +370,7 @@ export default function MapaDogadjaja({ onSave }) {
         flexWrap: "wrap",
         gap: 50
       }}>
+        {/* ------ LEGENDA ZONE ------ */}
         <div>
           <div style={{ fontWeight: 700, fontSize: 19, color: "#4662a7", marginBottom: 10, letterSpacing: 0.1 }}>
             Zone
@@ -412,6 +404,7 @@ export default function MapaDogadjaja({ onSave }) {
             </div>
           ))}
         </div>
+        {/* ------ LEGENDA TIPOVI PINOVA ------ */}
         <div>
           <div style={{ fontWeight: 700, fontSize: 19, color: "#4662a7", marginBottom: 10, letterSpacing: 0.1 }}>
             Tipovi pinova
@@ -446,6 +439,7 @@ export default function MapaDogadjaja({ onSave }) {
             </div>
           ))}
         </div>
+        {/* ------ AKCIJE ------ */}
         <div style={{
           display: "flex", flexDirection: "column", gap: 14, marginLeft: "auto"
         }}>
@@ -491,6 +485,7 @@ export default function MapaDogadjaja({ onSave }) {
           </button>
         </div>
       </div>
+      {/* ------ MAPA ------ */}
       <div style={{
         width: "100%",
         borderRadius: 28,
@@ -619,6 +614,7 @@ export default function MapaDogadjaja({ onSave }) {
           })}
         </MapContainer>
       </div>
+      {/* ------ MODALI ------ */}
       {showPinModal && (
         <Modal
           title={pinModalValue.id ? "Izmeni pin" : "Dodaj pin"}

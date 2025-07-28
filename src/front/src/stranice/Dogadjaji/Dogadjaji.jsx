@@ -105,6 +105,7 @@ function Dogadjaji() {
 
           const data = await res.json();
          setDogadjaji(data.dogadjaji);
+         console.log(data.dogadjaji);
          setImaJos(data.hasNextPage);
         } catch (err) {
           console.error("Greška:", err);
@@ -229,6 +230,7 @@ function Dogadjaji() {
                 return (
                   <EventCard
                     key={i}
+                    id={dogadjaj.id}
                     title={dogadjaj.naziv ? dogadjaj.naziv : "Dogadjaj"}
                     tip={dogadjaj.kategorija}
                     lokacija={dogadjaj.lokacija}

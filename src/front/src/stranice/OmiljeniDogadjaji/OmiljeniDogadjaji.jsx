@@ -1,0 +1,82 @@
+import React, { useEffect} from "react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import "../PocetnaStrana/KarticaSaDogadjajem"
+import "./OmiljeniDogadjaji.css"
+import KarticaSaDogadjajem from "../PocetnaStrana/KarticaSaDogadjajem";
+import HederLogovan from "../../komponente/HederLogovan";
+export default function OmiljeniDogadjaji(){
+    const navigate = useNavigate();
+    const [omiljeni,setOmiljeni] = useState([]);
+    const token = sessionStorage.getItem("token");
+    const handleClick = (dogadjaj) => {
+    navigate(`/dogadjaj/${dogadjaj.id}`);
+  };
+    useEffect(() =>{
+        fetch("http://localhost:5167/api/OmiljeniDogadjajiKontroler/VratiOmiljeneDogadjaje", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            setOmiljeni(
+             data
+            );
+            console.log(data);
+            console.log(Array.isArray(omiljeni)); //
+          })
+          .catch((err) => {
+            console.error("Greška prilikom dohvatanja omiljenih Dogadjaja:", err);
+          });
+      }, [omiljeni]);
+
+    return(
+    <div className="CelaStrana">
+        <HederLogovan></HederLogovan>
+        
+        <div className="OmiljeniDogadjajiBox">
+            <h2 className="naslov">Omiljeni događaji</h2>
+            <div className="grid">
+            {omiljeni.map((omiljen,i) =>{
+            const prvaSesija = omiljen.sesija;
+            const datumDetalj = prvaSesija
+              ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
+                  day: "2-digit",
+                  month: "2-digit",
+                })
+              : "";
+
+            const datum = prvaSesija
+              ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })
+              : "";
+
+            const cena = omiljen.karta?.cena ?? "Besplatno";
+            const imageBase64 = omiljen.slika
+              ? `data:image/jpeg;base64,${omiljen.slika}`
+              : undefined;
+              return(
+                    <KarticaSaDogadjajem 
+                    key={i}
+                    id={omiljen.id}
+                    image={imageBase64}
+                    title={omiljen.naziv || "?????"}
+                    date={datum}
+                    tip={omiljen.tip}
+                    lokacija={omiljen.lokacija}
+                    datumDetalj={datumDetalj}
+                    cena={cena}
+                    onClickFun={() => handleClick(omiljen)}
+                    />
+              )
+                })}
+            </div>
+        </div>
+    </div>
+    )
+
+}

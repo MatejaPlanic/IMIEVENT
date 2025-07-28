@@ -1,0 +1,42 @@
+.profil-javni-container {
+  max-width: 600px;
+  margin: 20px auto;
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.profil-header {
+  text-align: center;
+}
+
+.profil-slika {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profil-opis {
+  font-size: 14px;
+  color: #666;
+}
+
+.profil-aktivnosti, .profil-interesovanja {
+  margin: 30px;
+}
+
+.tag-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  background: #e6f4ff;
+  color: #0073e6;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}

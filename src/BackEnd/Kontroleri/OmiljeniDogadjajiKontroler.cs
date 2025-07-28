@@ -94,7 +94,7 @@ namespace BackEnd.Kontroleri
                 Naziv = d.Naziv,
                 Lokacija = d.Lokacija,
                 Sesija = d.Sesije?.FirstOrDefault(),
-                Kategorija = d.Kategorije?.FirstOrDefault() ?? d.Kategorija?.FirstOrDefault(),
+                Kategorija = d.Kategorija?.FirstOrDefault() ?? d.Kategorija?.FirstOrDefault(),
                 Karta = d.Karte?.FirstOrDefault(),
                 Slika = d.Slike?.FirstOrDefault()
             }).ToList();

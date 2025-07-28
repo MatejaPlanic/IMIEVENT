@@ -47,7 +47,28 @@ const kategorije = {
   ],
   "Drugo": []
 };
-
+const gradovi = [ "Beograd",
+  "Novi Sad",
+  "Niš",
+  "Kragujevac",
+  "Subotica",
+  "Zrenjanin",
+  "Pančevo",
+  "Čačak",
+  "Novi Pazar",
+  "Kraljevo",
+  "Smederevo",
+  "Leskovac",
+  "Užice",
+  "Valjevo",
+  "Vranje",
+  "Šabac",
+  "Požarevac",
+  "Sombor",
+  "Pirot",
+  "Zaječar",
+  "Drugo"
+];
 
 function Usluge() {
   const { currentStep, uslugaPodaci, setUslugaPodaci } = useStep();
@@ -219,18 +240,19 @@ function Usluge() {
         <h2 className="sekcija-naslov">Lokacija</h2>
         <div className="forma-red">
           <label className="label-levo">Gde se nalazi vaša usluga <span className="zvezdica">*</span></label>
+         
           <select
             className="input-siroki"
             name="lokacija"
             value={uslugaPodaci.lokacija}
             onChange={handleChange}
           >
-            <option value="" disabled>Izaberite lokaciju</option>
-            <option>Beograd</option>
-            <option>Novi Sad</option>
-            <option>Niš</option>
-            <option>Kragujevac</option>
+            <option value="" disabled>Izaberite lokaciju</option> 
+           { gradovi.map((grad) =>(
+            <option value={grad}>{grad}</option>
+            ))}
           </select>
+
         </div>
 
         <h2 className="sekcija-naslov">Dodatne Informacije</h2>

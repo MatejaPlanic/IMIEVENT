@@ -96,3 +96,36 @@
   margin-bottom: 10px;
   margin-top: 2px;
 }
+.zvezdica {
+  position: absolute;
+  top: 5px;
+  right: 12px;
+  font-size: 2rem;
+  z-index: 3;
+  color: white;
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.7);
+  transition: color 0.3s, text-shadow 0.3s;
+}
+
+.event-card:hover .zvezdica {
+  transform: scale(1.1);
+  right: 15px;
+}
+
+.event-card .zvezdica {
+  color: white;
+}
+
+.event-card .zvezdica:before {
+  content: '';
+}
+
+/* Ako je Checkovan, žuta zvezda */
+.event-card .zvezdica {
+  color: white;
+}
+
+.event-card.Checkovan .zvezdica {
+  color: gold;
+  text-shadow: 0 0 6px rgba(255, 215, 0, 0.6);
+}

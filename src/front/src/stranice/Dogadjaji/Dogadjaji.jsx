@@ -11,16 +11,27 @@ function Dogadjaji() {
   const [prikaziSveKategorije, setPrikaziSveKategorije] = useState(false);
   const [dogadjaji, setDogadjaji] = useState([]);
   const kategorije = [
-    "Putovanje",
-    "Zurka",
-    "Letovanje",
-    "Zimovanje",
-    "Kultura",
-    "Sport",
-    "Muzika",
-    "Tehnologija",
-    "Obrazovanje",
-    "Drustvo",
+    "Koncerti",
+    "Predstave",
+    "Izložbe",
+    "Filmske projekcije",
+    "Festival",
+    "Radionice",
+    "Konferencije",
+    "Predavanja",
+    "Kursevi",
+    "Protesti",
+    "Volontiranje",
+    "Eko akcije",
+    "Humanitarni događaji",
+    "Joga u parku",
+    "Sportski turniri",
+    "Planinarenje",
+    "Fitness događaji",
+    "Sajmovi",
+    "Žurke",
+    "Modne revije",
+    "Degustacije",
     "Drugo"
   ];
 
@@ -95,6 +106,7 @@ function Dogadjaji() {
 
           const data = await res.json();
          setDogadjaji(data.dogadjaji);
+         console.log(data.dogadjaji);
          setImaJos(data.hasNextPage);
         } catch (err) {
           console.error("Greška:", err);
@@ -219,6 +231,7 @@ function Dogadjaji() {
                 return (
                   <EventCard
                     key={i}
+                    id={dogadjaj.id}
                     title={dogadjaj.naziv ? dogadjaj.naziv : "Dogadjaj"}
                     tip={dogadjaj.kategorija}
                     lokacija={dogadjaj.lokacija}

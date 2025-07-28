@@ -8,11 +8,16 @@ import { useNavigate } from "react-router-dom";
 import { useDogadjaj } from "./DogadjajContext";
 import "./KreirajDogadjajKarte.css";
 
+function pad(n) { return n < 10 ? '0' + n : n; }
+function minDateString() {
+  const today = new Date();
+  return today.toISOString().slice(0, 10);
+}
+
 export default function KreirajDogadjajKarte() {
   const { dogadjaj, updateField } = useDogadjaj();
   const navigate = useNavigate();
 
-  // Ako se vratiš nazad, pamti stare vrednosti
   const [tipKarte, setTipKarte] = useState(
     dogadjaj.Karte && dogadjaj.Karte.length > 0 && dogadjaj.Karte[0].besplatna
       ? "besplatna"
@@ -29,10 +34,29 @@ export default function KreirajDogadjajKarte() {
     vremePocetka: "",
     vremeKraja: "",
   });
+  const [sesijaError, setSesijaError] = useState("");
 
   // Dodavanje sesije u novu kartu
   function handleAddSesija() {
-    if (!novaSesija.datum || !novaSesija.vremePocetka) return;
+    setSesijaError("");
+    const { datum, vremePocetka, vremeKraja } = novaSesija;
+    const now = new Date();
+    if (!datum || !vremePocetka) {
+      setSesijaError("Unesite datum i vreme početka.");
+      return;
+    }
+    const dateStart = new Date(`${datum}T${vremePocetka}`);
+    if (dateStart < now.setSeconds(0,0)) {
+      setSesijaError("Sesija ne može biti u prošlosti.");
+      return;
+    }
+    if (vremeKraja) {
+      const dateEnd = new Date(`${datum}T${vremeKraja}`);
+      if (dateEnd < dateStart) {
+        setSesijaError("Vreme kraja ne može biti pre vremena početka.");
+        return;
+      }
+    }
     setNovaKarta(k => ({
       ...k,
       sesije: [...(k.sesije || []), { ...novaSesija }]
@@ -81,7 +105,6 @@ export default function KreirajDogadjajKarte() {
     navigate("/kreiraj-dogadjaj-mediji");
   }
 
-  // Render
   return (
     <div className="karte-page">
       <HederLogovan />
@@ -181,6 +204,7 @@ export default function KreirajDogadjajKarte() {
                           type="date"
                           name="datum"
                           value={novaSesija.datum}
+                          min={minDateString()}
                           onChange={e =>
                             setNovaSesija(s => ({ ...s, datum: e.target.value }))
                           }
@@ -203,6 +227,7 @@ export default function KreirajDogadjajKarte() {
                           type="time"
                           name="vremeKraja"
                           value={novaSesija.vremeKraja}
+                          min={novaSesija.vremePocetka || undefined}
                           onChange={e =>
                             setNovaSesija(s => ({
                               ...s,
@@ -220,6 +245,16 @@ export default function KreirajDogadjajKarte() {
                           <FiPlusCircle size={22} />
                         </button>
                       </div>
+                      {sesijaError && (
+                        <div style={{
+                          color: "#c3362d",
+                          fontSize: 15,
+                          margin: "7px 0 0 4px",
+                          fontWeight: 600
+                        }}>
+                          {sesijaError}
+                        </div>
+                      )}
                       {/* Prikaz sesija nove karte */}
                       <div style={{ marginTop: 4, display: "flex", flexWrap: "wrap", gap: 8 }}>
                         {novaKarta.sesije?.map((ses, i) => (

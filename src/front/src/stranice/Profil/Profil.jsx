@@ -47,7 +47,7 @@ export default function Profil() {
                     Authorization: `Bearer ${sessionStorage.getItem("token")}`
                 }
             });
-
+            console.log(sessionStorage.getItem("token"));
             if (!res.ok) throw new Error("Neuspešan zahtev za korisnika.");
 
             const tekst = await res.text();

@@ -498,6 +498,7 @@ const VasiDogadjaji = () => {
                   return (
                     <EventCard
                       key={i}
+                      id={dogadjaj.id}
                       title={dogadjaj.naziv ? dogadjaj.naziv : "Dogadjaj"}
                       tip={dogadjaj.kategorija}
                       lokacija={dogadjaj.lokacija}

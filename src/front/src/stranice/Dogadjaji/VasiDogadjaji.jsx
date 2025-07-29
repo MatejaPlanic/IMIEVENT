@@ -18,7 +18,7 @@ import umetnost from '../PocetnaStrana/slike/slika1.png';
 import planinarenje from '../PocetnaStrana/slike/tara.jpg';
 import { FaRegCalendarPlus } from "react-icons/fa6";
 import UslugaKartica from "../../komponente/UslugaKartica";
-
+import Footer from "../../komponente/Footer";
 
 const VasiDogadjaji = () => {
 
@@ -27,6 +27,13 @@ const VasiDogadjaji = () => {
   const [nextPageUsluga,setUslugaPage] = useState(false);
   const [aktivnosti,setAkivnosti] = useState([]);
   const [usluge,setUsluge] = useState([]);
+  const [dogadjajiKupljeni,setKupljene] = useState([]);
+
+  const [showAktivnostiPopup, setShowAktivnostiPopup] = useState(false);
+  const [stranaAktivnosti, setStranaAktivnosti] = useState(1);
+  const [hasNextAktivnosti, setHasNextAktivnosti] = useState(false);
+  const [popupAktivnosti, setPopupAktivnosti] = useState([]);
+
   useEffect(() => {
     const elements = document.querySelectorAll(".reveal");
 
@@ -164,12 +171,41 @@ const VasiDogadjaji = () => {
     }, []);
 
 
+     useEffect(() => {
+          const fetchKupljene = async () => {
+              try {
+                const token = sessionStorage.getItem("token");
+
+                const res = await fetch("http://localhost:5167/api/VratiKarte/Dogadjaji", {
+                  method: "GET",
+                  headers: {
+                    "Authorization": `Bearer ${token}`,
+                  },
+                });
+
+                if (!res.ok) {
+                  throw new Error("Neuspešan zahtev");
+                }
+
+                const data = await res.json();
+
+                setKupljene(data);
+                
+              } catch (error) {
+                console.error("Greška prilikom preuzimanja aktivnosti:", error);
+              }
+           };
+
+      fetchKupljene();
+      
+    }, []);
+
 
     const sekcijaRefs = {
         aktivnosti: useRef(null),
         usluge: useRef(null),
         dogadjaji: useRef(null),
-        interesovanja: useRef(null),
+        kupljeni: useRef(null),
         istrazite: useRef(null),
     };
 
@@ -181,7 +217,7 @@ const VasiDogadjaji = () => {
     aktivnosti: <BiHistory />,
     usluge: <FaRegCalendarPlus />,
     dogadjaji: <MdEvent />,
-    interesovanja: <AiFillStar />,
+    kupljeni: <FaTicketAlt />,
     istrazite: <BiSearchAlt />
     };
 
@@ -248,6 +284,58 @@ const VasiDogadjaji = () => {
       setStrana(trenutnaStrana + 1);
     }
   };
+
+
+  const fetchPopupAktivnosti = async (page) => {
+    try {
+      
+      const token = sessionStorage.getItem("token");
+      const res = await fetch("http://localhost:5167/api/Aktivnost/Datum", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify(page)
+      });
+      const data = await res.json();
+      
+      const mapped = data.aktivnosti.map((a) => {
+        return {
+          datum: a.datum,
+          tekst: a.aktivnost
+        };
+      });
+      setPopupAktivnosti(mapped);
+      setHasNextAktivnosti(data.hasNextPage);
+    } catch (error) {
+      console.error("Greška prilikom fetch-a aktivnosti:", error);
+    }
+  };
+
+  const otvoriPopup = () => {
+    setStranaAktivnosti(1);
+    fetchPopupAktivnosti(1);
+    setShowAktivnostiPopup(true);
+  };
+
+  const idiLevoAktivnosti = () => {
+    if (stranaAktivnosti > 1) {
+      const nova = stranaAktivnosti - 1;
+      setStranaAktivnosti(nova);
+      fetchPopupAktivnosti(nova);
+    }
+  };
+
+  const idiDesnoAktivnosti = () => {
+    if (hasNextAktivnosti) {
+      const nova = stranaAktivnosti + 1;
+      setStranaAktivnosti(nova);
+      fetchPopupAktivnosti(nova);
+    }
+  };
+
+
   return (
     <div className="vasi-dogadjaji">
         <HederLogovan/>
@@ -257,14 +345,14 @@ const VasiDogadjaji = () => {
       </section>
 
     <div className="horizontalni-meni">
-        {[ "dogadjaji", "usluge", "aktivnosti", "interesovanja", "istrazite"].map((ime) => (
+        {[ "dogadjaji", "usluge", "aktivnosti", "kupljeni", "istrazite"].map((ime) => (
           <button key={ime} onClick={() => skrolujDo(ime)} className={aktivnaSekcija === ime ? "aktivno" : "meni-dugme"}> {/*className={aktivnaSekcija === ime ? "aktivno" : ""}*/}
             <span className="ikonica">{ikonice[ime]}</span>
             <span className="tekst">
                 {ime === "aktivnosti" ? "Aktivnosti" :
                 ime === "usluge" ? "Moje usluge" :
                 ime === "dogadjaji" ? "Moji događaji" :
-                ime === "interesovanja" ? "Interesovanja" :
+                ime === "kupljeni" ? "Karte Dogadjaji" :
                 "Istražite"}
             </span>
           </button>
@@ -279,20 +367,26 @@ const VasiDogadjaji = () => {
               {dogadjaji.length > 0 && (
                 dogadjaji.map((dogadjaj, i) => {
                   const prvaSesija = dogadjaj.sesija;
-                  const datumDetalj = prvaSesija
-                    ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
-                        day: "2-digit",
-                        month: "2-digit",
-                      })
-                    : "";
+                 const datumDetalj = prvaSesija
+                ? new Date(prvaSesija.datum.slice(0, 10)).toLocaleDateString(
+                    "sr-RS",
+                    {
+                      day: "2-digit",
+                      month: "2-digit",
+                    }
+                  )
+                : "";
 
-                  const datum = prvaSesija
-                    ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                      })
-                    : "";
+              const datum = prvaSesija
+                ? new Date(prvaSesija.datum.slice(0, 10)).toLocaleDateString(
+                    "sr-RS",
+                    {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    }
+                  )
+                : "";
 
                   const cena = dogadjaj.karta?.cena ?? "Besplatno";
 
@@ -360,20 +454,66 @@ const VasiDogadjaji = () => {
             </div>
             ))}
             </div>
+        <div className="center">
+          <button className="dodaj-dugme" onClick={otvoriPopup}>Pogledaj Aktivnosti</button>
+        </div>
       </section>
 
-       <section ref={sekcijaRefs.interesovanja} data-id="interesovanja" className="sekcija">
-        <h2> Interesovanja</h2>
-        <div className="interesovanja">
-            <button>Koncert</button>
-            <button>Tehnologija</button>
-            <button>Umetnost</button>
+       <section ref={sekcijaRefs.kupljeni} data-id="kupljeni" className="sekcija">
+        <h2> Karte dogadjaji </h2>
+         <div className="lista-sa-navigacijom">
+          <p onClick={()=>idiLevo(stranaUsluga,setStranaUsluga)}>‹</p>
+          <div className="grid-karticaa">
+                {dogadjajiKupljeni.length > 0 && (
+                dogadjajiKupljeni.map((dogadjaj, i) => {
+                  const prvaSesija = dogadjaj.sesija;
+                  const datumDetalj = prvaSesija
+                ? new Date(prvaSesija.datum.slice(0, 10)).toLocaleDateString(
+                    "sr-RS",
+                    {
+                      day: "2-digit",
+                      month: "2-digit",
+                    }
+                  )
+                : "";
+
+              const datum = prvaSesija
+                ? new Date(prvaSesija.datum.slice(0, 10)).toLocaleDateString(
+                    "sr-RS",
+                    {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    }
+                  )
+                : "";
+
+                  const cena = dogadjaj.karta?.cena ?? "Besplatno";
+
+                  const imageBase64 = dogadjaj.slika
+                    ? `data:image/jpeg;base64,${dogadjaj.slika}`
+                    : undefined;
+
+                  return (
+                    <EventCard
+                      key={i}
+                      title={dogadjaj.naziv ? dogadjaj.naziv : "Dogadjaj"}
+                      tip={dogadjaj.kategorija}
+                      lokacija={dogadjaj.lokacija}
+                      date={datum}
+                      datumDetalj={datumDetalj}
+                      cena={cena}
+                      image={imageBase64}
+                      onClickFun={() => navigate(`/dogadjaj/${dogadjaj.id}`)}
+                    />
+                  );
+                })
+              )}
+          </div>
+          <p onClick={()=>idiDesno(stranaUsluga,setStranaUsluga,nextPageUsluga)}>›</p>
         </div>
-        <div className="grid-karticaa">
-            <EventCard/>
-            <EventCard/>
-            <EventCard/>
-            <EventCard/>
+         <div className="center">
+          <button className="dodaj-dugme" onClick={()=> navigate("/dogadjaji")}>Poseti dogadjaje</button>
         </div>
       </section>
 
@@ -391,6 +531,33 @@ const VasiDogadjaji = () => {
         </section>
         
       </section>
+
+       {showAktivnostiPopup && (
+        <div className="popup-backdrop" onClick={() => setShowAktivnostiPopup(false)}>
+          <div className="popup-content" onClick={(e) => e.stopPropagation()}>
+            <h2>Aktivnosti po datumu</h2>
+            <div className="lista-sa-navigacijom">
+              <p onClick={idiLevoAktivnosti}>‹</p>
+              <div className="aktivnosti-lista">
+                {popupAktivnosti.map((a, i) => (
+                  <div key={i} className="aktivnost-kartica">
+                    <div className="aktivnost-levo">
+                      <div className="datum">{a.datum}</div>
+                      {a.ikona}
+                    </div>
+                    <div className="aktivnost-desno">{a.tekst}</div>
+                  </div>
+                ))}
+              </div>
+              <p onClick={idiDesnoAktivnosti}>›</p>
+            </div>
+            <div className="center">
+              <button className="dodaj-dugme" onClick={() => setShowAktivnostiPopup(false)}>Zatvori</button>
+            </div>
+          </div>
+        </div>
+      )}
+    <Footer/>
     </div>
   );
 };

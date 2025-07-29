@@ -14,7 +14,8 @@ export default function EventCard({
   lokacija = "Knežev Arsenal",
   datumDetalj = "15/16 Februar",
   cena = "3000",
-  onClickFun
+  onClickFun,
+  onZvezdicaKlik = () => {}
 }) {
   const [omiljeniDogadjajiId, setOmiljeniDogadjajiId] = useState([]);
   const token = sessionStorage.getItem("token");
@@ -45,6 +46,7 @@ export default function EventCard({
       .then(res => res.text())
       .then((data) => {
         console.log("Uspešno dodat u omiljene:", data);
+        onZvezdicaKlik();
         fetch(`http://localhost:5167/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
           method: "GET",
           headers: {
@@ -69,6 +71,7 @@ export default function EventCard({
       .then(res => res.text())
       .then((data) => {
         console.log("Uspešno uklonjen u omiljene:", data);
+        onZvezdicaKlik();
         fetch(`http://localhost:5167/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
           method: "GET",
           headers: {

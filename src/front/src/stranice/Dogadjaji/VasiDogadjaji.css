@@ -52,6 +52,7 @@
 
 .center {
   text-align: center;
+  margin-top: 30px;
 }
 
 .dodaj-dugme {
@@ -273,5 +274,28 @@
   cursor: pointer;
   user-select: none;
   padding: 0 1rem;
+}
+
+.popup-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  background-color: rgba(0,0,0,0.6);
+  width: 100vw;
+  height: 100vh;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.popup-content {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  max-height: 80%;
+  width: 90%;
+  max-width: 800px;
+  overflow-y: auto;
 }
 

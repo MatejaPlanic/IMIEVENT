@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.StaticFiles;
 using DTO.Karta;
 using DTO.Kupljena;
 using System.Net.NetworkInformation;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace RadSaBazom
 {
@@ -773,6 +774,89 @@ namespace RadSaBazom
             }
 
             return rezultat;
+        }
+
+        public static List<DogadjajPreview> VratiKupljeneDog(string id)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, id);
+            var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
+
+            var kupljene = korisnik?.nizKupljenihKarata;
+
+            if (kupljene == null || !kupljene.Any())
+                return new List<DogadjajPreview>();
+
+
+           
+
+            var jedinstveniDogadjajiId = kupljene
+                .Where(k => !string.IsNullOrEmpty(k.idDogadjaja))
+                .Select(k => k.idDogadjaja)
+                .Distinct()
+                .ToList();
+
+            
+
+
+            var filter2 = Builders<Dogadjaj>.Filter.In(d => d.Id, jedinstveniDogadjajiId);
+            var dogadjaji = kolekcijaDogadjaj.Find(filter2).ToList();
+
+            var result = dogadjaji.Select(d => new DogadjajPreview
+            {
+                Id = d.Id,
+                Kategorija = d.Kategorija?.FirstOrDefault(), 
+                Naziv = d.Naziv,
+                Sesija = d.Sesije?.FirstOrDefault(),
+                Lokacija = d.Lokacija,
+                Karta = d.Karte?.FirstOrDefault(),
+                Slika = d.Slike?.FirstOrDefault()
+            }).ToList();
+
+            return result;
+        }
+
+        public class PaginiraneAktivnosti
+        {
+            public List<Aktivnost> Aktivnosti { get; set; } = new();
+            public bool HasNextPage { get; set; }
+        }
+
+        public static PaginiraneAktivnosti? VratiAktivnosti(string id, int page, int pageSize = 20)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, id);
+            var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
+
+            if (korisnik == null || korisnik.listaAktivnosti == null)
+                return new PaginiraneAktivnosti();
+
+            var sveAktivnosti = korisnik.listaAktivnosti
+                .SelectMany(grupa => grupa.nizAktivnosti)
+                .OrderByDescending(a => a.Datum)
+            .ToList();
+
+            var skip = (page - 1) * pageSize;
+            var uzmiJedanVise = sveAktivnosti
+                .Skip(skip)
+                .Take(pageSize + 1) 
+                .ToList();
+
+            var hasNext = uzmiJedanVise.Count > pageSize;
+
+            var paginirane = uzmiJedanVise
+                .Take(pageSize)
+                .Select(a => new Aktivnost
+                {
+                    aktivnost = a.aktivnost,
+                    Datum = a.Datum
+                })
+                .ToList();
+
+            return new PaginiraneAktivnosti
+            {
+                Aktivnosti = paginirane,
+                HasNextPage = hasNext
+            };
+
         }
 
 

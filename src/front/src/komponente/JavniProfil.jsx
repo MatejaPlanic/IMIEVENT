@@ -89,8 +89,11 @@ const JavniProfil = ({idkorisnika}) => {
                     ? new Date(korisnik.datumRodjenja).toLocaleDateString()
                     : "";
 const prati = sviPraceni?.includes(idkorisnika);
-
+if (!korisnik) {
+  return <div style={{ textAlign: "center", marginTop: "5vh" }}>Učitavanje...</div>;
+}
 return (
+
   <div className="profil-javni-container">
     <div className="profil-header">
       <div className="profil-header-gore">
@@ -115,11 +118,13 @@ return (
             </div>
           </div>
 
-          {prati ? (
-            <button className="profil-header-goreb" onClick={izbrisi}>Otprati</button>
-          ) : (
-            <button className="profil-header-goreb" onClick={dodaj}>Prati</button>
-          )}
+          {korisnik?.id !== idkorisnika && (
+  prati ? (
+    <button className="profil-header-goreb" onClick={izbrisi}>Otprati</button>
+  ) : (
+    <button className="profil-header-goreb" onClick={dodaj}>Prati</button>
+  )
+)}
         </div>
       </div>
         <h2>{korisnik?.ime} {korisnik?.prezime}</h2>

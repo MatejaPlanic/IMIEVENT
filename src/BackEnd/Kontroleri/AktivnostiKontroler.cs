@@ -43,5 +43,17 @@ namespace BackEnd.Kontroleri
                 return Ok(rezultat);
             }
 
+            [HttpPost("Datum")]
+            [Authorize]
+
+            public IActionResult VratiPoDatumuAktivnosti([FromBody]int page)
+            {
+                var id = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                var rez = KonekcijaiRadSaBazom.VratiAktivnosti(id,page);
+
+                return Ok(rez);
+            }
+
+
         }
 }

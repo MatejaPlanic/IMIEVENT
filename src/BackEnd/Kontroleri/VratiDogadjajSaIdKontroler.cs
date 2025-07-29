@@ -13,9 +13,9 @@ namespace BackEnd.Kontroleri
         [HttpGet("{id}")]
         public IActionResult VratiDogadjajIdFunc(string id)
         {
-           Console.WriteLine(id);
+          
            var dogadjaj = KonekcijaiRadSaBazom.VratiDogadjajSaId(id);
-            Console.WriteLine(dogadjaj);
+            
             if (dogadjaj == null)
             {
 

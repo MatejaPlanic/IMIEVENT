@@ -37,6 +37,15 @@ namespace BackEnd.Kontroleri
 
             return Ok(karte);
         }
+        [Authorize]
+        [HttpGet("Dogadjaji")]  // api/VratiKarte/Dogadjaji
+
+        public IActionResult VratiKupljeneDogadjaje()
+        {
+            var id = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var rez = KonekcijaiRadSaBazom.VratiKupljeneDog(id);
+            return Ok(rez);
+        }
 
     }
 }

@@ -15,7 +15,6 @@ namespace BackEnd.Kontroleri
     {
         private  IMongoCollection<Dogadjaj>? _dogadjaji;
         
-
         [HttpPost("Dodaj")]
         public IActionResult DodajOmiljeni([FromQuery] string dogadjajId)
         {

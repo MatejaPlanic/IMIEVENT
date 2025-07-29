@@ -9,6 +9,7 @@ export default function OmiljeniDogadjaji(){
     const navigate = useNavigate();
     const [omiljeni,setOmiljeni] = useState([]);
     const token = sessionStorage.getItem("token");
+    const [refresh, setRefresh] = useState(false);
     const handleClick = (dogadjaj) => {
     navigate(`/dogadjaj/${dogadjaj.id}`);
   };
@@ -23,13 +24,11 @@ export default function OmiljeniDogadjaji(){
             setOmiljeni(
              data
             );
-            console.log(data);
-            console.log(Array.isArray(omiljeni)); //
           })
           .catch((err) => {
             console.error("Greška prilikom dohvatanja omiljenih Dogadjaja:", err);
           });
-      },[]);
+      }, [refresh]);
 
     return(
     <div className="CelaStrana">
@@ -71,6 +70,7 @@ export default function OmiljeniDogadjaji(){
                     datumDetalj={datumDetalj}
                     cena={cena}
                     onClickFun={() => handleClick(omiljen)}
+                    onZvezdicaKlik={() => setRefresh(prev => !prev)}
                     />
               )
                 })}

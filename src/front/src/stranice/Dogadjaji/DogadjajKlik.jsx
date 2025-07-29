@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
 import { MapContainer, TileLayer, Polygon, Marker, Popup } from "react-leaflet";
@@ -401,6 +401,7 @@ function TabResursi({ resursi }) {
   );
 }
 function TabOrganizator({ kreatorId }) {
+  var navigate = useNavigate();
   const [org, setOrg] = useState(null);
   const [greska, setGreska] = useState(false);
   useEffect(() => {
@@ -448,6 +449,7 @@ function TabOrganizator({ kreatorId }) {
         }
         alt="Organizator"
         className="org-img"
+        onClick={()=>navigate(`/profilJavni/${kreatorId}`)}
       />
       <div className="org-info">
         <div className="org-ime">{org.ime} {org.prezime}</div>

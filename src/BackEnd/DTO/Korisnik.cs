@@ -46,7 +46,9 @@ namespace DTO.Korisnik
         public int? BrojZapracenihKorisnika { get; set; }
         public int? BrojKreiranihResursa { get; set; }
         public int? BrojPosecenihDogadjaja { get; set; }
-        public List<string>? PrijateljiId { get; set; }
+        public List<string>? Pracenja { get; set; }
+        public List<string>? Pratioci { get; set; }
+
         public List<string>? DogadjajiPoseceniId { get; set; }
         public byte[]? Slika { get; set; }
         [Newtonsoft.Json.JsonIgnore]
@@ -55,6 +57,8 @@ namespace DTO.Korisnik
         public List<string>? OmiljeniDogadjaji { get; set; }
 
         public List<Aktivnosti>? listaAktivnosti { get; set; }
+        public int? BrojPratioca { get; set; } = 0;
+        public int? BrojPracenih { get; set; } = 0;
     }
 
 }

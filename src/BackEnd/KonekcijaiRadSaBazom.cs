@@ -257,13 +257,17 @@ namespace RadSaBazom
                 noviPodaci.BrojPosecenihDogadjaja != postojeci.BrojPosecenihDogadjaja)
                 updateDefinicije.Add(builder.Set(k => k.BrojPosecenihDogadjaja, noviPodaci.BrojPosecenihDogadjaja));
 
-            if (noviPodaci.PrijateljiId != null &&
-                (postojeci.PrijateljiId == null || !noviPodaci.PrijateljiId.SequenceEqual(postojeci.PrijateljiId)))
-                updateDefinicije.Add(builder.Set(k => k.PrijateljiId, noviPodaci.PrijateljiId));
+            if (noviPodaci.Pracenja != null &&
+                (postojeci.Pracenja == null || !noviPodaci.Pracenja.SequenceEqual(postojeci.Pracenja)))
+                updateDefinicije.Add(builder.Set(k => k.Pracenja, noviPodaci.Pracenja));
+            if (noviPodaci.Pratioci != null &&
+                (postojeci.Pratioci == null || !noviPodaci.Pratioci.SequenceEqual(postojeci.Pratioci)))
+                updateDefinicije.Add(builder.Set(k => k.Pratioci, noviPodaci.Pratioci));
 
             if (noviPodaci.DogadjajiPoseceniId != null &&
                 (postojeci.DogadjajiPoseceniId == null || !noviPodaci.DogadjajiPoseceniId.SequenceEqual(postojeci.DogadjajiPoseceniId)))
                 updateDefinicije.Add(builder.Set(k => k.DogadjajiPoseceniId, noviPodaci.DogadjajiPoseceniId));
+
             if (noviPodaci.OmiljeniDogadjaji != null &&
                (postojeci.OmiljeniDogadjaji == null || !noviPodaci.OmiljeniDogadjaji.SequenceEqual(postojeci.OmiljeniDogadjaji)))
             {
@@ -397,6 +401,18 @@ namespace RadSaBazom
                 Slika = korisnik.Slika
             };
 
+        }
+
+        public static Korisnik? VratiPrekoIdKorisnik(string IdKorisnika)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, IdKorisnika);
+
+            var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
+
+            if (korisnik == null)
+                return null;
+
+            return korisnik;
         }
 
         public static KorisnikUsluga? VratiKorisnikUslugu(string IdKorisnika)
@@ -775,6 +791,36 @@ namespace RadSaBazom
             return rezultat;
         }
 
+        public static void DodajPratioca(string id)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, id);
+            var update = Builders<Korisnik>.Update.Inc(k => k.BrojPratioca, 1);
+
+            kolekcijaKorisnika.UpdateOne(filter, update);
+        }
+        public static void DodajPracenje(string id)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, id);
+            var update = Builders<Korisnik>.Update.Inc(k => k.BrojPracenih, 1);
+
+           var Result = kolekcijaKorisnika.UpdateOne(filter, update);
+        }
+
+        public static void OduzmiPracenje(string id)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, id);
+            var update = Builders<Korisnik>.Update.Inc(k => k.BrojPracenih, -1);
+
+            var Result = kolekcijaKorisnika.UpdateOne(filter, update);
+        }
+
+        public static void OduzmiPratioca(string id)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, id);
+            var update = Builders<Korisnik>.Update.Inc(k => k.BrojPratioca, -1);
+
+            var Result = kolekcijaKorisnika.UpdateOne(filter, update);
+        }
 
 
 

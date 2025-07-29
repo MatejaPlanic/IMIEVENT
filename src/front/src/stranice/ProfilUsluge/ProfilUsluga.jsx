@@ -3,13 +3,13 @@ import "./ProfilUsluge.css";
 import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
 import { useParams } from "react-router-dom";
-
+import { useNavigate } from "react-router-dom";
 export default function ProfilUsluge() {
   const { id } = useParams();
   const [usluga, setUsluga] = useState();
   const [korisnik, setKorisnik] = useState();
   const [recenice, setRecenice] = useState([]);
-
+  const navigate = useNavigate();
   // Ekstrakcija do 3 rečenice iz teksta
   function izvuciTriRecenice(tekst) {
     if (typeof tekst !== "string") return [];
@@ -78,6 +78,7 @@ export default function ProfilUsluge() {
                   }
                   alt="Cena slika"
                   className="slika"
+                  onClick={navigate}
                 />
                 <div className="opiscene">
                   <h6>{cena?.nazivUsluge}</h6>
@@ -94,6 +95,7 @@ export default function ProfilUsluge() {
                   src={korisnik?.slika ? `data:image/jpeg;base64,${korisnik.slika}` : ""}
                   alt="Profil korisnika"
                   className="aa"
+                  onClick={()=>navigate(`/profilJavni/${korisnik.id}`)}
                 />
               </div>
               <div className="manjestvari">

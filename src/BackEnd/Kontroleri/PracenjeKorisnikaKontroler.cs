@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using BackEnd.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RadSaBazom;
 using System.Security.Claims;
@@ -10,7 +11,7 @@ namespace BackEnd.Kontroleri
     [Route("api/[controller]")]
     public class PracenjeKorisnikaKontroler : ControllerBase
     {
-        [HttpPost("Zaprati")]
+        [HttpGet("Zaprati")]
         public IActionResult ZapratiKorisnika([FromQuery] string korisnikZaZapracivanjeId)
         {
             var username = User.FindFirst(ClaimTypes.Name)?.Value;
@@ -21,11 +22,21 @@ namespace BackEnd.Kontroleri
             if (korisnik == null)
                 return NotFound("Vaš nalog nije pronađen.");
 
-            korisnik.PrijateljiId ??= new List<string>();
-            if (!korisnik.PrijateljiId.Contains(korisnikZaZapracivanjeId))
-                korisnik.PrijateljiId.Add(korisnikZaZapracivanjeId);
-
+            korisnik.Pracenja ??= new List<string>();
+            var korisnik1 = KonekcijaiRadSaBazom.VratiPrekoIdKorisnik(korisnikZaZapracivanjeId);
+            if (!korisnik.Pracenja.Contains(korisnikZaZapracivanjeId))
+            { 
+                korisnik.Pracenja.Add(korisnikZaZapracivanjeId);
+                if (korisnik1.Pratioci == null)
+                {
+                    korisnik1.Pratioci = new List<string>();
+                }
+                korisnik1.Pratioci.Add(korisnik.Id);
+                KonekcijaiRadSaBazom.DodajPracenje(korisnik.Id);
+                KonekcijaiRadSaBazom.DodajPratioca(korisnikZaZapracivanjeId);
+            }
             KonekcijaiRadSaBazom.IzmeniKorisnika(username, korisnik);
+            KonekcijaiRadSaBazom.IzmeniKorisnika(korisnik1.Username, korisnik1);
             return Ok("Uspešno ste zapratili korisnika.");
         }
 
@@ -37,13 +48,21 @@ namespace BackEnd.Kontroleri
                 return Unauthorized("Niste autorizovani.");
 
             var korisnik = KonekcijaiRadSaBazom.DajKorisnika(username);
+            var korisnik1 =KonekcijaiRadSaBazom.VratiPrekoIdKorisnik(korisnikId);
             if (korisnik == null)
                 return NotFound("Vaš nalog nije pronađen.");
 
-            if (korisnik.PrijateljiId != null && korisnik.PrijateljiId.Contains(korisnikId))
-                korisnik.PrijateljiId.Remove(korisnikId);
+            if (korisnik.Pracenja != null && korisnik.Pracenja.Contains(korisnikId))
+            {
+                korisnik.Pracenja.Remove(korisnikId);
+                korisnik1.Pratioci.Remove(korisnik.Id);
+                KonekcijaiRadSaBazom.OduzmiPracenje(korisnik.Id);
+                KonekcijaiRadSaBazom.OduzmiPratioca(korisnikId);
+            }
 
             KonekcijaiRadSaBazom.IzmeniKorisnika(username, korisnik);
+            KonekcijaiRadSaBazom.IzmeniKorisnika(korisnik1.Username, korisnik1);
+
             return Ok("Uspešno ste otpratili korisnika.");
         }
 
@@ -59,7 +78,7 @@ namespace BackEnd.Kontroleri
             if (korisnik == null)
                 return NotFound("Korisnik nije pronađen.");
 
-            return Ok(korisnik.PrijateljiId ?? new List<string>());
+            return Ok(korisnik.Pracenja ?? new List<string>());
         }
 
 

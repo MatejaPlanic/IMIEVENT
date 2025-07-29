@@ -1,4 +1,5 @@
 ﻿using BackEnd.Services;
+using DTO.Korisnik;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RadSaBazom;
@@ -21,7 +22,8 @@ namespace BackEnd.Kontroleri
             var korisnik = KonekcijaiRadSaBazom.DajKorisnika(username);
             if (korisnik == null)
                 return NotFound("Vaš nalog nije pronađen.");
-
+            if (korisnik.Id == korisnikZaZapracivanjeId)
+                return BadRequest("Ne mozes sam sebe da zapratis alo");
             korisnik.Pracenja ??= new List<string>();
             var korisnik1 = KonekcijaiRadSaBazom.VratiPrekoIdKorisnik(korisnikZaZapracivanjeId);
             if (!korisnik.Pracenja.Contains(korisnikZaZapracivanjeId))
@@ -51,6 +53,9 @@ namespace BackEnd.Kontroleri
             var korisnik1 =KonekcijaiRadSaBazom.VratiPrekoIdKorisnik(korisnikId);
             if (korisnik == null)
                 return NotFound("Vaš nalog nije pronađen.");
+
+            if (korisnik.Id == korisnikId)
+                return BadRequest("Ne mozes sam sebe da otpratis alo");
 
             if (korisnik.Pracenja != null && korisnik.Pracenja.Contains(korisnikId))
             {

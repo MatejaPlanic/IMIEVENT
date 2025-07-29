@@ -61,4 +61,11 @@ namespace DTO.Korisnik
         public int? BrojPracenih { get; set; } = 0;
     }
 
+    public class OrganizatorMobilniDto
+    {
+        public string? Ime { get; set; }
+        public string? Zanimanje { get; set; }
+        public string? SlikaBase64 { get; set; }
+    }
+
 }

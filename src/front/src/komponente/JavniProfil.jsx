@@ -14,9 +14,26 @@ const JavniProfil = ({idkorisnika}) => {
 
   const [refresh, setRefresh] = useState(false);
   const [korisnik,setKorisnik]= useState();
+  const [ja,setJa]= useState();
   const [sviPraceni,setSviPraceni]=useState();
   console.log(idkorisnika)
   useEffect(()=>{
+    fetch(`http://localhost:5167/api/DajKorisnika`,{
+      headers: {
+                    Authorization: `Bearer ${sessionStorage.getItem("token")}`
+                }
+
+    }).then((res) => res.json())
+      .then((data) => {
+        setJa(
+          data
+        );
+        console.log(data);
+      })
+      .catch((err) => {
+        console.error("Greška prilikom dohvatanja korisnika:", err);
+      });
+
     const resultat = fetch(`http://localhost:5167/api/DajKorisnika/po-id/${idkorisnika}`,{
       headers: {
                     Authorization: `Bearer ${sessionStorage.getItem("token")}`
@@ -118,7 +135,7 @@ return (
             </div>
           </div>
 
-          {korisnik?.id !== idkorisnika && (
+         {String(ja?.id) !== String(idkorisnika) && (
   prati ? (
     <button className="profil-header-goreb" onClick={izbrisi}>Otprati</button>
   ) : (

@@ -54,6 +54,7 @@ export default function Profil() {
             if (!tekst) throw new Error("Prazan odgovor za korisnika.");
 
             const k = JSON.parse(tekst);
+            console.log(k);
             setProfil((p) => ({
                 ...p,
                 ime: k.ime || "",
@@ -62,9 +63,9 @@ export default function Profil() {
                 zanimanje: k.zanimanje || "",
                 oMeni: k.omeni || "",
                 brojKreiranihDogadjaja: k.brojKreiranihDogadjaja || 0,
-                brojZapracenihKorisnika: k.brojZapracenihKorisnika || 0,
+                BrojPracenih: k.brojPracenih || 0,
                 brojKreiranihResursa: k.brojKreiranihResursa || 0,
-                brojPosecenihDogadjaja: k.brojPosecenihDogadjaja || 0,
+                BrojPratioca: k.brojPratioca || 0,
                 profilnaSlika: k.slikaBase64
                     ? `data:image/jpeg;base64,${k.slikaBase64}`
                     : Logo,
@@ -263,9 +264,9 @@ export default function Profil() {
 
                 <div className="profil-stats-row">
                     <StatCard label="Broj kreiranih događaja" value={profil.brojKreiranihDogadjaja} />
-                    <StatCard label="Broj zapraćenih korisnika" value={profil.brojZapracenihKorisnika} />
+                    <StatCard label="Broj zapraćenih korisnika" value={profil.BrojPracenih} />
                     <StatCard label="Broj kreiranih resursa" value={profil.brojKreiranihResursa} />
-                    <StatCard label="Broj sačuvanih događaja" value={profil.brojPosecenihDogadjaja} />
+                    <StatCard label="Broj pratioca" value={profil.BrojPratioca} />
                 </div>
 
                 <button className="profil-save-btn" onClick={handleSave}>

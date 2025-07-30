@@ -299,3 +299,7 @@
   overflow-y: auto;
 }
 
+.category-item:hover{
+  cursor: pointer;
+}
+

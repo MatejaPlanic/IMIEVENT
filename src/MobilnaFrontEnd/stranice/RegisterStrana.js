@@ -13,6 +13,7 @@ import {
   Platform
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const USER_REGEX = /^[a-zA-Z][a-zA-Z0-9-_]{3,23}$/;
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -43,33 +44,41 @@ const RegisterStrana = ({ navigation, setIsLoggedIn }) => {
   }, [pwd, matchPwd]);
 
   const handleRegister = async () => {
-    if (!validUsername || !validEmail || !validPwd || !validMatch) {
-      Alert.alert('Greška', 'Popuni sva polja ispravno!');
-      return;
-    }
-    setLoading(true);
-    try {
-      const res = await fetch('http://192.168.1.3:5167/api/RegistrujKorisnika', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: username,
-          email: email,
-          sifra: pwd
-        })
-      });
-      if (res.status === 409) {
-        Alert.alert('Greška', 'Korisnik već postoji!');
-      } else if (res.ok) {
+  if (!validUsername || !validEmail || !validPwd || !validMatch) {
+    Alert.alert('Greška', 'Popuni sva polja ispravno!');
+    return;
+  }
+  setLoading(true);
+  try {
+    const res = await fetch('http://192.168.1.3:5167/api/RegistrujKorisnika', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: username,
+        email: email,
+        sifra: pwd
+      })
+    });
+    if (res.status === 409) {
+      Alert.alert('Greška', 'Korisnik već postoji!');
+    } else if (res.ok) {
+      const data = await res.json();
+
+      // OVO JE NOVO: PAMTI TOKEN!
+      if (data.token) {
+        await AsyncStorage.setItem('jwt_token', data.token);
         setIsLoggedIn && setIsLoggedIn(true);
         navigation.navigate('Pocetna');
       } else {
-        Alert.alert('Greška', 'Greška na serveru!');
+        Alert.alert('Greška', 'Token nije dobijen sa servera!');
       }
-    } catch (err) {
-      Alert.alert('Greška', 'Greška pri registraciji!');
+    } else {
+      Alert.alert('Greška', 'Greška na serveru!');
     }
-    setLoading(false);
+  } catch (err) {
+    Alert.alert('Greška', 'Greška pri registraciji!');
+  }
+  setLoading(false);
   };
 
   const CheckIcon = ({ visible }) => (

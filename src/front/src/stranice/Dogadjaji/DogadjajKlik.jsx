@@ -433,6 +433,7 @@ function TabOrganizator({ kreatorId }) {
       })
       .catch(() => setGreska(true));
   }, [kreatorId]);
+  console.log(sessionStorage.getItem("token"));
   if (greska)
     return (
       <div className="org-blank">Organizator nije pronađen ili nemate pristup.</div>

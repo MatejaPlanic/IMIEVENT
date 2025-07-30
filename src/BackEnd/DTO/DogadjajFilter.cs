@@ -6,8 +6,8 @@ namespace BackEnd.DTO
     {
         public string? Naziv { get; set; }
         public string? Lokacija { get; set; }
-        public DateTime? DatumOd { get; set; }
-        public DateTime? DatumDo { get; set; }
+        public string? DatumOd { get; set; }
+        public string? DatumDo { get; set; }
         public List<string>? Interesovanja { get; set; }
         public string? korisnikId { get; set; }
         public string ? cenaDogadjaja { get;set;}

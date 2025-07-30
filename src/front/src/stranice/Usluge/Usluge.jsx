@@ -277,6 +277,7 @@ function Usluge() {
         kategorije={kategorije}
         izabrane={izabraneKategorije}
         setIzabrane={setIzabraneKategorije}
+        onSacuvaj={() => setPopupOtvoren(false)}
       />
       <Footer />
     </>

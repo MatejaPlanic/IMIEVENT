@@ -901,6 +901,32 @@ namespace RadSaBazom
             var Result = kolekcijaKorisnika.UpdateOne(filter, update);
         }
 
+        public static List<DogadjajPreview> OmiljeniDogadjaji(string username)
+        {
+            var korisnik = DajKorisnika(username);
+            if (korisnik == null)
+                return null;
+            var omiljeniIdjevi = korisnik.OmiljeniDogadjaji ?? new List<string>();
+            if (!omiljeniIdjevi.Any())
+                return new List<DogadjajPreview>();
+
+            var filter = Builders<Dogadjaj>.Filter.In(d => d.Id, omiljeniIdjevi);
+            var omiljeniDogadjaji = kolekcijaDogadjaj.Find(filter).ToList();
+
+            var previewLista = omiljeniDogadjaji.Select(d => new DogadjajPreview
+            {
+                Id = d.Id,
+                Naziv = d.Naziv,
+                Lokacija = d.Lokacija,
+                Sesija = d.Sesije?.FirstOrDefault(),
+                Kategorija = d.Kategorija?.FirstOrDefault() ?? d.Kategorija?.FirstOrDefault(),
+                Karta = d.Karte?.FirstOrDefault(),
+                Slika = d.Slike?.FirstOrDefault()
+            }).ToList();
+
+            return previewLista;
+        }
+
 
 
 

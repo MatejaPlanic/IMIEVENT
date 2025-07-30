@@ -68,35 +68,16 @@ namespace BackEnd.Kontroleri
         [HttpGet("VratiOmiljeneDogadjaje")]
         public IActionResult VratiOmiljeneDogadjaje()
         {
-            var client = new MongoClient("mongodb://localhost:27017/");
-            var database = client.GetDatabase("Organizacija");
-            _dogadjaji = database.GetCollection<Dogadjaj>("Dogadjaj");
+           
 
             var username = User.FindFirst(ClaimTypes.Name)?.Value;
             if (string.IsNullOrEmpty(username))
                 return Unauthorized("Niste autorizovani.");
 
-            var korisnik = KonekcijaiRadSaBazom.DajKorisnika(username);
-            if (korisnik == null)
-                return NotFound("Korisnik nije pronađen.");
+       
+            var previewLista = KonekcijaiRadSaBazom.OmiljeniDogadjaji(username);
 
-            var omiljeniIdjevi = korisnik.OmiljeniDogadjaji ?? new List<string>();
-            if (!omiljeniIdjevi.Any())
-                return Ok(new List<DogadjajPreview>());
-
-            var filter = Builders<Dogadjaj>.Filter.In(d => d.Id, omiljeniIdjevi);
-            var omiljeniDogadjaji = _dogadjaji.Find(filter).ToList();
-
-            var previewLista = omiljeniDogadjaji.Select(d => new DogadjajPreview
-            {
-                Id = d.Id,
-                Naziv = d.Naziv,
-                Lokacija = d.Lokacija,
-                Sesija = d.Sesije?.FirstOrDefault(),
-                Kategorija = d.Kategorija?.FirstOrDefault() ?? d.Kategorija?.FirstOrDefault(),
-                Karta = d.Karte?.FirstOrDefault(),
-                Slika = d.Slike?.FirstOrDefault()
-            }).ToList();
+           
 
             return Ok(previewLista);
         }

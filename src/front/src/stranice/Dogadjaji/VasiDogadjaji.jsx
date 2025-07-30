@@ -538,7 +538,7 @@ const VasiDogadjaji = () => {
         <div className="popup-backdrop" onClick={() => setShowAktivnostiPopup(false)}>
           <div className="popup-content" onClick={(e) => e.stopPropagation()}>
             <h2>Aktivnosti po datumu</h2>
-            <div className="lista-sa-navigacijom">
+            <div className="lista-sa-navigacijomm">
               <p onClick={idiLevoAktivnosti}>‹</p>
               <div className="aktivnosti-lista">
                 {popupAktivnosti.map((a, i) => (

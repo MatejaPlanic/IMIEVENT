@@ -20,6 +20,14 @@ import { FaRegCalendarPlus } from "react-icons/fa6";
 import UslugaKartica from "../../komponente/UslugaKartica";
 import Footer from "../../komponente/Footer";
 
+const categoryMap = {
+    "Kultura": ["Koncerti", "Predstave", "Izložbe", "Filmske projekcije", "Festival"],
+    "Edukacija": ["Radionice", "Konferencije", "Predavanja", "Kursevi", "Meetupi"],
+    "Drustveno": ["Protesti", "Volontiranje", "Eko akcije", "Humanitarni događaji", "Marševi"],
+    "Rekreacija": ["Joga u parku", "Sportski turniri", "Planinarenje", "Fitness događaji"],
+    "Zabava": ["Sajmovi", "Žurke", "Modne revije", "Degustacije"],
+  };
+
 const VasiDogadjaji = () => {
 
   const navigate = useNavigate();
@@ -112,6 +120,11 @@ const VasiDogadjaji = () => {
 
       fetchDogadjaji();
     }, [stranaUsluga]);
+
+
+    const handleCategoryClick = (label) => {
+      navigate("/dogadjaji", { state: { selectedCategories: categoryMap[label] } });
+    };
 
      useEffect(() => {
           const fetchAktivnosti = async () => {
@@ -238,13 +251,13 @@ const VasiDogadjaji = () => {
     }, []);
 
 
-    const categories = [
-            { img: koncerti, label: 'Koncerti', path: '/dogadjaji' },
-            { img: javninastup, label: 'Javni nastupi', path: '/dogadjaji' },
-            { img: sport, label: 'Sport', path: '/dogadjaji' },
-            { img: umetnost, label: 'Kultura', path: '/dogadjaji' },
-            { img: planinarenje, label: 'Planinarenje', path: '/dogadjaji' },
-          ];
+  const categories = [
+    { img: koncerti, label: 'Zabava' },
+    { img: javninastup, label: 'Edukacija' },
+    { img: sport, label: 'Drustveno' },
+    { img: umetnost, label: 'Kultura' },
+    { img: planinarenje, label: 'Rekreacija' },
+  ];
 
 
     const [aktivnaSekcija, setAktivnaSekcija] = useState("aktivnosti");
@@ -524,10 +537,10 @@ const VasiDogadjaji = () => {
         <section>
         <div className="list-categories">
             {categories.map((cat, index) => (
-            <Link to={cat.path} key={index} className="category-item">
+            <div key={index} className="category-item" onClick={() => handleCategoryClick(cat.label)}>
                 <img src={cat.img} alt={cat.label} />
                 <div className="label">{cat.label}</div>
-            </Link>
+            </div>
             ))}
         </div>
         </section>

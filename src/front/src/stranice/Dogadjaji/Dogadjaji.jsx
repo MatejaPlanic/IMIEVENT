@@ -5,9 +5,11 @@ import "./Dogadjaji.css";
 import EventCard from "../PocetnaStrana/KarticaSaDogadjajem"
 import {useState,useEffect} from "react";
 import {useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+
 
 function Dogadjaji() {
-
+  const location = useLocation();
   const [prikaziSveKategorije, setPrikaziSveKategorije] = useState(false);
   const [dogadjaji, setDogadjaji] = useState([]);
   const kategorije = [
@@ -20,10 +22,12 @@ function Dogadjaji() {
     "Konferencije",
     "Predavanja",
     "Kursevi",
+    "Meetupi",
     "Protesti",
     "Volontiranje",
     "Eko akcije",
     "Humanitarni događaji",
+    "Marševi",
     "Joga u parku",
     "Sportski turniri",
     "Planinarenje",
@@ -34,6 +38,12 @@ function Dogadjaji() {
     "Degustacije",
     "Drugo"
   ];
+  const [kategorijeFilter,setKategorije] = useState(location.state?.selectedCategories || []);
+  const sortiraneKategorije = [...kategorije].sort((a, b) => {
+    const aChecked = kategorijeFilter.includes(a);
+    const bChecked = kategorijeFilter.includes(b);
+    return aChecked === bChecked ? 0 : aChecked ? -1 : 1;
+  });
 
   const prikazaneKategorije = prikaziSveKategorije ? kategorije : kategorije.slice(0, 4); 
 
@@ -41,7 +51,6 @@ function Dogadjaji() {
   const [searchTerm, setSearchTerm] = useState("");
   const [cenaFilter, setCenaFilter] = useState("");
   const [datumFilter, setDatumFilter] = useState("");
-  const [kategorijeFilter,setKategorije] = useState([])
   const [imaJos, setImaJos] = useState(false);
   const [strana, setStrana] = useState(1);
 
@@ -87,6 +96,7 @@ function Dogadjaji() {
     }
       const fetchFiltered = async () => {
         try {
+          console.log(kategorijeFilter);
           const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
             method: "POST",
             headers: { "Content-Type": "application/json",
@@ -106,7 +116,6 @@ function Dogadjaji() {
 
           const data = await res.json();
          setDogadjaji(data.dogadjaji);
-         console.log(data.dogadjaji);
          setImaJos(data.hasNextPage);
         } catch (err) {
           console.error("Greška:", err);
@@ -145,13 +154,13 @@ function Dogadjaji() {
 
             <div className="filter-grupa">
               <p className="filter-naslov">Kategorija</p>
-              {prikazaneKategorije.map((kategorija, idx) => (
+              {(prikaziSveKategorije ? sortiraneKategorije : sortiraneKategorije.slice(0, 4)).map((kategorija, idx) => (
                 <label key={idx}>
                   <input
                     type="checkbox"
                     checked={kategorijeFilter.includes(kategorija)}
                     onChange={() => {
-                      setKategorije(prev => 
+                      setKategorije(prev =>
                         prev.includes(kategorija)
                           ? prev.filter(k => k !== kategorija)
                           : [...prev, kategorija]

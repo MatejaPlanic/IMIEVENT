@@ -1,4 +1,5 @@
 ﻿using BackEnd.DTO;
+using DTO.Usluga;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using RadSaBazom;
@@ -36,10 +37,14 @@ namespace BackEnd.Services
             if (!string.IsNullOrEmpty(filter.Lokacija))
                 filters.Add(builder.Eq(d => d.Lokacija, filter.Lokacija));
 
-            if (filter.DatumOd.HasValue && filter.DatumDo.HasValue)
+            if (!string.IsNullOrEmpty(filter.DatumOd) && !string.IsNullOrEmpty(filter.DatumDo))
             {
-                filters.Add(builder.ElemMatch(d => d.Sesije,
-                    s => s.datum >= filter.DatumOd.Value && s.datum <= filter.DatumDo.Value));
+                var sesijaFilter = Builders<DogadjajSesija>.Filter.And(
+                     Builders<DogadjajSesija>.Filter.Gte(s => s.datum, filter.DatumOd),
+                     Builders<DogadjajSesija>.Filter.Lte(s => s.datum, filter.DatumDo)
+                 );
+
+                filters.Add(builder.ElemMatch(d => d.Sesije, sesijaFilter));
             }
 
             if(!string.IsNullOrEmpty(filter.korisnikId))

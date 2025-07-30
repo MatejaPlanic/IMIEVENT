@@ -612,13 +612,7 @@ namespace RadSaBazom
 
         public static void UpisiDogadjajePoDatumu()
         {
-           
-
-            if (kolekcijaKalendar.Find(_ => true).Limit(1).Any())
-            {
-                return;
-            }
-
+          
             var sviDogadjaji = kolekcijaDogadjaj.Find(_ => true).ToList();
 
             var rezultat = new Dictionary<string, List<DogadjajPreview>>();
@@ -630,7 +624,7 @@ namespace RadSaBazom
 
                 foreach(var sesija in dogadjaj.Sesije)
                 {
-                    string datumKey = sesija.datum.Value.Date.ToString("yyyy-MM-dd");
+                    string datumKey = sesija.datum;
 
                     var preview = new DogadjajPreview
                     {
@@ -685,10 +679,11 @@ namespace RadSaBazom
 
             foreach (var sesija in dogadjaj.Sesije)
             {
-                if (!sesija.datum.HasValue)
+                
+                if (string.IsNullOrEmpty(sesija.datum))
                     continue;
 
-                string datumKey = sesija.datum.Value.Date.ToString("yyyy-MM-dd");
+                string datumKey = sesija.datum;
 
                 var preview = new DogadjajPreview
                 {

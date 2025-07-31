@@ -146,7 +146,7 @@ const navigate = useNavigate();
       <form onSubmit={handleSubmit} className="register-form">
      
         <label htmlFor="ime">
-          Ime:
+          Korisničko ime:
           <span className={validName ?
             "valid" : "hide"}>
               <FontAwesomeIcon icon={faCheck} />

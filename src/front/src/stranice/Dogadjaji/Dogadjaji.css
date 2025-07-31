@@ -6,7 +6,8 @@
 }
 
 .filteri-levo {
-  min-width: 15%;
+  
+  max-width: 10%;
   display: flex;
   flex-direction: column;
   gap: 25px;

@@ -78,19 +78,19 @@ const ProfilMobilni = ({ navigation }) => {
       return;
     }
     let pickerResult = await ImagePicker.launchImageLibraryAsync({
-      base64: true,
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    });
-    if (!pickerResult.cancelled) {
-      setProfil(prev => ({
-        ...prev,
-        profilnaSlikaBase64: pickerResult.base64,
-      }));
-    }
-  };
+  base64: true,
+  mediaTypes: ImagePicker.MediaTypeOptions.Images,
+  allowsEditing: true,
+  aspect: [1, 1],
+  quality: 0.8,
+});
+
+if (!pickerResult.canceled && pickerResult.assets && pickerResult.assets[0].base64) {
+  setProfil(prev => ({
+    ...prev,
+    profilnaSlikaBase64: pickerResult.assets[0].base64,
+  }));
+}};
 
   let prikazDatuma = privremeniDatum
     ? `${privremeniDatum.getFullYear()}-${(privremeniDatum.getMonth() + 1).toString().padStart(2, '0')}-${privremeniDatum.getDate().toString().padStart(2, '0')}`

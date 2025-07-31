@@ -1,9 +1,8 @@
 import { View, Text, ImageBackground, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { TouchableOpacity } from 'react-native';
 
-const Kartica = ({ 
-  id,
+const KarticaPocetna = ({ 
   backgroundImage, 
   title, 
   location, 
@@ -12,14 +11,17 @@ const Kartica = ({
   onPress
 }) => {
   return (
-    <TouchableOpacity onPress={onPress}>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.87} style={styles.touchable}>
       <ImageBackground
         source={backgroundImage}
         style={styles.imageBackground}
-        imageStyle={{ borderRadius: 16 }}
+        imageStyle={{ borderRadius: 18 }}
       >
         <View style={styles.overlay}>
-          <Text style={styles.title}>{title}</Text>
+          <View style={{flexDirection: 'row', alignItems: 'center', marginBottom: 6}}>
+            <MaterialCommunityIcons name="ticket-confirmation-outline" size={21} color="#fff" />
+            <Text style={styles.title} numberOfLines={1}>{title}</Text>
+          </View>
           <View style={styles.infoRow}>
             <Ionicons name="location-sharp" size={16} color="#fff" />
             <Text style={styles.infoText}>{location}</Text>
@@ -28,8 +30,10 @@ const Kartica = ({
             <Ionicons name="calendar" size={16} color="#fff" />
             <Text style={styles.infoText}>{dateRange}</Text>
           </View>
-          <Text style={styles.priceLabel}>Već od</Text>
-          <Text style={styles.price}>{price} rsd</Text>
+          <View style={styles.priceContainer}>
+            <Text style={styles.priceLabel}>Već od</Text>
+            <Text style={styles.price}>{price}</Text>
+          </View>
         </View>
       </ImageBackground>
     </TouchableOpacity>
@@ -37,43 +41,60 @@ const Kartica = ({
 };
 
 const styles = StyleSheet.create({
+  touchable: { marginRight: 18, width: 270 },
   imageBackground: {
-    height: 200,
+    height: 185,
     justifyContent: 'flex-end',
-    margin: 16,
-    borderRadius: 16,
+    borderRadius: 18,
     overflow: 'hidden',
-    width: 350,
+    width: '100%',
+    backgroundColor: '#DDD'
   },
   overlay: {
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    padding: 16,
-    borderBottomLeftRadius: 16,
-    borderBottomRightRadius: 16
+    backgroundColor: 'rgba(32,40,54,0.63)',
+    padding: 14,
+    borderBottomLeftRadius: 18,
+    borderBottomRightRadius: 18
   },
   title: {
     color: '#fff',
     fontSize: 18,
-    fontWeight: 'bold'
+    fontWeight: 'bold',
+    marginLeft: 6,
+    flex: 1,
   },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 4
+    marginTop: 2,
+    marginBottom: 2
   },
   infoText: {
     color: '#fff',
-    marginLeft: 6
+    marginLeft: 6,
+    fontSize: 15,
+    flexShrink: 1,
+  },
+  priceContainer: {
+    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 6,
   },
   priceLabel: {
-    marginTop: 10,
-    color: '#bbb'
+    color: '#BBB',
+    fontSize: 14,
+    marginRight: 4,
   },
   price: {
-    color: '#fff',
+    color: '#FFCF5C',
     fontSize: 20,
-    fontWeight: 'bold'
+    fontWeight: 'bold',
+    letterSpacing: 1,
+    textShadowColor: 'rgba(0,0,0,0.09)',
+    textShadowRadius: 2,
+    textShadowOffset: {width: 0, height: 1}
   }
 });
 
-export default Kartica;
+export default KarticaPocetna;

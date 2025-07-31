@@ -7,6 +7,7 @@ import DogadjajStranica from './stranice/StranicaDogadjaj';
 import RegisterStrana from './stranice/RegisterStrana';
 import LoginStrana from './stranice/LoginStrana';
 import ProfilMobilni from './stranice/ProfilMobilni';
+import KalendarMobilni from './stranice/KalendarMobilni';
 
 const Stack = createNativeStackNavigator();
 
@@ -28,6 +29,7 @@ const App = () => {
           {props => <LoginStrana {...props} setIsLoggedIn={setIsLoggedIn} />}
         </Stack.Screen>
         <Stack.Screen name="Profil" component={ProfilMobilni} />
+        <Stack.Screen name="Kalendar" component={KalendarMobilni} />
       </Stack.Navigator>
     </NavigationContainer>
   );

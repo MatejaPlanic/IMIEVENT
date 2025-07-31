@@ -363,12 +363,25 @@ export default function StranicaDogadjaj({ navigation }) {
                       <Text style={styles.kartaNazivBeautiful}>{karta.naziv}</Text>
                       <Text style={styles.kartaTipBeautiful}>{karta.tip}</Text>
                       <Text style={styles.kartaCenaBeautiful}>{karta.cena} RSD</Text>
-                      <Text style={styles.kartaDatumBeautiful}>
-                        Važi: {formatDatumLat(minDatum)} – {formatDatumLat(maxDatum)}
-                      </Text>
-                      <Text style={styles.kartaDatumBeautiful}>
-                        Start: {formatVreme(sveSesije[0]?.vremePocetka)}
-                      </Text>
+                      {minDatum.getTime() === maxDatum.getTime() ? (
+                        <>
+                          <Text style={styles.kartaDatumBeautiful}>
+                            {formatDatumLat(minDatum)}
+                          </Text>
+                          <Text style={styles.kartaDatumBeautiful}>
+                            Start: {formatVreme(sveSesije[0]?.vremePocetka)}
+                          </Text>
+                        </>
+                      ) : (
+                        <>
+                          <Text style={styles.kartaDatumBeautiful}>
+                            Važi: {formatDatumLat(minDatum)} – {formatDatumLat(maxDatum)}
+                          </Text>
+                          <Text style={styles.kartaDatumBeautiful}>
+                            Start: {formatVreme(sveSesije[0]?.vremePocetka)}
+                          </Text>
+                        </>
+                      )}
                     </View>
                     <TouchableOpacity
                       onPress={() => openPopup({ ...karta, sveSesije })}
@@ -429,14 +442,34 @@ export default function StranicaDogadjaj({ navigation }) {
               Cena: <Text style={{ fontWeight: 'bold' }}>{popupKarta.cena} RSD</Text>
             </Text>
             {popupKarta.sveSesije && popupKarta.sveSesije.length > 0 && (
-              <View style={{ marginBottom: 7 }}>
-                <Text style={styles.kartaDatumBeautiful}>
-                  Važi: {formatDatumLat(new Date(Math.min(...popupKarta.sveSesije.map(s => new Date(s.datum)))))} – {formatDatumLat(new Date(Math.max(...popupKarta.sveSesije.map(s => new Date(s.datum)))))}
-                </Text>
-                <Text style={styles.kartaDatumBeautiful}>
-                  Start: {formatVreme(popupKarta.sveSesije[0]?.vremePocetka)}
-                </Text>
-              </View>
+              (() => {
+                const datumi = popupKarta.sveSesije.map(s => new Date(s.datum));
+                const minDatum = new Date(Math.min(...datumi));
+                const maxDatum = new Date(Math.max(...datumi));
+                if (minDatum.getTime() === maxDatum.getTime()) {
+                  return (
+                    <>
+                      <Text style={styles.kartaDatumBeautiful}>
+                        {formatDatumLat(minDatum)}
+                      </Text>
+                      <Text style={styles.kartaDatumBeautiful}>
+                        Start: {formatVreme(popupKarta.sveSesije[0]?.vremePocetka)}
+                      </Text>
+                    </>
+                  );
+                } else {
+                  return (
+                    <>
+                      <Text style={styles.kartaDatumBeautiful}>
+                        Važi: {formatDatumLat(minDatum)} – {formatDatumLat(maxDatum)}
+                      </Text>
+                      <Text style={styles.kartaDatumBeautiful}>
+                        Start: {formatVreme(popupKarta.sveSesije[0]?.vremePocetka)}
+                      </Text>
+                    </>
+                  );
+                }
+              })()
             )}
             <TextInput
               style={styles.modalInput}

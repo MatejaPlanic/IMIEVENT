@@ -36,7 +36,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
 
   useEffect(() => {
     if (!isLoggedIn) return;
-    fetch('http://192.168.1.3:5167/api/IstaknutiDogadjaji')
+    fetch('http://192.168.1.3:5167/api/IstaknutiDogadjaji/Mobilna')
       .then(res => res.json())
       .then(data => setDogadjaji(data))
       .catch(err => console.log('Greška prilikom dohvatanja istaknutih događaja:', err));
@@ -45,7 +45,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
   useEffect(() => {
     if (!isLoggedIn) return;
     if (termin.trim() === '') {
-      fetch('http://192.168.1.3:5167/api/IstaknutiDogadjaji')
+      fetch('http://192.168.1.3:5167/api/IstaknutiDogadjaji/Mobilna')
         .then(res => res.json())
         .then(data => setDogadjaji(data));
       return;
@@ -59,6 +59,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
     return () => clearTimeout(timeout);
   }, [termin, isLoggedIn]);
 
+  // AUTOMATSKO SKROLANJE (Kragujevac ide u kontra smeru)
   useEffect(() => {
     const interval = setInterval(() => {
       ["Beograd", "Kragujevac", "Drugo"].forEach(grad => {
@@ -66,7 +67,14 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
         if (!lista || lista.length <= 1) return;
         setAutoScrollIdx(prev => {
           const idx = prev[grad] || 0;
-          const nextIdx = (idx + 1) % lista.length;
+          let nextIdx;
+          if (grad === "Kragujevac") {
+            // kontra smer (nazad)
+            nextIdx = (idx - 1 + lista.length) % lista.length;
+          } else {
+            // normalno (napred)
+            nextIdx = (idx + 1) % lista.length;
+          }
           if (scrollRefs[grad].current) {
             scrollRefs[grad].current.scrollTo({
               x: nextIdx * (CARD_WIDTH + 14),

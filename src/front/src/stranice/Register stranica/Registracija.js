@@ -31,7 +31,7 @@ import {useNavigate } from 'react-router-dom';
   const [matchPwd,setMatchPwd] = useState('');
   const [validMatch,setValidMatch] = useState(false);
   const [matchFocus,setMatchFocus] = useState(false);
-
+  const [korisnikPostoji,setKorisnikPostoji] =useState();
   const[errMsg,setErrMsg] = useState('');
   const[success,setSuccess] = useState(false);
 
@@ -109,7 +109,8 @@ const navigate = useNavigate();
         }
           postavi();
         } else if (res.status === 409) {
-          alert("Korisnik već postoji!");
+          setKorisnikPostoji("Korisnik već postoji!")
+          
         } else {
           alert("Greška prilikom registracije.");
         }
@@ -253,6 +254,7 @@ const navigate = useNavigate();
           <button className="submit-btn" disabled={!validName || !validEmail || !validPwd || !validMatch ? true:false}>
             Kreiraj Nalog
           </button>
+          <p className={korisnikPostoji? "korisnikPostoji" : "ok"}>{korisnikPostoji}</p>
       </form>
       <br></br>
       <p>

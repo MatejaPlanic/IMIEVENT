@@ -25,6 +25,7 @@ namespace DTO.Korisnik
         public string? Tip { get; set; }
         public List<Aktivnost>? nizAktivnosti { get; set; }
     }
+    [BsonIgnoreExtraElements]
 
     public class Korisnik
     {

@@ -182,9 +182,7 @@ return (
 </div>
 <div className="profil-stats-row">
                     <StatCard label="Broj kreiranih događaja" value={korisnik?.brojKreiranihDogadjaja} />
-                    <StatCard label="Broj zapraćenih korisnika" value={korisnik?.brojZapracenihKorisnika} />
                     <StatCard label="Broj kreiranih resursa" value={korisnik?.brojKreiranihResursa} />
-                    <StatCard label="Broj sačuvanih događaja" value={korisnik?.brojPosecenihDogadjaja} />
                 </div>
     </div>
     

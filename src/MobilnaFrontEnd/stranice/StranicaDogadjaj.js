@@ -61,7 +61,9 @@ export default function StranicaDogadjaj({ navigation }) {
   const [org, setOrg] = useState(null);
   const [loading, setLoading] = useState(true);
   const [kolicine, setKolicine] = useState({});
+  const [popupKarta, setPopupKarta] = useState(null);
   const [dodato, setDodato] = useState({});
+  const [popupCheck, setPopupCheck] = useState(false);
   const galerijaRef = useRef();
   const [slikaIdx, setSlikaIdx] = useState(0);
   const [mapType, setMapType] = useState('standard');
@@ -108,9 +110,20 @@ export default function StranicaDogadjaj({ navigation }) {
     let val = v.replace(/[^0-9]/g, '');
     setKolicine({ ...kolicine, [id]: val });
   };
+
+  const openPopup = (karta) => {
+    setPopupKarta(karta);
+    setPopupCheck(false);
+  };
+
+  const closePopup = () => {
+    setPopupKarta(null);
+    setPopupCheck(false);
+  };
+
   const dodajUKasu = async (karta) => {
     const kolicina = parseInt(kolicine[karta.naziv]) || 1;
-    if (kolicina < 1 || kolicina > 5) return;
+    if (kolicina < 1) return;
     const rezervisana = {
       idDogadjaja: id,
       nazivDogadjaja: dogadjaj.naziv,
@@ -126,8 +139,13 @@ export default function StranicaDogadjaj({ navigation }) {
       body: JSON.stringify(rezervisana),
     });
     setDodato((d) => ({ ...d, [karta.naziv]: true }));
-    setTimeout(() => setDodato((d) => ({ ...d, [karta.naziv]: false })), 1100);
-    setKolicine((prev) => ({ ...prev, [karta.naziv]: "" }));
+    setPopupCheck(true);
+    setTimeout(() => {
+      setPopupKarta(null);
+      setPopupCheck(false);
+      setDodato((d) => ({ ...d, [karta.naziv]: false }));
+      setKolicine((prev) => ({ ...prev, [karta.naziv]: "" }));
+    }, 1000);
   };
 
   if (loading || !dogadjaj)
@@ -345,35 +363,20 @@ export default function StranicaDogadjaj({ navigation }) {
                       <Text style={styles.kartaNazivBeautiful}>{karta.naziv}</Text>
                       <Text style={styles.kartaTipBeautiful}>{karta.tip}</Text>
                       <Text style={styles.kartaCenaBeautiful}>{karta.cena} RSD</Text>
-                      <View style={{ marginTop: 7 }}>
-                        <Text style={styles.kartaDatumBeautiful}>
-                          Važi: {formatDatumLat(minDatum)} – {formatDatumLat(maxDatum)}
-                        </Text>
-                        <Text style={styles.kartaDatumBeautiful}>
-                          Start: {formatVreme(sveSesije[0]?.vremePocetka)}
-                        </Text>
-                      </View>
+                      <Text style={styles.kartaDatumBeautiful}>
+                        Važi: {formatDatumLat(minDatum)} – {formatDatumLat(maxDatum)}
+                      </Text>
+                      <Text style={styles.kartaDatumBeautiful}>
+                        Start: {formatVreme(sveSesije[0]?.vremePocetka)}
+                      </Text>
                     </View>
-                    <View style={styles.kartaBuyRowBeautiful}>
-                      <TextInput
-                        style={styles.kartaKolicinaBeautiful}
-                        keyboardType="numeric"
-                        value={kolicine[karta.naziv] ?? ""}
-                        onChangeText={v => handleKolicina(karta.naziv, v)}
-                        placeholder="Br."
-                        maxLength={2}
-                        inputMode="numeric"
-                      />
-                      <TouchableOpacity
-                        style={styles.kartaDodajBeautiful}
-                        onPress={() => dodajUKasu(karta)}
-                        disabled={dodato[karta.naziv]}
-                      >
-                        <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 15 }}>
-                          {dodato[karta.naziv] ? "✓" : "Dodaj"}
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
+                    <TouchableOpacity
+                      onPress={() => openPopup({ ...karta, sveSesije })}
+                      style={styles.kartaIconBtn}
+                      activeOpacity={0.7}
+                    >
+                      <Ionicons name="add-circle-outline" size={28} color="#4A628A" />
+                    </TouchableOpacity>
                   </View>
                 );
               })
@@ -409,6 +412,56 @@ export default function StranicaDogadjaj({ navigation }) {
           </View>
         </View>
       </ScrollView>
+
+      {/* MODAL */}
+      {popupKarta && (
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalBox}>
+            <TouchableOpacity style={styles.modalClose} onPress={closePopup}>
+              <Ionicons name="close" size={24} color="#566795" />
+            </TouchableOpacity>
+            <Text style={{ fontWeight: 'bold', fontSize: 18, color: '#22324D', marginBottom: 10 }}>
+              Dodaj kartu u kasu
+            </Text>
+            <Text style={{ color: '#4A628A', fontSize: 16, marginBottom: 7 }}>{popupKarta.naziv}</Text>
+            <Text style={{ color: '#7BA7D7', fontSize: 14, marginBottom: 2 }}>{popupKarta.tip}</Text>
+            <Text style={{ color: '#49558a', fontSize: 14, marginBottom: 4 }}>
+              Cena: <Text style={{ fontWeight: 'bold' }}>{popupKarta.cena} RSD</Text>
+            </Text>
+            {popupKarta.sveSesije && popupKarta.sveSesije.length > 0 && (
+              <View style={{ marginBottom: 7 }}>
+                <Text style={styles.kartaDatumBeautiful}>
+                  Važi: {formatDatumLat(new Date(Math.min(...popupKarta.sveSesije.map(s => new Date(s.datum)))))} – {formatDatumLat(new Date(Math.max(...popupKarta.sveSesije.map(s => new Date(s.datum)))))}
+                </Text>
+                <Text style={styles.kartaDatumBeautiful}>
+                  Start: {formatVreme(popupKarta.sveSesije[0]?.vremePocetka)}
+                </Text>
+              </View>
+            )}
+            <TextInput
+              style={styles.modalInput}
+              placeholder="Količina"
+              keyboardType="numeric"
+              value={kolicine[popupKarta.naziv] ?? ""}
+              onChangeText={v => handleKolicina(popupKarta.naziv, v)}
+              inputMode="numeric"
+            />
+            <TouchableOpacity
+              style={[styles.modalBtn, popupCheck && { backgroundColor: '#38C172' }]}
+              onPress={() => dodajUKasu(popupKarta)}
+              disabled={popupCheck}
+            >
+              {popupCheck ? (
+                <Ionicons name="checkmark-circle" size={23} color="#fff" />
+              ) : (
+                <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16 }}>
+                  Dodaj
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -503,6 +556,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600'
   },
+  kartaIconBtn: {
+    padding: 7,
+    borderRadius: 100,
+    backgroundColor: '#eaf0ff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   orgCard: { backgroundColor: '#f7faff', borderRadius: 12, flexDirection: 'row', gap: 13, alignItems: 'center', padding: 12, marginTop: 4 },
   orgImg: { width: 64, height: 64, borderRadius: 33, backgroundColor: '#f4f7ff' },
   orgInfo: { flex: 1, minWidth: 50 },
@@ -512,4 +572,46 @@ const styles = StyleSheet.create({
   orgOmeni: { color: '#445', fontSize: 14, marginTop: 2 },
   orgEmail: { color: '#324060', fontSize: 13, marginTop: 4 },
   orgBlank: { color: '#a66', fontSize: 15, marginTop: 8 },
+  modalOverlay: {
+    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+    backgroundColor: 'rgba(44,60,92,0.18)',
+    alignItems: 'center', justifyContent: 'center', zIndex: 15
+  },
+  modalBox: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 27,
+    width: '86%',
+    elevation: 9,
+    shadowColor: '#445',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.13,
+    shadowRadius: 14,
+    alignItems: 'center',
+    position: 'relative',
+  },
+  modalInput: {
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#d0d6ec',
+    width: 95,
+    fontSize: 18,
+    padding: 8,
+    marginBottom: 17,
+    textAlign: 'center',
+    backgroundColor: '#f6f7fa'
+  },
+  modalBtn: {
+    backgroundColor: '#4A628A',
+    borderRadius: 7,
+    paddingVertical: 12,
+    paddingHorizontal: 33,
+    fontSize: 17,
+    fontWeight: '700',
+    alignItems: 'center',
+    marginTop: 7
+  },
+  modalClose: {
+    position: 'absolute', right: 15, top: 12, zIndex: 2, padding: 7
+  },
 });

@@ -22,8 +22,17 @@ namespace BackEnd.Kontroleri
         public async Task<IActionResult> VratiIstaknute()
         {
             var rezultat = await _dogadjaji.Find(_ => true)
-                                           .Limit(10) 
+                                           .Limit(10)
                                            .ToListAsync();
+
+            return Ok(rezultat);
+        }
+        [HttpGet("Mobilna")]
+        public async Task<IActionResult> VratiZaMobilnu()
+        {
+            var rezultat = await _dogadjaji.Find(_ => true)
+                                        .Limit(40)   // ili koliko želiš
+                                        .ToListAsync();
 
             return Ok(rezultat);
         }

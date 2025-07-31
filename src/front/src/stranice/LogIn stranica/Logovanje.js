@@ -14,7 +14,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
   const [email,setEmail] = useState('');
   const [validEmail,setValidEmail] = useState(false);
   const [emailFocus,setEmailFocus] = useState(false);
-
+  const [nijePrijavljen,setNijePrijavljen] =useState();
   const [pwd,setPwd] = useState('');
   const [validPwd,setValidPwd] = useState(false);
   const [pwdFocus,setPwdFocus] = useState(false);
@@ -67,7 +67,8 @@ import { Navigate, useNavigate } from 'react-router-dom';
         alert("Token nije dobijen.");
       }
     } else if (res.status === 409) {
-      alert("Korisnik ne postoji!");
+      setNijePrijavljen("Email ili lozinka je pogresna");
+      
     } else {
       alert("Greška prilikom logovanja.");
     }
@@ -122,12 +123,8 @@ import { Navigate, useNavigate } from 'react-router-dom';
           onFocus={() => setEmailFocus(true)}
           onBlur={() => setEmailFocus(false)}
         ></input>
-        <p id="emailnote" className={emailFocus && email && !validEmail ? "instructions" : "offscreen"}>
-          <FontAwesomeIcon icon={faInfoCircle} />
-          4 do 24 karaktera. <br></br>
-          Mora da pocne sa slovom<br/>
-          Slova,Brojevi,crte i znakovi su dozvoljeni.
-        </p>
+        
+          
 
         <label htmlFor="sifra">
             Sifra:
@@ -147,14 +144,11 @@ import { Navigate, useNavigate } from 'react-router-dom';
           aria-describedby="pwdnote"
           onFocus={() => setPwdFocus(true)}
           onBlur={() => setPwdFocus(false)}/>
-          <p id="pwdnote" className={pwdFocus && !validPwd ? "instructions" : "offscreen"}>
-            <FontAwesomeIcon icon={faInfoCircle}/>
-            8 do 24 karaktera.<br></br>
-            Mora da poseduje malo i veliko slovo, broj i specijalan karakter.<br/>
-          </p>
+          
           <button className="submit-btn" disabled={ !validEmail || !validPwd ? true:false} type="submit">
             Uloguj se
           </button>
+            <p className={nijePrijavljen? "nijePrijavljen": "Prazno"}>{nijePrijavljen}</p>
       </form>
       <br></br>
       <p>

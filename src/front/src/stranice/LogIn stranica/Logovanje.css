@@ -1,0 +1,12 @@
+.nijePrijavljen{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: red;
+    font-size: 1rem;
+}
+
+.Prazno{
+    display: none;
+}

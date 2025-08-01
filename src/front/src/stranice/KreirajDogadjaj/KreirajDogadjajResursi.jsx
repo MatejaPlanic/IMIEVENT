@@ -5,30 +5,86 @@ import { FiPlus } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import { useDogadjaj } from "./DogadjajContext";
 import "./KreirajDogadjajResursi.css";
-
+import UslugaKartica from "../../komponente/UslugaKartica";
 export default function KreirajDogadjajResursi() {
   const [dostupneUsluge, setDostupneUsluge] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalResurs, setModalResurs] = useState(null);
   const navigate = useNavigate();
+  const [lokacijaFilter,setLokacijaFilter] = useState();
+  const [pretragaFilter,setPretragaFilter] = useState();
+  const [kategorijeFilter,setKategorijeFilter] = useState('');
+  const [strana,setStrana] = useState(1);
+    useEffect(() => {
+      setStrana(1);
+    }, [pretragaFilter,kategorijeFilter,lokacijaFilter]);
+  const velicinaStrane = 8;
+  const [imaJos, setImaJos] = useState(false);
   const { dogadjaj, updateUsluge } = useDogadjaj();
-
-  useEffect(() => {
-  const fetchUsluge = async () => {
-    try {
-      const response = await fetch("http://localhost:5167/api/VratiUsluguZaPrikaz");
-      if (!response.ok) throw new Error("Greška prilikom dohvatanja usluga");
-      const data = await response.json();
-      setDostupneUsluge(data || []);
-    } catch (error) {
-      console.error("Neuspešan fetch usluga:", error);
-      setDostupneUsluge([]);
-    }
+  const gradovi = [
+  "Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Zrenjanin",
+  "Pančevo", "Čačak", "Novi Pazar", "Kraljevo", "Smederevo", "Leskovac",
+  "Užice", "Valjevo", "Vranje", "Šabac", "Požarevac", "Sombor",
+  "Pirot", "Zaječar", "Drugo"];
+  const sveKategorije = [
+    "Fotografisanje",
+    "Dizajn",
+    "Umetničke ",
+    "Šminkanje",
+    "Frizura",
+    "Programiranje",
+    "Konsalting",
+    "Pisanje",
+    "Prevod",
+    "Pravno savetovanje",
+    "Edukacija i časovi",
+    "Čišćenje",
+    "Popravke",
+    "Selidbe",
+    "Vrtlarstvo",
+    "Dekoracije",
+    "Ketering",
+    "DJ",
+    "Bend",
+    "Iznajmljivanje prostora",
+    "Negovatelji",
+    "Šetanje pasa",
+    "Čuvanje dece",
+    "Masaža",
+    "Relaksacija",
+    "Drugo"
+  ];
+  const fetchFiltered = async () => {
+  setImaJos(false);
+  try{
+      const res = await fetch("http://localhost:5167/api/VratiParcijalnoUsluge",{
+        method:"POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+          naziv:pretragaFilter,
+          lokacija:lokacijaFilter,
+          opis:"",
+          kategorija:kategorijeFilter,
+          strana:strana,
+          velicinastrane:velicinaStrane
+        })
+      });
+  
+      const data=await res.json();
+      setDostupneUsluge(data.usluge);
+      setImaJos(data.hasNextPage)
+  }
+  catch(err){
+  
+  }
   };
-
-  fetchUsluge();
-}, []);
-
+  
+  
+  useEffect(()=>{
+  fetchFiltered();
+  },[pretragaFilter,kategorijeFilter,lokacijaFilter,strana]);
+   
+    
   function handleAddResurs(resurs, paket) {
 
     const base64slike = resurs.slike && resurs.slike.length > 0 ? resurs.slike : null;
@@ -162,38 +218,34 @@ export default function KreirajDogadjajResursi() {
             {!modalResurs ? (
               <>
                 <h2>Izaberi resurs</h2>
+                <div className="filteriUslugaIzbor">
+                <input type="text"
+                 placeholder="Uneti Naziv Usluge"
+                 onChange={(e)=>setPretragaFilter(e.target.value)}
+                />
+                <select
+                  name="lokacija"
+                  value={lokacijaFilter || ""}
+                  onChange={(e) => setLokacijaFilter(e.target.value)}
+                  required
+                >
+                  <option value="">Izaberite lokaciju</option>
+                  {gradovi.map((grad) => (
+                  <option value={grad} key={grad}>{grad}</option>
+                   ))}
+                </select>
+                <select value={kategorijeFilter} onChange={(e) => setKategorijeFilter(e.target.value)}>
+                 <option value="">Sve</option>
+                 {sveKategorije.map((kat, i) => <option key={i} value={kat}>{kat}</option>)}
+                </select>
+                </div>
                 <div className="modal-resurs-lista">
                   {dostupneUsluge
-                    .filter(
-                      res =>
-                        !(dogadjaj.Usluge || []).some(
-                          iz =>
-                            iz.id === res.id &&
-                            iz.izabraniPaket &&
-                            res.nizCena &&
-                            res.nizCena.some(
-                              c => c.nazivUsluge === iz.izabraniPaket.nazivUsluge
-                            )
-                        )
-                    )
-                    .map(resurs => (
-                      <div
-                        key={resurs.id}
-                        className="modal-resurs-item"
-                        onClick={() => setModalResurs(resurs)}
-                      >
-                        {resurs.slike && resurs.slike.length > 0 ? (
-                          <img
-                            src={`data:image/jpeg;base64,${resurs.slike[0]}`}
-                            alt={resurs.naziv}
-                            className="modal-resurs-slika"
-                          />
-                        ) : (
-                          <div className="modal-resurs-slika-placeholder" />
-                        )}
-                        <span>{resurs.naziv}</span>
-                      </div>
-                    ))}
+                    .map(resurs => {
+                     return(
+          <UslugaKartica key={resurs.id} usluga={resurs} izgled={"Izbor"}/>
+                  );
+                  })}
                   {dostupneUsluge.length === 0 && (
                     <div className="modal-resurs-item prazno">Nema resursa za izbor.</div>
                   )}

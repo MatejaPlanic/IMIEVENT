@@ -218,14 +218,14 @@ function Dogadjaji() {
               {dogadjaji.map((dogadjaj, i) => {
                const prvaSesija = dogadjaj.sesija;
             const datumDetalj = prvaSesija
-              ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
+              ? new Date(prvaSesija.datumPocetka).toLocaleDateString("sr-RS", {
                   day: "2-digit",
                   month: "2-digit",
                 })
               : "";
 
             const datum = prvaSesija
-              ? new Date(prvaSesija.datum).toLocaleDateString("sr-RS", {
+              ? new Date(prvaSesija.datumPocetka).toLocaleDateString("sr-RS", {
                   day: "numeric",
                   month: "long",
                   year: "numeric",

@@ -40,8 +40,8 @@ namespace BackEnd.Services
             if (!string.IsNullOrEmpty(filter.DatumOd) && !string.IsNullOrEmpty(filter.DatumDo))
             {
                 var sesijaFilter = Builders<DogadjajSesija>.Filter.And(
-                     Builders<DogadjajSesija>.Filter.Gte(s => s.datum, filter.DatumOd),
-                     Builders<DogadjajSesija>.Filter.Lte(s => s.datum, filter.DatumDo)
+                     Builders<DogadjajSesija>.Filter.Gte(s => s.datumPocetka, filter.DatumOd),
+                     Builders<DogadjajSesija>.Filter.Lte(s => s.datumPocetka, filter.DatumDo)
                  );
 
                 filters.Add(builder.ElemMatch(d => d.Sesije, sesijaFilter));

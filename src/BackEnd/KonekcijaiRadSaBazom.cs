@@ -624,7 +624,7 @@ namespace RadSaBazom
 
                 foreach(var sesija in dogadjaj.Sesije)
                 {
-                    string datumKey = sesija.datum;
+                    string datumKey = sesija.datumPocetka;
 
                     var preview = new DogadjajPreview
                     {
@@ -680,10 +680,10 @@ namespace RadSaBazom
             foreach (var sesija in dogadjaj.Sesije)
             {
                 
-                if (string.IsNullOrEmpty(sesija.datum))
+                if (string.IsNullOrEmpty(sesija.datumPocetka))
                     continue;
 
-                string datumKey = sesija.datum;
+                string datumKey = sesija.datumPocetka;
 
                 var preview = new DogadjajPreview
                 {

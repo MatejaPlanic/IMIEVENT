@@ -256,4 +256,8 @@
     color: red;
     font-size: 1.5vw;
   }
+
+  #slikaKasa{
+    max-height: 150px;
+  }
     

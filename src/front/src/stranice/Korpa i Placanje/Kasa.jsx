@@ -179,7 +179,7 @@ const [ukupno,setUkupno] = useState(0);
                 <td>
                   <div className='Artikal'>
                   
-                  <img src={karta.slikaBase64} alt="aaa" />
+                  <img src={karta.slikaBase64} id='slikaKasa' alt="aaa" />
                   <div className='tekst'>
                   <h3>{karta.nazivDogadjaja}</h3>
                   <p>{karta.karta.naziv}</p>

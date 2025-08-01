@@ -8,6 +8,7 @@ import RegisterStrana from './stranice/RegisterStrana';
 import LoginStrana from './stranice/LoginStrana';
 import ProfilMobilni from './stranice/ProfilMobilni';
 import KalendarMobilni from './stranice/KalendarMobilni';
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 const Stack = createNativeStackNavigator();
 
@@ -15,6 +16,7 @@ const App = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   return (
+    <SafeAreaProvider>
     <NavigationContainer>
       <StatusBar barStyle="dark-content" />
       <Stack.Navigator initialRouteName="Pocetna" screenOptions={{ headerShown: false }}>
@@ -32,6 +34,7 @@ const App = () => {
         <Stack.Screen name="Kalendar" component={KalendarMobilni} />
       </Stack.Navigator>
     </NavigationContainer>
+    </SafeAreaProvider>
   );
 };
 

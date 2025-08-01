@@ -249,27 +249,36 @@ const [novaSesija, setNovaSesija] = useState({
                       Sesije<span className="required">*</span>
                     </label>
                   </div>
+                  
                 {dogadjaj.Sesije && dogadjaj.Sesije.length > 0 && (
-                    <div className="sesija-lista">
-                      {dogadjaj.Sesije.map((sesija, i) => (
-                        <div key={i} className="sesija-item">
-                          <div className="sesija-info">
-                            <span><FiCalendar className="icon" /> {sesija.DatumPocetka}</span>
-                            <span><FiClock className="icon" /> {sesija.VremePocetka}</span>
-                            <span><FiCalendar className="icon" /> {sesija.DatumKraja}</span>
-                            <span><FiClock className="icon" /> {sesija.VremeKraja}</span>
+                    <>
+                      <div className="sesija-heder" style={{ marginBottom: 8, fontWeight: '600', color: '#333' }}>
+                      <span style={{ marginRight: 12 }}>Datum početka</span>
+                      <span style={{ marginRight: 12 }}>Vreme početka</span>
+                      <span style={{ marginRight: 12 }}>Datum kraja</span>
+                      <span style={{ marginLeft: 15 }}>Vreme kraja</span>
+                      </div>
+                      <div className="sesija-lista">
+                        {dogadjaj.Sesije.map((sesija, i) => (
+                          <div key={i} className="sesija-item">
+                            <div className="sesija-info">
+                              <span><FiCalendar className="icon" /> {sesija.DatumPocetka}</span>
+                              <span><FiClock className="icon" /> {sesija.VremePocetka}</span>
+                              <span><FiCalendar className="icon" /> {sesija.DatumKraja}</span>
+                              <span><FiClock className="icon" /> {sesija.VremeKraja}</span>
+                            </div>
+                            <button
+                              type="button"
+                              className="sesija-remove-btn"
+                              onClick={() => handleRemoveSesija(i)}
+                              aria-label="Obriši sesiju"
+                            >
+                              <FiTrash2 />
+                            </button>
                           </div>
-                          <button
-                            type="button"
-                            className="sesija-remove-btn"
-                            onClick={() => handleRemoveSesija(i)}
-                            aria-label="Obriši sesiju"
-                          >
-                            <FiTrash2 />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    </>
                   )}
                   <div className="datetime-row datetime-row-new">
                     <div className="datetime-field">

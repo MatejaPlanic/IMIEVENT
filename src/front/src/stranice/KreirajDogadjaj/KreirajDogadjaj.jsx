@@ -119,7 +119,7 @@ const [novaSesija, setNovaSesija] = useState({
     // eslint-disable-next-line
   }, [location.state]);
 
- function handleAddSesija() {
+ async function handleAddSesija() {
   setSesijaError("");
   const now = new Date();
   const { datumPocetka, vremePocetka, datumKraja, vremeKraja } = novaSesija;
@@ -129,27 +129,40 @@ const [novaSesija, setNovaSesija] = useState({
     return;
   }
 
-  const startDT = new Date(`${datumPocetka}T${vremePocetka}`);
-  const endDT = new Date(`${datumKraja}T${vremeKraja}`);
+  try {
+    const response = await fetch("http://localhost:5167/api/ProveriDatum", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        datumPocetka,
+        vremePocetka,
+        datumKraja,
+        vremeKraja
+      }),
+    });
 
-  if (startDT < now.setSeconds(0, 0)) {
-    setSesijaError("Početak sesije ne može biti u prošlosti.");
-    return;
+    if (!response.ok) {
+      const errorData = await response.json();
+      setSesijaError(errorData.poruka || "Greška pri validaciji sesije.");
+      return;
+    }
+
+  const result = await response.json();
+
+    updateSesije([...(dogadjaj.Sesije || []), {
+      DatumPocetka: result.sesija.datumPocetka.split("T")[0],
+      VremePocetka: result.sesija.vremePocetka,
+      DatumKraja: result.sesija.datumKraja.split("T")[0],
+      VremeKraja: result.sesija.vremeKraja,
+    }]);
+  
+    
+    setNovaSesija({ datumPocetka: "", vremePocetka: "", datumKraja: "", vremeKraja: "" });
+
+  } catch (err) {
+    setSesijaError("Greška u komunikaciji sa serverom.");
+    console.error(err);
   }
-  if (endDT < startDT) {
-    setSesijaError("Kraj sesije ne može biti pre početka.");
-    return;
-  }
-
-  const nova = {
-    DatumPocetka: datumPocetka,
-    VremePocetka: vremePocetka,
-    DatumKraja: datumKraja,
-    VremeKraja: vremeKraja,
-  };
-
-  updateSesije([...(dogadjaj.Sesije || []), nova]);
-  setNovaSesija({ datumPocetka: "", vremePocetka: "", datumKraja: "", vremeKraja: "" });
 }
 
 
@@ -285,19 +298,20 @@ const [novaSesija, setNovaSesija] = useState({
                       <div className="input-icon-wrap">
                         <FiCalendar className="input-icon" />
                         <input
-                          type="date"
-                          name="datumPocetka"
-                          value={novaSesija.datumPocetka}
-                          min={minDateString()}
-                          onChange={(e) =>
-                            setNovaSesija((s) => ({
-                              ...s,
-                              datumPocetka: e.target.value,
-                              vremeKraja: s.vremeKraja && s.vremeKraja < s.vremePocetka ? "" : s.vremeKraja
-                            }))
-                          }
-                          placeholder="Početan datum"
-                        />
+                            type="date"
+                            name="datumPocetka"
+                            value={novaSesija.datumPocetka}
+                            min={minDateString()}
+                            onChange={(e) => {
+                              setNovaSesija((s) => ({
+                                ...s,
+                                datumPocetka: e.target.value,
+                                vremeKraja: s.vremeKraja && s.vremeKraja < s.vremePocetka ? "" : s.vremeKraja
+                              }));
+                              setSesijaError("");
+                            }}
+                            placeholder="Početni datum"
+                          />
                       </div>
                     </div>
                     <div className="datetime-field">
@@ -312,13 +326,14 @@ const [novaSesija, setNovaSesija] = useState({
                               ? nowTimeString()
                               : undefined
                           }
-                          onChange={(e) =>
+                          onChange={(e) =>{
                             setNovaSesija((s) => ({
                               ...s,
                               vremePocetka: e.target.value,
                               vremeKraja: s.vremeKraja && e.target.value && s.vremeKraja < e.target.value ? "" : s.vremeKraja
-                            }))
-                          }
+                            }));
+                            setSesijaError("");
+                          }}
                           placeholder="Početno vreme"
                         />
                       </div>
@@ -331,13 +346,14 @@ const [novaSesija, setNovaSesija] = useState({
                           name="datumKraja"
                           value={novaSesija.datumKraja}
                           min={minDateString()}
-                          onChange={(e) =>
+                          onChange={(e) =>{
                             setNovaSesija((s) => ({
                               ...s,
                               datumKraja: e.target.value,
                               vremeKraja: s.vremeKraja && s.vremeKraja < s.vremePocetka ? "" : s.vremeKraja
-                            }))
-                          }
+                            }));
+                            setSesijaError("");
+                          }}
                           placeholder="Krajnji datum"
                         />
                       </div>
@@ -350,12 +366,13 @@ const [novaSesija, setNovaSesija] = useState({
                           name="vremeKraja"
                           value={novaSesija.vremeKraja}
                           min={novaSesija.vremePocetka || undefined}
-                          onChange={(e) =>
+                          onChange={(e) =>{
                             setNovaSesija((s) => ({
                               ...s,
                               vremeKraja: e.target.value
-                            }))
-                          }
+                            }));
+                            setSesijaError("");
+                          }}
                           placeholder="Završno vreme"
                         />
                       </div>

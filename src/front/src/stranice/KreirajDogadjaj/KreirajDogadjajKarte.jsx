@@ -104,7 +104,7 @@ export default function KreirajDogadjajKarte() {
     }
     navigate("/kreiraj-dogadjaj-mediji");
   }
-
+console.log("SESIJE",dogadjaj.Sesije);
   return (
     <div className="karte-page">
       <HederLogovan />

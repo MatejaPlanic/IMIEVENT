@@ -7,21 +7,44 @@ import "./IzgledDogadjaj.css";
 import PrikazDogadjajMape from "./PrikazDogadjajMape";
 
 // Helper za lep prikaz datuma/vremena
-function formatDatumSesije(d) {
-  if (!d) return "";
-  const datumStr = d.datum || d.Datum || d;
-  const poc = d.vremePocetka || d.VremePocetka || "";
-  const kraj = d.vremeKraja || d.VremeKraja || "";
-  if (!datumStr) return "";
-  const dat = new Date(datumStr);
-  if (isNaN(dat)) return "";
-  const dan = dat.getDate().toString().padStart(2, "0");
-  const mes = (dat.getMonth() + 1).toString().padStart(2, "0");
-  const god = dat.getFullYear();
-  let rez = `${dan}.${mes}.${god}.`;
-  if (poc) rez += ` (${poc}`;
-  if (kraj) rez += ` - ${kraj})`;
-  else if (poc) rez += `)`;
+function formatDatumSesije(s) {
+  if (!s) return "";
+
+  const datumPoc = s.datumPocetka || s.DatumPocetka || "";
+  const vremePoc = s.vremePocetka || s.VremePocetka || "";
+  const datumKraj = s.datumKraja || s.DatumKraja || "";
+  const vremeKraj = s.vremeKraja || s.VremeKraja || "";
+
+  if (!datumPoc) return "";
+
+  const datPoc = new Date(datumPoc);
+  const datKraj = datumKraj ? new Date(datumKraj) : datPoc;
+
+  if (isNaN(datPoc)) return "";
+
+  const danPoc = datPoc.getDate().toString().padStart(2, "0");
+  const mesPoc = (datPoc.getMonth() + 1).toString().padStart(2, "0");
+  const godPoc = datPoc.getFullYear();
+
+  const danKraj = datKraj.getDate().toString().padStart(2, "0");
+  const mesKraj = (datKraj.getMonth() + 1).toString().padStart(2, "0");
+  const godKraj = datKraj.getFullYear();
+
+
+  if (!datumKraj || datPoc.toDateString() === datKraj.toDateString()) {
+    let rez = `${danPoc}.${mesPoc}.${godPoc}.`;
+    if (vremePoc) rez += ` (${vremePoc}`;
+    if (vremeKraj) rez += ` - ${vremeKraj})`;
+    else if (vremePoc) rez += `)`;
+    return rez;
+  }
+
+
+  let rez = `${danPoc}.${mesPoc}.${godPoc}.`;
+  if (vremePoc) rez += ` (${vremePoc})`;
+  rez += ` - ${danKraj}.${mesKraj}.${godKraj}.`;
+  if (vremeKraj) rez += ` (${vremeKraj})`;
+
   return rez;
 }
 

@@ -14,6 +14,20 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace RadSaBazom
 {
+    public class SesijaDto
+    {
+        public DateTime DatumPocetka { get; set; }
+        public TimeSpan VremePocetka { get; set; }
+        public DateTime DatumKraja { get; set; }
+        public TimeSpan VremeKraja { get; set; }
+    }
+
+    public class ValidacijaSesijeResult
+    {
+        public bool IsValid { get; set; }
+        public string Poruka { get; set; }
+        public SesijaDto Sesija { get; set; }
+    }
     public class KonekcijaiRadSaBazom
     {
 
@@ -926,8 +940,53 @@ namespace RadSaBazom
 
             return previewLista;
         }
+            public static ValidacijaSesijeResult ValidirajISrediSesiju(SesijaDto sesija)
+            {
+             
+                DateTime start = sesija.DatumPocetka.Date + sesija.VremePocetka;
+                DateTime end = sesija.DatumKraja.Date + sesija.VremeKraja;
+
+         
+                if (start < DateTime.Now)
+                {
+                    return new ValidacijaSesijeResult
+                    {
+                        IsValid = false,
+                        Poruka = "Početak sesije ne može biti u prošlosti."
+                    };
+                }
+
+                
+                if (end < start)
+                {
+                    end = end.AddDays(1); 
+                }
+
+           
+                if ((end - start).TotalHours < 1)
+                {
+                    return new ValidacijaSesijeResult
+                    {
+                        IsValid = false,
+                        Poruka = "Sesija mora trajati najmanje 1 sat."
+                    };
+                }
 
 
+            return new ValidacijaSesijeResult
+            {
+                IsValid = true,
+                Poruka = "Sesija validna.",
+                Sesija = new SesijaDto
+                {
+                    DatumPocetka = start.Date,
+                    VremePocetka = start.TimeOfDay,
+                    DatumKraja = end.Date,
+                    VremeKraja = end.TimeOfDay
+                }
+            };
+            
+        }
 
 
 

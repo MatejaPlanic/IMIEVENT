@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View, Text, TextInput, ScrollView, StyleSheet, Image,
   TouchableOpacity, SafeAreaView, Platform, Dimensions, Modal, Animated
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import KarticaPocetna from '../komponente/KarticaPocetna';
 
@@ -35,6 +36,16 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
   };
   const [autoScrollIdx, setAutoScrollIdx] = useState({});
 
+  useFocusEffect(
+    useCallback(() => {
+      // Kada dođeš na ovaj ekran - ništa posebno.
+      return () => {
+        // Kada NAPUŠTAŠ ovaj ekran - ZATVORI DRAWER
+        setMenuVisible(false);
+        setProfilExpanded(false);
+      };
+    }, [])
+  );
   // UČITAJ PROFIL INFOS (slika, username)
   useEffect(() => {
     const fetchProfil = async () => {
@@ -263,7 +274,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
                     <Icon name="bookmark-outline" size={20} color="#72D9C7" style={{ marginRight: 7 }} />
                     <Text style={styles.drawerSubItemText}>Interesovanja</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.drawerSubItem} onPress={() => {}}>
+                  <TouchableOpacity style={styles.drawerSubItem} onPress={() => {navigation.navigate('Novcanik');}}>
                     <Icon name="wallet-outline" size={20} color="#7BA7D7" style={{ marginRight: 7 }} />
                     <Text style={styles.drawerSubItemText}>Novčanik</Text>
                   </TouchableOpacity>

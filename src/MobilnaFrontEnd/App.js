@@ -8,8 +8,13 @@ import RegisterStrana from './stranice/RegisterStrana';
 import LoginStrana from './stranice/LoginStrana';
 import ProfilMobilni from './stranice/ProfilMobilni';
 import KalendarMobilni from './stranice/KalendarMobilni';
+import Novcanik from './stranice/Novcanik';
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { LogBox } from 'react-native';
+LogBox.ignoreLogs([
+  'Warning: useInsertionEffect must not schedule updates.'
+]);
 const Stack = createNativeStackNavigator();
 
 const App = () => {
@@ -32,6 +37,7 @@ const App = () => {
         </Stack.Screen>
         <Stack.Screen name="Profil" component={ProfilMobilni} />
         <Stack.Screen name="Kalendar" component={KalendarMobilni} />
+        <Stack.Screen name="Novcanik" component={Novcanik} />
       </Stack.Navigator>
     </NavigationContainer>
     </SafeAreaProvider>

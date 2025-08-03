@@ -456,8 +456,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   drawerProfileImg: {
-    width: 62,
-    height: 62,
+    width: 100,
+    height: 100,
     borderRadius: 33,
     backgroundColor: '#f7f7fc',
     marginBottom: 6,
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
   drawerProfileUsername: {
     color: '#243556',
     fontWeight: '700',
-    fontSize: 18,
+    fontSize: 24,
     marginBottom: 8
   },
   drawerMainLinks: {

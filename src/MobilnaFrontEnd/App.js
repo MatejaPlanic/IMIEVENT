@@ -9,6 +9,7 @@ import LoginStrana from './stranice/LoginStrana';
 import ProfilMobilni from './stranice/ProfilMobilni';
 import KalendarMobilni from './stranice/KalendarMobilni';
 import Novcanik from './stranice/Novcanik';
+import Kasa from './stranice/Kasa';
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { LogBox } from 'react-native';
@@ -38,6 +39,7 @@ const App = () => {
         <Stack.Screen name="Profil" component={ProfilMobilni} />
         <Stack.Screen name="Kalendar" component={KalendarMobilni} />
         <Stack.Screen name="Novcanik" component={Novcanik} />
+        <Stack.Screen name="Kasa" component={Kasa} />
       </Stack.Navigator>
     </NavigationContainer>
     </SafeAreaProvider>

@@ -3,7 +3,7 @@ import './UslugaKartica.css';
 import { useNavigate } from 'react-router-dom';
 
 
-const UslugaKartica = ({ usluga, izgled="" }) => {
+const UslugaKartica = ({ usluga, izgled="",DodajResurs=false}) => {
   const navigate = useNavigate();
   const prvaSesija = usluga.sesija;
   const datum = prvaSesija
@@ -11,7 +11,7 @@ const UslugaKartica = ({ usluga, izgled="" }) => {
                     : "";
   const skraceniTekst = usluga.opis.length > 30 ? usluga.opis.slice(0, 30) + "..." : usluga.opis;
                     return(
-  <div className={izgled ? izgled : "usluga-karticaa"} onClick={()=>navigate(`/usluga/${usluga.id}`) }>
+  <div className={izgled ? izgled : "usluga-karticaa"} onClick={DodajResurs ? null : ()=>navigate(`/usluga/${usluga.id}`) }>
     <h2>{usluga.naziv}</h2>
     <p className="datum">{datum}</p>
     <p className="lokacija">{usluga.lokacija}</p>

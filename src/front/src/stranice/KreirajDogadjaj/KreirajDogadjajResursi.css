@@ -149,25 +149,7 @@
   justify-content: center;
   margin: 16px 0 20px 0;
 }
-.filteriUslugaIzbor input,
-.filteriUslugaIzbor select {
-  padding: 10px 14px;
-  border-radius: 8px;
-  border: 1.5px solid #d1d6e5;
-  background-color: #f9fbff;
-  font-size: 1rem;
-  color: #4a628a;
-  box-shadow: 0 1px 4px #dfe5f5;
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  min-width: 200px;
-}
 
-.filteriUslugaIzbor input:focus,
-.filteriUslugaIzbor select:focus {
-  border-color: #869ad2;
-  box-shadow: 0 0 0 3px rgba(134, 154, 210, 0.2);
-}
 .modal-resurs-lista {
   width: 100%;
   margin: 10px 0 22px 0;
@@ -200,40 +182,84 @@
 .modal-resurs-item.prazno {
   justify-content: center;
   color: #b2b6cb;
-}
-
-.modal-resurs-slika {
-  width: 42px;
-  height: 42px;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-right: 10px;
-  border: 1.5px solid #e3e8fa;
-}
-
-.modal-resurs-slika-velika-wrap {
+}.modal-usluga-header {
   display: flex;
-  justify-content: center;
-  margin-bottom: 18px;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 28px;
   width: 100%;
-}
-.modal-resurs-slika-velika {
-  width: 88px;
-  height: 88px;
-  object-fit: cover;
-  border-radius: 13px;
-  border: 1.5px solid #dae0ef;
-  background: #e8eaf5;
+  max-width: 600px;
+  background: #f6f8fd;
+  padding: 18px 22px;
+  border-radius: 14px;
+  border: 1.5px solid #dee2ef;
 }
 
-.modal-resurs-slika-placeholder {
-  width: 42px;
-  height: 42px;
-  background: #e8eaf5;
-  border: 1.5px dashed #b3bad6;
-  border-radius: 8px;
-  margin-right: 10px;
+.modal-resurs-slika-velika {
+  width: 100px;
+  height: 100px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1.5px solid #e0e4f1;
 }
+
+.modal-usluga-info {
+  flex: 1;
+}
+
+.modal-usluga-info h3 {
+  font-size: 1.3rem;
+  margin: 0 0 6px 0;
+  color: #4a628a;
+}
+
+.modal-usluga-opis {
+  font-size: 1rem;
+  color: #6c7ba5;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.modal-resurs-lista-paketa {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.paket-kartica {
+  background: #f6f8fd;
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: 1.5px solid #dee2ef;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.15s;
+  cursor: pointer;
+}
+
+.paket-kartica:hover {
+  background: #e6eaf8;
+}
+
+.paket-levo b {
+  font-size: 1.05rem;
+  color: #49597e;
+}
+
+.paket-nacin {
+  font-size: 0.92rem;
+  color: #8a92ae;
+  margin-top: 2px;
+}
+
+.paket-desno {
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: #3c475c;
+}
+
 .modal-zatvori-btn {
   background: #e8eaf5;
   color: #4a628a;
@@ -247,9 +273,4 @@
 }
 .modal-zatvori-btn:hover {
   background: #d2d6f3;
-}
-.paket-nacin {
-  color: #7b8ab1;
-  font-size: 0.97rem;
-  margin-top: 2px;
 }

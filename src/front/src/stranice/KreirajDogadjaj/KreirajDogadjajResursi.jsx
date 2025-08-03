@@ -14,6 +14,17 @@ export default function KreirajDogadjajResursi() {
   const [lokacijaFilter,setLokacijaFilter] = useState();
   const [pretragaFilter,setPretragaFilter] = useState();
   const [kategorijeFilter,setKategorijeFilter] = useState('');
+  const [usluga, setUsluga] = useState();
+  const [korisnik, setKorisnik] = useState();
+  const [recenice, setRecenice] = useState([]);
+  function izvuciTriRecenice(tekst) {
+    if (typeof tekst !== "string") return [];
+    return tekst
+      .split(".")
+      .map((r) => r.trim())
+      .filter((r) => r.length)
+      .slice(0, 3);
+  }
   const [strana,setStrana] = useState(1);
     useEffect(() => {
       setStrana(1);
@@ -78,6 +89,29 @@ export default function KreirajDogadjajResursi() {
   
   }
   };
+
+  
+useEffect(() => {
+      const UzmiUsluguIKorisnika = async () => {
+        try {
+          const resUsluga = await fetch(`http://localhost:5167/api/VratiUslugu?id=${modalResurs.id}`);
+          const dataUsluga = await resUsluga.json();
+          setUsluga(dataUsluga);
+  
+          const resKorisnik = await fetch(`http://localhost:5167/api/VratiKorisnikaUsluga?idKorisnika=${dataUsluga.korisnikId}`);
+          const dataKorisnik = await resKorisnik.json();
+          setKorisnik(dataKorisnik);
+  
+          const opis = dataKorisnik.omeni || "";
+          setRecenice(izvuciTriRecenice(opis));
+        } catch (err) {
+          console.error("Greška prilikom fetchovanja:", err);
+        }
+      };
+  
+      UzmiUsluguIKorisnika();
+  }, [modalResurs]);
+
   
   
   useEffect(()=>{
@@ -243,7 +277,9 @@ export default function KreirajDogadjajResursi() {
                   {dostupneUsluge
                     .map(resurs => {
                      return(
-          <UslugaKartica key={resurs.id} usluga={resurs} izgled={"Izbor"}/>
+                      <div className="karticaklik" onClick={()=>{setModalResurs(resurs)}}>
+          <UslugaKartica key={resurs.id} usluga={resurs} izgled={"Izbor"} DodajResurs={true}/>
+                      </div>
                   );
                   })}
                   {dostupneUsluge.length === 0 && (
@@ -261,45 +297,56 @@ export default function KreirajDogadjajResursi() {
                 </button>
               </>
             ) : (
-              <>
-                <h2>Izaberi paket</h2>
-                <div className="modal-resurs-slika-velika-wrap">
-                  {modalResurs.slike && modalResurs.slike.length > 0 ? (
-                    <img
-                      src={`data:image/jpeg;base64,${modalResurs.slike[0]}`}
-                      alt={modalResurs.naziv}
-                      className="modal-resurs-slika-velika"
-                    />
-                  ) : (
-                    <div className="modal-resurs-slika-placeholder" />
-                  )}
-                </div>
-                <div className="modal-resurs-lista">
-                  {modalResurs.nizCena && modalResurs.nizCena.length > 0 ? (
-                    modalResurs.nizCena.map((paket, idx) => (
-                      <div
-                        key={modalResurs.id + "-" + idx}
-                        className="modal-resurs-item"
-                        onClick={() => handleAddResurs(modalResurs, paket)}
-                      >
-                        <div>
-                          <b>{paket.nazivUsluge}</b>
-                          <div className="paket-nacin">{paket.nacinNaplacivanja}</div>
-                        </div>
-                        <span>{paket.cenaUsluge} RSD</span>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="modal-resurs-item prazno">Nema paketa za ovaj resurs.</div>
-                  )}
-                </div>
-                <button
-                  className="modal-zatvori-btn"
-                  onClick={() => setModalResurs(null)}
-                >
-                  Nazad
-                </button>
-              </>
+             <>
+  <h2 className="modal-naslov">Izaberi paket</h2>
+
+  <div className="modal-usluga-header">
+    <div className="modal-resurs-slika-velika-wrap">
+      {usluga?.slike?.length > 0 ? (
+        <img
+          src={`data:image/jpeg;base64,${usluga.slike[0]}`}
+          alt={usluga.naziv}
+          className="modal-resurs-slika-velika"
+        />
+      ) : (
+        <div className="modal-resurs-slika-placeholder" />
+      )}
+    </div>
+
+    <div className="modal-usluga-info">
+      <h3>{usluga?.naziv}</h3>
+      <p className="modal-usluga-opis">{usluga?.opis}</p>
+    </div>
+  </div>
+
+  <div className="modal-resurs-lista-paketa">
+    {usluga?.nizCena?.map((paket, idx) => (
+      <div
+        key={`${usluga.id}-${idx}`}
+        className="paket-kartica"
+        onClick={() => handleAddResurs(usluga, paket)}
+      >
+        <div className="paket-levo">
+          <b>{paket.nazivUsluge}</b>
+          <div className="paket-nacin">{paket.nacinNaplacivanja}</div>
+        </div>
+        <div className="paket-desno">{paket.cenaUsluge} RSD</div>
+      </div>
+    ))}
+  </div>
+
+    <button
+    className="modal-zatvori-btn"
+    onClick={() => {
+      setModalResurs(null);
+      setUsluga(null);
+    }}
+  >
+    Nazad
+  </button>
+</>
+
+
             )}
           </div>
         </div>

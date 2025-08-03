@@ -1,4 +1,6 @@
 ﻿using BackEnd.DTO;
+using BackEnd.DTO;
+using DTO.Korisnik;
 using DTO.Usluga;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -10,21 +12,52 @@ namespace BackEnd.Services
     public class DogadjajService
     {
         private readonly IMongoCollection<Dogadjaj> _dogadjaji;
+        private readonly IMongoCollection<Korisnik> _korisnici;
+        private readonly IMongoCollection<Notifikacija> _notifikacije;
+
 
         public DogadjajService()
         {
             var client = new MongoClient("mongodb://localhost:27017/");
             var database = client.GetDatabase("Organizacija");
             _dogadjaji = database.GetCollection<Dogadjaj>("Dogadjaj");
+            _korisnici = database.GetCollection<Korisnik>("Korisnik");
+            _notifikacije = database.GetCollection<Notifikacija>("Notifikacija");
+
         }
 
         public async Task KreirajDogadjaj(Dogadjaj dogadjaj)
         {
-
-
-           
             await _dogadjaji.InsertOneAsync(dogadjaj);
+
+            // Pretpostavljamo da dogadjaj.KorisnikId sadrži ID korisnika koji kreira događaj
+            var kreatorId = dogadjaj.KorisnikId;
+
+            // Pronalazimo korisnika koji je kreator
+            var kreator = await _korisnici.Find(k => k.Id == kreatorId).FirstOrDefaultAsync();
+
+            if (kreator == null)
+                return;
+
+            // Pronalazimo sve korisnike koji prate ovog kreatora
+            var pratioci = await _korisnici.Find(k => k.Pracenja.Contains(kreatorId)).ToListAsync();
+
+            foreach (var pratilac in pratioci)
+            {
+                var notifikacija = new Notifikacija
+                {
+                    Sadrzaj = $"{kreator.Ime} je kreirao novi događaj: {dogadjaj.Naziv}",
+                    IdPrimaoca = pratilac.Id,
+                    IdKreatora = kreatorId,
+                    IdDogadjaja = dogadjaj.Id,
+                    Datum = DateTime.UtcNow,
+                    Procitano = false
+                };
+
+                await _notifikacije.InsertOneAsync(notifikacija);
+            }
         }
+
 
         public async Task<(List<DogadjajPreview> Dogadjaji, bool HasNextPage)> VratiDogadjajeFiltrirano(DogadjajFilter filter)
         {

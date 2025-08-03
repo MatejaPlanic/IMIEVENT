@@ -46,7 +46,7 @@ function formatVreme(vreme) {
 }
 function sesijePeriod(sesije) {
   if (!sesije?.length) return "";
-  const datumi = sesije.map((s) => new Date(s.datum));
+  const datumi = sesije.map((s) => new Date(s.datumPocetka));
   const min = new Date(Math.min(...datumi));
   const max = new Date(Math.max(...datumi));
   if (min.getTime() === max.getTime()) return formatDatum(min);
@@ -182,7 +182,7 @@ function TabOdogadjaju({ dogadjaj }) {
             {dogadjaj.sesije?.length > 0
               ? dogadjaj.sesije.map((s, i) => (
                   <li key={i}>
-                    {formatDatum(s.datum)} | {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
+                    {formatDatum(s.datumPocetka)} -{formatDatum(s.datumKraja)}| {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
                   </li>
                 ))
               : <li>Nema sesija.</li>}

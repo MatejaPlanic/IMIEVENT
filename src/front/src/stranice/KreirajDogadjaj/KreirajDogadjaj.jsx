@@ -101,11 +101,12 @@ export default function KreirajDogadjaj() {
   }
 
   // DATUM I SESIJE
-  const [novaSesija, setNovaSesija] = useState({
-    datum: "",
-    vremePocetka: "",
-    vremeKraja: "",
-  });
+const [novaSesija, setNovaSesija] = useState({
+  datumPocetka: "",
+  vremePocetka: "",
+  datumKraja: "",
+  vremeKraja: "",
+});
   const [sesijaError, setSesijaError] = useState("");
 
   useEffect(() => {
@@ -118,34 +119,52 @@ export default function KreirajDogadjaj() {
     // eslint-disable-next-line
   }, [location.state]);
 
-  function handleAddSesija() {
-    setSesijaError("");
-    const now = new Date();
-    const { datum, vremePocetka, vremeKraja } = novaSesija;
-    if (!datum || !vremePocetka) {
-      setSesijaError("Morate uneti datum i vreme početka.");
-      return;
-    }
-    const startDT = new Date(`${datum}T${vremePocetka}`);
-    if (startDT < now.setSeconds(0,0)) {
-      setSesijaError("Sesija ne može biti u prošlosti.");
-      return;
-    }
-    if (vremeKraja) {
-      const endDT = new Date(`${datum}T${vremeKraja}`);
-      if (endDT < startDT) {
-        setSesijaError("Kraj sesije ne može biti pre početka.");
-        return;
-      }
-    }
-    const nova = {
-      Datum: datum,
-      VremePocetka: vremePocetka,
-      VremeKraja: vremeKraja,
-    };
-    updateSesije([...(dogadjaj.Sesije || []), nova]);
-    setNovaSesija({ datum: "", vremePocetka: "", vremeKraja: "" });
+ async function handleAddSesija() {
+  setSesijaError("");
+  const now = new Date();
+  const { datumPocetka, vremePocetka, datumKraja, vremeKraja } = novaSesija;
+
+  if (!datumPocetka || !vremePocetka || !datumKraja || !vremeKraja) {
+    setSesijaError("Morate uneti sve datume i vremena.");
+    return;
   }
+
+  try {
+    const response = await fetch("http://localhost:5167/api/ProveriDatum", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        datumPocetka,
+        vremePocetka,
+        datumKraja,
+        vremeKraja
+      }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      setSesijaError(errorData.poruka || "Greška pri validaciji sesije.");
+      return;
+    }
+
+  const result = await response.json();
+
+    updateSesije([...(dogadjaj.Sesije || []), {
+      DatumPocetka: result.sesija.datumPocetka.split("T")[0],
+      VremePocetka: result.sesija.vremePocetka,
+      DatumKraja: result.sesija.datumKraja.split("T")[0],
+      VremeKraja: result.sesija.vremeKraja,
+    }]);
+  
+    
+    setNovaSesija({ datumPocetka: "", vremePocetka: "", datumKraja: "", vremeKraja: "" });
+
+  } catch (err) {
+    setSesijaError("Greška u komunikaciji sa serverom.");
+    console.error(err);
+  }
+}
+
 
   function handleRemoveSesija(idx) {
     const nove = dogadjaj.Sesije.filter((_, i) => i !== idx);
@@ -243,47 +262,56 @@ export default function KreirajDogadjaj() {
                       Sesije<span className="required">*</span>
                     </label>
                   </div>
-                  {dogadjaj.Sesije &&
-                    dogadjaj.Sesije.length > 0 &&
-                    dogadjaj.Sesije.map((sesija, i) => (
-                      <div key={i} className="datetime-row">
-                        <div className="datetime-field">
-                          <input type="date" value={sesija.Datum} disabled />
-                        </div>
-                        <div className="datetime-field">
-                          <input type="time" value={sesija.VremePocetka} disabled />
-                        </div>
-                        <div className="datetime-field">
-                          <input type="time" value={sesija.VremeKraja} disabled />
-                        </div>
-                        <button
-                          type="button"
-                          className="datetime-remove-btn"
-                          onClick={() => handleRemoveSesija(i)}
-                          aria-label="Obriši sesiju"
-                        >
-                          <FiTrash2 />
-                        </button>
+                  
+                {dogadjaj.Sesije && dogadjaj.Sesije.length > 0 && (
+                    <>
+                      <div className="sesija-heder" style={{ marginBottom: 8, fontWeight: '600', color: '#333' }}>
+                      <span style={{ marginRight: 12 }}>Datum početka</span>
+                      <span style={{ marginRight: 12 }}>Vreme početka</span>
+                      <span style={{ marginRight: 12 }}>Datum kraja</span>
+                      <span style={{ marginLeft: 15 }}>Vreme kraja</span>
                       </div>
-                    ))}
+                      <div className="sesija-lista">
+                        {dogadjaj.Sesije.map((sesija, i) => (
+                          <div key={i} className="sesija-item">
+                            <div className="sesija-info">
+                              <span><FiCalendar className="icon" /> {sesija.DatumPocetka}</span>
+                              <span><FiClock className="icon" /> {sesija.VremePocetka}</span>
+                              <span><FiCalendar className="icon" /> {sesija.DatumKraja}</span>
+                              <span><FiClock className="icon" /> {sesija.VremeKraja}</span>
+                            </div>
+                            <button
+                              type="button"
+                              className="sesija-remove-btn"
+                              onClick={() => handleRemoveSesija(i)}
+                              aria-label="Obriši sesiju"
+                            >
+                              <FiTrash2 />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
                   <div className="datetime-row datetime-row-new">
                     <div className="datetime-field">
                       <div className="input-icon-wrap">
                         <FiCalendar className="input-icon" />
                         <input
-                          type="date"
-                          name="datum"
-                          value={novaSesija.datum}
-                          min={minDateString()}
-                          onChange={(e) =>
-                            setNovaSesija((s) => ({
-                              ...s,
-                              datum: e.target.value,
-                              vremeKraja: s.vremeKraja && s.vremeKraja < s.vremePocetka ? "" : s.vremeKraja
-                            }))
-                          }
-                          placeholder="Početan datum"
-                        />
+                            type="date"
+                            name="datumPocetka"
+                            value={novaSesija.datumPocetka}
+                            min={minDateString()}
+                            onChange={(e) => {
+                              setNovaSesija((s) => ({
+                                ...s,
+                                datumPocetka: e.target.value,
+                                vremeKraja: s.vremeKraja && s.vremeKraja < s.vremePocetka ? "" : s.vremeKraja
+                              }));
+                              setSesijaError("");
+                            }}
+                            placeholder="Početni datum"
+                          />
                       </div>
                     </div>
                     <div className="datetime-field">
@@ -298,14 +326,35 @@ export default function KreirajDogadjaj() {
                               ? nowTimeString()
                               : undefined
                           }
-                          onChange={(e) =>
+                          onChange={(e) =>{
                             setNovaSesija((s) => ({
                               ...s,
                               vremePocetka: e.target.value,
                               vremeKraja: s.vremeKraja && e.target.value && s.vremeKraja < e.target.value ? "" : s.vremeKraja
-                            }))
-                          }
+                            }));
+                            setSesijaError("");
+                          }}
                           placeholder="Početno vreme"
+                        />
+                      </div>
+                    </div>
+                    <div className="datetime-field">
+                      <div className="input-icon-wrap">
+                        <FiCalendar className="input-icon" />
+                        <input
+                          type="date"
+                          name="datumKraja"
+                          value={novaSesija.datumKraja}
+                          min={minDateString()}
+                          onChange={(e) =>{
+                            setNovaSesija((s) => ({
+                              ...s,
+                              datumKraja: e.target.value,
+                              vremeKraja: s.vremeKraja && s.vremeKraja < s.vremePocetka ? "" : s.vremeKraja
+                            }));
+                            setSesijaError("");
+                          }}
+                          placeholder="Krajnji datum"
                         />
                       </div>
                     </div>
@@ -317,12 +366,13 @@ export default function KreirajDogadjaj() {
                           name="vremeKraja"
                           value={novaSesija.vremeKraja}
                           min={novaSesija.vremePocetka || undefined}
-                          onChange={(e) =>
+                          onChange={(e) =>{
                             setNovaSesija((s) => ({
                               ...s,
                               vremeKraja: e.target.value
-                            }))
-                          }
+                            }));
+                            setSesijaError("");
+                          }}
                           placeholder="Završno vreme"
                         />
                       </div>

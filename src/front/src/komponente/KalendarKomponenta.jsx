@@ -184,7 +184,7 @@ const KalendarKomponenta = () => {
             {sviDogadjaji[izabraniDan].map((dogadjaj, index) => {
               const prvaSesija = dogadjaj.sesija;
               const datumDetalj = prvaSesija
-                ? new Date(prvaSesija.datum.slice(0, 10)).toLocaleDateString(
+                ? new Date(prvaSesija.datumPocetka.slice(0, 10)).toLocaleDateString(
                     "sr-RS",
                     {
                       day: "2-digit",
@@ -194,7 +194,7 @@ const KalendarKomponenta = () => {
                 : "";
 
               const datum = prvaSesija
-                ? new Date(prvaSesija.datum.slice(0, 10)).toLocaleDateString(
+                ? new Date(prvaSesija.datumPocetka.slice(0, 10)).toLocaleDateString(
                     "sr-RS",
                     {
                       day: "numeric",

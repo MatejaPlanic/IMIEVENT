@@ -171,29 +171,32 @@ body, .kreirajdogadjaj-page, .kreirajdogadjaj-content, input, select, textarea, 
 }
 .datetime-row {
   display: flex;
-  gap: 18px;
   align-items: center;
+  gap: 10px;
+  margin-top: 10px;
 }
 .datetime-field {
-  flex: 1 1 170px;
+  flex: 1;
+  display: flex;
+  align-items: center;
 }
 .datetime-plus {
-  flex: 0 0 40px;
   display: flex;
-  justify-content: center;
   align-items: center;
-  height: 100%;
 }
 .plus-btn {
   background: #edf2fa;
   border: 1.4px solid #b2bad7;
-  font-size: 1.28rem;
+  font-size: 1rem;
   border-radius: 6px;
   color: #3563b4;
   padding: 8px 12px;
   cursor: pointer;
   transition: background 0.15s, border 0.16s;
+  justify-content: center;
+  align-items: center;
   font-family: 'Montserrat', Arial, sans-serif;
+  margin-bottom: 4px;
 }
 .plus-btn:hover {
   background: #d5e6fa;
@@ -245,35 +248,28 @@ label {
   border: 1.2px solid #4A628A;
 }
 .input-icon-wrap {
-  display: flex;
-  align-items: center;
   position: relative;
   width: 100%;
 }
 .input-icon {
   position: absolute;
-  left: 13px;
   top: 50%;
+  left: 10px;
   transform: translateY(-50%);
-  font-size: 1.19em;
-  color: #5a6a99;
-  opacity: 0.8;
-  pointer-events: none;
+  color: #888;
 }
 .input-icon-wrap input[type="date"],
 .input-icon-wrap input[type="time"] {
   width: 100%;
-  font-size: 1.07rem;
-  padding: 11px 12px 11px 2.5em;
-  background: #fff;
-  border: 1.2px solid #d1d3db;
+  padding: 8px 10px 8px 35px;
+  border: 1px solid #ccc;
   border-radius: 6px;
-  margin: 0;
+  font-size: 14px;
   outline: none;
-  transition: border 0.16s;
+  transition: border 0.2s ease;
 }
 .input-icon-wrap input:focus {
-  border-color: #4A628A;
+  border-color: #007bff;
 }
 
 /* Dugme */
@@ -344,6 +340,7 @@ label {
   background: #e5c7c7;
 }
 .map-feature-card {
+  display: flex;
   margin-top: 22px;
   padding: 20px 28px;
   border-radius: 18px;
@@ -353,8 +350,8 @@ label {
   flex-wrap: wrap;
   align-items: center;
   gap: 18px;
-  justify-content: flex-start;
   border: 1.2px solid #e6e9f2;
+  justify-content: center;
 }
 
 .map-feature-btn {
@@ -401,3 +398,82 @@ label {
     padding: 13px 8px;
   }
 }
+
+
+.sesija-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+
+}
+
+.sesija-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f6f6fa;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.sesija-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.sesija-info {
+  display: flex;
+  gap: 50px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.sesija-info span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width:105px;
+  justify-content: center;
+}
+
+.sesija-heder{
+  display: flex;
+  max-width: 105px;
+  margin-left: 35px;
+  gap: 77px;
+}
+
+.sesija-info .icon {
+  margin-right: 5px;
+  color: #007bff;
+}
+
+
+.sesija-remove-btn {
+  background: #f8ebeb;
+  border: 1px solid #f0d4d4;
+  color: #b13a3a;
+  border-radius: 6px;
+  font-size: 1rem;
+  padding: 6px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sesija-remove-btn:hover {
+  background: #f3dede;
+  color: #a12f2f;
+}
+
+
+.datetime-row-new {
+  background: #f5f7fb;
+  border-radius: 8px;
+  padding: 10px;
+  border: 1.2px dashed #b8c4e0;
+  margin-top: 10px;
+}
+

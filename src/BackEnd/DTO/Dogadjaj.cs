@@ -6,7 +6,8 @@ namespace BackEnd.DTO
 {
     public class DogadjajSesija
     {
-        public string? datum { get; set; }
+        public string? datumPocetka { get; set; }
+        public string? datumKraja { get; set; }
         public string? vremePocetka { get; set; }
         public string? vremeKraja { get; set; }
     }

@@ -71,7 +71,7 @@ export default function DogadjajKlik() {
       .then((data) => {
         setDogadjaj(data);
         setLoading(false);
-
+        console.log(dogadjaj);
         fetch("http://localhost:5167/api/Aktivnost", {
         method: "POST",
         headers: {

@@ -225,3 +225,17 @@
   width: 90%;
   box-shadow: 0 0 20px rgba(0,0,0,0.3);
 }
+
+.paketiUsluge{
+  margin: 5vh auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5vh;
+}
+.paketic{
+  background-color: #d5d7e5;
+  border-radius: 15px;
+  padding: 10px 20px;
+}

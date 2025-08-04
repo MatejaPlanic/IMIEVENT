@@ -8,7 +8,7 @@ import "./KreirajDogadjajResursi.css";
 import UslugaKartica from "../../komponente/UslugaKartica";
 export default function KreirajDogadjajResursi() {
   const [dostupneUsluge, setDostupneUsluge] = useState([]);
-  const [izabraniPaketi, setIzabraniPaketi] = useState([]);
+  const [izabraniPaket, setIzabraniPaketi] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalResurs, setModalResurs] = useState(null);
   const navigate = useNavigate();
@@ -24,7 +24,7 @@ export default function KreirajDogadjajResursi() {
     return tekst
       .split(".")
       .map((r) => r.trim())
-      .filter((r) => r.length)
+      .filter((r) => r?.length)
       .slice(0, 3);
   }
   const [strana,setStrana] = useState(1);
@@ -144,7 +144,7 @@ function handleRemovePaket(resursId, nazivUsluge) {
 
 
   function handleAddResurs(resurs, paketi) {
-  const base64slike = resurs.slike && resurs.slike.length > 0 ? resurs.slike : null;
+  const base64slike = resurs?.slike && resurs?.slike?.length > 0 ? resurs?.slike : null;
   
   const novi = {
     id: resurs.id,
@@ -227,7 +227,7 @@ const [checkedMap, setCheckedMap] = useState({});
               </div>
 
               <div className="izabrani-resursi-lista">
-                {(dogadjaj.Usluge || []).length === 0 && (
+                {(dogadjaj.Usluge || [])?.length === 0 && (
                   <div className="prazno-resursi">Niste izabrali resurse.</div>
                 )}
                 {(dogadjaj.Usluge || []).map((r, idx) => (
@@ -318,7 +318,7 @@ const [checkedMap, setCheckedMap] = useState({});
                       </div>
                   );
                   })}
-                  {dostupneUsluge.length === 0 && (
+                  {dostupneUsluge?.length === 0 && (
                     <div className="modal-resurs-item prazno">Nema resursa za izbor.</div>
                   )}
                 </div>
@@ -388,8 +388,8 @@ const [checkedMap, setCheckedMap] = useState({});
   </div>
 <button
   className="modal-zatvori-btn"
-  onClick={() => handleAddResurs(usluga, izabraniPaketi)}
-  disabled={izabraniPaketi.length === 0}
+  onClick={() => handleAddResurs(usluga, izabraniPaket)}
+  disabled={izabraniPaket?.length === 0}
 >
   Potvrdi
 </button>

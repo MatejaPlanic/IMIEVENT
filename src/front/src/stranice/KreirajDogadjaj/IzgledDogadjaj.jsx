@@ -76,7 +76,9 @@ export default function IzgledDogadjaj() {
           Slike: undefined,
           Usluge: dogadjaj.Usluge?.map(usl => ({
       ...usl,
-      izabraniPaket: typeof usl.izabraniPaket === "object" ? usl.izabraniPaket?.id : usl.izabraniPaket
+      izabraniPaket: Array.isArray(usl.izabraniPaket)
+        ? usl.izabraniPaket.flat() // 👈 ovo rešava problem!
+        : usl.izabraniPaket
     }))
         })
       );
@@ -271,6 +273,7 @@ export default function IzgledDogadjaj() {
                       onClick={() => {
                         console.log("Kliknuto na uslugu:", usluga);
                       setSelektovanaUsluga(usluga);
+                      console.log(usluga);
                       setPrikaziPopup(true);
                         }}
                           >
@@ -326,13 +329,17 @@ export default function IzgledDogadjaj() {
       />
       <p><b>Lokacija:</b> {selektovanaUsluga.lokacija}</p>
       {selektovanaUsluga.opis && <p><b>Opis:</b> {selektovanaUsluga.opis}</p>}
-      {selektovanaUsluga.izabraniPaket && (
-        <>
-          <p><b>Paket:</b> {selektovanaUsluga.izabraniPaket.nazivUsluge}</p>
-          <p><b>Cena:</b> {selektovanaUsluga.izabraniPaket.cenaUsluge} RSD</p>
-          <p><b>Način naplate:</b> {selektovanaUsluga.izabraniPaket.nacinNaplacivanja}</p>
-        </>
-      )}
+      <div className="paketiUsluge">
+        
+      {selektovanaUsluga.izabraniPaket && selektovanaUsluga?.izabraniPaket[0]?.map((paket) =>(
+        <div className="paketic">
+          <p><b>Paket:</b> {paket.nazivUsluge}</p>
+          <p><b>Cena:</b> {paket.cenaUsluge} RSD</p>
+          <p><b>Način naplate:</b> {paket.nacinNaplacivanja}</p>
+        </div>
+      ))}
+      
+      </div>
       <button onClick={() => setPrikaziPopup(false)} style={{ marginTop: 15 }}>
         Zatvori
       </button>

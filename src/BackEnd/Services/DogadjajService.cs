@@ -76,7 +76,7 @@ namespace BackEnd.Services
                 .Select(d => new DogadjajPreview
                 {
                     Id = d.Id,
-                    Kategorija = d.Kategorija[0],
+                    Kategorija = d.Kategorija != null && d.Kategorija.Count > 0 ? d.Kategorija[0] : null,
                     Naziv = d.Naziv,
                     Lokacija = d.Lokacija,
                     Slika = d.Slike != null && d.Slike.Count > 0 ? d.Slike[0] : null,

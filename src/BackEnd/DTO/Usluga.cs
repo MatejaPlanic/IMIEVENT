@@ -35,7 +35,7 @@ namespace DTO.Usluga {
         public List<string>? SlikeBase64 { get; set; }
         public List<string>? Kategorije { get; set; }
         public string? kategorija { get; set; }
-        public Cena? izabraniPaket { get; set; }
+        public List<Cena>? izabraniPaket { get; set; }
     }
 
 }

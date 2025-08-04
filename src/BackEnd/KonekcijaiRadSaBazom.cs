@@ -700,9 +700,9 @@ namespace RadSaBazom
 
                 if (danPostoji != null)
                 {
-                    danPostoji.Dogadjaji.Add(preview);
+                    danPostoji?.Dogadjaji.Add(preview);
                     var filter = Builders<DanDogadjaji>.Filter.Eq(x => x.Datum, datumKey);
-                    var update = Builders<DanDogadjaji>.Update.Set(x => x.Dogadjaji, danPostoji.Dogadjaji);
+                    var update = Builders<DanDogadjaji>.Update.Set(x => x.Dogadjaji, danPostoji?.Dogadjaji);
                     kolekcijaKalendar.UpdateOne(filter, update);
                 }
                 else

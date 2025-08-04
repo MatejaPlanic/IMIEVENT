@@ -27,6 +27,7 @@ export function DogadjajProvider({ children }) {
     setDogadjaj(prev => ({ ...prev, Sesije: sesije }));
   }
   function updateUsluge(usluge) {
+    console.log(usluge);
     setDogadjaj(prev => ({ ...prev, Usluge: usluge }));
   }
   function updateMapa(mapa) {

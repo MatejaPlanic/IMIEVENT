@@ -19,7 +19,6 @@ const KarticaPocetna = ({
       >
         <View style={styles.overlay}>
           <View style={{flexDirection: 'row', alignItems: 'center', marginBottom: 6}}>
-            <MaterialCommunityIcons name="ticket-confirmation-outline" size={21} color="#fff" />
             <Text style={styles.title} numberOfLines={1}>{title}</Text>
           </View>
           <View style={styles.infoRow}>
@@ -58,9 +57,9 @@ const styles = StyleSheet.create({
   },
   title: {
     color: '#fff',
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
-    marginLeft: 6,
+    marginLeft: 2,
     flex: 1,
   },
   infoRow: {

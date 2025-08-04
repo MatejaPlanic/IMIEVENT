@@ -8,13 +8,22 @@ import RegisterStrana from './stranice/RegisterStrana';
 import LoginStrana from './stranice/LoginStrana';
 import ProfilMobilni from './stranice/ProfilMobilni';
 import KalendarMobilni from './stranice/KalendarMobilni';
+import Novcanik from './stranice/Novcanik';
+import Kasa from './stranice/Kasa';
+import Pretraga from './stranice/Pretraga';
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { LogBox } from 'react-native';
+LogBox.ignoreLogs([
+  'Warning: useInsertionEffect must not schedule updates.'
+]);
 const Stack = createNativeStackNavigator();
 
 const App = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   return (
+    <SafeAreaProvider>
     <NavigationContainer>
       <StatusBar barStyle="dark-content" />
       <Stack.Navigator initialRouteName="Pocetna" screenOptions={{ headerShown: false }}>
@@ -30,8 +39,12 @@ const App = () => {
         </Stack.Screen>
         <Stack.Screen name="Profil" component={ProfilMobilni} />
         <Stack.Screen name="Kalendar" component={KalendarMobilni} />
+        <Stack.Screen name="Novcanik" component={Novcanik} />
+        <Stack.Screen name="Kasa" component={Kasa} />
+        <Stack.Screen name="Pretraga" component={Pretraga} />
       </Stack.Navigator>
     </NavigationContainer>
+    </SafeAreaProvider>
   );
 };
 

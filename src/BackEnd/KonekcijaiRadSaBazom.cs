@@ -555,7 +555,7 @@ namespace RadSaBazom
             {
                 for (int i = 0; i < karta.kolicina; i++)
                 {
-                    var datumi = karta.karta.sesije?.Select(s => s.datum ?? "").ToList() ?? new List<string>();
+                    var datumi = karta.karta.sesije?.Select(s => s.datumPocetka ?? "").ToList() ?? new List<string>();
                     var vremena = karta.karta.sesije?.Select(s => $"{s.vremePocetka} - {s.vremeKraja}").ToList() ?? new List<string>();
 
                     var kupljena = new KupljenaKarta

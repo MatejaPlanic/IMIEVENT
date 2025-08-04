@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  View, Text, TextInput, ScrollView, StyleSheet, Image,
-  TouchableOpacity, SafeAreaView, Platform, Dimensions, Modal, Animated
+  View, Text, ScrollView, StyleSheet, Image,
+  TouchableOpacity, SafeAreaView, Dimensions, Animated, Modal, ActivityIndicator, Platform
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -22,31 +22,28 @@ const API_URL = "http://192.168.1.3:5167";
 
 const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
   const insets = useSafeAreaInsets();
-  const [termin, setTermin] = useState('');
   const [dogadjaji, setDogadjaji] = useState([]);
   const [menuVisible, setMenuVisible] = useState(false);
   const [profilExpanded, setProfilExpanded] = useState(false);
   const [drawerX] = useState(new Animated.Value(DRAWER_WIDTH));
   const [profilInfo, setProfilInfo] = useState(null);
-
   const scrollRefs = {
     Beograd: useRef(),
     Kragujevac: useRef(),
     Drugo: useRef()
   };
-  const [autoScrollIdx, setAutoScrollIdx] = useState({});
 
+  // Reset drawer kada napustiš ekran
   useFocusEffect(
     useCallback(() => {
-      // Kada dođeš na ovaj ekran - ništa posebno.
       return () => {
-        // Kada NAPUŠTAŠ ovaj ekran - ZATVORI DRAWER
         setMenuVisible(false);
         setProfilExpanded(false);
       };
     }, [])
   );
-  // UČITAJ PROFIL INFOS (slika, username)
+
+  // Profil info za drawer
   useEffect(() => {
     const fetchProfil = async () => {
       try {
@@ -65,12 +62,12 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
             : `https://ui-avatars.com/api/?name=${p.ime || ''}+${p.prezime || ''}`,
           username: p.username || (p.ime || '') + ' ' + (p.prezime || ''),
         });
-      } catch (err) { }
+      } catch (err) {}
     };
     if (isLoggedIn && menuVisible) fetchProfil();
   }, [isLoggedIn, menuVisible]);
 
-  // DOHVATI DOGADJAJE
+  // Dohvati sve događaje za prikaz (po sekcijama)
   useEffect(() => {
     if (!isLoggedIn) return;
     fetch(`${API_URL}/api/IstaknutiDogadjaji/Mobilna`)
@@ -79,50 +76,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
       .catch(() => {});
   }, [isLoggedIn]);
 
-  useEffect(() => {
-    if (!isLoggedIn) return;
-    if (termin.trim() === '') {
-      fetch(`${API_URL}/api/IstaknutiDogadjaji/Mobilna`)
-        .then(res => res.json())
-        .then(data => setDogadjaji(data));
-      return;
-    }
-    const timeout = setTimeout(() => {
-      fetch(`${API_URL}/api/PretraziDogadjaje?termin=${termin}`)
-        .then(res => res.json())
-        .then(data => setDogadjaji(data));
-    }, 500);
-    return () => clearTimeout(timeout);
-  }, [termin, isLoggedIn]);
-
-  // AUTO SCROLL
-  useEffect(() => {
-    const interval = setInterval(() => {
-      ["Beograd", "Kragujevac", "Drugo"].forEach(grad => {
-        const lista = dogadjajiPoGradu[grad];
-        if (!lista || lista.length <= 1) return;
-        setAutoScrollIdx(prev => {
-          const idx = prev[grad] || 0;
-          let nextIdx;
-          if (grad === "Kragujevac") {
-            nextIdx = (idx - 1 + lista.length) % lista.length;
-          } else {
-            nextIdx = (idx + 1) % lista.length;
-          }
-          if (scrollRefs[grad].current) {
-            scrollRefs[grad].current.scrollTo({
-              x: nextIdx * (CARD_WIDTH + 14),
-              animated: true
-            });
-          }
-          return { ...prev, [grad]: nextIdx };
-        });
-      });
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [dogadjaji]);
-
-  // SORTIRANJE I GRUPISANJE
+  // SORTIRANJE
   const sortirajPoDatumu = arr =>
     arr.slice().sort((a, b) => {
       const da = a.sesije?.[0]?.datum || "";
@@ -169,33 +123,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
     });
   }
 
-  // HEADER
-  const renderHeaderButtons = () => {
-    if (!isLoggedIn) {
-      return (
-        <View style={styles.iconsContainer}>
-          <TouchableOpacity style={styles.headerBtn} onPress={() => navigation.navigate('Login')}>
-            <Text style={styles.linkText}>Login</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.headerBtn} onPress={() => navigation.navigate('Registracija')}>
-            <Text style={styles.linkText}>Registracija</Text>
-          </TouchableOpacity>
-        </View>
-      );
-    } else {
-      return (
-        <TouchableOpacity
-          style={styles.menuIconBtn}
-          onPress={openDrawer}
-          activeOpacity={0.7}
-        >
-          <Icon name="reorder-three-outline" size={37} color="#4A628A" />
-        </TouchableOpacity>
-      );
-    }
-  };
-
-  // DRAWER MENU
+  // DRAWER
   const DrawerMenu = () => (
     <Modal
       visible={menuVisible}
@@ -204,7 +132,6 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
       onRequestClose={closeDrawer}
     >
       <View style={styles.drawerModalWrap}>
-        {/* Overlay */}
         <TouchableOpacity
           style={styles.menuOverlay}
           activeOpacity={1}
@@ -222,7 +149,6 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
           ]}
         >
           <View style={styles.drawerContent}>
-            {/* Close Btn gore levo */}
             <TouchableOpacity
               style={styles.closeDrawerBtn}
               onPress={closeDrawer}
@@ -230,8 +156,6 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
             >
               <Icon name="chevron-back-outline" size={32} color="#4A628A" />
             </TouchableOpacity>
-
-            {/* Profil sekcija */}
             <View style={styles.drawerProfileBlock}>
               <Image
                 source={{
@@ -242,7 +166,6 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
               <Text style={styles.drawerProfileUsername}>{profilInfo?.username || 'Korisnik'}</Text>
             </View>
             <View style={styles.drawerMainLinks}>
-              {/* Profil + podmeni */}
               <TouchableOpacity
                 style={styles.drawerItem}
                 onPress={() => setProfilExpanded(p => !p)}
@@ -280,7 +203,6 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
                   </TouchableOpacity>
                 </View>
               )}
-              {/* Ostale glavne stavke */}
               <TouchableOpacity
                 style={styles.drawerItem}
                 onPress={() => { closeDrawer(); navigation.navigate('Kasa'); }}
@@ -296,7 +218,6 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
                 <Text style={styles.drawerItemText}>Kalendar</Text>
               </TouchableOpacity>
             </View>
-            {/* Izloguj se - bottom */}
             <TouchableOpacity
               style={styles.drawerLogout}
               onPress={() => { closeDrawer(); setIsLoggedIn(false); }}
@@ -310,90 +231,99 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
     </Modal>
   );
 
-  // --------------------- PRIKAZ POČETNE STRANE ---------------------
+  // MAIN RENDER
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.headerRow}>
           <Image source={require('../assets/logo.png')} style={styles.logo} />
-          {renderHeaderButtons()}
+          {isLoggedIn ? (
+            <View style={styles.headerIcons}>
+              <TouchableOpacity
+                style={styles.iconBtn}
+                onPress={() => navigation.navigate('Pretraga')}
+                activeOpacity={0.8}
+              >
+                <Icon name="search-outline" size={28} color="#4A628A" />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.iconBtn} onPress={openDrawer} activeOpacity={0.7}>
+                <Icon name="reorder-three-outline" size={35} color="#4A628A" />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.iconsContainer}>
+              <TouchableOpacity style={styles.headerBtn} onPress={() => navigation.navigate('Login')}>
+                <Text style={styles.linkText}>Login</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.headerBtn} onPress={() => navigation.navigate('Registracija')}>
+                <Text style={styles.linkText}>Registracija</Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
-        {isLoggedIn && <DrawerMenu />}
-        {!isLoggedIn && (
-          <View style={{ marginTop: 60, alignItems: 'center' }}>
-            <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#4A628A' }}>
-              Dobrodošli!
-            </Text>
-            <Text style={{ fontSize: 18, color: '#7BA7D7', marginTop: 8, textAlign: 'center', paddingHorizontal: 18 }}>
-              Prijavite se ili napravite nalog da biste pregledali događaje.
-            </Text>
-          </View>
-        )}
 
-        {/* GLAVNA STRANA DOGAĐAJA */}
-        {isLoggedIn && (
-          <>
-            <View style={styles.headerTextBlock}>
-              <Text style={styles.title}>Pronađi</Text>
-              <Text style={styles.subtitle}>popularne događaje</Text>
-            </View>
-            <View style={styles.searchContainer}>
-              <Icon name="search" size={20} color="#999" />
-              <TextInput
-                placeholder="Pretraži događaje..."
-                style={styles.searchInput}
-                value={termin}
-                onChangeText={setTermin}
-                placeholderTextColor="#B2BDD8"
-              />
-            </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoriesRow}>
-              {Object.keys(kategorijeOpcije).map((glavna, idx) => (
-                <TouchableOpacity key={glavna} style={[styles.categoryBtn, { backgroundColor: idx % 2 === 0 ? '#EDEBFF' : '#E7FCEB' }]}>
-                  <Text style={styles.categoryBtnText}>{glavna}</Text>
+        <View style={styles.mainHeaderBlock}>
+          <Text style={styles.title}>Pronađi događaje</Text>
+          <Text style={styles.subtitle}>Istraži sve što se dešava!</Text>
+        </View>
+
+        <TouchableOpacity
+          style={styles.bigMainBtn}
+          onPress={() => navigation.navigate('SviDogadjaji')}
+        >
+          <Text style={styles.bigMainBtnText}>Vidi sve događaje</Text>
+        </TouchableOpacity>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoriesRow}>
+          {Object.keys(kategorijeOpcije).map((glavna, idx) => (
+            <TouchableOpacity key={glavna} style={[styles.categoryBtn, { backgroundColor: idx % 2 === 0 ? '#EDEBFF' : '#E7FCEB' }]}>
+              <Text style={styles.categoryBtnText}>{glavna}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+        <View style={{ height: 4 }} />
+
+        {/* Događaji po sekcijama */}
+        {["Beograd", "Kragujevac", "Drugo"].map(grad => (
+          dogadjajiPoGradu[grad] && dogadjajiPoGradu[grad].length > 0 && (
+            <View key={grad} style={styles.sectionBlock}>
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>{grad}</Text>
+                <TouchableOpacity onPress={() => { navigation.navigate('SviDogadjaji', { grad }); }}>
+                  <Text style={styles.link}>Vidi sve</Text>
                 </TouchableOpacity>
-              ))}
-            </ScrollView>
-            <View style={{ height: 4 }} />
-            {["Beograd", "Kragujevac", "Drugo"].map(grad => (
-              dogadjajiPoGradu[grad] && dogadjajiPoGradu[grad].length > 0 && (
-                <View key={grad} style={styles.sectionBlock}>
-                  <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>{grad}</Text>
-                    <TouchableOpacity onPress={() => { /* vidi sve za grad */ }}>
-                      <Text style={styles.link}>Vidi sve</Text>
-                    </TouchableOpacity>
-                  </View>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    style={{ paddingLeft: 10 }}
-                    ref={scrollRefs[grad]}
-                    contentContainerStyle={{ paddingRight: 18, alignItems: 'center' }}
-                  >
-                    {dogadjajiPoGradu[grad].map((d, idx) => {
-                      const base64Image = d.slike?.[0]
-                        ? { uri: `data:image/jpeg;base64,${d.slike[0].$binary?.base64 || d.slike[0]}` }
-                        : require('../assets/default.jpg');
-                      return (
-                        <View key={d.id || idx} style={{ width: CARD_WIDTH, marginRight: 14 }}>
-                          <KarticaPocetna
-                            backgroundImage={base64Image}
-                            title={d.naziv}
-                            location={d.lokacija}
-                            dateRange={formatDateRange(d.sesije)}
-                            price={formatMinCena(d.karte)}
-                            onPress={() => navigation.navigate('Dogadjaj', { ...d })}
-                          />
-                        </View>
-                      );
-                    })}
-                  </ScrollView>
-                </View>
-              )
-            ))}
-          </>
-        )}
+              </View>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={{ paddingLeft: 10 }}
+                ref={scrollRefs[grad]}
+                contentContainerStyle={{ paddingRight: 18, alignItems: 'center' }}
+              >
+                {dogadjajiPoGradu[grad].map((d, idx) => {
+                  const base64Image = d.slike?.[0]
+                    ? { uri: `data:image/jpeg;base64,${d.slike[0].$binary?.base64 || d.slike[0]}` }
+                    : require('../assets/default.jpg');
+                  return (
+                    <View key={d.id || idx} style={{ width: CARD_WIDTH, marginRight: 14 }}>
+                      <KarticaPocetna
+                        backgroundImage={base64Image}
+                        title={d.naziv}
+                        location={d.lokacija}
+                        dateRange={formatDateRange(d.sesije)}
+                        price={formatMinCena(d.karte)}
+                        onPress={() => navigation.navigate('Dogadjaj', { ...d })}
+                      />
+                    </View>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          )
+        ))}
+
+        {isLoggedIn && <DrawerMenu />}
+
       </ScrollView>
     </SafeAreaView>
   );
@@ -409,13 +339,74 @@ const styles = StyleSheet.create({
     marginTop: 8, marginBottom: 2, paddingHorizontal: 16
   },
   logo: { width: 60, height: 60, resizeMode: 'contain' },
+  headerIcons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5
+  },
+  iconBtn: { marginLeft: 8, padding: 3, borderRadius: 10 },
   iconsContainer: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   headerBtn: {
     marginLeft: 10, backgroundColor: '#EAF0FA', paddingVertical: 7,
     paddingHorizontal: 14, borderRadius: 9
   },
   linkText: { color: '#4A628A', fontWeight: '600', fontSize: 16 },
-  menuIconBtn: { marginLeft: 10, padding: 3, borderRadius: 10 },
+  mainHeaderBlock: { marginTop: 12, marginBottom: 12, paddingHorizontal: 16 },
+  title: { fontSize: 29, fontWeight: 'bold' },
+  subtitle: { fontSize: 20, color: '#7BA7D7', fontWeight: '500', marginTop: 2 },
+  bigMainBtn: {
+    marginHorizontal: 20,
+    backgroundColor: '#4A628A',
+    paddingVertical: 13,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginBottom: 11,
+    marginTop: 7
+  },
+  bigMainBtnText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 17
+  },
+  categoriesRow: {
+    flexGrow: 0,
+    marginBottom: 8,
+    marginTop: 4,
+    marginLeft: 8
+  },
+  categoryBtn: {
+    paddingVertical: 11,
+    paddingHorizontal: 22,
+    borderRadius: 10,
+    marginRight: 11,
+    marginBottom: 6,
+    borderWidth: 0,
+    elevation: 2
+  },
+  categoryBtnText: {
+    color: '#445',
+    fontWeight: '600',
+    fontSize: 16
+  },
+  sectionBlock: { marginBottom: 12 },
+  section: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginVertical: 12,
+    marginHorizontal: 16
+  },
+  sectionTitle: {
+    fontSize: 19,
+    fontWeight: 'bold',
+    color: '#1C2B46'
+  },
+  link: {
+    color: '#6EA8DA',
+    fontWeight: '600',
+    fontSize: 14,
+    marginLeft: 8
+  },
   // DRAWER
   drawerModalWrap: { flex: 1, flexDirection: 'row', width: '100%', height: '100%' },
   menuOverlay: { flex: 1, backgroundColor: 'rgba(34,40,60,0.22)' },
@@ -513,64 +504,7 @@ const styles = StyleSheet.create({
     bottom: 13,
     left: 18,
     right: 18
-  },
-  headerTextBlock: { marginTop: 10, marginBottom: 12, paddingHorizontal: 16 },
-  title: { fontSize: 28, fontWeight: 'bold' },
-  subtitle: { fontSize: 20, color: '#7BA7D7', fontWeight: '500' },
-  searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 10,
-    backgroundColor: '#F5F5F5',
-    borderRadius: 11,
-    marginVertical: 12,
-    marginHorizontal: 16
-  },
-  searchInput: {
-    marginLeft: 8,
-    flex: 1,
-    fontSize: 16,
-    color: '#22324D'
-  },
-  categoriesRow: {
-    flexGrow: 0,
-    marginBottom: 8,
-    marginTop: 4,
-    marginLeft: 8
-  },
-  categoryBtn: {
-    paddingVertical: 11,
-    paddingHorizontal: 22,
-    borderRadius: 10,
-    marginRight: 11,
-    marginBottom: 6,
-    borderWidth: 0,
-    elevation: 2
-  },
-  categoryBtnText: {
-    color: '#445',
-    fontWeight: '600',
-    fontSize: 16
-  },
-  sectionBlock: { marginBottom: 12 },
-  section: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginVertical: 12,
-    marginHorizontal: 16
-  },
-  sectionTitle: {
-    fontSize: 19,
-    fontWeight: 'bold',
-    color: '#1C2B46'
-  },
-  link: {
-    color: '#6EA8DA',
-    fontWeight: '600',
-    fontSize: 14,
-    marginLeft: 8
-  },
+  }
 });
 
 export default PocetnaStrana;

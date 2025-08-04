@@ -332,18 +332,17 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
           <div className="karte-row2">
             <div>
               <b>Važi za:</b>
-              <ul>
-                {karta.sesije?.length
-                  ? karta.sesije.map((s, si) => (
-                      <li key={si}>
-                        {formatDatum(s.datum)} | {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
-                      </li>
-                    ))
-                  : sesije?.map((s, si) => (
-                      <li key={si}>
-                        {formatDatum(s.datum)} | {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
-                      </li>
-                    ))}
+              <ul className="sesije-lista">
+                {(karta.sesije?.length ? karta.sesije : sesije)?.map((s, si) => (
+                  <li key={si} className="sesija-item">
+                    <div className="sesija-datum">
+                      {formatDatum(s.datumPocetka)} - {formatDatum(s.datumKraja)}
+                    </div>
+                    <div className="sesija-vreme">
+                      {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
+                    </div>
+                  </li>
+                ))}
               </ul>
             </div>
             <div className="karte-odabir-wrap">

@@ -25,7 +25,7 @@ function formatVreme(vreme) {
 }
 function sesijePeriod(sesije) {
   if (!sesije?.length) return '';
-  const datumi = sesije.map((s) => new Date(s.datum));
+  const datumi = sesije.map((s) => new Date(s.datumPocetka));
   const min = new Date(Math.min(...datumi));
   const max = new Date(Math.max(...datumi));
   if (min.getTime() === max.getTime()) return formatDatumLat(min);
@@ -33,7 +33,7 @@ function sesijePeriod(sesije) {
 }
 function brojDana(sesije) {
   if (!sesije?.length) return 1;
-  const datumi = sesije.map((s) => new Date(s.datum));
+  const datumi = sesije.map((s) => new Date(s.datumPocetka));
   const min = new Date(Math.min(...datumi));
   const max = new Date(Math.max(...datumi));
   return Math.max(1, Math.round((max - min) / (1000 * 60 * 60 * 24)) + 1);
@@ -250,7 +250,7 @@ export default function StranicaDogadjaj({ navigation }) {
                   <View key={i} style={styles.sesijaRow}>
                     <Ionicons name="time-outline" size={16} color="#9eb3dc" />
                     <Text style={styles.sesijaText}>
-                      {formatDatumLat(s.datum)}  |  {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
+                      {formatDatumLat(s.datumPocetka)}  |  {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
                     </Text>
                   </View>
                 ))}
@@ -354,7 +354,7 @@ export default function StranicaDogadjaj({ navigation }) {
             ) : (
               dogadjaj.karte.map((karta, i) => {
                 let sveSesije = karta.sesije?.length ? karta.sesije : dogadjaj.sesije;
-                const datumi = sveSesije.map(s => new Date(s.datum));
+                const datumi = sveSesije.map(s => new Date(s.datumPocetka));
                 const minDatum = new Date(Math.min(...datumi));
                 const maxDatum = new Date(Math.max(...datumi));
                 return (
@@ -443,7 +443,7 @@ export default function StranicaDogadjaj({ navigation }) {
             </Text>
             {popupKarta.sveSesije && popupKarta.sveSesije.length > 0 && (
               (() => {
-                const datumi = popupKarta.sveSesije.map(s => new Date(s.datum));
+                const datumi = popupKarta.sveSesije.map(s => new Date(s.datumPocetka));
                 const minDatum = new Date(Math.min(...datumi));
                 const maxDatum = new Date(Math.max(...datumi));
                 if (minDatum.getTime() === maxDatum.getTime()) {

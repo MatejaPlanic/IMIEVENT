@@ -35,7 +35,7 @@ const RegisterStrana = ({ navigation, setIsLoggedIn }) => {
   const [matchFocus, setMatchFocus] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => { userRef.current?.focus(); }, []);
+  //useEffect(() => { userRef.current?.focus(); }, []);
   useEffect(() => { setValidUsername(USER_REGEX.test(username)); }, [username]);
   useEffect(() => { setValidEmail(EMAIL_REGEX.test(email)); }, [email]);
   useEffect(() => {

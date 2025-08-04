@@ -1,14 +1,16 @@
-import { View, Text, ImageBackground, StyleSheet } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { TouchableOpacity } from 'react-native';
+import { View, Text, ImageBackground, StyleSheet, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
-const KarticaPocetna = ({ 
-  backgroundImage, 
-  title, 
-  location, 
-  dateRange, 
+const KarticaPocetna = ({
+  backgroundImage,
+  title,
+  location,
+  dateRange,
   price,
-  onPress
+  dogadjajId,
+  omiljen = false,
+  onPress,
+  onToggleOmiljeni
 }) => {
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.87} style={styles.touchable}>
@@ -17,8 +19,25 @@ const KarticaPocetna = ({
         style={styles.imageBackground}
         imageStyle={{ borderRadius: 18 }}
       >
+        {/* ZVEZDICA GORE DESNO */}
+        <TouchableOpacity
+          style={styles.zvezdica}
+          onPress={(e) => {
+            e.stopPropagation && e.stopPropagation(); // da ne trigeruje onPress kartice
+            if (onToggleOmiljeni) onToggleOmiljeni(dogadjajId, !omiljen);
+          }}
+          activeOpacity={0.74}
+        >
+          <Ionicons
+            name={omiljen ? "star" : "star-outline"}
+            size={28}
+            color={omiljen ? "#FFD156" : "#fff"}
+            style={{ textShadowColor: "#222a", textShadowRadius: 4 }}
+          />
+        </TouchableOpacity>
+
         <View style={styles.overlay}>
-          <View style={{flexDirection: 'row', alignItems: 'center', marginBottom: 6}}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
             <Text style={styles.title} numberOfLines={1}>{title}</Text>
           </View>
           <View style={styles.infoRow}>
@@ -48,6 +67,15 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     width: '100%',
     backgroundColor: '#DDD'
+  },
+  zvezdica: {
+    position: 'absolute',
+    top: 13,
+    right: 14,
+    zIndex: 33,
+    backgroundColor: 'rgba(40,40,52,0.25)',
+    borderRadius: 22,
+    padding: 4,
   },
   overlay: {
     backgroundColor: 'rgba(32,40,54,0.63)',
@@ -92,7 +120,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     textShadowColor: 'rgba(0,0,0,0.09)',
     textShadowRadius: 2,
-    textShadowOffset: {width: 0, height: 1}
+    textShadowOffset: { width: 0, height: 1 }
   }
 });
 

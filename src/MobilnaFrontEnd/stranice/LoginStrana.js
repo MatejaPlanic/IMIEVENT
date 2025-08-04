@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -15,25 +15,14 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
 const LoginStrana = ({ navigation, setIsLoggedIn }) => {
-  const emailRef = useRef();
   const [email, setEmail] = useState('');
-  const [validEmail, setValidEmail] = useState(false);
-  const [emailFocus, setEmailFocus] = useState(false);
   const [pwd, setPwd] = useState('');
-  const [validPwd, setValidPwd] = useState(false);
-  const [pwdFocus, setPwdFocus] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => { emailRef.current?.focus(); }, []);
-  useEffect(() => { setValidEmail(EMAIL_REGEX.test(email)); }, [email]);
-  useEffect(() => { setValidPwd(pwd.length >= 8); }, [pwd]);
-
   const handleLogin = async () => {
-    if (!validEmail || !validPwd) {
-      Alert.alert('Greška', 'Popuni sva polja ispravno!');
+    if (!email || !pwd) {
+      Alert.alert('Greška', 'Unesite email i šifru!');
       return;
     }
     setLoading(true);
@@ -46,27 +35,23 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
           sifra: pwd
         })
       });
-      if (res.status === 409) {
+      if (res.status === 409 || !res.ok) {
         Alert.alert('Greška', 'Pogrešan email ili šifra!');
-      } else if (res.ok) {
+        setEmail('');
+        setPwd('');
+      } else {
         const data = await res.json();
         await AsyncStorage.setItem('jwt_token', data.token);
         setIsLoggedIn && setIsLoggedIn(true);
         navigation.navigate('Pocetna');
-      } else {
-        Alert.alert('Greška', 'Greška na serveru!');
       }
     } catch (err) {
       Alert.alert('Greška', 'Greška pri logovanju!');
+      setEmail('');
+      setPwd('');
     }
     setLoading(false);
   };
-
-  const CheckIcon = ({ visible }) => (
-    visible === null ? null :
-    visible ? <Icon name="checkmark-circle" size={20} color="#4ecc7b" style={{ marginLeft: 7 }} /> :
-    <Icon name="close-circle" size={20} color="#ff7675" style={{ marginLeft: 7 }} />
-  );
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFF' }}>
@@ -83,64 +68,37 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
         <View style={styles.card}>
           <Text style={styles.title}>Prijava</Text>
           <View style={styles.inputHolder}>
-            <View style={styles.inputLabelRow}>
-              <Text style={styles.inputLabel}>Email</Text>
-              <CheckIcon visible={email.length === 0 ? null : validEmail} />
-            </View>
+            <Text style={styles.inputLabel}>Email</Text>
             <TextInput
-              style={[
-                styles.input,
-                emailFocus && email.length > 0 && !validEmail ? styles.inputError : null
-              ]}
-              ref={emailRef}
+              style={styles.input}
               placeholder="Unesi email"
               placeholderTextColor="#B2BDD8"
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
               keyboardType="email-address"
-              onFocus={() => setEmailFocus(true)}
-              onBlur={() => setEmailFocus(false)}
               returnKeyType="next"
             />
-            {emailFocus && email && !validEmail && (
-              <Text style={styles.errorText}>
-                Unesi validan email (primer: neko@mail.com)
-              </Text>
-            )}
           </View>
           <View style={styles.inputHolder}>
-            <View style={styles.inputLabelRow}>
-              <Text style={styles.inputLabel}>Šifra</Text>
-              <CheckIcon visible={pwd.length === 0 ? null : validPwd} />
-            </View>
+            <Text style={styles.inputLabel}>Šifra</Text>
             <TextInput
-              style={[
-                styles.input,
-                pwdFocus && pwd.length > 0 && !validPwd ? styles.inputError : null
-              ]}
+              style={styles.input}
               placeholder="Šifra"
               placeholderTextColor="#B2BDD8"
               value={pwd}
               onChangeText={setPwd}
               secureTextEntry
-              onFocus={() => setPwdFocus(true)}
-              onBlur={() => setPwdFocus(false)}
               returnKeyType="done"
             />
-            {pwdFocus && pwd.length > 0 && !validPwd && (
-              <Text style={styles.errorText}>
-                Minimalno 8 karaktera.
-              </Text>
-            )}
           </View>
           <TouchableOpacity
             style={[
               styles.registerBtn,
-              (!validEmail || !validPwd || loading) && { opacity: 0.6 }
+              loading && { opacity: 0.6 }
             ]}
             onPress={handleLogin}
-            disabled={!validEmail || !validPwd || loading}
+            disabled={loading}
             activeOpacity={0.7}
           >
             <Text style={styles.registerText}>{loading ? 'Prijavljujem...' : 'Uloguj se'}</Text>
@@ -211,16 +169,12 @@ const styles = StyleSheet.create({
     width: '100%',
     marginBottom: 13
   },
-  inputLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 2,
-    marginLeft: 3
-  },
   inputLabel: {
     fontSize: 16,
     color: '#233C5B',
-    fontWeight: '600'
+    fontWeight: '600',
+    marginLeft: 3,
+    marginBottom: 2,
   },
   input: {
     backgroundColor: '#F3F5F8',
@@ -232,17 +186,6 @@ const styles = StyleSheet.create({
     borderWidth: 1.3,
     borderColor: '#f2f4fa',
     marginTop: 3
-  },
-  inputError: {
-    borderColor: '#ff7675',
-    backgroundColor: '#fff1f2'
-  },
-  errorText: {
-    color: '#ff7675',
-    fontSize: 13,
-    marginTop: 3,
-    marginLeft: 3,
-    fontWeight: '500'
   },
   registerBtn: {
     backgroundColor: '#4A628A',

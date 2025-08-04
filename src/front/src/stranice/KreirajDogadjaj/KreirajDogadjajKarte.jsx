@@ -30,7 +30,8 @@ export default function KreirajDogadjajKarte() {
     sesije: [],
   });
   const [novaSesija, setNovaSesija] = useState({
-    datum: "",
+    datumPocetka: "",
+    datumKraja:"",
     vremePocetka: "",
     vremeKraja: "",
   });
@@ -38,31 +39,36 @@ export default function KreirajDogadjajKarte() {
 
   // Dodavanje sesije u novu kartu
   function handleAddSesija() {
-    setSesijaError("");
-    const { datum, vremePocetka, vremeKraja } = novaSesija;
-    const now = new Date();
-    if (!datum || !vremePocetka) {
-      setSesijaError("Unesite datum i vreme početka.");
-      return;
-    }
-    const dateStart = new Date(`${datum}T${vremePocetka}`);
-    if (dateStart < now.setSeconds(0,0)) {
-      setSesijaError("Sesija ne može biti u prošlosti.");
-      return;
-    }
-    if (vremeKraja) {
-      const dateEnd = new Date(`${datum}T${vremeKraja}`);
-      if (dateEnd < dateStart) {
-        setSesijaError("Vreme kraja ne može biti pre vremena početka.");
-        return;
-      }
-    }
-    setNovaKarta(k => ({
-      ...k,
-      sesije: [...(k.sesije || []), { ...novaSesija }]
-    }));
-    setNovaSesija({ datum: "", vremePocetka: "", vremeKraja: "" });
+  setSesijaError("");
+  const { datumPocetka, datumKraja, vremePocetka, vremeKraja } = novaSesija;
+  const now = new Date();
+
+  if (!datumPocetka || !vremePocetka) {
+    setSesijaError("Unesite datum i vreme početka.");
+    return;
   }
+
+  const dateStart = new Date(`${datumPocetka}T${vremePocetka}`);
+  if (dateStart < now.setSeconds(0, 0)) {
+    setSesijaError("Sesija ne može biti u prošlosti.");
+    return;
+  }
+
+  if (datumKraja) {
+    const dateEnd = new Date(`${datumKraja}T${vremeKraja || "23:59"}`);
+    if (dateEnd < dateStart) {
+      setSesijaError("Datum kraja ne može biti pre datuma početka.");
+      return;
+    }
+  }
+
+  setNovaKarta(k => ({
+    ...k,
+    sesije: [...(k.sesije || []), { ...novaSesija }],
+  }));
+
+  setNovaSesija({ datumPocetka: "", datumKraja: "", vremePocetka: "", vremeKraja: "" });
+}
 
   // Brisanje sesije iz nove karte
   function handleRemoveSesija(idx) {
@@ -202,24 +208,25 @@ export default function KreirajDogadjajKarte() {
                         <input
                           className="karte-sale-input"
                           type="date"
-                          name="datum"
-                          value={novaSesija.datum}
+                          name="datumPocetka"
+                          value={novaSesija.datumPocetka}
                           min={minDateString()}
-                          onChange={e =>
-                            setNovaSesija(s => ({ ...s, datum: e.target.value }))
-                          }
+                          onChange={e => setNovaSesija(s => ({ ...s, datumPocetka: e.target.value }))}
+                        />
+                        <input
+                          className="karte-sale-input"
+                          type="date"
+                          name="datumKraja"
+                          value={novaSesija.datumKraja}
+                          min={novaSesija.datumPocetka || minDateString()}
+                          onChange={e => setNovaSesija(s => ({ ...s, datumKraja: e.target.value }))}
                         />
                         <input
                           className="karte-sale-input"
                           type="time"
                           name="vremePocetka"
                           value={novaSesija.vremePocetka}
-                          onChange={e =>
-                            setNovaSesija(s => ({
-                              ...s,
-                              vremePocetka: e.target.value,
-                            }))
-                          }
+                          onChange={e => setNovaSesija(s => ({ ...s, vremePocetka: e.target.value }))}
                           placeholder="Vreme početka"
                         />
                         <input
@@ -228,12 +235,7 @@ export default function KreirajDogadjajKarte() {
                           name="vremeKraja"
                           value={novaSesija.vremeKraja}
                           min={novaSesija.vremePocetka || undefined}
-                          onChange={e =>
-                            setNovaSesija(s => ({
-                              ...s,
-                              vremeKraja: e.target.value,
-                            }))
-                          }
+                          onChange={e => setNovaSesija(s => ({ ...s, vremeKraja: e.target.value }))}
                           placeholder="Vreme kraja"
                         />
                         <button
@@ -257,20 +259,11 @@ export default function KreirajDogadjajKarte() {
                       )}
                       {/* Prikaz sesija nove karte */}
                       <div style={{ marginTop: 4, display: "flex", flexWrap: "wrap", gap: 8 }}>
-                        {novaKarta.sesije?.map((ses, i) => (
-                          <div key={i} style={{
-                            background: "#eaf0fd",
-                            borderRadius: 8,
-                            padding: "4px 10px",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 7,
-                            fontSize: 15
-                          }}>
-                            <span>{ses.datum}</span>
+                       {novaKarta.sesije?.map((ses, i) => (
+                          <div key={i} style={{ background: "#eaf0fd", borderRadius: 8, padding: "4px 10px", display: "flex", alignItems: "center", gap: 7, fontSize: 15 }}>
+                            <span>{ses.datumPocetka}{ses.datumKraja ? ` - ${ses.datumKraja}` : ""}</span>
                             <span>{ses.vremePocetka} - {ses.vremeKraja}</span>
-                            <button type="button" onClick={() => handleRemoveSesija(i)}
-                              style={{ background: "none", border: "none", color: "#be2a2a", cursor: "pointer" }}>
+                            <button type="button" onClick={() => handleRemoveSesija(i)} style={{ background: "none", border: "none", color: "#be2a2a", cursor: "pointer" }}>
                               <FiTrash2 size={15} />
                             </button>
                           </div>

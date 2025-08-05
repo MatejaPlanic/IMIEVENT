@@ -7,6 +7,8 @@ import free from "./FreeIcon.png";
 import { useNavigate } from "react-router-dom";
 import { useDogadjaj } from "./DogadjajContext";
 import "./KreirajDogadjajKarte.css";
+import KreiranaKarta from "../../komponente/KreiranaKarta";
+
 
 function pad(n) { return n < 10 ? '0' + n : n; }
 function minDateString() {
@@ -39,36 +41,58 @@ export default function KreirajDogadjajKarte() {
   const [sesijaError, setSesijaError] = useState("");
 
   // Dodavanje sesije u novu kartu
-  function handleAddSesija() {
+async function handleAddSesija() {
   setSesijaError("");
-  const { datumPocetka, datumKraja, vremePocetka, vremeKraja } = novaSesija;
-  const now = new Date();
+  const { datumPocetka, vremePocetka, datumKraja, vremeKraja } = novaSesija;
 
   if (!datumPocetka || !vremePocetka) {
     setSesijaError("Unesite datum i vreme početka.");
     return;
   }
 
-  const dateStart = new Date(`${datumPocetka}T${vremePocetka}`);
-  if (dateStart < now.setSeconds(0, 0)) {
-    setSesijaError("Sesija ne može biti u prošlosti.");
-    return;
-  }
+  try {
+    const response = await fetch("http://localhost:5167/api/ProveriDatum", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        datumPocetka,
+        vremePocetka,
+        datumKraja: datumKraja || datumPocetka, 
+        vremeKraja: vremeKraja || "23:59"
+      }),
+    });
 
-  if (datumKraja) {
-    const dateEnd = new Date(`${datumKraja}T${vremeKraja || "23:59"}`);
-    if (dateEnd < dateStart) {
-      setSesijaError("Datum kraja ne može biti pre datuma početka.");
+    const result = await response.json();
+
+    if (!response.ok || !result.isValid) {
+      setSesijaError(result.poruka || "Greška pri validaciji sesije.");
       return;
     }
+
+    setNovaKarta(k => ({
+      ...k,
+      sesije: [
+        ...(k.sesije || []),
+        {
+          datumPocetka: result.sesija.datumPocetka.split("T")[0],
+          vremePocetka: result.sesija.vremePocetka,
+          datumKraja: result.sesija.datumKraja.split("T")[0],
+          vremeKraja: result.sesija.vremeKraja,
+        },
+      ],
+    }));
+
+    setNovaSesija({
+      datumPocetka: "",
+      datumKraja: "",
+      vremePocetka: "",
+      vremeKraja: "",
+    });
+
+  } catch (err) {
+    console.error(err);
+    setSesijaError("Greška u komunikaciji sa serverom.");
   }
-
-  setNovaKarta(k => ({
-    ...k,
-    sesije: [...(k.sesije || []), { ...novaSesija }],
-  }));
-
-  setNovaSesija({ datumPocetka: "", datumKraja: "", vremePocetka: "", vremeKraja: "" });
 }
 
   // Brisanje sesije iz nove karte
@@ -246,15 +270,21 @@ console.log("SESIJE",dogadjaj.Sesije);
                           name="datumPocetka"
                           value={novaSesija.datumPocetka}
                           min={minDateString()}
-                          onChange={e => setNovaSesija(s => ({ ...s, datumPocetka: e.target.value }))}
+                          onChange={e => {setNovaSesija(s => ({ ...s, datumPocetka: e.target.value }))
+                          setSesijaError("");
+                          }}
                         />
                         <input
                           className="karte-sale-input"
                           type="time"
                           name="vremePocetka"
                           value={novaSesija.vremePocetka}
-                          onChange={e => setNovaSesija(s => ({ ...s, vremePocetka: e.target.value }))}
-                          placeholder="Vreme početka"
+                          onChange={e => {
+                            setNovaSesija(s => ({ ...s, vremePocetka: e.target.value }))
+                          setSesijaError("");
+                          }}
+                          
+                            placeholder="Vreme početka"
                         />
                         <input
                           className="karte-sale-input"
@@ -262,7 +292,10 @@ console.log("SESIJE",dogadjaj.Sesije);
                           name="datumKraja"
                           value={novaSesija.datumKraja}
                           min={novaSesija.datumPocetka || minDateString()}
-                          onChange={e => setNovaSesija(s => ({ ...s, datumKraja: e.target.value }))}
+                          onChange={e => {
+                            setNovaSesija(s => ({ ...s, datumKraja: e.target.value }))
+                            setSesijaError("");
+                          }}
                         />
                         <input
                           className="karte-sale-input"
@@ -270,7 +303,9 @@ console.log("SESIJE",dogadjaj.Sesije);
                           name="vremeKraja"
                           value={novaSesija.vremeKraja}
                           min={novaSesija.vremePocetka || undefined}
-                          onChange={e => setNovaSesija(s => ({ ...s, vremeKraja: e.target.value }))}
+                          onChange={e => {setNovaSesija(s => ({ ...s, vremeKraja: e.target.value }))
+                        setSesijaError("");
+                        }}
                           placeholder="Vreme kraja"
                         />
                         <button
@@ -326,22 +361,14 @@ console.log("SESIJE",dogadjaj.Sesije);
                     <div className="karte-sale-list">
                       {karte.map((k, idx) => (
                         <div key={idx} className="karte-sale-item" style={{ background: "#f6fbff" }}>
-                          <div style={{ fontWeight: 600 }}>{k.naziv} – {k.cena} RSD</div>
-                          <div style={{ display: "flex", flexWrap: "wrap", gap: 9 }}>
-                            {k.sesije.map((s, j) => (
-                              <span key={j} style={{
-                                background: "#dde8fd",
-                                borderRadius: 7,
-                                padding: "2.5px 9px",
-                                fontSize: 14,
-                              }}>
-                                {s.datum} ({s.vremePocetka} - {s.vremeKraja})
-                              </span>
-                            ))}
-                          </div>
+                          <KreiranaKarta 
+                           naziv = {k.naziv}
+                           cena = {k.cena}
+                           sesije={k.sesije}
+                          />
                           <button
                             type="button"
-                            className="karte-sale-add"
+                            className="karte-sale-trash"
                             style={{ background: "#ffeaea", color: "#c94a4a", marginTop: 8 }}
                             onClick={() => handleRemoveKarta(idx)}
                           >

@@ -382,3 +382,33 @@
   cursor: pointer;
   margin-left: 10px;
 }
+/* Novo: sekcija usluga */
+.resursi-odabir-wrap.nova-sekcija {
+  width: 100%;
+  margin-top: 30px;
+}
+
+.resursi-red {
+  display: flex;
+  align-items: flex-start;
+  gap: 30px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.izabrani-resursi-lista.nova-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  flex: 1;
+}
+
+.sekcija-linija {
+  margin-top: 30px;
+  border: none;
+  border-top: 1.5px solid #dcddee;
+  width: 100%;
+}
+.resursi-odabir-wrap h2{
+  margin-bottom: 4vh;
+}

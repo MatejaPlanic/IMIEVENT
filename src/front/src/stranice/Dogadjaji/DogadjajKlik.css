@@ -434,7 +434,7 @@
   flex-wrap: wrap;
   gap: 38px;
   margin: 40px auto;
-  justify-content: center;
+  justify-content: left;
   max-width: 1000px;
 }
 

@@ -410,7 +410,6 @@ label {
 .sesija-item {
   display: flex;
   justify-content: space-between;
-  align-items: center;
   background: #f6f6fa;
   padding: 10px;
   border-radius: 6px;

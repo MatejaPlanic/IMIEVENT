@@ -15,6 +15,7 @@ function minDateString() {
 }
 
 export default function KreirajDogadjajKarte() {
+  const [tipCene, setTipCene] = useState("placena");
   const { dogadjaj, updateField } = useDogadjaj();
   const navigate = useNavigate();
 
@@ -80,21 +81,24 @@ export default function KreirajDogadjajKarte() {
 
   // Dodavanje nove karte
   function handleAddKarta(e) {
-    e.preventDefault();
-    if (!novaKarta.naziv || (tipKarte === "placena" && !novaKarta.cena)) return;
-    if (!novaKarta.sesije || novaKarta.sesije.length === 0) return;
-    setKarte(prev => [
-      ...prev,
-      {
-        naziv: novaKarta.naziv,
-        cena: tipKarte === "placena" ? novaKarta.cena : "0",
-        besplatna: tipKarte === "besplatna",
-        sesije: novaKarta.sesije,
-      },
-    ]);
-    setNovaKarta({ naziv: "", cena: "", sesije: [] });
-    setNovaSesija({ datum: "", vremePocetka: "", vremeKraja: "" });
-  }
+  e.preventDefault();
+  if (!novaKarta.naziv) return;
+  if (!novaKarta.sesije || novaKarta.sesije.length === 0) return;
+
+  setKarte(prev => [
+    ...prev,
+    {
+      naziv: novaKarta.naziv,
+      cena: tipCene === "placena" ? novaKarta.cena : "0",
+      besplatna: tipCene === "besplatna",
+      sesije: novaKarta.sesije,
+    },
+  ]);
+
+  setNovaKarta({ naziv: "", cena: "", sesije: [] });
+  setTipCene("placena"); // reset na default
+  setNovaSesija({ datumPocetka: "", datumKraja: "", vremePocetka: "", vremeKraja: "" });
+}
 
   // Brisanje karte
   function handleRemoveKarta(idx) {
@@ -180,7 +184,7 @@ console.log("SESIJE",dogadjaj.Sesije);
                   <div className="karte-sale-label">Napravite karte za prodaju</div>
                   <div className="karte-sale-list">
                     <div className="karte-sale-item">
-                      <div className="karte-sale-row">
+                      <div className="karte-sale-row" style={{ alignItems: "center", gap: 10 }}>
                         <input
                           className="karte-sale-input"
                           type="text"
@@ -190,18 +194,49 @@ console.log("SESIJE",dogadjaj.Sesije);
                           onChange={e =>
                             setNovaKarta(k => ({ ...k, naziv: e.target.value }))
                           }
+                          style={{ flex: 1 }}
                         />
-                        <input
-                          className="karte-sale-input"
-                          type="number"
-                          min={0}
-                          name="cena"
-                          placeholder="Cena (RSD)"
-                          value={novaKarta.cena}
-                          onChange={e =>
-                            setNovaKarta(k => ({ ...k, cena: e.target.value }))
-                          }
-                        />
+
+                        {/* Cena i tip cene */}
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          {tipCene === "placena" && (
+                            <input
+                              className="karte-sale-input"
+                              type="number"
+                              min={0}
+                              name="cena"
+                              placeholder="Cena"
+                              value={novaKarta.cena}
+                              onChange={e =>
+                                setNovaKarta(k => ({ ...k, cena: e.target.value }))
+                              }
+                              style={{ width: 90 }}
+                            />
+                          )}
+                          <div style={{ display: "flex", gap: 8 }}>
+                            <label style={{ display: "flex", alignItems: "center", gap: 4 }} className="radio-label">
+                              <input
+                                type="radio"
+                                name="tipCene"
+                                value="placena"
+                                checked={tipCene === "placena"}
+                                onChange={() => setTipCene("placena")}
+                              /> Plaćena
+                            </label>
+                            <label style={{ display: "flex", alignItems: "center", gap: 4 }} className="radio-label">
+                              <input
+                                type="radio"
+                                name="tipCene"
+                                value="besplatna"
+                                checked={tipCene === "besplatna"}
+                                onChange={() => {
+                                  setTipCene("besplatna");
+                                  setNovaKarta(k => ({ ...k, cena: "0" }));
+                                }}
+                              /> Besplatna
+                            </label>
+                          </div>
+                        </div>
                       </div>
                       {/* Dodavanje sesija u kartu */}
                       <div className="karte-sale-row">
@@ -215,19 +250,19 @@ console.log("SESIJE",dogadjaj.Sesije);
                         />
                         <input
                           className="karte-sale-input"
-                          type="date"
-                          name="datumKraja"
-                          value={novaSesija.datumKraja}
-                          min={novaSesija.datumPocetka || minDateString()}
-                          onChange={e => setNovaSesija(s => ({ ...s, datumKraja: e.target.value }))}
-                        />
-                        <input
-                          className="karte-sale-input"
                           type="time"
                           name="vremePocetka"
                           value={novaSesija.vremePocetka}
                           onChange={e => setNovaSesija(s => ({ ...s, vremePocetka: e.target.value }))}
                           placeholder="Vreme početka"
+                        />
+                        <input
+                          className="karte-sale-input"
+                          type="date"
+                          name="datumKraja"
+                          value={novaSesija.datumKraja}
+                          min={novaSesija.datumPocetka || minDateString()}
+                          onChange={e => setNovaSesija(s => ({ ...s, datumKraja: e.target.value }))}
                         />
                         <input
                           className="karte-sale-input"

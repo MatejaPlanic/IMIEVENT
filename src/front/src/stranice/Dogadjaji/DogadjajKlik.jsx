@@ -292,7 +292,7 @@ function TabMapa({ mapa }) {
 function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
   const [kolicine, setKolicine] = useState({});
   const [dodato, setDodato] = useState({});
-  if (!karte?.length || minCenaKarta(karte) === 0) {
+  if (!karte?.length || (minCenaKarta(karte) === 0 && karte.length === 1)) {
     return <div className="karte-besplatno">Ovaj događaj je <b>besplatan</b>.</div>;
   }
   const handleKolicina = (id, v) =>

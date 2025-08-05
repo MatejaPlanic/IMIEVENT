@@ -78,7 +78,7 @@ export default function IzgledDogadjaj() {
       ...usl,
       izabraniPaket: Array.isArray(usl.izabraniPaket)
         ? usl.izabraniPaket.flat() // 👈 ovo rešava problem!
-        : usl.izabraniPaket
+        : [usl.izabraniPaket]
     }))
         })
       );
@@ -331,7 +331,7 @@ export default function IzgledDogadjaj() {
       {selektovanaUsluga.opis && <p><b>Opis:</b> {selektovanaUsluga.opis}</p>}
       <div className="paketiUsluge">
         
-      {selektovanaUsluga.izabraniPaket && selektovanaUsluga?.izabraniPaket[0]?.map((paket) =>(
+      {selektovanaUsluga.izabraniPaket && selektovanaUsluga?.izabraniPaket?.map((paket) =>(
         <div className="paketic">
           <p><b>Paket:</b> {paket.nazivUsluge}</p>
           <p><b>Cena:</b> {paket.cenaUsluge} RSD</p>

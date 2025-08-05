@@ -9,7 +9,12 @@ import UslugaKartica from "../../komponente/UslugaKartica";
 export default function KreirajDogadjajResursi() {
   const [dostupneUsluge, setDostupneUsluge] = useState([]);
   const [izabraniPaket, setIzabraniPaketi] = useState([]);
+  const [lokalniResursi,setLokalniResursi] = useState([]);
+  const [nazivUsluge, setNazivUsluge] = useState("");
+const [opisUsluge, setOpisUsluge] = useState("");
+const [kolicinaUsluge, setKolicinaUsluge] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
+  const [KreirajUsluguOpen, setKreirajUsluguOpen] = useState(false);
   const [modalResurs, setModalResurs] = useState(null);
   const navigate = useNavigate();
   const [lokacijaFilter,setLokacijaFilter] = useState();
@@ -33,7 +38,8 @@ export default function KreirajDogadjajResursi() {
     }, [pretragaFilter,kategorijeFilter,lokacijaFilter]);
   const velicinaStrane = 8;
   const [imaJos, setImaJos] = useState(false);
-  const { dogadjaj, updateUsluge } = useDogadjaj();
+  const { dogadjaj, updateUsluge,updateTvojeUsluge } = useDogadjaj();
+  
   const gradovi = [
   "Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Zrenjanin",
   "Pančevo", "Čačak", "Novi Pazar", "Kraljevo", "Smederevo", "Leskovac",
@@ -71,6 +77,11 @@ export default function KreirajDogadjajResursi() {
   const handleCheckboxChange = () => {
     setIsChecked(!isChecked); 
   };
+  function handleRemoveLokalnaUsluga(uslugaId) {
+  const noviNiz = lokalniResursi.filter(u => u.id !== uslugaId);
+  setLokalniResursi(noviNiz);
+  updateTvojeUsluge(noviNiz);
+}
   const fetchFiltered = async () => {
   setImaJos(false);
   try{
@@ -145,14 +156,13 @@ function handleRemovePaket(resursId, nazivUsluge) {
 
   function handleAddResurs(resurs, paketi) {
   const base64slike = resurs?.slike && resurs?.slike?.length > 0 ? resurs?.slike : null;
-  
   const novi = {
     id: resurs.id,
     naziv: resurs.naziv,
     lokacija: resurs.lokacija,
     slike: base64slike,
     opis: resurs.opis || "",
-    izabraniPaket: [paketi],
+    izabraniPaket: paketi,
   };
 
   const noviNiz = [...(dogadjaj.Usluge || []), novi];
@@ -163,6 +173,11 @@ function handleRemovePaket(resursId, nazivUsluge) {
   setCheckedMap({});
   setModalResurs(null);
   setUsluga(null);
+}
+
+function handleAddTvojaUsluga(usluga) {
+  const noviNiz = [...(dogadjaj.TvojeUsluge || []), usluga];
+  updateTvojeUsluge(noviNiz);
 }
 
 
@@ -264,6 +279,42 @@ const [checkedMap, setCheckedMap] = useState({});
                 ))}
               </div>
             </div>
+
+              <div className="resursi-odabir-wrap">
+              <div className="resurs-kartica dodaj" onClick={()=>setKreirajUsluguOpen(true)}>
+                <div className="resurs-dodaj-ikonica">
+                  <FiPlus size={34} />
+                </div>
+                <div className="resurs-dodaj-tekst">Dodaj svoju uslugu</div>
+              </div>
+
+              <div className="izabrani-resursi-lista">
+                {lokalniResursi.length === 0 ? (
+  <div className="prazno-resursi">Niste dodali uslugu.</div>
+) : (
+  lokalniResursi.map((usluga, idx) => (
+    <div key={usluga.id} className="resurs-kartica small">
+      <div className="resurs-info">
+        <span className="resurs-naziv">{usluga.naziv}</span>
+        <span className="resurs-paket">{usluga.opis}</span>
+        <span className="resurs-cena">Količina: {usluga.kolicina}</span>
+      </div>
+      <button
+        className="ukloni-btn"
+        onClick={() => handleRemoveLokalnaUsluga(usluga.id)}
+      >
+        x
+      </button>
+    </div>
+  ))
+)}
+                {(dogadjaj.TvojeUsluge || []).map((r, idx) => (
+                  <div/>
+                ))}
+              </div>
+            </div>
+
+
 
             <div className="form-btn-row space-between">
               <div className="ukupno-label">
@@ -410,6 +461,70 @@ const [checkedMap, setCheckedMap] = useState({});
           </div>
         </div>
       )}
+
+     {KreirajUsluguOpen && (
+  <div className="modal-bg" onClick={() => setKreirajUsluguOpen(false)}>
+    <div className="KreirajSvojuUslugu" onClick={(e) => e.stopPropagation()}>
+      <button onClick={() => setKreirajUsluguOpen(false)}>Zatvori</button>
+      {/* sadržaj forme */}
+      <h2>Dodaj svoju uslugu</h2>
+<div className="form-polje">
+  <label>Naziv usluge:</label>
+  <input
+    type="text"
+    value={nazivUsluge != "" ? nazivUsluge : ""}
+    onChange={(e) => setNazivUsluge(e.target.value)}
+    placeholder="Unesite naziv"
+    required
+  />
+</div>
+<div className="form-polje">
+  <label>Opis:</label>
+  <textarea
+    value={opisUsluge}
+    onChange={(e) => setOpisUsluge(e.target.value)}
+    placeholder="Unesite opis"
+  />
+</div>
+<div className="form-polje">
+  <label>Količina:</label>
+  <input
+    type="number"
+    value={kolicinaUsluge}
+    onChange={(e) => setKolicinaUsluge(parseInt(e.target.value))}
+    min={1}
+    required
+  />
+</div>
+<button
+  onClick={() => {
+    if (!nazivUsluge.trim()) {
+      alert("Molimo unesite naziv usluge.");
+      return;
+    }
+
+    const novaUsluga = {
+      id: Date.now().toString(),
+      Naziv: nazivUsluge.trim(),
+      Opis: opisUsluge.trim(),
+      Kolicina: kolicinaUsluge,
+    };
+    
+    setLokalniResursi(prev => [...prev, novaUsluga]);
+    handleAddTvojaUsluga(novaUsluga);
+    setNazivUsluge("");
+    setOpisUsluge("");
+    setKolicinaUsluge(1);
+    setKreirajUsluguOpen(false);
+  }}
+>
+  Dodaj uslugu
+</button>
+
+    </div>
+  </div>
+)}
+
     </div>
   );
 }

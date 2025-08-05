@@ -10,6 +10,14 @@ namespace BackEnd.DTO
         public string? vremePocetka { get; set; }
         public string? vremeKraja { get; set; }
     }
+
+    public class DogadjajTvojaUsluga
+    {
+        public string? Id { get; set; }
+        public string? Naziv { get; set; }
+        public string? Opis { get; set; }
+        public int? Kolicina { get; set; } = 0;
+    }
     public class Dogadjaj
     {
         [BsonId]
@@ -27,5 +35,7 @@ namespace BackEnd.DTO
 
         public List<byte[]>? Slike { get; set; }
         public EventMapDto? Mapa { get; set; }
+
+        public List<DogadjajTvojaUsluga>? TvojeUsluge { get; set; }
     }
 }

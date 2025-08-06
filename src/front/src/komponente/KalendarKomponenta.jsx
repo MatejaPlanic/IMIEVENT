@@ -110,25 +110,6 @@ const KalendarKomponenta = () => {
 
   return (
     <div id="kalendar">
-      <div id="kalendar-legend">
-        <span>Legenda: </span>
-        {pragovi.slice(1).map((p, i) => (
-          <span
-            key={p}
-            className="legend-boja"
-            style={{ backgroundColor: boje[i + 1] }}
-          >
-            {p}
-          </span>
-        ))}
-        <span
-          className="legend-boja"
-          style={{ backgroundColor: boje[boje.length - 1] }}
-        >
-          {`${pragovi[pragovi.length - 1]}+`}
-        </span>
-      </div>
-
       <div id="kalendar-header">
         <button className="mesec-dugme" onClick={handlePreviousMonth}>
           ⬅ Prethodni

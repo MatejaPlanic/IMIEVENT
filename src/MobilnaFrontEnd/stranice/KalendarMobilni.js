@@ -160,18 +160,21 @@ export default function KalendarMobilni({ navigation }) {
       </View>
 
       {izabraniDan && (
-        <View style={{ width: '100%', marginBottom: 16, marginTop: 5 }}>
-          <Text style={styles.sectionTitleLeft}>
+        <View style={{ width: '100%', marginBottom: 16, marginTop: 5, flex: 1 }}>
+          <Text style={styles.sectionTitleCenter}>
             Događaji za {formatDatumLat(izabraniDan)}
           </Text>
           {sviDogadjaji[izabraniDan] && sviDogadjaji[izabraniDan].length > 0 ? (
             <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingLeft: 14, paddingBottom: 4 }}
-              style={{ marginTop: 2 }}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{
+                alignItems: 'center',
+                paddingBottom: 18,
+                paddingTop: 4,
+              }}
+              style={{ flexGrow: 1, width: '100%' }}
             >
-              {sviDogadjaji[izabraniDan].map((dogadjaj, idx, arr) => {
+              {sviDogadjaji[izabraniDan].map((dogadjaj, idx) => {
                 const base64Image =
                   dogadjaj.slika
                     ? { uri: `data:image/jpeg;base64,${dogadjaj.slika}` }
@@ -179,7 +182,15 @@ export default function KalendarMobilni({ navigation }) {
                 const price = getMinimalPrice(dogadjaj);
                 const dateRange = formatDatumLat(izabraniDan);
                 return (
-                  <View key={dogadjaj.id || idx} style={{ width: CARD_WIDTH, marginRight: idx === arr.length - 1 ? 0 : 14 }}>
+                  <View
+                    key={dogadjaj.id || idx}
+                    style={{
+                      width: CARD_WIDTH,
+                      marginBottom: 15,
+                      alignItems: 'center',
+                      alignSelf: 'center'
+                    }}
+                  >
                     <KarticaPocetna
                       backgroundImage={base64Image}
                       title={dogadjaj.naziv || dogadjaj.title || 'Dogadjaj'}
@@ -195,7 +206,7 @@ export default function KalendarMobilni({ navigation }) {
               })}
             </ScrollView>
           ) : (
-            <Text style={{ color: "#666", marginTop: 16, fontSize: 16, textAlign: 'left', paddingLeft: 14 }}>
+            <Text style={{ color: "#666", marginTop: 16, fontSize: 16, textAlign: 'center' }}>
               Nema događaja za taj dan.
             </Text>
           )}
@@ -275,12 +286,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#4A628A",
     marginTop: 4,
   },
-  sectionTitleLeft: {
+  sectionTitleCenter: {
     fontSize: 18,
     fontWeight: 'bold',
     color: '#4A628A',
     marginBottom: 8,
-    paddingLeft: 14,
-    textAlign: 'left',
+    textAlign: 'center',
   },
 });

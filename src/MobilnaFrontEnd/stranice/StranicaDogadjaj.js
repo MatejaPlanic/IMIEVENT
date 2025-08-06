@@ -250,7 +250,7 @@ export default function StranicaDogadjaj({ navigation }) {
                   <View key={i} style={styles.sesijaRow}>
                     <Ionicons name="time-outline" size={16} color="#9eb3dc" />
                     <Text style={styles.sesijaText}>
-                      {formatDatumLat(s.datumPocetka)}  |  {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
+                      {`${formatDatumLat(s.datumPocetka)} :  ${formatVreme(s.vremePocetka)} | ${formatDatumLat(s.datumKraja)} : ${formatVreme(s.vremeKraja)}`}
                     </Text>
                   </View>
                 ))}

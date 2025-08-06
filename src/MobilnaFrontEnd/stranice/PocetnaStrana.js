@@ -18,7 +18,6 @@ const kategorijeOpcije = {
 const GLAVNI_GRADOVI = ['Beograd', 'Kragujevac'];
 const CARD_WIDTH = 260;
 const DRAWER_WIDTH = Math.round(Dimensions.get('window').width * 0.8);
-// Prilagodi svoj IP ili koristi localhost
 const API_URL = "http://192.168.1.3:5167";
 
 const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
@@ -78,21 +77,23 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
       .catch(() => {});
   }, [isLoggedIn]);
 
-  // Dohvati omiljene događaje
-  useEffect(() => {
-    const fetchOmiljene = async () => {
-      try {
-        const token = await AsyncStorage.getItem('jwt_token');
-        if (!token) return;
-        const res = await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const ids = await res.json();
-        setOmiljeniDogadjaji(ids);
-      } catch (e) {}
-    };
-    if (isLoggedIn) fetchOmiljene();
-  }, [isLoggedIn]);
+  // AUTOMATSKI REFRESH OMILJENIH DOGAĐAJA PRILIKOM POVRATKA NA EKRAN!
+  useFocusEffect(
+    useCallback(() => {
+      const fetchOmiljene = async () => {
+        try {
+          const token = await AsyncStorage.getItem('jwt_token');
+          if (!token) return;
+          const res = await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const ids = await res.json();
+          setOmiljeniDogadjaji(ids);
+        } catch (e) {}
+      };
+      if (isLoggedIn) fetchOmiljene();
+    }, [isLoggedIn])
+  );
 
   // Dodavanje/uklanjanje iz omiljenih
   const handleToggleOmiljeni = async (dogadjajId, noviStatus) => {
@@ -231,7 +232,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
                     <Icon name="person-outline" size={20} color="#7BA7D7" style={{ marginRight: 7 }} />
                     <Text style={styles.drawerSubItemText}>Profil</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.drawerSubItem} onPress={() => {}}>
+                  <TouchableOpacity style={styles.drawerSubItem} onPress={() => {navigation.navigate('OmiljeniDogadjaji');}}>
                     <Icon name="star-outline" size={20} color="#FFD93A" style={{ marginRight: 7 }} />
                     <Text style={styles.drawerSubItemText}>Omiljeni događaji</Text>
                   </TouchableOpacity>
@@ -387,9 +388,9 @@ const styles = StyleSheet.create({
     gap: 5
   },
   iconBtn: { marginLeft: 8, padding: 3, borderRadius: 10 },
-  mainHeaderBlock: { marginTop: 12, marginBottom: 12, paddingHorizontal: 16 },
-  title: { fontSize: 29, fontWeight: 'bold' },
-  subtitle: { fontSize: 20, color: '#7BA7D7', fontWeight: '500', marginTop: 2 },
+  mainHeaderBlock: { marginTop: 12, marginBottom: 12, paddingHorizontal: 16, alignItems: 'center' },
+  title: { fontSize: 29, fontWeight: 'bold', textAlign: 'center' },
+  subtitle: { fontSize: 20, color: '#7BA7D7', fontWeight: '500', marginTop: 2, textAlign: 'center' },
   bigMainBtn: {
     marginHorizontal: 20,
     backgroundColor: '#4A628A',

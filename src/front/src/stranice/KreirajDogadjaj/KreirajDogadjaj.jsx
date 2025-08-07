@@ -279,8 +279,7 @@ const [novaSesija, setNovaSesija] = useState({
                               <span><FiClock className="icon" /> {sesija.VremePocetka}</span>
                               <span><FiCalendar className="icon" /> {sesija.DatumKraja}</span>
                               <span><FiClock className="icon" /> {sesija.VremeKraja}</span>
-                            </div>
-                            <button
+                              <button
                               type="button"
                               className="sesija-remove-btn"
                               onClick={() => handleRemoveSesija(i)}
@@ -288,6 +287,8 @@ const [novaSesija, setNovaSesija] = useState({
                             >
                               <FiTrash2 />
                             </button>
+                            </div>
+                            
                           </div>
                         ))}
                       </div>

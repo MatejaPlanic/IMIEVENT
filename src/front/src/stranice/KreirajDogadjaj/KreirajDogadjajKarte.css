@@ -213,8 +213,9 @@ body, .karte-page, .karte-content, input, select, textarea, button {
 .karte-sale-row {
   display: flex;
   flex-direction: row;
-  gap: 16px;
+  gap: 12px;
   align-items: center;
+  flex-wrap: nowrap; 
   margin-bottom: 0;
 }
 .karte-sale-input {
@@ -302,4 +303,82 @@ body, .karte-page, .karte-content, input, select, textarea, button {
     padding: 14px 0;
     margin: 0;
   }
+}
+
+.karte-sale-row input[type="time"] {
+  flex: 0 1 150px;  /* manja širina za vreme */
+  max-width: 150px;
+  min-width: 100px;
+}
+
+/* Smanji malo širinu inputa za datum */
+.karte-sale-row input[type="date"] {
+  flex: 0 1 190px; /* malo manje od podrazumevane */
+  max-width: 170px;
+  min-width: 130px;
+}
+
+.radio-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+
+.radio-label input[type="radio"] {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #4363ad;
+  border-radius: 50%;
+  outline: none;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.2s ease-in-out;
+}
+
+.radio-label input[type="radio"]:hover {
+  border-color: #2f4b87;
+}
+
+.radio-label input[type="radio"]::before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4363ad;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.2s ease-in-out;
+}
+
+.radio-label input[type="radio"]:checked::before {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.radio-label span {
+  color: #333;
+  font-weight: 500;
+}
+
+.karte-sale-trash {
+  background: #f3f5fb;
+  border: 1.2px solid #b2bad7;
+  border-radius: 7px;
+  padding: 8px 10px 7px 10px;
+  cursor: pointer;
+  margin-left: 8px;
+  transition: border 0.13s, background 0.13s, color 0.13s;
+  max-width: 100px;
+  align-self: flex-end;
+}
+.karte-sale-trash:hover {
+  background: #e1e6f9;
+  border-color: #4363ad;
+  color: #2151b8;
 }

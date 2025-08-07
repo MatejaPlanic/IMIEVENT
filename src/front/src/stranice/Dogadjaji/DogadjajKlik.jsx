@@ -292,7 +292,7 @@ function TabMapa({ mapa }) {
 function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
   const [kolicine, setKolicine] = useState({});
   const [dodato, setDodato] = useState({});
-  if (!karte?.length || minCenaKarta(karte) === 0) {
+  if (!karte?.length || (minCenaKarta(karte) === 0 && karte.length === 1)) {
     return <div className="karte-besplatno">Ovaj događaj je <b>besplatan</b>.</div>;
   }
   const handleKolicina = (id, v) =>
@@ -332,18 +332,17 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
           <div className="karte-row2">
             <div>
               <b>Važi za:</b>
-              <ul>
-                {karta.sesije?.length
-                  ? karta.sesije.map((s, si) => (
-                      <li key={si}>
-                        {formatDatum(s.datum)} | {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
-                      </li>
-                    ))
-                  : sesije?.map((s, si) => (
-                      <li key={si}>
-                        {formatDatum(s.datum)} | {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
-                      </li>
-                    ))}
+              <ul className="sesije-lista">
+                {(karta.sesije?.length ? karta.sesije : sesije)?.map((s, si) => (
+                  <li key={si} className="sesija-item">
+                    <div className="sesija-datum">
+                      {formatDatum(s.datumPocetka)} - {formatDatum(s.datumKraja)}
+                    </div>
+                    <div className="sesija-vreme">
+                      {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
+                    </div>
+                  </li>
+                ))}
               </ul>
             </div>
             <div className="karte-odabir-wrap">

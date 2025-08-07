@@ -643,7 +643,8 @@ namespace RadSaBazom
                     var preview = new DogadjajPreview
                     {
                         Id = dogadjaj.Id,
-                        Kategorija = dogadjaj.Kategorija[0],
+                        Kategorija = (dogadjaj.Kategorija != null && dogadjaj.Kategorija.Count > 0) ? dogadjaj.Kategorija[0] : "",
+
                         Naziv = dogadjaj.Naziv,
                         Sesija = sesija,
                         Lokacija = dogadjaj.Lokacija,
@@ -701,22 +702,22 @@ namespace RadSaBazom
 
                 var preview = new DogadjajPreview
                 {
-                    Id = dogadjaj.Id,
-                    Kategorija = dogadjaj.Kategorija[0],
-                    Naziv = dogadjaj.Naziv,
+                    Id = dogadjaj?.Id,
+                    Kategorija = dogadjaj?.Kategorija?[0],
+                    Naziv = dogadjaj?.Naziv,
                     Sesija = sesija,
-                    Lokacija = dogadjaj.Lokacija,
-                    Karta = dogadjaj.Karte?.FirstOrDefault(),
-                    Slika = dogadjaj.Slike?.FirstOrDefault()
+                    Lokacija = dogadjaj?.Lokacija,
+                    Karta = dogadjaj?.Karte?.FirstOrDefault(),
+                    Slika = dogadjaj?.Slike?.FirstOrDefault()
                 };
 
                 var danPostoji = kolekcijaKalendar.Find(x => x.Datum == datumKey).FirstOrDefault();
 
                 if (danPostoji != null)
                 {
-                    danPostoji.Dogadjaji.Add(preview);
+                    danPostoji?.Dogadjaji.Add(preview);
                     var filter = Builders<DanDogadjaji>.Filter.Eq(x => x.Datum, datumKey);
-                    var update = Builders<DanDogadjaji>.Update.Set(x => x.Dogadjaji, danPostoji.Dogadjaji);
+                    var update = Builders<DanDogadjaji>.Update.Set(x => x.Dogadjaji, danPostoji?.Dogadjaji);
                     kolekcijaKalendar.UpdateOne(filter, update);
                 }
                 else

@@ -60,6 +60,8 @@ function mapFrontendToBackendMap(mapa) {
 }
 
 export default function IzgledDogadjaj() {
+  const [prikaziPopup, setPrikaziPopup] = useState(false);
+  const [selektovanaUsluga, setSelektovanaUsluga] = useState(null);
   const fileInput = useRef();
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -94,6 +96,12 @@ export default function IzgledDogadjaj() {
           ...dogadjaj,
           Mapa: mapFrontendToBackendMap(dogadjaj.Mapa),
           Slike: undefined,
+          Usluge: dogadjaj.Usluge?.map(usl => ({
+      ...usl,
+      izabraniPaket: Array.isArray(usl.izabraniPaket)
+        ? usl.izabraniPaket.flat() // 👈 ovo rešava problem!
+        : [usl.izabraniPaket]
+    }))
         })
       );
       dogadjaj.Slike?.forEach((slika, i) => {
@@ -163,7 +171,9 @@ export default function IzgledDogadjaj() {
   };
 
   return (
+    
     <div className="app-root">
+      {console.log(dogadjaj)}
       <HederLogovan />
       <div className="sadrzaj">
         <div id="izlged-dogadjajbg">
@@ -279,18 +289,27 @@ export default function IzgledDogadjaj() {
                 <label className="event-preview-label">Usluge:</label>
                 <div className="event-preview-services">
                   {dogadjaj.Usluge.map((usluga, i) => (
-                    <div className="event-service-card" key={i}>
+                    <div
+                       className="event-service-card"
+                      key={i}
+                      onClick={() => {
+                        console.log("Kliknuto na uslugu:", usluga);
+                      setSelektovanaUsluga(usluga);
+                      console.log(usluga);
+                      setPrikaziPopup(true);
+                        }}
+                          >
                       <img
                         className="event-preview-image"
-                        src={`data:image/jpeg;base64,${usluga.slike[0]}`}
-                        alt={usluga.naziv || "Usluga"}
+                        src={`data:image/jpeg;base64,${usluga?.slike[0]}`}
+                        alt={usluga?.naziv || "Usluga"}
                       />
                       <div className="event-service-info">
-                        <h4>{usluga.naziv}</h4>
-                        <p>Lokacija: {usluga.lokacija}</p>
-                        {usluga.izabraniPaket && (
+                        <h4>{usluga?.naziv}</h4>
+                        <p>Lokacija: {usluga?.lokacija}</p>
+                        {usluga?.izabraniPaket && (
                           <p>
-                            Paket: {usluga.izabraniPaket.nazivUsluge} - {usluga.izabraniPaket.cenaUsluge} RSD
+                            Paket: {usluga?.izabraniPaket?.nazivUsluge} - {usluga?.izabraniPaket?.cenaUsluge} RSD
                           </p>
                         )}
                       </div>
@@ -321,6 +340,34 @@ export default function IzgledDogadjaj() {
           </div>
         </div>
       </div>
+      {prikaziPopup && selektovanaUsluga && (
+  <div className="modal-bg" onClick={() => setPrikaziPopup(false)}>
+    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <h2>{selektovanaUsluga.naziv}</h2>
+      <img
+        src={`data:image/jpeg;base64,${selektovanaUsluga.slike[0]}`}
+        alt="Usluga"
+        style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 10 }}
+      />
+      <p><b>Lokacija:</b> {selektovanaUsluga.lokacija}</p>
+      {selektovanaUsluga.opis && <p><b>Opis:</b> {selektovanaUsluga.opis}</p>}
+      <div className="paketiUsluge">
+        
+      {selektovanaUsluga.izabraniPaket && selektovanaUsluga?.izabraniPaket?.map((paket) =>(
+        <div className="paketic">
+          <p><b>Paket:</b> {paket.nazivUsluge}</p>
+          <p><b>Cena:</b> {paket.cenaUsluge} RSD</p>
+          <p><b>Način naplate:</b> {paket.nacinNaplacivanja}</p>
+        </div>
+      ))}
+      
+      </div>
+      <button onClick={() => setPrikaziPopup(false)} style={{ marginTop: 15 }}>
+        Zatvori
+      </button>
+    </div>
+  </div>
+)}
       <Footer />
     </div>
   );

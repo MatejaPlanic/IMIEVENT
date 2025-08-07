@@ -55,7 +55,7 @@
   padding: 18px 22px 18px 18px;
   display: flex;
   align-items: center;
-  min-width: 260px;
+  max-width: 30%;
   min-height: 80px;
   box-shadow: 0 2px 12px #e7eafd30;
   position: relative;
@@ -134,21 +134,34 @@
   border-radius: 18px;
   box-shadow: 0 6px 42px #8a9ac933;
   padding: 32px 22px 22px 22px;
-  min-width: 340px;
-  max-width: 94vw;
+  min-width: 50%;
+  max-width: 70%;
   max-height: 90vh;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
+.filteriUslugaIzbor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  margin: 16px 0 20px 0;
+}
 
 .modal-resurs-lista {
   width: 100%;
   margin: 10px 0 22px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+
+  justify-items: center;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 0 8px;
 }
 
 .modal-resurs-item {
@@ -169,40 +182,82 @@
 .modal-resurs-item.prazno {
   justify-content: center;
   color: #b2b6cb;
-}
-
-.modal-resurs-slika {
-  width: 42px;
-  height: 42px;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-right: 10px;
-  border: 1.5px solid #e3e8fa;
-}
-
-.modal-resurs-slika-velika-wrap {
+}.modal-usluga-header {
   display: flex;
-  justify-content: center;
-  margin-bottom: 18px;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 28px;
   width: 100%;
-}
-.modal-resurs-slika-velika {
-  width: 88px;
-  height: 88px;
-  object-fit: cover;
-  border-radius: 13px;
-  border: 1.5px solid #dae0ef;
-  background: #e8eaf5;
+  max-width: 600px;
+  background: #f6f8fd;
+  padding: 18px 22px;
+  border-radius: 14px;
+  border: 1.5px solid #dee2ef;
 }
 
-.modal-resurs-slika-placeholder {
-  width: 42px;
-  height: 42px;
-  background: #e8eaf5;
-  border: 1.5px dashed #b3bad6;
-  border-radius: 8px;
-  margin-right: 10px;
+.modal-resurs-slika-velika {
+  width: 100px;
+  height: 100px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1.5px solid #e0e4f1;
 }
+
+.modal-usluga-info {
+  flex: 1;
+}
+
+.modal-usluga-info h3 {
+  font-size: 1.3rem;
+  margin: 0 0 6px 0;
+  color: #4a628a;
+}
+
+.modal-usluga-opis {
+  font-size: 1rem;
+  color: #6c7ba5;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.modal-resurs-lista-paketaa {
+  width: 100%;
+  display: grid;
+  grid-template-columns:auto auto auto;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.paket-karticaa {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: #c3c3c3;
+  padding: 10px 20px;
+  border-radius: 5vh;
+}
+
+.paket-kartica:hover {
+  background: #e6eaf8;
+}
+
+.paket-levo b {
+  font-size: 1.05rem;
+  color: #49597e;
+}
+
+.paket-nacin {
+  font-size: 0.92rem;
+  color: #8a92ae;
+  margin-top: 2px;
+}
+
+.paket-desno {
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: #3c475c;
+}
+
 .modal-zatvori-btn {
   background: #e8eaf5;
   color: #4a628a;
@@ -217,8 +272,143 @@
 .modal-zatvori-btn:hover {
   background: #d2d6f3;
 }
-.paket-nacin {
-  color: #7b8ab1;
-  font-size: 0.97rem;
-  margin-top: 2px;
+
+.KreirajSvojuUslugu {
+  background-color: white;
+  border-radius: 16px;
+  padding: 30px;
+  max-width: 500px;
+  width: 90%;
+  margin: 0 auto;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: fadeInUp 0.3s ease;
+}
+.KreirajSvojuUslugu {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  padding: 30px;
+  box-shadow: 0px 0px 20px rgba(0,0,0,0.2);
+  z-index: 999;
+  border-radius: 10px;
+}
+.KreirajSvojuUslugu h2 {
+  text-align: center;
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.KreirajSvojuUslugu .form-polje {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.KreirajSvojuUslugu .form-polje label {
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.KreirajSvojuUslugu .form-polje input,
+.KreirajSvojuUslugu .form-polje textarea {
+  padding: 10px;
+  font-size: 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  transition: border-color 0.2s;
+}
+
+.KreirajSvojuUslugu .form-polje input:focus,
+.KreirajSvojuUslugu .form-polje textarea:focus {
+  outline: none;
+  border-color: #007bff;
+}
+
+.KreirajSvojuUslugu button {
+  padding: 10px 16px;
+  font-size: 16px;
+  font-weight: 500;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  align-self: center;
+  transition: background-color 0.2s ease;
+}
+
+.KreirajSvojuUslugu button:hover {
+  background-color: #0056b3;
+}
+
+.KreirajSvojuUslugu > button:first-child {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: transparent;
+  color: #555;
+  font-size: 20px;
+  padding: 4px 8px;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.KreirajSvojuUslugu > button:first-child:hover {
+  color: #000;
+}
+
+@keyframes fadeInUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.ukloni-btn {
+  background-color: transparent;
+  border: none;
+  color: red;
+  font-size: 20px;
+  cursor: pointer;
+  margin-left: 10px;
+}
+/* Novo: sekcija usluga */
+.resursi-odabir-wrap.nova-sekcija {
+  width: 100%;
+  margin-top: 30px;
+}
+
+.resursi-red {
+  display: flex;
+  align-items: flex-start;
+  gap: 30px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.izabrani-resursi-lista.nova-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  flex: 1;
+}
+
+.sekcija-linija {
+  margin-top: 30px;
+  border: none;
+  border-top: 1.5px solid #dcddee;
+  width: 100%;
+}
+.resursi-odabir-wrap h2{
+  margin-bottom: 4vh;
 }

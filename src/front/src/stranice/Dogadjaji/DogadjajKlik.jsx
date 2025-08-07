@@ -71,7 +71,7 @@ export default function DogadjajKlik() {
       .then((data) => {
         setDogadjaj(data);
         setLoading(false);
-
+        console.log(dogadjaj);
         fetch("http://localhost:5167/api/Aktivnost", {
         method: "POST",
         headers: {
@@ -134,7 +134,7 @@ export default function DogadjajKlik() {
             />
           )}
           {activeTab === 3 && <TabGalerija slike={dogadjaj.slike} />}
-          {activeTab === 4 && <TabResursi resursi={dogadjaj.usluge} />}
+          {activeTab === 4 && <TabResursi resursi={dogadjaj.usluge} tvojeUsluge={dogadjaj.tvojeUsluge} />}
           {activeTab === 5 && <TabOrganizator kreatorId={dogadjaj.korisnikId} />}
         </div>
       </div>
@@ -384,21 +384,107 @@ function TabGalerija({ slike }) {
     </div>
   );
 }
-function TabResursi({ resursi }) {
-  if (!resursi?.length)
+function TabResursi({ resursi, tvojeUsluge }) {
+  const idKorisnika = sessionStorage.getItem("id");
+  const [popupOpen, setPopupOpen] = useState(false);
+  const [odabranaUsluga, setOdabranaUsluga] = useState(null);
+  const [odabranaUslugalokalna, setOdabranaUslugalokalna] = useState(null);
+
+
+  if (!resursi?.length && !tvojeUsluge?.length)
     return <div className="resursi-blank">Nema resursa za ovaj događaj.</div>;
-  return (
-    <div className="resursi-grid">
-      {resursi.map((r, i) => (
-        <div className="resurs-card" key={i}>
-          <div className="resurs-naziv">{r.naziv}</div>
-          <div className="resurs-tip">{r.tip}</div>
-          <div className="resurs-opis">{r.opis}</div>
+
+  const handleKlik = (usluga,tip) => {
+    tip=="lokalni" ? setOdabranaUslugalokalna(usluga) : setOdabranaUsluga(usluga);
+    setPopupOpen(true);
+  };
+
+  const zatvoriPopup = () => {
+    setPopupOpen(false);
+    setOdabranaUslugalokalna(null);
+    setOdabranaUsluga(null);
+  };
+
+  const kreirani = [
+    ...(resursi?.filter((r) => r.kreiranOdId === idKorisnika) || []),
+    ...(tvojeUsluge || []),
+  ];
+  const poddogadjaji = resursi?.filter((r) => r.jePoddogadj === true) || [];
+  const unajmljeni =
+    resursi?.filter(
+      (r) => r.kreiranOdId !== idKorisnika && !r.jePoddogadj
+    ) || [];
+
+  // Sekcija ostaje ista kao pre
+
+
+  const Sekcija = ({ naslov, lista, tip}) => (
+    <>
+      <h3 className="resursi-sekcija-naslov">{naslov}</h3>
+      {lista.length === 0 ? (
+        <div className="resursi-blank">Nema stavki u ovoj sekciji.</div>
+      ) : (
+        <div className="resursi-grid">
+          {lista.map((r, i) => (
+            <div className="resurs-card" key={i} onClick={tip=="lokalni" ? () => handleKlik(r,tip) : () => handleKlik(r,tip)}>
+              <div className="resurs-naziv">{r.naziv}</div>
+              <div className="resurs-opis"> {r.opis
+    ? r.opis
+        .split(" ")
+        .map((rec) => (rec.length > 10 ? rec.slice(0, 10) + "…" : rec))
+        .slice(0, 10) // eventualno ograničiš broj reči
+        .join(" ")
+    : "Nema opisa."}</div>
+            </div>
+          ))}
         </div>
-      ))}
+      )}
+       {popupOpen && odabranaUsluga && (
+        <div className="popup-overlay" onClick={zatvoriPopup}>
+          <div
+            className="popup-content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2>📦 Paketi za: {odabranaUsluga.naziv}</h2>
+            {odabranaUsluga.izabraniPaket?.length > 0 ? (
+              <ul className="popup-paketi">
+                {odabranaUsluga.izabraniPaket.map((p, i) => (
+                  <li key={i} className="popup-paket">
+                    <div><b>Naziv:</b> {p.nazivUsluge}</div>
+                    <div><b>Cena:</b> {p.cenaUsluge} RSD</div>
+                    <div><b>Način naplate:</b> {p.nacinNaplacivanja}</div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div>Nema izabranih paketa za ovu uslugu.</div>
+            )}
+            <button onClick={zatvoriPopup} className="popup-close-btn">Zatvori</button>
+          </div>
+        </div>
+      )}{popupOpen && odabranaUslugalokalna && (
+        <div className="popup-overlay" onClick={zatvoriPopup}>
+          <div
+            className="popup-content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2>Kolicina: {odabranaUslugalokalna.kolicina}</h2>
+            <button onClick={zatvoriPopup} className="popup-close-btn">Zatvori</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  return (
+    <div className="resursi-sekcije">
+      <Sekcija naslov=" Resursi koje sam unajmio" lista={unajmljeni} />
+      <Sekcija naslov=" Resursi koje sam kreirao" lista={kreirani} tip={"lokalni"} />
+      <Sekcija naslov=" Desavanja" lista={poddogadjaji} />
     </div>
   );
 }
+
 function TabOrganizator({ kreatorId }) {
   var navigate = useNavigate();
   const [org, setOrg] = useState(null);

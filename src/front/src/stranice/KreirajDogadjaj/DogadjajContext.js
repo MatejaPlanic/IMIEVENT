@@ -18,6 +18,7 @@ export function DogadjajProvider({ children }) {
     Karte: [],
     Slike: [],
     Mapa: null,
+    TvojeUsluge: [],
   });
 
   function updateField(field, value) {
@@ -27,10 +28,16 @@ export function DogadjajProvider({ children }) {
     setDogadjaj(prev => ({ ...prev, Sesije: sesije }));
   }
   function updateUsluge(usluge) {
+    
     setDogadjaj(prev => ({ ...prev, Usluge: usluge }));
+    console.log(dogadjaj.Usluge);
   }
   function updateMapa(mapa) {
     setDogadjaj(prev => ({ ...prev, Mapa: mapa }));
+  }
+  function updateTvojeUsluge(uslugalokalna){
+    setDogadjaj(prev =>  ({ ...prev, TvojeUsluge: uslugalokalna }) )
+    console.log(dogadjaj.TvojeUsluge);
   }
   return (
     <DogadjajContext.Provider value={{
@@ -38,6 +45,7 @@ export function DogadjajProvider({ children }) {
       updateField,
       updateSesije,
       updateUsluge,
+      updateTvojeUsluge,
       updateMapa,
       setDogadjaj
     }}>

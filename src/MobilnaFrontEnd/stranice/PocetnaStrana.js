@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, Image,
-  TouchableOpacity, SafeAreaView, Dimensions, Animated, Modal, ActivityIndicator, Platform
+  TouchableOpacity, SafeAreaView, Dimensions, Animated, Modal
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -27,6 +27,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
   const [profilExpanded, setProfilExpanded] = useState(false);
   const [drawerX] = useState(new Animated.Value(DRAWER_WIDTH));
   const [profilInfo, setProfilInfo] = useState(null);
+  const [omiljeniDogadjaji, setOmiljeniDogadjaji] = useState([]);
   const scrollRefs = {
     Beograd: useRef(),
     Kragujevac: useRef(),
@@ -76,6 +77,48 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
       .catch(() => {});
   }, [isLoggedIn]);
 
+  // AUTOMATSKI REFRESH OMILJENIH DOGAĐAJA PRILIKOM POVRATKA NA EKRAN!
+  useFocusEffect(
+    useCallback(() => {
+      const fetchOmiljene = async () => {
+        try {
+          const token = await AsyncStorage.getItem('jwt_token');
+          if (!token) return;
+          const res = await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const ids = await res.json();
+          setOmiljeniDogadjaji(ids);
+        } catch (e) {}
+      };
+      if (isLoggedIn) fetchOmiljene();
+    }, [isLoggedIn])
+  );
+
+  // Dodavanje/uklanjanje iz omiljenih
+  const handleToggleOmiljeni = async (dogadjajId, noviStatus) => {
+    try {
+      const token = await AsyncStorage.getItem('jwt_token');
+      if (!token) return;
+      if (noviStatus) {
+        await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/Dodaj?dogadjajId=${dogadjajId}`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` }
+        });
+      } else {
+        await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/UkloniOmiljeni?dogadjajId=${dogadjajId}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` }
+        });
+      }
+      setOmiljeniDogadjaji(prev =>
+        noviStatus
+          ? [...prev, dogadjajId]
+          : prev.filter(id => id !== dogadjajId)
+      );
+    } catch (e) {}
+  };
+
   // SORTIRANJE
   const sortirajPoDatumu = arr =>
     arr.slice().sort((a, b) => {
@@ -100,9 +143,9 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
 
   const formatDateRange = (sesije) => {
     if (!sesije || sesije.length === 0) return 'Datum nije poznat';
-    if (sesije.length === 1) return new Date(sesije[0].datum).toLocaleDateString('sr-RS');
-    const sorted = sesije.slice().sort((a, b) => new Date(a.datum) - new Date(b.datum));
-    return `${new Date(sorted[0].datum).toLocaleDateString('sr-RS')} - ${new Date(sorted[sorted.length - 1].datum).toLocaleDateString('sr-RS')}`;
+    if (sesije.length === 1) return new Date(sesije[0].datumPocetka).toLocaleDateString('sr-RS');
+    const sorted = sesije.slice().sort((a, b) => new Date(a.datumPocetka) - new Date(b.datumPocetka));
+    return `${new Date(sorted[0].datumPocetka).toLocaleDateString('sr-RS')} - ${new Date(sorted[sorted.length - 1].datumPocetka).toLocaleDateString('sr-RS')}`;
   };
   const formatMinCena = (karte) => {
     if (karte && karte.length) {
@@ -189,7 +232,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
                     <Icon name="person-outline" size={20} color="#7BA7D7" style={{ marginRight: 7 }} />
                     <Text style={styles.drawerSubItemText}>Profil</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.drawerSubItem} onPress={() => {}}>
+                  <TouchableOpacity style={styles.drawerSubItem} onPress={() => {navigation.navigate('OmiljeniDogadjaji');}}>
                     <Icon name="star-outline" size={20} color="#FFD93A" style={{ marginRight: 7 }} />
                     <Text style={styles.drawerSubItemText}>Omiljeni događaji</Text>
                   </TouchableOpacity>
@@ -220,7 +263,15 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
             </View>
             <TouchableOpacity
               style={styles.drawerLogout}
-              onPress={() => { closeDrawer(); setIsLoggedIn(false); }}
+              onPress={async () => { 
+                closeDrawer(); 
+                setIsLoggedIn(false); 
+                await AsyncStorage.removeItem('jwt_token');
+                navigation.reset({
+                  index: 0,
+                  routes: [{ name: 'PocetniEkran' }]
+                });
+              }}
             >
               <Icon name="log-out-outline" size={25} color="#E95A5A" style={{ marginRight: 12 }} />
               <Text style={[styles.drawerItemText, { color: '#E95A5A' }]}>Izloguj se</Text>
@@ -237,29 +288,18 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
       <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.headerRow}>
           <Image source={require('../assets/logo.png')} style={styles.logo} />
-          {isLoggedIn ? (
-            <View style={styles.headerIcons}>
-              <TouchableOpacity
-                style={styles.iconBtn}
-                onPress={() => navigation.navigate('Pretraga')}
-                activeOpacity={0.8}
-              >
-                <Icon name="search-outline" size={28} color="#4A628A" />
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.iconBtn} onPress={openDrawer} activeOpacity={0.7}>
-                <Icon name="reorder-three-outline" size={35} color="#4A628A" />
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <View style={styles.iconsContainer}>
-              <TouchableOpacity style={styles.headerBtn} onPress={() => navigation.navigate('Login')}>
-                <Text style={styles.linkText}>Login</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.headerBtn} onPress={() => navigation.navigate('Registracija')}>
-                <Text style={styles.linkText}>Registracija</Text>
-              </TouchableOpacity>
-            </View>
-          )}
+          <View style={styles.headerIcons}>
+            <TouchableOpacity
+              style={styles.iconBtn}
+              onPress={() => navigation.navigate('Pretraga')}
+              activeOpacity={0.8}
+            >
+              <Icon name="search-outline" size={28} color="#4A628A" />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.iconBtn} onPress={openDrawer} activeOpacity={0.7}>
+              <Icon name="reorder-three-outline" size={35} color="#4A628A" />
+            </TouchableOpacity>
+          </View>
         </View>
 
         <View style={styles.mainHeaderBlock}>
@@ -313,6 +353,9 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
                         dateRange={formatDateRange(d.sesije)}
                         price={formatMinCena(d.karte)}
                         onPress={() => navigation.navigate('Dogadjaj', { ...d })}
+                        dogadjajId={d.id}
+                        omiljen={omiljeniDogadjaji.includes(d.id)}
+                        onToggleOmiljeni={handleToggleOmiljeni}
                       />
                     </View>
                   );
@@ -345,15 +388,9 @@ const styles = StyleSheet.create({
     gap: 5
   },
   iconBtn: { marginLeft: 8, padding: 3, borderRadius: 10 },
-  iconsContainer: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headerBtn: {
-    marginLeft: 10, backgroundColor: '#EAF0FA', paddingVertical: 7,
-    paddingHorizontal: 14, borderRadius: 9
-  },
-  linkText: { color: '#4A628A', fontWeight: '600', fontSize: 16 },
-  mainHeaderBlock: { marginTop: 12, marginBottom: 12, paddingHorizontal: 16 },
-  title: { fontSize: 29, fontWeight: 'bold' },
-  subtitle: { fontSize: 20, color: '#7BA7D7', fontWeight: '500', marginTop: 2 },
+  mainHeaderBlock: { marginTop: 12, marginBottom: 12, paddingHorizontal: 16, alignItems: 'center' },
+  title: { fontSize: 29, fontWeight: 'bold', textAlign: 'center' },
+  subtitle: { fontSize: 20, color: '#7BA7D7', fontWeight: '500', marginTop: 2, textAlign: 'center' },
   bigMainBtn: {
     marginHorizontal: 20,
     backgroundColor: '#4A628A',

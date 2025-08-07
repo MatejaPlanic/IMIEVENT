@@ -10,7 +10,9 @@ import ProfilMobilni from './stranice/ProfilMobilni';
 import KalendarMobilni from './stranice/KalendarMobilni';
 import Novcanik from './stranice/Novcanik';
 import Kasa from './stranice/Kasa';
+import PocetniEkran from './stranice/PocetniEkran';
 import Pretraga from './stranice/Pretraga';
+import OmiljeniDogadjaji from './stranice/OmiljeniDogadjaji';
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { LogBox } from 'react-native';
@@ -26,7 +28,8 @@ const App = () => {
     <SafeAreaProvider>
     <NavigationContainer>
       <StatusBar barStyle="dark-content" />
-      <Stack.Navigator initialRouteName="Pocetna" screenOptions={{ headerShown: false }}>
+      <Stack.Navigator initialRouteName="PocetniEkran" screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="PocetniEkran" component={PocetniEkran} />
         <Stack.Screen name="Pocetna">
           {props => <PocetnaStrana {...props} isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />}
         </Stack.Screen>
@@ -42,6 +45,7 @@ const App = () => {
         <Stack.Screen name="Novcanik" component={Novcanik} />
         <Stack.Screen name="Kasa" component={Kasa} />
         <Stack.Screen name="Pretraga" component={Pretraga} />
+        <Stack.Screen name="OmiljeniDogadjaji" component={OmiljeniDogadjaji} />
       </Stack.Navigator>
     </NavigationContainer>
     </SafeAreaProvider>

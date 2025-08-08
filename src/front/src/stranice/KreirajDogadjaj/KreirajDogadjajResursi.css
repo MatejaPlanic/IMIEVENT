@@ -55,7 +55,8 @@
   padding: 18px 22px 18px 18px;
   display: flex;
   align-items: center;
-  max-width: 30%;
+  width: 25%;
+
   min-height: 80px;
   box-shadow: 0 2px 12px #e7eafd30;
   position: relative;

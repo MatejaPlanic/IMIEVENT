@@ -277,7 +277,10 @@ const [checkedMap, setCheckedMap] = useState({});
                     </div>
                     <button
                       className="ukloni-btn"
-                      onClick={() => handleRemoveResurs(r.id, r.izabraniPaket?.nazivUsluge)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRemoveResurs(r.id, r.izabraniPaket?.nazivUsluge)
+                      }}
                     >
                       x
                     </button>
@@ -303,9 +306,9 @@ const [checkedMap, setCheckedMap] = useState({});
   lokalniResursi.map((usluga, idx) => (
     <div key={usluga.id} className="resurs-kartica small">
       <div className="resurs-info">
-        <span className="resurs-naziv">{usluga.naziv}</span>
-        <span className="resurs-paket">{usluga.opis}</span>
-        <span className="resurs-cena">Količina: {usluga.kolicina}</span>
+        <span className="resurs-naziv">{usluga.Naziv}</span>
+        <span className="resurs-paket">{usluga.Opis}</span>
+        <span className="resurs-cena">Količina: {usluga.Kolicina}</span>
       </div>
       <button
         className="ukloni-btn"

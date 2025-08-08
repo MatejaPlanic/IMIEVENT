@@ -440,28 +440,32 @@ function TabResursi({ resursi, tvojeUsluge }) {
         </div>
       )}
        {popupOpen && odabranaUsluga && (
-        <div className="popup-overlay" onClick={zatvoriPopup}>
-          <div
-            className="popup-content"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2>📦 Paketi za: {odabranaUsluga.naziv}</h2>
-            {odabranaUsluga.izabraniPaket?.length > 0 ? (
-              <ul className="popup-paketi">
-                {odabranaUsluga.izabraniPaket.map((p, i) => (
-                  <li key={i} className="popup-paket">
-                    <div><b>Naziv:</b> {p.nazivUsluge}</div>
-                    <div><b>Cena:</b> {p.cenaUsluge} RSD</div>
-                    <div><b>Način naplate:</b> {p.nacinNaplacivanja}</div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div>Nema izabranih paketa za ovu uslugu.</div>
-            )}
-            <button onClick={zatvoriPopup} className="popup-close-btn">Zatvori</button>
-          </div>
+        <div className="modal-bg" onClick={zatvoriPopup}>
+    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <h2>{odabranaUsluga.naziv}</h2>
+      <img
+        src={`data:image/jpeg;base64,${odabranaUsluga.slike[0]}`}
+        alt="Usluga"
+        style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 10 }}
+      />
+      <p><b>Lokacija:</b> {odabranaUsluga.lokacija}</p>
+      {odabranaUsluga.opis && <p><b>Opis:</b> {odabranaUsluga.opis}</p>}
+      <div className="paketiUsluge">
+        
+      {odabranaUsluga.izabraniPaket && odabranaUsluga?.izabraniPaket?.map((paket) =>(
+        <div className="paketic">
+          <p><b>Paket:</b> {paket.nazivUsluge}</p>
+          <p><b>Cena:</b> {paket.cenaUsluge} RSD</p>
+          <p><b>Način naplate:</b> {paket.nacinNaplacivanja}</p>
         </div>
+      ))}
+      
+      </div>
+      <button onClick={zatvoriPopup} style={{ marginTop: 15 }}>
+        Zatvori
+      </button>
+    </div>
+  </div>
       )}{popupOpen && odabranaUslugalokalna && (
         <div className="popup-overlay" onClick={zatvoriPopup}>
           <div

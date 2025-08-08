@@ -59,6 +59,12 @@
   min-height: 80px;
   box-shadow: 0 2px 12px #e7eafd30;
   position: relative;
+  cursor: pointer;
+}
+
+.resurs-kartica.small:hover {
+    border:   1.5px solid #e0dbee;
+    background: #cce8e4;
 }
 
 .resurs-slika {

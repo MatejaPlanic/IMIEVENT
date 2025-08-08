@@ -24,6 +24,8 @@ const [kolicinaUsluge, setKolicinaUsluge] = useState(1);
   const [paketi,setPaketi] =useState();
   const [korisnik, setKorisnik] = useState();
   const [recenice, setRecenice] = useState([]);
+  const [prikaziDodatuUslugu, setPrikaziDodatuUslugu] = useState(false); 
+  const [uslugaZaPrikaz,setUslugaZaPrikaz] = useState();
   function izvuciTriRecenice(tekst) {
     if (typeof tekst !== "string") return [];
     return tekst
@@ -250,6 +252,10 @@ const [checkedMap, setCheckedMap] = useState({});
                   <div
                     key={r.id + "-" + (r.izabraniPaket?.nazivUsluge || idx)}
                     className="resurs-kartica small"
+                    onClick={
+                      () => {setUslugaZaPrikaz(r)
+                      setPrikaziDodatuUslugu(true)}
+                    }
                   >
                     {r.slike ? (
                       <img
@@ -262,8 +268,7 @@ const [checkedMap, setCheckedMap] = useState({});
                     )}
                     <div className="resurs-info">
                       <span className="resurs-naziv">{r.naziv}</span>
-                      <span className="resurs-paket">{r.izabraniPaket?.nazivUsluge}</span>
-                      <span className="resurs-nacin">{r.izabraniPaket?.nacinNaplacivanja}</span>
+                      <span className="resurs-paket">Pogledajte dodate pakete</span>
                       <span className="resurs-cena">
                         {r.izabraniPaket?.cenaUsluge != null
                           ? `${r.izabraniPaket.cenaUsluge} RSD`
@@ -525,6 +530,34 @@ const [checkedMap, setCheckedMap] = useState({});
   Dodaj uslugu
 </button>
 
+    </div>
+  </div>
+)}
+  {prikaziDodatuUslugu && uslugaZaPrikaz && (
+  <div className="modal-bg" onClick={() => setPrikaziDodatuUslugu(false)}>
+    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <h2>{uslugaZaPrikaz.naziv}</h2>
+      <img
+        src={`data:image/jpeg;base64,${uslugaZaPrikaz.slike[0]}`}
+        alt="Usluga"
+        style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 10 }}
+      />
+      <p><b>Lokacija:</b> {uslugaZaPrikaz.lokacija}</p>
+      {uslugaZaPrikaz.opis && <p><b>Opis:</b> {uslugaZaPrikaz.opis}</p>}
+      <div className="paketiUsluge">
+        
+      {uslugaZaPrikaz.izabraniPaket && uslugaZaPrikaz?.izabraniPaket?.map((paket) =>(
+        <div className="paketic">
+          <p><b>Paket:</b> {paket.nazivUsluge}</p>
+          <p><b>Cena:</b> {paket.cenaUsluge} RSD</p>
+          <p><b>Način naplate:</b> {paket.nacinNaplacivanja}</p>
+        </div>
+      ))}
+      
+      </div>
+      <button onClick={() => setPrikaziDodatuUslugu(false)} style={{ marginTop: 15 }}>
+        Zatvori
+      </button>
     </div>
   </div>
 )}

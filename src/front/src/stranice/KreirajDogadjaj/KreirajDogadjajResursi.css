@@ -149,6 +149,25 @@
   justify-content: center;
   margin: 16px 0 20px 0;
 }
+.filteriUslugaIzbor input,
+.filteriUslugaIzbor select{
+    font-size: 1.05rem;
+  padding: 9px 14px;
+  margin-bottom: 4px;
+  border: 1.2px solid #ccd0d8;
+  border-radius: 6px;
+  background: #fff;
+  outline: none;
+  transition: border 0.18s;
+  font-family: 'Montserrat', Arial, sans-serif;
+  resize: none;
+}
+
+.filteriUslugaIzbor input:focus,
+.filteriUslugaIzbor select:focus{
+   border: 1.2px solid #4A628A;
+}
+
 
 .modal-resurs-lista {
   width: 100%;
@@ -285,7 +304,6 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  animation: fadeInUp 0.3s ease;
 }
 .KreirajSvojuUslugu {
   position: fixed;

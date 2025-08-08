@@ -354,13 +354,13 @@ const [checkedMap, setCheckedMap] = useState({});
                   onChange={(e) => setLokacijaFilter(e.target.value)}
                   required
                 >
-                  <option value="">Izaberite lokaciju</option>
+                  <option value="">Bez filtera</option>
                   {gradovi.map((grad) => (
                   <option value={grad} key={grad}>{grad}</option>
                    ))}
                 </select>
                 <select value={kategorijeFilter} onChange={(e) => setKategorijeFilter(e.target.value)}>
-                 <option value="">Sve</option>
+                 <option value="">Bez filtera</option>
                  {sveKategorije.map((kat, i) => <option key={i} value={kat}>{kat}</option>)}
                 </select>
                 </div>

@@ -7,11 +7,39 @@ import config from "../config"
 
 
 const interesovanja = {
-  Muzika: ['Festival', 'Koncert', 'Priredba', 'Rejv'],
-  Nauka: ['Tehnologija', 'AI', 'Matematika/Fizika', 'Medicina'],
-  Umetnost: ['Ples', 'Drama', 'Scenski nastup', 'Izložbe'],
-  Sport: ['Fudbal', 'Košarka', 'Plivanje', 'Trke'],
-  'Avantura/Putovanje': ['Planinarenje', 'Letovanje', 'Tour', 'Krstarenje'],
+   "Kulturni i umetnički": [
+      "Koncerti",
+      "Predstave",
+      "Izložbe",
+      "Filmske projekcije",
+      "Festival"
+    ],
+    "Edukativni": [
+      "Radionice",
+      "Konferencije",
+      "Predavanja",
+      "Kursevi",
+      "Meetupi"
+    ],
+    "Društveni i aktivistički": [
+      "Protesti",
+      "Volontiranje",
+      "Eko akcije",
+      "Humanitarni događaji",
+      "Marševi"
+    ],
+    "Zdravlje i rekreacija": [
+      "Joga u parku",
+      "Sportski turniri",
+      "Planinarenje",
+      "Fitness događaji"
+    ],
+    "Komercijalni i zabavni": [
+      "Sajmovi",
+      "Žurke",
+      "Modne revije",
+      "Degustacije"
+    ]
 };
 
 const Interesovanja = () => {

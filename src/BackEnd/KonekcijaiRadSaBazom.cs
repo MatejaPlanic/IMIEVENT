@@ -957,6 +957,15 @@ namespace RadSaBazom
                     };
                 }
 
+
+                if(end < start)
+                {
+                    return new ValidacijaSesijeResult
+                    {
+                        IsValid = false,
+                        Poruka = "Kraj sesije ne može biti pre početka"
+                    };
+                }
                 
                 if (end < start)
                 {

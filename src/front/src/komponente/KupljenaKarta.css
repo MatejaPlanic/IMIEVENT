@@ -1,113 +1,48 @@
-.karta-container {
-  display: flex;
-  justify-content: center;
+.karta-kupovine {
+  width: 400px;
+  border: 2px solid #ccc;
+  border-radius: 12px;
+  background-color: white;
   padding: 20px;
-}
-
-.karta {
-  display: flex;
-  background-color: #eef5f1;
-  border-radius: 10px;
-  border-top: 10px solid #3b5581;
-  border-bottom: 10px solid #3b5581;
-  width: 650px;
-  height: 240px;
-  cursor: pointer;
-    font-size: 14px; 
-}
-
-.karta:hover {
-  background-color: #e0f0f1;
-}
-
-.karta-info {
-  flex: 2;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  
-}
-
-.karta-tbl{
-    display: flex;
-    flex-direction: row;
-    gap: 30px;
-}
-
-.kolona1{
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.kolona2{
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-   transition: all 0.3s ease-out;
-
-}
-
-.karta-barcode {
-  margin-top: auto;
-   transition: all 0.9s linear;
-
-}
-
-.barcode {
-  width: 150px;
-  height: 50px;
-  background: repeating-linear-gradient(
-    90deg,
-    black,
-    black 2px,
-    white 2px,
-    white 4px
+  margin: 20px auto;
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+  font-family: Arial, sans-serif;
+  position: relative;
+  clip-path: polygon(
+    0% 0%, 100% 0%, 100% 35px,
+    calc(100% - 20px) 50%, 100% 65px,
+    100% 100%, 0% 100%, 0% 65px,
+    20px 50%, 0% 35px
   );
 }
 
-.karta-slika-container {
+.gornji-red {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  padding: 10px;
+  margin-bottom: 15px;
 }
 
-.karta-slika-container img{
-  width: 180px;
-  height: 100px;
+.naziv-dogadjaja {
+  font-size: 20px;
+  color: #3366cc;
+  margin: 0;
 }
 
-.karta-slika {
-    border-radius: 10px;
-    transition: all 0.3s ease-in-out;
-
+.cena {
+  background-color: #3366cc;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: bold;
 }
 
-.karta:hover .karta-slika {
-    position: relative;
-    left: 50px;
-    bottom: 15px;
-    width: 250px;
-    height: 400px;  
+.detalji p {
+  margin: 6px 0;
+  font-size: 15px;
+  color: #444;
 }
 
-.karta-naslov {
-  text-align: center;
-  font-size: 0.9em;
-  margin-top: 10px;
-  color: #333;
-}
-
-.karta:hover .kolona2 {
-  position: relative;
-  left: 70px;
-
-}
-
-.karta:hover .karta-barcode {
-  position: relative;
-  left: 70px;
+.detalji strong {
+  color: #222;
 }

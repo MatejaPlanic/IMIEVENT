@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import './KupljenaKarta.css';
 import kartaSlika from './arsenal.jpg';
+import { QRCodeSVG } from 'qrcode.react';
 
 const KupljenaKarta = ({
   nazivDogadjaja,
@@ -70,15 +71,11 @@ const KupljenaKarta = ({
   const BackContent = () => (
     <div className="flip-back">
       <h2>QR Kod za vašu kartu</h2>
-      <img
-        src={`https://chart.googleapis.com/chart?cht=qr&chs=200x200&chl=${encodeURIComponent(
-          `Order:${narudzbenicaId} | Event:${nazivDogadjaja}`
-        )}&chld=L|0`}
-        alt="QR Code"
-        style={{ marginTop: "20px" }}
-      />
+      <QRCodeSVG value={`Order ID: ${narudzbenicaId}`} size={128} />
       <p style={{ marginTop: "10px" }}>Skenirajte kod na ulazu</p>
+      <div className='sredina'>
       <button onClick={() => setFlipped(false)}>⬅ Nazad</button>
+      </div>
     </div>
   );
 

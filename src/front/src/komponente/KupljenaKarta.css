@@ -1,48 +1,171 @@
-.karta-kupovine {
-  width: 400px;
-  border: 2px solid #ccc;
-  border-radius: 12px;
-  background-color: white;
-  padding: 20px;
-  margin: 20px auto;
-  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
-  font-family: Arial, sans-serif;
+.event-pass {
   position: relative;
-  clip-path: polygon(
-    0% 0%, 100% 0%, 100% 35px,
-    calc(100% - 20px) 50%, 100% 65px,
-    100% 100%, 0% 100%, 0% 65px,
-    20px 50%, 0% 35px
-  );
+  display: flex;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  width: 700px;
+  max-width: 100%;
+  max-height: 35vh;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.gornji-red {
+/* Efekat kad je zoomovan */
+.event-pass.zoomed {
+  transform: scale(1.2);
+  z-index: 10;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.corner-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #ff7f84;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  z-index: 20;
+}
+
+.corner-btn:hover {
+  background: #e14d50;
+}
+
+.event-pass-image {
+  flex: 1;
+}
+
+.event-pass-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.event-pass-info {
+  flex: 1.3;
+  padding: 20px 30px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+}
+
+.event-pass-title {
+  font-size: 24px;
+  font-weight: bold;
   margin-bottom: 15px;
 }
 
-.naziv-dogadjaja {
-  font-size: 20px;
-  color: #3366cc;
-  margin: 0;
+.event-pass-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px 40px;
 }
 
-.cena {
-  background-color: #3366cc;
-  color: white;
-  padding: 6px 12px;
-  border-radius: 8px;
+.label {
+  font-size: 14px;
+  color: #777;
+  margin-bottom: 4px;
+}
+
+.value {
+  font-size: 16px;
   font-weight: bold;
 }
 
-.detalji p {
-  margin: 6px 0;
-  font-size: 15px;
-  color: #444;
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 200;
 }
 
-.detalji strong {
-  color: #222;
+.zoomed-card {
+  position: absolute;
+  transition: all 0.3s ease;
+  animation: moveToCenter 0.3s forwards ease;
 }
+
+.zoomed-inner {
+  position: relative;
+}
+
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: #ff7f84;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.close-btn:hover {
+  background: #e14d50;
+}
+.Ispod{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5vh;
+  margin-top: 10px;
+}
+
+.Ispod button{
+padding: 10px;
+background-color: #ff7f84;
+border-radius: 10vh;
+border: 0px;
+color: white;
+cursor: pointer;
+}
+@keyframes moveToCenter {
+  to {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1.5);
+  }
+}
+.flip-container {
+  perspective: 1500px;
+  width: 100%;
+  height: 100%;
+}
+
+.flip-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+}
+
+.flip-card.flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-front, .flip-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+  background: white;
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+

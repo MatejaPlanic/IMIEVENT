@@ -38,11 +38,15 @@ fetch(`http://localhost:5167/api/VratiKarte/Kupljene`,{
             key={i}
             nazivDogadjaja={karta.nazivDogadjaja}
             brojNarudzbenice={karta.id}
-            Kupac={karta.username}
-            Lokacija={karta.lokacijaDogadjaja}
-            Datum={karta.datumOdrzavanja}
-            vreme={karta.vremeOdrzavanja}
-            slika={`data:image/jpeg;base64,${karta.slikaDogadjaja}`}
+            imeKupca={karta.username}
+            lokacija={karta.lokacijaDogadjaja}
+            datum={karta.datumOdrzavanja}
+
+           slika={
+  karta.slikaDogadjaja && karta.slikaDogadjaja !== ""
+    ? `data:image/jpeg;base64,${karta.slikaDogadjaja}`
+    : ""
+}
           />
         ))}
           

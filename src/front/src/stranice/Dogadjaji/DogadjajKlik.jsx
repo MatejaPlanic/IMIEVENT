@@ -298,27 +298,38 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
   const handleKolicina = (id, v) =>
     setKolicine({ ...kolicine, [id]: Math.max(1, +v || 1) });
 
-  const dodajUKasu = (karta) => {
-    const rezervisana = {
-      idDogadjaja: dogadjajId,
-      nazivDogadjaja: dogadjaj.naziv,
-      lokacijaDogadjaja: dogadjaj.lokacija,
-      karta: karta,
-      kolicina: kolicine[karta.naziv] || 1,
-      slika: dogadjaj.slike?.[0] || "",
+    const kupiKartu = (karta) => {
+        const kolicina = kolicine[karta.id] || 1;
+        const cenaPoKarti = parseFloat(karta.cena);
+
+        if (isNaN(cenaPoKarti)) {
+            console.error("Cena karte nije ispravna.");
+            return;
+        }
+
+        const ukupnaCena = cenaPoKarti * kolicina;
+
+        fetch("http://localhost:5167/api/KupiKarte", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + sessionStorage.getItem("token"),
+            },
+            body: JSON.stringify(ukupnaCena),
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.uspesno) {
+                alert(`Uspešno ste kupili ${kolicina} kartu/e!`);
+            } else {
+                alert(`Greška pri kupovini: ${data.poruka}`);
+            }
+        })
+        .catch(error => {
+            console.error("Došlo je do greške prilikom kupovine:", error);
+            alert("Došlo je do greške prilikom kupovine. Pokušajte ponovo.");
+        });
     };
-    fetch("http://localhost:5167/api/DodajKasu", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + sessionStorage.getItem("token"),
-      },
-      body: JSON.stringify(rezervisana),
-    }).then((res) =>
-      setDodato((d) => ({ ...d, [karta.naziv]: res.ok ? true : false }))
-    );
-    setKolicine({ ...kolicine, [karta.id]: 1 }); // Reset posle dodavanja
-  };
 
   return (
     <div className="karte-mainlist">
@@ -355,7 +366,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
                 className="karte-kolicina"
               />
               <button
-                onClick={() => dodajUKasu(karta)}
+                onClick={() => kupiKartu(karta)}
                 className="karte-dodaj"
               >
                 {dodato[karta.naziv] ? "Dodato!" : "Dodaj"}

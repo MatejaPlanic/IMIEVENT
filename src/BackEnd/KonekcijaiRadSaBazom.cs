@@ -956,17 +956,7 @@ namespace RadSaBazom
                         Poruka = "Početak sesije ne može biti u prošlosti."
                     };
                 }
-
-
-                if(end < start)
-                {
-                    return new ValidacijaSesijeResult
-                    {
-                        IsValid = false,
-                        Poruka = "Kraj sesije ne može biti pre početka"
-                    };
-                }
-                
+         
                 if (end < start)
                 {
                     end = end.AddDays(1); 

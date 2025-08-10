@@ -186,7 +186,7 @@ cursor: pointer;
   display: flex;
    /* sadržaj + red za dugme */
   justify-content: center;
-  align-items: center;
+  align-items: left;
 flex-direction: column;
 
   background: white;
@@ -215,18 +215,21 @@ flex-direction: column;
 .back-bottom {
   grid-column: 1 / span 2; /* dugme preko cele širine */
   display: flex;
-  justify-content: center;
-  align-items: center;
+  justify-content: space-evenly;
+
+    width: 60%;
+    
 }
 
 .back-bottom button {
   padding: 10px 20px;
   background-color: #ff7f84;
   border-radius: 10vh;
+
   border: none;
   color: white;
   cursor: pointer;
-  flex-direction: row;
+
 }
 
 .back-bottom button:hover {

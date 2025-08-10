@@ -69,14 +69,20 @@ const KupljenaKarta = ({
   );
 
   const BackContent = () => (
-    <div className="flip-back">
+   <div className="flip-back">
+    <div className='iznad'>
+    <div className="back-left">
       <h2>QR Kod za vašu kartu</h2>
-      <QRCodeSVG value={`Order ID: ${narudzbenicaId}`} size={128} />
-      <p style={{ marginTop: "10px" }}>Skenirajte kod na ulazu</p>
-      <div className='sredina'>
-      <button onClick={() => setFlipped(false)}>⬅ Nazad</button>
-      </div>
+      <p>Skenirajte kod na ulazu</p>
     </div>
+    <div className="back-right">
+      <QRCodeSVG value={`Order ID: ${narudzbenicaId}`} size={200} />
+    </div>
+    </div>
+    <div className="back-bottom">
+      <button onClick={() => setFlipped(false)}>⬅ Nazad</button>
+    </div>
+  </div>
   );
 
   return (

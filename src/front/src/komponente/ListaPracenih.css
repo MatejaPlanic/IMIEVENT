@@ -1,0 +1,82 @@
+/* Broj zapraćenih */
+.zapraceni-broj {
+  font-weight: bold;
+  color: #2563eb;
+  cursor: pointer;
+}
+
+.zapraceni-broj:hover {
+  text-decoration: underline;
+}
+
+/* Overlay */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+/* Modal */
+.modal {
+  background-color: white;
+  width: 350px;
+  max-height: 70vh;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  border-bottom: 1px solid #ddd;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.user-list {
+  padding: 14px;
+  overflow-y: auto;
+}
+
+.user-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.unfollow-btn {
+  padding: 4px 8px;
+  background-color: transparent;
+  border: 1px solid red;
+  border-radius: 4px;
+  color: red;
+  cursor: pointer;
+}
+
+.unfollow-btn:hover {
+  background-color: red;
+  color: white;
+}
+
+.no-users {
+  text-align: center;
+  color: #888;
+}

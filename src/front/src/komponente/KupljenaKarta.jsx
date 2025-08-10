@@ -81,8 +81,8 @@ const KupljenaKarta = ({
     </div>
     <div className="back-bottom">
       <button onClick={() => setFlipped(false)}>⬅ Nazad</button>
-      <button onClick={() => setFlipped(false)}>Email</button>
-      <button onClick={() => setFlipped(false)}>Preuzmi</button>
+      <button>Email</button>
+      <button>Preuzmi</button>
 
     </div>
     

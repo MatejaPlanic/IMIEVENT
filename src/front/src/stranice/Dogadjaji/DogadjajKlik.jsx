@@ -131,6 +131,7 @@ export default function DogadjajKlik() {
               karte={dogadjaj.karte}
               sesije={dogadjaj.sesije}
               dogadjaj={dogadjaj}
+              setDogadjaj={setDogadjaj}
             />
           )}
           {activeTab === 3 && <TabGalerija slike={dogadjaj.slike} />}
@@ -289,14 +290,76 @@ function TabMapa({ mapa }) {
   );
 }
 
-function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
+function TabKarte({ dogadjajId, karte, sesije, dogadjaj,setDogadjaj}) {
   const [kolicine, setKolicine] = useState({});
   const [dodato, setDodato] = useState({});
   if (!karte?.length || (minCenaKarta(karte) === 0 && karte.length === 1)) {
     return <div className="karte-besplatno">Ovaj događaj je <b>besplatan</b>.</div>;
   }
-  const handleKolicina = (id, v) =>
-    setKolicine({ ...kolicine, [id]: Math.max(1, +v || 1) });
+
+  const updateDostupnost = (karta, razlika) => {
+        const podaciZaUpdate = {
+            id: dogadjajId,
+            nazivKarte: karta.naziv,
+            kolicina: razlika,
+        };
+
+        fetch("http://localhost:5167/api/UpdateDostupnost", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(podaciZaUpdate),
+        })
+        .then(res => {
+            if (res.ok) {
+                console.log(`Uspešno ažurirana dostupnost za ${razlika}.`);
+                
+                const azuriraneKarte = dogadjaj.karte.map(k => {
+                    if (k.naziv === karta.naziv) {
+                        return {
+                            ...k,
+                            dostupneKarte: (k.dostupneKarte || 0) - razlika
+                        };
+                    }
+                    return k;
+                });
+                
+                setDogadjaj({ ...dogadjaj, karte: azuriraneKarte });
+            } else {
+                console.error("Greška pri ažuriranju dostupnosti karte.");
+            }
+        })
+        .catch(error => {
+            console.error("Došlo je do greške prilikom poziva API-ja:", error);
+        });
+    };
+
+  const handleKolicina = (karta, v) => {
+        
+        let novaKolicina = parseInt(v, 10) || 0;
+
+
+        if (karta.dostupneKarte !== null) {
+            novaKolicina = Math.min(novaKolicina, karta.dostupneKarte);
+        }
+        novaKolicina = Math.max(0, novaKolicina);
+
+
+        const prethodnaKolicina = kolicine[karta.naziv] || 0;
+
+
+        const razlika = novaKolicina - prethodnaKolicina;
+
+
+        setKolicine(prevKolicine => ({ ...prevKolicine, [karta.naziv]: novaKolicina }));
+        
+
+        if (razlika !== 0) {
+            updateDostupnost(karta, razlika);
+        }
+    };
+
 
     const kupiKartu = (karta) => {
         const kolicina = kolicine[karta.id] || 1;
@@ -338,7 +401,6 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
           <div className="karte-row1">
             <span className="karte-naziv">{karta.naziv}</span>
             <span className="karte-cena">{karta.cena} RSD</span>
-            <span className="karte-tip">{karta.tip}</span>
           </div>
           <div className="karte-row2">
             <div>
@@ -359,19 +421,21 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
             <div className="karte-odabir-wrap">
               <input
                 type="number"
-                min="1"
-                max="5"
-                value={kolicine[karta.naziv] || 1}
-                onChange={(e) => handleKolicina(karta.naziv, e.target.value)}
+                min="0"
+                max={karta.dostupneKarte}
+                value={kolicine[karta.naziv] || 0}
+                onChange={(e) => handleKolicina(karta, e.target.value)}
                 className="karte-kolicina"
               />
               <button
                 onClick={() => kupiKartu(karta)}
                 className="karte-dodaj"
+                disabled={kolicine[karta.naziv] <= 0 || karta.dostupneKarte <= 0}
               >
-                {dodato[karta.naziv] ? "Dodato!" : "Dodaj"}
+                Kupi
               </button>
             </div>
+             <span className="karte-dostupno">Dostupno: {karta.dostupneKarte}</span>
           </div>
         </div>
       ))}

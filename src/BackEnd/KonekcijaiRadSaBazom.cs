@@ -11,6 +11,7 @@ using DTO.Karta;
 using DTO.Kupljena;
 using System.Net.NetworkInformation;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using BackEnd.Kontroleri;
 
 namespace RadSaBazom
 {
@@ -986,6 +987,31 @@ namespace RadSaBazom
                 }
             };
             
+        }
+
+        public static bool UpdateDostupnostFunkcija(PomocnaKlasa klasa)
+        {
+            var filter = Builders<Dogadjaj>.Filter.Eq(d => d.Id, klasa.id);
+            var dogadjaj = kolekcijaDogadjaj.Find(filter).FirstOrDefault();
+
+            if (dogadjaj == null) return false;
+
+            foreach (var karta in dogadjaj.Karte)
+            {
+                if (karta.naziv == klasa.nazivKarte)
+                {
+                    if (karta.dostupneKarte.HasValue)
+                    {
+                        karta.dostupneKarte -= klasa.kolicina;
+                    }
+                  
+                }
+            }
+
+            var update = Builders<Dogadjaj>.Update.Set(d => d.Karte, dogadjaj.Karte);
+            kolekcijaDogadjaj.UpdateOne(filter, update);
+
+            return true;
         }
 
 

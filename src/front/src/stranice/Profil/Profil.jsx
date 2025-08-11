@@ -2,15 +2,20 @@ import Strelica from "./strelica.png";
 import HederLogovan from "../../komponente/HederLogovan";
 import Logo from "../../komponente/logo.png";
 import Footer from "../../komponente/Footer";
+import ListaPracenih from "../../komponente/ListaPracenih";
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Profil.css";
 
 const API_URL = "http://localhost:5167";
 
-function StatCard({ label, value }) {
+
+
+
+function StatCard({ label, value, onClick }) {
+    const [open, setOpen] = useState(false);
     return (
-        <div className="profil-stat-card">
+        <div className="profil-stat-card"  onClick={() => setOpen(true)} style={{ cursor: "pointer" }}>
             <div className="profil-stat-label">{label}</div>
             <div className="profil-stat-value">{value}</div>
         </div>
@@ -147,6 +152,17 @@ export default function Profil() {
     };
 
     if (loading) return <div className="profil-loading">Učitavanje...</div>;
+
+    async function fetchPraceni() {
+    // Backend API umesto ovoga
+        return [
+        { id: 1, ime: "Ana" },
+        { id: 2, ime: "Marko" },
+        { id: 3, ime: "Jelena" }
+        ];
+    }
+
+    
 
     return (
         <div className="profil-app-root">

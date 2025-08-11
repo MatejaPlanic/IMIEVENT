@@ -193,7 +193,7 @@ function TabOdogadjaju({ dogadjaj }) {
   );
 }
 
-// MAPA (omogućeno zumiranje +/–, točkić, drag, double-click)
+// MAPA (omogućeno zumiranje +/–, točkić, drag, double-click) + UREDNA LEGENDA
 function TabMapa({ mapa }) {
   if (
     !mapa ||
@@ -211,8 +211,64 @@ function TabMapa({ mapa }) {
   const pinovi = mapa.pinovi || mapa.Pinovi || [];
   const tipovi = mapa.tipovi || mapa.Tipovi || [];
   const centar = mapa.centar || mapa.Centar || [44.0128, 20.9110];
-  const zoom = mapa.zoom || mapa.Zoom || 14;
+  const zoom = mapa.zoom-1 || mapa.Zoom-1 || 14;
   const getPinTip = (tipId) => tipovi.find((t) => (t.Id || t.id) === tipId);
+
+  // stilovi za legendu — sve poravnato i iste visine
+  const legendWrap = {
+    marginTop: 14,
+    borderRadius: 16,
+    padding: "14px 16px",
+    background: "#f7f9fc",
+    boxShadow: "0 2px 14px rgba(0,0,0,.06)",
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    gap: 16
+  };
+  const legendSection = {
+    background: "#fff",
+    borderRadius: 12,
+    border: "1px solid #e7ecf5",
+    padding: 12,
+    minHeight: 72
+  };
+  const legendTitle = {
+    fontSize: 13,
+    fontWeight: 800,
+    letterSpacing: ".04em",
+    color: "#3c4a67",
+    marginBottom: 10,
+    textTransform: "uppercase"
+  };
+  const list = { display: "flex", flexWrap: "wrap", gap: 10 };
+  const item = {
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+    border: "1px solid #e7ecf5",
+    borderRadius: 10,
+    padding: "8px 10px",
+    height: 40,               // jednaka visina
+    minWidth: 150             // ujednačena širina “tableta”
+  };
+  const pinIconBox = {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontSize: 18,
+    background: "#f1f4fb",
+  };
+  const zoneColorBox = (bg) => ({
+    width: 16,
+    height: 16,
+    borderRadius: 4,
+    background: bg || "#9bb6ff",
+    border: "1px solid rgba(0,0,0,.15)"
+  });
+  const itemText = { fontSize: 14, color: "#2e3852", fontWeight: 600, whiteSpace: "nowrap" };
 
   return (
     <div className="dogadjajtab-mapa-bigwrap">
@@ -261,7 +317,7 @@ function TabMapa({ mapa }) {
                   background:transparent;
                   border:none;
                   border-radius:16px;
-                  font-size:2rem;
+                  font-size:1.6rem;
                   padding:2px 6px;
                   ">${tip?.Emoji || tip?.emoji || "📍"}</div>`,
                 iconSize: [36, 36],
@@ -277,18 +333,40 @@ function TabMapa({ mapa }) {
           );
         })}
       </MapContainer>
-      <div className="dogadjajtab-mapa-legenda">
-        <span><b>PINOVI:</b> {tipovi.map((t, i) => (
-          <span key={i} className="dogadjajtab-pinlegend">
-            <span className="dogadjajtab-pinicon">{t.Emoji || t.emoji}</span> {t.Naziv || t.naziv}
-          </span>
-        ))}</span>
-        <span style={{ marginLeft: 40 }}>
-          <b>ZONE:</b> {zone.map((z, i) => (
-          <span key={i} className="dogadjajtab-zonelegend">
-            <span style={{ background: z.Boja || z.boja }} className="dogadjajtab-zonecolor"></span> {z.Opis || z.opis}
-          </span>
-        ))}</span>
+
+      {/* UREDNA LEGENDA */}
+      <div style={legendWrap}>
+        {/* PINOVI */}
+        <div style={legendSection}>
+          <div style={legendTitle}>Pinovi</div>
+          <div style={list}>
+            {tipovi.length === 0 && (
+              <div style={{ color: "#6b778c", fontSize: 14 }}>Nema definisanih pinova</div>
+            )}
+            {tipovi.map((t, i) => (
+              <div key={i} style={item}>
+                <div style={pinIconBox}>{t.Emoji || t.emoji || "📍"}</div>
+                <div style={itemText}>{t.Naziv || t.naziv}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ZONE */}
+        <div style={legendSection}>
+          <div style={legendTitle}>Zone</div>
+          <div style={list}>
+            {zone.length === 0 && (
+              <div style={{ color: "#6b778c", fontSize: 14 }}>Nema zona</div>
+            )}
+            {zone.map((z, i) => (
+              <div key={i} style={item}>
+                <div style={zoneColorBox(z.Boja || z.boja)} />
+                <div style={itemText}>{z.Opis || z.opis}</div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

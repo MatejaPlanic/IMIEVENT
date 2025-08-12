@@ -64,14 +64,14 @@ export default function DogadjajKlik() {
   const [dogadjaj, setDogadjaj] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  useEffect(async() => {
     if (!id) return;
-    fetch(`http://localhost:5167/api/VratiDogadjajId/${id}`)
+    await fetch(`http://localhost:5167/api/VratiDogadjajId/${id}`)
       .then((res) => res.json())
       .then((data) => {
         setDogadjaj(data);
         setLoading(false);
-        console.log(dogadjaj);
+        
         fetch("http://localhost:5167/api/Aktivnost", {
         method: "POST",
         headers: {
@@ -132,6 +132,8 @@ export default function DogadjajKlik() {
               sesije={dogadjaj.sesije}
               dogadjaj={dogadjaj}
               setDogadjaj={setDogadjaj}
+              lokacija = {dogadjaj.Lokacija}
+              naziv = {dogadjaj.naziv}
             />
           )}
           {activeTab === 3 && <TabGalerija slike={dogadjaj.slike} />}
@@ -290,102 +292,91 @@ function TabMapa({ mapa }) {
   );
 }
 
-function TabKarte({ dogadjajId, karte, sesije, dogadjaj,setDogadjaj}) {
+function TabKarte({ dogadjajId, karte, sesije, dogadjaj,setDogadjaj,lokacija,naziv}) {
   const [kolicine, setKolicine] = useState({});
   const [dodato, setDodato] = useState({});
   if (!karte?.length || (minCenaKarta(karte) === 0 && karte.length === 1)) {
     return <div className="karte-besplatno">Ovaj događaj je <b>besplatan</b>.</div>;
   }
 
-  const updateDostupnost = (karta, razlika) => {
-        const podaciZaUpdate = {
-            id: dogadjajId,
-            nazivKarte: karta.naziv,
-            kolicina: razlika,
+  const handleKolicinaChange = (karta, value) => {
+        let novaKolicina = parseInt(value, 10);
+        if (isNaN(novaKolicina) || novaKolicina < 0) {
+            novaKolicina = 0;
+        }
+
+        if (karta.dostupneKarte !== null && novaKolicina > karta.dostupneKarte) {
+            novaKolicina = karta.dostupneKarte;
+        }
+
+        setKolicine(prevKolicine => ({
+            ...prevKolicine,
+            [karta.naziv]: novaKolicina
+        }));
+    };
+
+
+     const kupiKartu = (karta) => {
+        const token = sessionStorage.getItem("token");
+
+        const kolicina = kolicine[karta.naziv] || 0;
+        if (kolicina <= 0) {
+            alert("Molimo odaberite količinu veću od nule.");
+            return;
+        }
+
+        const ukupnaCena = karta.cena * kolicina;
+        const dostupno = karta.dostupneKarte;
+
+        const sesijeZaKupovinu = karta.sesije?.length ? karta.sesije : dogadjaj.sesije;
+    
+        const datumOdrzavanja = sesijeZaKupovinu.map(s => s.datumPocetka);
+        
+        
+        const vremeOdrzavanja = sesijeZaKupovinu.map(s => `${s.vremePocetka} - ${s.vremeKraja}`);
+
+        const podaciZaKupovinu = {
+            ukupnoPara: ukupnaCena,
+            karta: {
+                idDogadjaja: dogadjajId,
+                nazivKarte: karta.naziv,
+                lokacijadogadjaja: dogadjaj.lokacija,
+                nazivDogadjaja: naziv,
+                SlikaDogadjaja:  dogadjaj.slike?.[0],
+                datumOdrzavanja: datumOdrzavanja,
+                vremeOdrzavanja: vremeOdrzavanja
+                
+            },
+            kolicina: kolicina,
+            dostupno: dostupno,
         };
 
-        fetch("http://localhost:5167/api/UpdateDostupnost", {
+        fetch("http://localhost:5167/api/KupiKarte", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`,
             },
-            body: JSON.stringify(podaciZaUpdate),
+            body: JSON.stringify(podaciZaKupovinu),
         })
-        .then(res => {
-            if (res.ok) {
-                console.log(`Uspešno ažurirana dostupnost za ${razlika}.`);
-                
+        .then(res => res.json())
+        .then(data => {
+            alert(data.poruka);
+
+            
+            if (!data.poruka.startsWith("Greška:")) {
                 const azuriraneKarte = dogadjaj.karte.map(k => {
                     if (k.naziv === karta.naziv) {
                         return {
                             ...k,
-                            dostupneKarte: (k.dostupneKarte || 0) - razlika
+                            dostupneKarte: (k.dostupneKarte || 0) - kolicina
                         };
                     }
                     return k;
                 });
                 
                 setDogadjaj({ ...dogadjaj, karte: azuriraneKarte });
-            } else {
-                console.error("Greška pri ažuriranju dostupnosti karte.");
-            }
-        })
-        .catch(error => {
-            console.error("Došlo je do greške prilikom poziva API-ja:", error);
-        });
-    };
-
-  const handleKolicina = (karta, v) => {
-        
-        let novaKolicina = parseInt(v, 10) || 0;
-
-
-        if (karta.dostupneKarte !== null) {
-            novaKolicina = Math.min(novaKolicina, karta.dostupneKarte);
-        }
-        novaKolicina = Math.max(0, novaKolicina);
-
-
-        const prethodnaKolicina = kolicine[karta.naziv] || 0;
-
-
-        const razlika = novaKolicina - prethodnaKolicina;
-
-
-        setKolicine(prevKolicine => ({ ...prevKolicine, [karta.naziv]: novaKolicina }));
-        
-
-        if (razlika !== 0) {
-            updateDostupnost(karta, razlika);
-        }
-    };
-
-
-    const kupiKartu = (karta) => {
-        const kolicina = kolicine[karta.id] || 1;
-        const cenaPoKarti = parseFloat(karta.cena);
-
-        if (isNaN(cenaPoKarti)) {
-            console.error("Cena karte nije ispravna.");
-            return;
-        }
-
-        const ukupnaCena = cenaPoKarti * kolicina;
-
-        fetch("http://localhost:5167/api/KupiKarte", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + sessionStorage.getItem("token"),
-            },
-            body: JSON.stringify(ukupnaCena),
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.uspesno) {
-                alert(`Uspešno ste kupili ${kolicina} kartu/e!`);
-            } else {
-                alert(`Greška pri kupovini: ${data.poruka}`);
+                setKolicine(prevKolicine => ({ ...prevKolicine, [karta.naziv]: 0 }));
             }
         })
         .catch(error => {
@@ -424,7 +415,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj,setDogadjaj}) {
                 min="0"
                 max={karta.dostupneKarte}
                 value={kolicine[karta.naziv] || 0}
-                onChange={(e) => handleKolicina(karta, e.target.value)}
+                onChange={(e) => handleKolicinaChange(karta, e.target.value)}
                 className="karte-kolicina"
               />
               <button

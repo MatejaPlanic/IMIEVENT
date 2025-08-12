@@ -12,6 +12,8 @@ namespace DTO.Kupljena
         public string? id {  get; set; }
         public string? idDogadjaja { get; set; }
         public string? lokacijaDogadjaja { get; set; }
+
+        public string? nazivKarte {  get; set; }
         public List<string>? vremeOdrzavanja { get; set; }
         public List<string>? datumOdrzavanja { get; set; }
         public string? narudzbenica { get; set; }

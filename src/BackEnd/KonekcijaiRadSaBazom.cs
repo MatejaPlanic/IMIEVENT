@@ -533,74 +533,84 @@ namespace RadSaBazom
 
         }
 
-        public static async Task<bool> KupiIzKase(string korisnikId, int ukupnoPara, string user)
+        public static async Task<string> KupiIzKase(string korisnikId, int ukupnoPara, string user, KupljenaKarta karta, int kolicina, int dostupno)
         {
-            var filter = Builders<Kasa>.Filter.Eq(k => k.KorisnikId, korisnikId);
-            var kasa = kolekcijaKasa.Find(filter).FirstOrDefault();
-
-            var filter3 = Builders<Korisnik>.Filter.Eq(k => k.Id, korisnikId);
-            var korisnik = kolekcijaKorisnika.Find(filter3).FirstOrDefault();
-
-            if (kasa == null || kasa.nizKarata == null)
-                return false;
+            var filterKorisnik = Builders<Korisnik>.Filter.Eq(k => k.Id, korisnikId);
+            var korisnik = await kolekcijaKorisnika.Find(filterKorisnik).FirstOrDefaultAsync();
 
             var filterNovcanik = Builders<Novcanik>.Filter.Eq(n => n.IdKorisnika, korisnikId);
             var novcanik = await kolekcijaNovcanika.Find(filterNovcanik).FirstOrDefaultAsync();
 
-            if (novcanik == null || novcanik.Stanje < ukupnoPara)
-                return false;
-
-            var kupljeneKarte = new List<KupljenaKarta>();
-
-            foreach (var karta in kasa.nizKarata)
+            if (korisnik == null || novcanik == null)
             {
-                for (int i = 0; i < karta.kolicina; i++)
+                return "Greška: Korisnik ili novčanik nisu pronađeni.";
+            }
+
+            if (novcanik.Stanje < ukupnoPara)
+            {
+                return "Greška: Nemate dovoljno sredstava za kupovinu.";
+            }
+
+            if (dostupno < kolicina)
+            {
+                return "Greška: Nema dovoljno dostupnih karata.";
+            }
+
+            var filterDogadjaj = Builders<Dogadjaj>.Filter.Eq(d => d.Id, karta.idDogadjaja);
+            var dogadjaj = await kolekcijaDogadjaj.Find(filterDogadjaj).FirstOrDefaultAsync();
+
+            if (dogadjaj == null)
+            {
+                return "Greška: Događaj nije pronađen.";
+            }
+
+        
+            foreach (var item in dogadjaj.Karte)
+            {
+                if (item.naziv == karta.nazivKarte)
                 {
-                    var datumi = karta.karta.sesije?.Select(s => s.datumPocetka ?? "").ToList() ?? new List<string>();
-                    var vremena = karta.karta.sesije?.Select(s => $"{s.vremePocetka} - {s.vremeKraja}").ToList() ?? new List<string>();
-
-                    var kupljena = new KupljenaKarta
-                    {
-                        id = ObjectId.GenerateNewId().ToString(),
-                        idDogadjaja = karta.idDogadjaja,
-                        lokacijaDogadjaja = karta.lokacijaDogadjaja,
-                        vremeOdrzavanja = vremena,
-                        datumOdrzavanja = datumi,
-                        nazivDogadjaja = karta.nazivDogadjaja,
-                        SlikaDogadjaja = karta.slika,
-                        narudzbenica = karta.Id,
-                        username = user,
-                    };
-
-                    kupljeneKarte.Add(kupljena);
+                    item.dostupneKarte -= kolicina;
+                    break;
                 }
             }
+            var updateDogadjaj = Builders<Dogadjaj>.Update.Set(d => d.Karte, dogadjaj.Karte);
+            await kolekcijaDogadjaj.UpdateOneAsync(filterDogadjaj, updateDogadjaj);
 
-            if (kupljeneKarte.Count > 0)
+    
+            var kupljeneKarte = new List<KupljenaKarta>();
+            for (int i = 0; i < kolicina; i++)
             {
-                if (korisnik.nizKupljenihKarata == null)
-                    korisnik.nizKupljenihKarata = new List<KupljenaKarta>();
-
-                korisnik.nizKupljenihKarata.AddRange(kupljeneKarte);
-
-                var updateKorisnik = Builders<Korisnik>.Update.Set(k => k.nizKupljenihKarata, korisnik.nizKupljenihKarata);
-                kolekcijaKorisnika.UpdateOne(filter3, updateKorisnik);
+                var novaKarta = new KupljenaKarta
+                {
+                    id = ObjectId.GenerateNewId().ToString(),
+                    idDogadjaja = karta.idDogadjaja,
+                    lokacijaDogadjaja = karta.lokacijaDogadjaja,
+                    nazivKarte = karta.nazivKarte,
+                    vremeOdrzavanja = karta.vremeOdrzavanja,
+                    datumOdrzavanja = karta.datumOdrzavanja,
+                    narudzbenica = ObjectId.GenerateNewId().ToString(), 
+                    username = user,
+                    SlikaDogadjaja = karta.SlikaDogadjaja,
+                    nazivDogadjaja = karta.nazivDogadjaja,
+                };
+                kupljeneKarte.Add(novaKarta);
             }
 
-            var update = Builders<Kasa>.Update.Set(k => k.nizKarata, new List<RezervisanaKarta>());
-            kolekcijaKasa.UpdateOne(filter, update);
+            
+            var updateKorisnik = Builders<Korisnik>.Update.PushEach(k => k.nizKupljenihKarata, kupljeneKarte);
+            await kolekcijaKorisnika.UpdateOneAsync(filterKorisnik, updateKorisnik);
 
+            
             var transakcija = new Transakcija
             {
                 Id = ObjectId.GenerateNewId().ToString(),
-                Naziv = "Kupovina",
+                Naziv = $"Kupovina karata: {karta.nazivKarte} ({dogadjaj.Naziv})",
                 Iznos = -ukupnoPara,
                 Datum = DateTime.Today,
             };
+            await DodajTransakcijuUNovcanikuAsync(korisnikId, transakcija);
 
-            var kupio = await DodajTransakcijuUNovcanikuAsync(korisnikId, transakcija);
-
-            return true;
+            return $"Uspešno ste kupili {kolicina} karata za događaj {dogadjaj.Naziv}.";
         }
 
 

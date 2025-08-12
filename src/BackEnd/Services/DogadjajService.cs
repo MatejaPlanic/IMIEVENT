@@ -114,7 +114,8 @@ namespace BackEnd.Services
                     Lokacija = d.Lokacija,
                     Slika = d.Slike != null && d.Slike.Count > 0 ? d.Slike[0] : null,
                     Karta = d.Karte != null && d.Karte.Count > 0 ? d.Karte[0] : null,
-                    Sesija = d.Sesije?.FirstOrDefault()
+                    Sesija = d.Sesije?.FirstOrDefault(),
+                    IdKorisnika = d.KorisnikId
                 })
                 .Take(filter.VelicinaStrane)
                 .ToList();

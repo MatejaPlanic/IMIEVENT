@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
-import { MapContainer, TileLayer, Polygon, Marker, Popup } from "react-leaflet";
+import { MapContainer, TileLayer, Polygon, Marker, Popup, ZoomControl } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./DogadjajKlik.css";
@@ -28,7 +28,7 @@ const TABOVI = [
 
 function todayString() {
   const d = new Date();
-  return d.toISOString().split("T")[0]; 
+  return d.toISOString().split("T")[0];
 }
 
 function formatDatum(dt) {
@@ -71,19 +71,18 @@ export default function DogadjajKlik() {
       .then((data) => {
         setDogadjaj(data);
         setLoading(false);
-        
         fetch("http://localhost:5167/api/Aktivnost", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + sessionStorage.getItem("token"),
-        },
-        body: JSON.stringify({
-          Tip: "Pregled",
-          Aktinovst: `Pogledali ste detalje događaja: ${data.naziv}`,
-          datum: todayString(),
-        }),
-      });
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + sessionStorage.getItem("token"),
+          },
+          body: JSON.stringify({
+            Tip: "Pregled",
+            Aktinovst: `Pogledali ste detalje događaja: ${data.naziv}`,
+            datum: todayString(),
+          }),
+        });
       })
       .catch(() => setLoading(false));
   }, [id]);
@@ -104,8 +103,6 @@ export default function DogadjajKlik() {
         <Footer />
       </>
     );
-
-
 
   return (
     <>
@@ -157,10 +154,9 @@ function TabOdogadjaju({ dogadjaj }) {
       </div>
       <div className="dogadjajtab-mainblock">
         <div className="dogadjajtab-titleline">
-          {dogadjaj.kategorija.map((kategorija,i) => (
-          <span className="dogadjajtab-kat">{kategorija}</span>
-          ))
-          }
+          {dogadjaj.kategorija?.map((kategorija, i) => (
+            <span key={i} className="dogadjajtab-kat">{kategorija}</span>
+          ))}
           {dogadjaj.karte?.length > 0 && minCenaKarta(dogadjaj.karte) > 0 && (
             <span className="dogadjajtab-karteinfoline">
               🎫 Karte već od <b>{minCenaKarta(dogadjaj.karte)} RSD</b>
@@ -185,7 +181,7 @@ function TabOdogadjaju({ dogadjaj }) {
             {dogadjaj.sesije?.length > 0
               ? dogadjaj.sesije.map((s, i) => (
                   <li key={i}>
-                    {formatDatum(s.datumPocetka)} -{formatDatum(s.datumKraja)}| {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
+                    {formatDatum(s.datumPocetka)} - {formatDatum(s.datumKraja)} | {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
                   </li>
                 ))
               : <li>Nema sesija.</li>}
@@ -200,7 +196,7 @@ function TabOdogadjaju({ dogadjaj }) {
   );
 }
 
-// MAPA
+// MAPA (omogućeno zumiranje +/–, točkić, drag, double-click) + UREDNA LEGENDA
 function TabMapa({ mapa }) {
   if (
     !mapa ||
@@ -218,8 +214,64 @@ function TabMapa({ mapa }) {
   const pinovi = mapa.pinovi || mapa.Pinovi || [];
   const tipovi = mapa.tipovi || mapa.Tipovi || [];
   const centar = mapa.centar || mapa.Centar || [44.0128, 20.9110];
-  const zoom = mapa.zoom || mapa.Zoom || 14;
-  const getPinTip = (tipId) => tipovi.find((t) => (t.Id || t.id) === (tipId || t.TipId));
+  const zoom = mapa.zoom-1 || mapa.Zoom-1 || 14;
+  const getPinTip = (tipId) => tipovi.find((t) => (t.Id || t.id) === tipId);
+
+  // stilovi za legendu — sve poravnato i iste visine
+  const legendWrap = {
+    marginTop: 14,
+    borderRadius: 16,
+    padding: "14px 16px",
+    background: "#f7f9fc",
+    boxShadow: "0 2px 14px rgba(0,0,0,.06)",
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    gap: 16
+  };
+  const legendSection = {
+    background: "#fff",
+    borderRadius: 12,
+    border: "1px solid #e7ecf5",
+    padding: 12,
+    minHeight: 72
+  };
+  const legendTitle = {
+    fontSize: 13,
+    fontWeight: 800,
+    letterSpacing: ".04em",
+    color: "#3c4a67",
+    marginBottom: 10,
+    textTransform: "uppercase"
+  };
+  const list = { display: "flex", flexWrap: "wrap", gap: 10 };
+  const item = {
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+    border: "1px solid #e7ecf5",
+    borderRadius: 10,
+    padding: "8px 10px",
+    height: 40,               // jednaka visina
+    minWidth: 150             // ujednačena širina “tableta”
+  };
+  const pinIconBox = {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontSize: 18,
+    background: "#f1f4fb",
+  };
+  const zoneColorBox = (bg) => ({
+    width: 16,
+    height: 16,
+    borderRadius: 4,
+    background: bg || "#9bb6ff",
+    border: "1px solid rgba(0,0,0,.15)"
+  });
+  const itemText = { fontSize: 14, color: "#2e3852", fontWeight: 600, whiteSpace: "nowrap" };
 
   return (
     <div className="dogadjajtab-mapa-bigwrap">
@@ -227,13 +279,19 @@ function TabMapa({ mapa }) {
         center={centar}
         zoom={zoom}
         style={{ width: "100%", height: 450, borderRadius: "22px" }}
-        scrollWheelZoom={false}
-        dragging={false}
-        doubleClickZoom={false}
-        zoomControl={false}
+        scrollWheelZoom={true}
+        dragging={true}
+        doubleClickZoom={true}
+        zoomControl={false}   // renderujemo posebno da bismo ga pozicionirali
         attributionControl={false}
+        touchZoom={true}
+        keyboard={true}
       >
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+
+        {/* Zoom +/– kontrola */}
+        <ZoomControl position="topright" />
+
         {zone.map((zona) => (
           <Polygon
             key={zona.Id || zona.id}
@@ -262,11 +320,9 @@ function TabMapa({ mapa }) {
                   background:transparent;
                   border:none;
                   border-radius:16px;
-                  font-size:2rem;
+                  font-size:1.6rem;
                   padding:2px 6px;
-                  ">${
-                    tip?.Emoji || tip?.emoji || "📍"
-                  }</div>`,
+                  ">${tip?.Emoji || tip?.emoji || "📍"}</div>`,
                 iconSize: [36, 36],
                 iconAnchor: [18, 36],
               })}
@@ -280,13 +336,40 @@ function TabMapa({ mapa }) {
           );
         })}
       </MapContainer>
-      <div className="dogadjajtab-mapa-legenda">
-        <span><b>PINOVI:</b> {tipovi.map((t, i) => (
-          <span key={i} className="dogadjajtab-pinlegend"><span className="dogadjajtab-pinicon">{t.Emoji || t.emoji}</span> {t.Naziv || t.naziv}</span>
-        ))}</span>
-        <span style={{marginLeft:40}}><b>ZONE:</b> {zone.map((z, i) => (
-          <span key={i} className="dogadjajtab-zonelegend"><span style={{background:z.Boja || z.boja}} className="dogadjajtab-zonecolor"></span> {z.Opis || z.opis}</span>
-        ))}</span>
+
+      {/* UREDNA LEGENDA */}
+      <div style={legendWrap}>
+        {/* PINOVI */}
+        <div style={legendSection}>
+          <div style={legendTitle}>Pinovi</div>
+          <div style={list}>
+            {tipovi.length === 0 && (
+              <div style={{ color: "#6b778c", fontSize: 14 }}>Nema definisanih pinova</div>
+            )}
+            {tipovi.map((t, i) => (
+              <div key={i} style={item}>
+                <div style={pinIconBox}>{t.Emoji || t.emoji || "📍"}</div>
+                <div style={itemText}>{t.Naziv || t.naziv}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ZONE */}
+        <div style={legendSection}>
+          <div style={legendTitle}>Zone</div>
+          <div style={list}>
+            {zone.length === 0 && (
+              <div style={{ color: "#6b778c", fontSize: 14 }}>Nema zona</div>
+            )}
+            {zone.map((z, i) => (
+              <div key={i} style={item}>
+                <div style={zoneColorBox(z.Boja || z.boja)} />
+                <div style={itemText}>{z.Opis || z.opis}</div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -384,7 +467,6 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj,setDogadjaj,lokacija,naz
             alert("Došlo je do greške prilikom kupovine. Pokušajte ponovo.");
         });
     };
-
   return (
     <div className="karte-mainlist">
       {karte.map((karta, i) => (
@@ -456,12 +538,11 @@ function TabResursi({ resursi, tvojeUsluge }) {
   const [odabranaUsluga, setOdabranaUsluga] = useState(null);
   const [odabranaUslugalokalna, setOdabranaUslugalokalna] = useState(null);
 
-
   if (!resursi?.length && !tvojeUsluge?.length)
     return <div className="resursi-blank">Nema resursa za ovaj događaj.</div>;
 
-  const handleKlik = (usluga,tip) => {
-    tip=="lokalni" ? setOdabranaUslugalokalna(usluga) : setOdabranaUsluga(usluga);
+  const handleKlik = (usluga, tip) => {
+    tip === "lokalni" ? setOdabranaUslugalokalna(usluga) : setOdabranaUsluga(usluga);
     setPopupOpen(true);
   };
 
@@ -481,10 +562,7 @@ function TabResursi({ resursi, tvojeUsluge }) {
       (r) => r.kreiranOdId !== idKorisnika && !r.jePoddogadj
     ) || [];
 
-  // Sekcija ostaje ista kao pre
-
-
-  const Sekcija = ({ naslov, lista, tip}) => (
+  const Sekcija = ({ naslov, lista, tip }) => (
     <>
       <h3 className="resursi-sekcija-naslov">{naslov}</h3>
       {lista.length === 0 ? (
@@ -492,53 +570,53 @@ function TabResursi({ resursi, tvojeUsluge }) {
       ) : (
         <div className="resursi-grid">
           {lista.map((r, i) => (
-            <div className="resurs-card" key={i} onClick={tip=="lokalni" ? () => handleKlik(r,tip) : () => handleKlik(r,tip)}>
+            <div className="resurs-card" key={i} onClick={() => handleKlik(r, tip)}>
               <div className="resurs-naziv">{r.naziv}</div>
-              <div className="resurs-opis"> {r.opis
-    ? r.opis
-        .split(" ")
-        .map((rec) => (rec.length > 10 ? rec.slice(0, 10) + "…" : rec))
-        .slice(0, 10) // eventualno ograničiš broj reči
-        .join(" ")
-    : "Nema opisa."}</div>
+              <div className="resurs-opis">
+                {r.opis
+                  ? r.opis
+                      .split(" ")
+                      .map((rec) => (rec.length > 10 ? rec.slice(0, 10) + "…" : rec))
+                      .slice(0, 10)
+                      .join(" ")
+                  : "Nema opisa."}
+              </div>
             </div>
           ))}
         </div>
       )}
-       {popupOpen && odabranaUsluga && (
+      {popupOpen && odabranaUsluga && (
         <div className="modal-bg" onClick={zatvoriPopup}>
-    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-      <h2>{odabranaUsluga.naziv}</h2>
-      <img
-        src={`data:image/jpeg;base64,${odabranaUsluga.slike[0]}`}
-        alt="Usluga"
-        style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 10 }}
-      />
-      <p><b>Lokacija:</b> {odabranaUsluga.lokacija}</p>
-      {odabranaUsluga.opis && <p><b>Opis:</b> {odabranaUsluga.opis}</p>}
-      <div className="paketiUsluge">
-        
-      {odabranaUsluga.izabraniPaket && odabranaUsluga?.izabraniPaket?.map((paket) =>(
-        <div className="paketic">
-          <p><b>Paket:</b> {paket.nazivUsluge}</p>
-          <p><b>Cena:</b> {paket.cenaUsluge} RSD</p>
-          <p><b>Način naplate:</b> {paket.nacinNaplacivanja}</p>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2>{odabranaUsluga.naziv}</h2>
+            {odabranaUsluga.slike?.[0] && (
+              <img
+                src={`data:image/jpeg;base64,${odabranaUsluga.slike[0]}`}
+                alt="Usluga"
+                style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 10 }}
+              />
+            )}
+            <p><b>Lokacija:</b> {odabranaUsluga.lokacija}</p>
+            {odabranaUsluga.opis && <p><b>Opis:</b> {odabranaUsluga.opis}</p>}
+            <div className="paketiUsluge">
+              {odabranaUsluga.izabraniPaket && odabranaUsluga?.izabraniPaket?.map((paket, idx) => (
+                <div className="paketic" key={idx}>
+                  <p><b>Paket:</b> {paket.nazivUsluge}</p>
+                  <p><b>Cena:</b> {paket.cenaUsluge} RSD</p>
+                  <p><b>Način naplate:</b> {paket.nacinNaplacivanja}</p>
+                </div>
+              ))}
+            </div>
+            <button onClick={zatvoriPopup} style={{ marginTop: 15 }}>
+              Zatvori
+            </button>
+          </div>
         </div>
-      ))}
-      
-      </div>
-      <button onClick={zatvoriPopup} style={{ marginTop: 15 }}>
-        Zatvori
-      </button>
-    </div>
-  </div>
-      )}{popupOpen && odabranaUslugalokalna && (
+      )}
+      {popupOpen && odabranaUslugalokalna && (
         <div className="popup-overlay" onClick={zatvoriPopup}>
-          <div
-            className="popup-content"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2>Kolicina: {odabranaUslugalokalna.kolicina}</h2>
+          <div className="popup-content" onClick={(e) => e.stopPropagation()}>
+            <h2>Količina: {odabranaUslugalokalna.kolicina}</h2>
             <button onClick={zatvoriPopup} className="popup-close-btn">Zatvori</button>
           </div>
         </div>
@@ -556,7 +634,7 @@ function TabResursi({ resursi, tvojeUsluge }) {
 }
 
 function TabOrganizator({ kreatorId }) {
-  var navigate = useNavigate();
+  const navigate = useNavigate();
   const [org, setOrg] = useState(null);
   const [greska, setGreska] = useState(false);
   useEffect(() => {
@@ -588,7 +666,7 @@ function TabOrganizator({ kreatorId }) {
       })
       .catch(() => setGreska(true));
   }, [kreatorId]);
-  console.log(sessionStorage.getItem("token"));
+
   if (greska)
     return (
       <div className="org-blank">Organizator nije pronađen ili nemate pristup.</div>
@@ -605,7 +683,7 @@ function TabOrganizator({ kreatorId }) {
         }
         alt="Organizator"
         className="org-img"
-        onClick={()=>navigate(`/profilJavni/${kreatorId}`)}
+        onClick={() => navigate(`/profilJavni/${kreatorId}`)}
       />
       <div className="org-info">
         <div className="org-ime">{org.ime} {org.prezime}</div>

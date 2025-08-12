@@ -244,6 +244,13 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
                     <Icon name="wallet-outline" size={20} color="#7BA7D7" style={{ marginRight: 7 }} />
                     <Text style={styles.drawerSubItemText}>Novčanik</Text>
                   </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.drawerSubItem}
+                    onPress={() => { closeDrawer(); navigation.navigate('KarteMobilna'); }}
+                  >
+                    <Icon name="ticket-outline" size={20} color="#7BA7D7" style={{ marginRight: 7 }} />
+                    <Text style={styles.drawerSubItemText}>Moje karte</Text>
+                  </TouchableOpacity>
                 </View>
               )}
               <TouchableOpacity

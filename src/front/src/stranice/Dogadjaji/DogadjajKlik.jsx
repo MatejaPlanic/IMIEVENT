@@ -41,7 +41,7 @@ function formatDatum(dt) {
 }
 function formatVreme(vreme) {
   if (!vreme) return "";
-  if (vreme.length > 5) return vreme.substring(0, 5);
+  if (String(vreme).length > 5) return String(vreme).substring(0, 5);
   return vreme;
 }
 function sesijePeriod(sesije) {
@@ -54,8 +54,7 @@ function sesijePeriod(sesije) {
 }
 function minCenaKarta(karte) {
   if (!karte?.length) return null;
-  let min = Math.min(...karte.map((k) => +k.cena || 0));
-  return min;
+  return Math.min(...karte.map((k) => +k.cena || 0));
 }
 
 export default function DogadjajKlik() {
@@ -64,27 +63,48 @@ export default function DogadjajKlik() {
   const [dogadjaj, setDogadjaj] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(async() => {
+  useEffect(() => {
     if (!id) return;
-    await fetch(`http://localhost:5167/api/VratiDogadjajId/${id}`)
-      .then((res) => res.json())
-      .then((data) => {
+    const ac = new AbortController();
+    let mounted = true;
+
+    (async () => {
+      try {
+        const res = await fetch(`http://localhost:5167/api/VratiDogadjajId/${id}`, {
+          signal: ac.signal,
+        });
+        const data = await res.json();
+        if (!mounted) return;
         setDogadjaj(data);
         setLoading(false);
-        fetch("http://localhost:5167/api/Aktivnost", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + sessionStorage.getItem("token"),
-          },
-          body: JSON.stringify({
-            Tip: "Pregled",
-            Aktinovst: `Pogledali ste detalje događaja: ${data.naziv}`,
-            datum: todayString(),
-          }),
-        });
-      })
-      .catch(() => setLoading(false));
+
+        // ne čekamo – ali i ovo zaštitimo od tokena koji može nestati
+        const token = sessionStorage.getItem("token");
+        if (token) {
+          fetch("http://localhost:5167/api/Aktivnost", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({
+              Tip: "Pregled",
+              Aktinovst: `Pogledali ste detalje događaja: ${data.naziv}`,
+              datum: todayString(),
+            }),
+          }).catch(() => {});
+        }
+      } catch (e) {
+        if (e.name !== "AbortError") {
+          if (mounted) setLoading(false);
+        }
+      }
+    })();
+
+    return () => {
+      mounted = false;
+      ac.abort();
+    };
   }, [id]);
 
   if (loading)
@@ -129,8 +149,8 @@ export default function DogadjajKlik() {
               sesije={dogadjaj.sesije}
               dogadjaj={dogadjaj}
               setDogadjaj={setDogadjaj}
-              lokacija = {dogadjaj.Lokacija}
-              naziv = {dogadjaj.naziv}
+              lokacija={dogadjaj.lokacija}
+              naziv={dogadjaj.naziv}
             />
           )}
           {activeTab === 3 && <TabGalerija slike={dogadjaj.slike} />}
@@ -196,7 +216,7 @@ function TabOdogadjaju({ dogadjaj }) {
   );
 }
 
-// MAPA (omogućeno zumiranje +/–, točkić, drag, double-click) + UREDNA LEGENDA
+// MAPA
 function TabMapa({ mapa }) {
   if (
     !mapa ||
@@ -209,15 +229,13 @@ function TabMapa({ mapa }) {
       </div>
     );
   }
-  // Mala/velika slova fallback
   const zone = mapa.zone || mapa.Zone || [];
   const pinovi = mapa.pinovi || mapa.Pinovi || [];
   const tipovi = mapa.tipovi || mapa.Tipovi || [];
   const centar = mapa.centar || mapa.Centar || [44.0128, 20.9110];
-  const zoom = mapa.zoom-1 || mapa.Zoom-1 || 14;
-  const getPinTip = (tipId) => tipovi.find((t) => (t.Id || t.id) === tipId);
+  const zoom = Number(mapa.zoom ?? mapa.Zoom ?? 14);
+  const getPinTip = (tipId) => tipovi.find((t) => (t.Id || t.id) === (tipId));
 
-  // stilovi za legendu — sve poravnato i iste visine
   const legendWrap = {
     marginTop: 14,
     borderRadius: 16,
@@ -251,8 +269,8 @@ function TabMapa({ mapa }) {
     border: "1px solid #e7ecf5",
     borderRadius: 10,
     padding: "8px 10px",
-    height: 40,               // jednaka visina
-    minWidth: 150             // ujednačena širina “tableta”
+    height: 40,
+    minWidth: 150
   };
   const pinIconBox = {
     width: 24,
@@ -282,14 +300,12 @@ function TabMapa({ mapa }) {
         scrollWheelZoom={true}
         dragging={true}
         doubleClickZoom={true}
-        zoomControl={false}   // renderujemo posebno da bismo ga pozicionirali
+        zoomControl={false}
         attributionControl={false}
         touchZoom={true}
         keyboard={true}
       >
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-
-        {/* Zoom +/– kontrola */}
         <ZoomControl position="topright" />
 
         {zone.map((zona) => (
@@ -337,9 +353,8 @@ function TabMapa({ mapa }) {
         })}
       </MapContainer>
 
-      {/* UREDNA LEGENDA */}
+      {/* LEGENDA */}
       <div style={legendWrap}>
-        {/* PINOVI */}
         <div style={legendSection}>
           <div style={legendTitle}>Pinovi</div>
           <div style={list}>
@@ -355,7 +370,6 @@ function TabMapa({ mapa }) {
           </div>
         </div>
 
-        {/* ZONE */}
         <div style={legendSection}>
           <div style={legendTitle}>Zone</div>
           <div style={list}>
@@ -375,7 +389,7 @@ function TabMapa({ mapa }) {
   );
 }
 
-function TabKarte({ dogadjajId, karte, sesije, dogadjaj,setDogadjaj,lokacija,naziv}) {
+function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, naziv }) {
   const [kolicine, setKolicine] = useState({});
   const [dodato, setDodato] = useState({});
   if (!karte?.length || (minCenaKarta(karte) === 0 && karte.length === 1)) {
@@ -383,90 +397,66 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj,setDogadjaj,lokacija,naz
   }
 
   const handleKolicinaChange = (karta, value) => {
-        let novaKolicina = parseInt(value, 10);
-        if (isNaN(novaKolicina) || novaKolicina < 0) {
-            novaKolicina = 0;
-        }
+    let novaKolicina = parseInt(value, 10);
+    if (isNaN(novaKolicina) || novaKolicina < 0) novaKolicina = 0;
+    if (karta.dostupneKarte != null && novaKolicina > karta.dostupneKarte) {
+      novaKolicina = karta.dostupneKarte;
+    }
+    setKolicine((prev) => ({ ...prev, [karta.naziv]: novaKolicina }));
+  };
 
-        if (karta.dostupneKarte !== null && novaKolicina > karta.dostupneKarte) {
-            novaKolicina = karta.dostupneKarte;
-        }
+  const kupiKartu = (karta) => {
+    const token = sessionStorage.getItem("token");
+    const kolicina = kolicine[karta.naziv] || 0;
+    if (kolicina <= 0) {
+      alert("Molimo odaberite količinu veću od nule.");
+      return;
+    }
+    const ukupnaCena = karta.cena * kolicina;
+    const dostupno = karta.dostupneKarte;
+    const sesijeZaKupovinu = karta.sesije?.length ? karta.sesije : dogadjaj.sesije;
+    const datumOdrzavanja = sesijeZaKupovinu.map((s) => s.datumPocetka);
+    const vremeOdrzavanja = sesijeZaKupovinu.map((s) => `${s.vremePocetka} - ${s.vremeKraja}`);
 
-        setKolicine(prevKolicine => ({
-            ...prevKolicine,
-            [karta.naziv]: novaKolicina
-        }));
+    const podaciZaKupovinu = {
+      ukupnoPara: ukupnaCena,
+      karta: {
+        idDogadjaja: dogadjajId,
+        nazivKarte: karta.naziv,
+        lokacijadogadjaja: dogadjaj.lokacija,
+        nazivDogadjaja: naziv,
+        SlikaDogadjaja: dogadjaj.slike?.[0],
+        datumOdrzavanja,
+        vremeOdrzavanja,
+      },
+      kolicina,
+      dostupno,
     };
 
-
-     const kupiKartu = (karta) => {
-        const token = sessionStorage.getItem("token");
-
-        const kolicina = kolicine[karta.naziv] || 0;
-        if (kolicina <= 0) {
-            alert("Molimo odaberite količinu veću od nule.");
-            return;
+    fetch("http://localhost:5167/api/KupiKarte", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(podaciZaKupovinu),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        alert(data.poruka);
+        if (!data.poruka?.startsWith("Greška:")) {
+          const azuriraneKarte = dogadjaj.karte.map((k) =>
+            k.naziv === karta.naziv
+              ? { ...k, dostupneKarte: (k.dostupneKarte || 0) - kolicina }
+              : k
+          );
+          setDogadjaj({ ...dogadjaj, karte: azuriraneKarte });
+          setKolicine((prev) => ({ ...prev, [karta.naziv]: 0 }));
         }
+      })
+      .catch(() => alert("Došlo je do greške prilikom kupovine. Pokušajte ponovo."));
+  };
 
-        const ukupnaCena = karta.cena * kolicina;
-        const dostupno = karta.dostupneKarte;
-
-        const sesijeZaKupovinu = karta.sesije?.length ? karta.sesije : dogadjaj.sesije;
-    
-        const datumOdrzavanja = sesijeZaKupovinu.map(s => s.datumPocetka);
-        
-        
-        const vremeOdrzavanja = sesijeZaKupovinu.map(s => `${s.vremePocetka} - ${s.vremeKraja}`);
-
-        const podaciZaKupovinu = {
-            ukupnoPara: ukupnaCena,
-            karta: {
-                idDogadjaja: dogadjajId,
-                nazivKarte: karta.naziv,
-                lokacijadogadjaja: dogadjaj.lokacija,
-                nazivDogadjaja: naziv,
-                SlikaDogadjaja:  dogadjaj.slike?.[0],
-                datumOdrzavanja: datumOdrzavanja,
-                vremeOdrzavanja: vremeOdrzavanja
-                
-            },
-            kolicina: kolicina,
-            dostupno: dostupno,
-        };
-
-        fetch("http://localhost:5167/api/KupiKarte", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`,
-            },
-            body: JSON.stringify(podaciZaKupovinu),
-        })
-        .then(res => res.json())
-        .then(data => {
-            alert(data.poruka);
-
-            
-            if (!data.poruka.startsWith("Greška:")) {
-                const azuriraneKarte = dogadjaj.karte.map(k => {
-                    if (k.naziv === karta.naziv) {
-                        return {
-                            ...k,
-                            dostupneKarte: (k.dostupneKarte || 0) - kolicina
-                        };
-                    }
-                    return k;
-                });
-                
-                setDogadjaj({ ...dogadjaj, karte: azuriraneKarte });
-                setKolicine(prevKolicine => ({ ...prevKolicine, [karta.naziv]: 0 }));
-            }
-        })
-        .catch(error => {
-            console.error("Došlo je do greške prilikom kupovine:", error);
-            alert("Došlo je do greške prilikom kupovine. Pokušajte ponovo.");
-        });
-    };
   return (
     <div className="karte-mainlist">
       {karte.map((karta, i) => (
@@ -503,12 +493,12 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj,setDogadjaj,lokacija,naz
               <button
                 onClick={() => kupiKartu(karta)}
                 className="karte-dodaj"
-                disabled={kolicine[karta.naziv] <= 0 || karta.dostupneKarte <= 0}
+                disabled={(kolicine[karta.naziv] || 0) <= 0 || (karta.dostupneKarte || 0) <= 0}
               >
                 Kupi
               </button>
             </div>
-             <span className="karte-dostupno">Dostupno: {karta.dostupneKarte}</span>
+            <span className="karte-dostupno">Dostupno: {karta.dostupneKarte}</span>
           </div>
         </div>
       ))}
@@ -642,35 +632,31 @@ function TabOrganizator({ kreatorId }) {
       setGreska(true);
       return;
     }
+    const ac = new AbortController();
+    let mounted = true;
+
     fetch(`http://localhost:5167/api/DajKorisnika/po-id/${kreatorId}`, {
       headers: {
         Authorization: "Bearer " + sessionStorage.getItem("token"),
       },
+      signal: ac.signal,
     })
       .then(async (response) => {
-        if (!response.ok) {
-          setGreska(true);
-          return;
-        }
+        if (!response.ok) { if (mounted) setGreska(true); return; }
         const text = await response.text();
-        if (!text) {
-          setGreska(true);
-          return;
-        }
-        try {
-          const data = JSON.parse(text);
-          setOrg(data);
-        } catch {
-          setGreska(true);
-        }
+        if (!mounted) return;
+        if (!text) { setGreska(true); return; }
+        try { setOrg(JSON.parse(text)); } catch { setGreska(true); }
       })
-      .catch(() => setGreska(true));
+      .catch((e) => {
+        if (e.name !== "AbortError") setGreska(true);
+      });
+
+    return () => { mounted = false; ac.abort(); };
   }, [kreatorId]);
 
   if (greska)
-    return (
-      <div className="org-blank">Organizator nije pronađen ili nemate pristup.</div>
-    );
+    return <div className="org-blank">Organizator nije pronađen ili nemate pristup.</div>;
   if (!org) return <div className="org-loading">Učitavanje...</div>;
   return (
     <div className="org-card">
@@ -678,8 +664,7 @@ function TabOrganizator({ kreatorId }) {
         src={
           org.slikaBase64
             ? `data:image/jpeg;base64,${org.slikaBase64}`
-            : "https://ui-avatars.com/api/?name=" +
-              encodeURIComponent(org.ime || org.username || "Korisnik")
+            : "https://ui-avatars.com/api/?name=" + encodeURIComponent(org.ime || org.username || "Korisnik")
         }
         alt="Organizator"
         className="org-img"

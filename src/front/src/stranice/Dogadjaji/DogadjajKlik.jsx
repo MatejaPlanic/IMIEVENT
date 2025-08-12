@@ -64,9 +64,9 @@ export default function DogadjajKlik() {
   const [dogadjaj, setDogadjaj] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  useEffect(async() => {
     if (!id) return;
-    fetch(`http://localhost:5167/api/VratiDogadjajId/${id}`)
+    await fetch(`http://localhost:5167/api/VratiDogadjajId/${id}`)
       .then((res) => res.json())
       .then((data) => {
         setDogadjaj(data);
@@ -128,6 +128,9 @@ export default function DogadjajKlik() {
               karte={dogadjaj.karte}
               sesije={dogadjaj.sesije}
               dogadjaj={dogadjaj}
+              setDogadjaj={setDogadjaj}
+              lokacija = {dogadjaj.Lokacija}
+              naziv = {dogadjaj.naziv}
             />
           )}
           {activeTab === 3 && <TabGalerija slike={dogadjaj.slike} />}
@@ -372,38 +375,98 @@ function TabMapa({ mapa }) {
   );
 }
 
-function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
+function TabKarte({ dogadjajId, karte, sesije, dogadjaj,setDogadjaj,lokacija,naziv}) {
   const [kolicine, setKolicine] = useState({});
   const [dodato, setDodato] = useState({});
   if (!karte?.length || (minCenaKarta(karte) === 0 && karte.length === 1)) {
     return <div className="karte-besplatno">Ovaj događaj je <b>besplatan</b>.</div>;
   }
-  const handleKolicina = (id, v) =>
-    setKolicine({ ...kolicine, [id]: Math.max(1, +v || 1) });
 
-  const dodajUKasu = (karta) => {
-    const rezervisana = {
-      idDogadjaja: dogadjajId,
-      nazivDogadjaja: dogadjaj.naziv,
-      lokacijaDogadjaja: dogadjaj.lokacija,
-      karta: karta,
-      kolicina: kolicine[karta.naziv] || 1,
-      slika: dogadjaj.slike?.[0] || "",
+  const handleKolicinaChange = (karta, value) => {
+        let novaKolicina = parseInt(value, 10);
+        if (isNaN(novaKolicina) || novaKolicina < 0) {
+            novaKolicina = 0;
+        }
+
+        if (karta.dostupneKarte !== null && novaKolicina > karta.dostupneKarte) {
+            novaKolicina = karta.dostupneKarte;
+        }
+
+        setKolicine(prevKolicine => ({
+            ...prevKolicine,
+            [karta.naziv]: novaKolicina
+        }));
     };
-    fetch("http://localhost:5167/api/DodajKasu", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + sessionStorage.getItem("token"),
-      },
-      body: JSON.stringify(rezervisana),
-    }).then((res) =>
-      setDodato((d) => ({ ...d, [karta.naziv]: res.ok ? true : false }))
-    );
-    // reset konzistentno po ključu 'naziv'
-    setKolicine({ ...kolicine, [karta.naziv]: 1 });
-  };
 
+
+     const kupiKartu = (karta) => {
+        const token = sessionStorage.getItem("token");
+
+        const kolicina = kolicine[karta.naziv] || 0;
+        if (kolicina <= 0) {
+            alert("Molimo odaberite količinu veću od nule.");
+            return;
+        }
+
+        const ukupnaCena = karta.cena * kolicina;
+        const dostupno = karta.dostupneKarte;
+
+        const sesijeZaKupovinu = karta.sesije?.length ? karta.sesije : dogadjaj.sesije;
+    
+        const datumOdrzavanja = sesijeZaKupovinu.map(s => s.datumPocetka);
+        
+        
+        const vremeOdrzavanja = sesijeZaKupovinu.map(s => `${s.vremePocetka} - ${s.vremeKraja}`);
+
+        const podaciZaKupovinu = {
+            ukupnoPara: ukupnaCena,
+            karta: {
+                idDogadjaja: dogadjajId,
+                nazivKarte: karta.naziv,
+                lokacijadogadjaja: dogadjaj.lokacija,
+                nazivDogadjaja: naziv,
+                SlikaDogadjaja:  dogadjaj.slike?.[0],
+                datumOdrzavanja: datumOdrzavanja,
+                vremeOdrzavanja: vremeOdrzavanja
+                
+            },
+            kolicina: kolicina,
+            dostupno: dostupno,
+        };
+
+        fetch("http://localhost:5167/api/KupiKarte", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`,
+            },
+            body: JSON.stringify(podaciZaKupovinu),
+        })
+        .then(res => res.json())
+        .then(data => {
+            alert(data.poruka);
+
+            
+            if (!data.poruka.startsWith("Greška:")) {
+                const azuriraneKarte = dogadjaj.karte.map(k => {
+                    if (k.naziv === karta.naziv) {
+                        return {
+                            ...k,
+                            dostupneKarte: (k.dostupneKarte || 0) - kolicina
+                        };
+                    }
+                    return k;
+                });
+                
+                setDogadjaj({ ...dogadjaj, karte: azuriraneKarte });
+                setKolicine(prevKolicine => ({ ...prevKolicine, [karta.naziv]: 0 }));
+            }
+        })
+        .catch(error => {
+            console.error("Došlo je do greške prilikom kupovine:", error);
+            alert("Došlo je do greške prilikom kupovine. Pokušajte ponovo.");
+        });
+    };
   return (
     <div className="karte-mainlist">
       {karte.map((karta, i) => (
@@ -411,7 +474,6 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
           <div className="karte-row1">
             <span className="karte-naziv">{karta.naziv}</span>
             <span className="karte-cena">{karta.cena} RSD</span>
-            <span className="karte-tip">{karta.tip}</span>
           </div>
           <div className="karte-row2">
             <div>
@@ -432,19 +494,21 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj }) {
             <div className="karte-odabir-wrap">
               <input
                 type="number"
-                min="1"
-                max="5"
-                value={kolicine[karta.naziv] || 1}
-                onChange={(e) => handleKolicina(karta.naziv, e.target.value)}
+                min="0"
+                max={karta.dostupneKarte}
+                value={kolicine[karta.naziv] || 0}
+                onChange={(e) => handleKolicinaChange(karta, e.target.value)}
                 className="karte-kolicina"
               />
               <button
-                onClick={() => dodajUKasu(karta)}
+                onClick={() => kupiKartu(karta)}
                 className="karte-dodaj"
+                disabled={kolicine[karta.naziv] <= 0 || karta.dostupneKarte <= 0}
               >
-                {dodato[karta.naziv] ? "Dodato!" : "Dodaj"}
+                Kupi
               </button>
             </div>
+             <span className="karte-dostupno">Dostupno: {karta.dostupneKarte}</span>
           </div>
         </div>
       ))}

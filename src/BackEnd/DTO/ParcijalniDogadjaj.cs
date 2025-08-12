@@ -16,5 +16,6 @@ namespace BackEnd.DTO
         public Karta? Karta { get; set; }
         public byte[]? Slika { get; set; }
 
+        public string? IdKorisnika { get; set; }
     }
 }

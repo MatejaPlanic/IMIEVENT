@@ -1,167 +1,155 @@
-/* Kontejner cele stranice */
-.dogadjaj-uredi {
-  max-width: 900px;
-  margin: 20px auto;
+.Opis {
+  max-width: 750px;
+  margin: auto;
   padding: 20px;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #fff;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
-  border-radius: 8px;
+  font-family: Arial, sans-serif;
 }
 
-/* Naslovi */
-.dogadjaj-uredi h2,
-.dogadjaj-uredi h3 {
-  margin-bottom: 16px;
-  color: #333;
+.Opis h5 {
+  font-size: 16px;
+  margin: 15px 0 5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
-/* Labela iznad input polja */
-.dogadjaj-uredi label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: 6px;
-  color: #555;
+.Opis h5 p {
+  color: red;
+  margin: 0;
 }
 
-/* Tekstualni input i textarea */
-.dogadjaj-uredi input[type="text"],
-.dogadjaj-uredi input[type="date"],
-.dogadjaj-uredi input[type="time"],
-.dogadjaj-uredi input[type="number"],
-.dogadjaj-uredi textarea {
+.Opis input[type="text"] {
   width: 100%;
-  padding: 10px 12px;
-  font-size: 15px;
-  border: 1.5px solid #ccc;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
   border-radius: 6px;
-  transition: border-color 0.3s ease;
-  box-sizing: border-box;
-  color: #222;
+  font-size: 14px;
 }
 
-.dogadjaj-uredi input[type="text"]:focus,
-.dogadjaj-uredi input[type="date"]:focus,
-.dogadjaj-uredi input[type="time"]:focus,
-.dogadjaj-uredi input[type="number"]:focus,
-.dogadjaj-uredi textarea:focus {
-  border-color: #4caf50;
-  outline: none;
-  background-color: #f9fff9;
-}
-
-/* Sekcije za sesije i karte */
-.dogadjaj-uredi .sesije-lista,
-.dogadjaj-uredi .karte-lista {
-  margin-bottom: 24px;
-}
-
-/* Red sesije - koristi grid */
-.dogadjaj-uredi .sesija-red {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-/* Red karte - koristi flex */
-.dogadjaj-uredi .karta-red {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.dogadjaj-uredi .karta-red input[type="text"] {
-  flex-grow: 1;
-}
-
-/* Dugmad za dodavanje sesija i karata */
-.dogadjaj-uredi button.dodaj-dugme {
-  padding: 10px 16px;
-  background-color: #2196f3;
-  color: white;
-  border: none;
-  font-weight: 600;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-  margin-bottom: 24px;
-}
-
-.dogadjaj-uredi button.dodaj-dugme:hover {
-  background-color: #1976d2;
-}
-
-/* Galerija slika - raspored slika */
-.dogadjaj-uredi .galerija {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: 24px;
-}
-
-/* Svaka slika u galeriji */
-.dogadjaj-uredi .galerija-slika {
-  position: relative;
-  width: 120px;
-  height: 90px;
-  border-radius: 8px;
+.formcard {
+  margin-top: 20px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
-  cursor: default;
-  background-color: #f0f0f0;
+  background-color: #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
 
-/* Slika */
-.dogadjaj-uredi .galerija-slika img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+.formcard-title {
+  padding: 10px 15px;
+  font-weight: bold;
+  background-color: #f4f8ff;
+  border-bottom: 1px solid #ddd;
 }
 
-/* Dugme za brisanje slike */
-.dogadjaj-uredi .galerija-slika button.obrisi-sliku {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  background: rgba(255, 0, 0, 0.85);
-  border: none;
-  color: white;
-  font-size: 18px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  cursor: pointer;
-  line-height: 1;
-  padding: 0;
-  text-align: center;
-  transition: background-color 0.3s ease;
+.blue-title {
+  color: #1e6ec7;
 }
 
-.dogadjaj-uredi .galerija-slika button.obrisi-sliku:hover {
-  background: rgba(200, 0, 0, 1);
+.datetime-card {
+  padding: 15px;
 }
 
-/* Glavno dugme za čuvanje */
-.dogadjaj-uredi button.sacuvaj-dugme {
-  display: inline-block;
-  background-color: #4caf50;
-  color: white;
-  padding: 14px 28px;
-  font-size: 17px;
-  border: none;
+.datetime-header-row {
+  margin-bottom: 8px;
+}
+
+.datetime-label {
+  font-weight: bold;
+}
+
+.required {
+  color: red;
+  margin-left: 3px;
+}
+
+.sesija-heder {
+  display: flex;
+  justify-content: flex-start;
+  gap: 30px;
+  font-size: 14px;
+  padding: 4px 0;
+}
+
+.sesija-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sesija-item {
+  background: #f9f9f9;
   border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sesija-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 14px;
+}
+
+.sesija-remove-btn {
+  background: transparent;
+  border: none;
+  color: #d11a1a;
+  font-size: 18px;
   cursor: pointer;
-  font-weight: 700;
-  transition: background-color 0.3s ease;
+  transition: 0.2s;
 }
 
-.dogadjaj-uredi button.sacuvaj-dugme:disabled {
-  background-color: #a5d6a7;
-  cursor: not-allowed;
+.sesija-remove-btn:hover {
+  color: #ff4444;
 }
 
-.dogadjaj-uredi button.sacuvaj-dugme:hover:not(:disabled) {
-  background-color: #388e3c;
+.datetime-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.datetime-field {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.input-icon {
+  position: absolute;
+  left: 8px;
+  color: #666;
+  font-size: 16px;
+}
+
+.datetime-field input {
+  padding: 6px 10px 6px 28px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+.datetime-plus {
+  display: flex;
+  align-items: center;
+}
+
+.plus-btn {
+  background-color: #1e6ec7;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: 0.2s;
+  font-size: 18px;
+}
+
+.plus-btn:hover {
+  background-color: #155a9e;
 }

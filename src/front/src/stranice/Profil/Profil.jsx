@@ -5,17 +5,14 @@ import Footer from "../../komponente/Footer";
 import ListaPracenih from "../../komponente/ListaPracenih";
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import "./Profil.css";
 
 const API_URL = "http://localhost:5167";
 
-
-
-
 function StatCard({ label, value, onClick }) {
-    const [open, setOpen] = useState(false);
     return (
-        <div className="profil-stat-card"  onClick={() => setOpen(true)} style={{ cursor: "pointer" }}>
+        <div className="profil-stat-card"  onClick={onClick} style={{ cursor: "pointer" }}>
             <div className="profil-stat-label">{label}</div>
             <div className="profil-stat-value">{value}</div>
         </div>
@@ -23,6 +20,7 @@ function StatCard({ label, value, onClick }) {
 }
 
 export default function Profil() {
+    const [openPraceni, setOpenPraceni] = useState(false);
     const fileInputRef = useRef(null);
     const navigate = useNavigate();
 
@@ -153,16 +151,22 @@ export default function Profil() {
 
     if (loading) return <div className="profil-loading">Učitavanje...</div>;
 
-    async function fetchPraceni() {
-    // Backend API umesto ovoga
-        return [
-        { id: 1, ime: "Ana" },
-        { id: 2, ime: "Marko" },
-        { id: 3, ime: "Jelena" }
-        ];
-    }
-
     
+    async function fetchPraceni() {
+    try {
+      const res = await fetch(`${API_URL}/api/PracenjeKorisnika/ListaZapracenih`, {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        }
+      });
+      if (!res.ok) throw new Error("Neuspešan zahtev");
+      const data = await res.json();
+      return data; // niz id-eva
+    } catch (error) {
+      console.error("Greška prilikom fetchovanja zapraćenih:", error);
+      return [];
+    }
+    }
 
     return (
         <div className="profil-app-root">
@@ -201,7 +205,7 @@ export default function Profil() {
                                 className="profil-input"
                                 name="prezime"
                                 value={profil.prezime}
-                                onChange={handleChange}
+                                    onChange={handleChange}
                                 placeholder="Unesite prezime"
                             />
                         </div>
@@ -280,10 +284,20 @@ export default function Profil() {
 
                 <div className="profil-stats-row">
                     <StatCard label="Broj kreiranih događaja" value={profil.brojKreiranihDogadjaja} />
+                    <div onClick={() => setOpenPraceni(true)}>
                     <StatCard label="Broj zapraćenih korisnika" value={profil.BrojPracenih} />
+                    </div>
+                    <ListaPracenih
+                        open={openPraceni}
+                        onClose={() => setOpenPraceni(false)}
+                        fetchPraceni={fetchPraceni}
+                    />
                     <StatCard label="Broj kreiranih resursa" value={profil.brojKreiranihResursa} />
                     <StatCard label="Broj pratioca" value={profil.BrojPratioca} />
                 </div>
+                
+
+               
 
                 <button className="profil-save-btn" onClick={handleSave}>
                     Sačuvaj izmene

@@ -65,7 +65,7 @@ namespace BackEnd.Kontroleri
             return Ok("Notifikacija poslata.");
         }
 
-        // ➕ Obeleži kao pročitanu + badge refresh
+        // Obeleži kao pročitanu + badge refresh
         [Authorize]
         [HttpPost("procitaj")]
         public async Task<IActionResult> Procitaj([FromQuery] string notifikacijaId)

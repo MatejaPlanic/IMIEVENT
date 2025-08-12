@@ -12,15 +12,16 @@ import {
   isSameMonth,
   isToday,
 } from "date-fns";
+import { sr } from "date-fns/locale"; // Import srpskog jezika
 import "./Kalendar.css";
 
 import EventCard from "../stranice/PocetnaStrana/KarticaSaDogadjajem";
 
 const KalendarKomponenta = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [dogadjajiPoDanu, setDogadjajiPoDanu] = useState({}); 
-  const [sviDogadjaji, setSviDogadjaji] = useState({}); 
-  const [izabraniDan, setIzabraniDan] = useState(null); 
+  const [dogadjajiPoDanu, setDogadjajiPoDanu] = useState({});
+  const [sviDogadjaji, setSviDogadjaji] = useState({});
+  const [izabraniDan, setIzabraniDan] = useState(null);
   const navigate = useNavigate();
   const pragovi = [0, 1, 3, 5, 7];
   const boje = [
@@ -30,6 +31,11 @@ const KalendarKomponenta = () => {
     "rgba(59, 130, 246, 0.7)",
     "rgba(59, 130, 246, 1)",
   ];
+
+  const toTitleCase = (str) => {
+    if (!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  };
 
   const bojaPoBrojuFiksno = (broj) => {
     if (broj === 0) return boje[0];
@@ -86,8 +92,8 @@ const KalendarKomponenta = () => {
   };
 
   const generateCalendarDays = (date) => {
-    const start = startOfWeek(startOfMonth(date), { weekStartsOn: 0 });
-    const end = endOfWeek(endOfMonth(date), { weekStartsOn: 0 });
+    const start = startOfWeek(startOfMonth(date), { locale: sr });
+    const end = endOfWeek(endOfMonth(date), { locale: sr });
     const days = [];
     let day = start;
 
@@ -114,7 +120,7 @@ const KalendarKomponenta = () => {
         <button className="mesec-dugme" onClick={handlePreviousMonth}>
           ⬅ Prethodni
         </button>
-        <h2 id="kalendar-naslov">{format(currentMonth, "MMMM yyyy")}</h2>
+        <h2 id="kalendar-naslov">{toTitleCase(format(currentMonth, "MMMM yyyy", { locale: sr }))}</h2>
         <button className="mesec-dugme" onClick={handleNextMonth}>
           Sledeći ➡
         </button>
@@ -160,7 +166,7 @@ const KalendarKomponenta = () => {
 
       {izabraniDan && sviDogadjaji[izabraniDan] && (
         <div id="dogadjaji-lista">
-          <h3>Događaji za {format(new Date(izabraniDan), "d. MMMM yyyy.")}</h3>
+          <h3>Događaji za {toTitleCase(format(new Date(izabraniDan), "d. MMMM yyyy.", { locale: sr }))}</h3>
           <div id="dogadjaji-klik-kalendar">
             {sviDogadjaji[izabraniDan].map((dogadjaj, index) => {
               const prvaSesija = dogadjaj.sesija;
@@ -203,7 +209,7 @@ const KalendarKomponenta = () => {
                 />
               );
             })}
-            </div>
+          </div>
         </div>
       )}
     </div>

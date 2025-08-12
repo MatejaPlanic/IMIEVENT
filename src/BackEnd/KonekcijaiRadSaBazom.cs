@@ -12,6 +12,7 @@ using DTO.Kupljena;
 using System.Net.NetworkInformation;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using BackEnd.Kontroleri;
+using System.Net;
 
 namespace RadSaBazom
 {
@@ -642,6 +643,8 @@ namespace RadSaBazom
 
             var rezultat = new Dictionary<string, List<DogadjajPreview>>();
 
+            var danas = DateTime.Today;
+
             foreach (var dogadjaj in sviDogadjaji)
             {
                 if (dogadjaj.Sesije == null)
@@ -649,6 +652,14 @@ namespace RadSaBazom
 
                 foreach(var sesija in dogadjaj.Sesije)
                 {
+                    if (DateTime.TryParse(sesija.datumPocetka, out DateTime datumPocetka))
+                    {
+
+                        if (datumPocetka < danas)
+                        {
+                            continue; 
+                        }
+                    }
                     string datumKey = sesija.datumPocetka;
 
                     var preview = new DogadjajPreview

@@ -12,7 +12,7 @@ import {
   isSameMonth,
   isToday,
 } from "date-fns";
-import { sr } from "date-fns/locale"; // Import srpskog jezika
+import { sr } from "date-fns/locale"; 
 import "./Kalendar.css";
 
 import EventCard from "../stranice/PocetnaStrana/KarticaSaDogadjajem";
@@ -22,6 +22,7 @@ const KalendarKomponenta = () => {
   const [dogadjajiPoDanu, setDogadjajiPoDanu] = useState({});
   const [sviDogadjaji, setSviDogadjaji] = useState({});
   const [izabraniDan, setIzabraniDan] = useState(null);
+  const [isPratimChecked, setIsPratimChecked] = useState(false);
   const navigate = useNavigate();
   const pragovi = [0, 1, 3, 5, 7];
   const boje = [
@@ -53,12 +54,22 @@ const KalendarKomponenta = () => {
     const godina = currentMonth.getFullYear();
     const mesec = currentMonth.getMonth() + 1;
 
+    const token = sessionStorage.getItem("token"); 
+
+
+    const headers = {
+        "Content-Type": "application/json"
+    };
+
+    if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+    }
+
     fetch("http://localhost:5167/api/DodajDatume/Mesec", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ godina, mesec }),
+      headers: headers, 
+
+      body: JSON.stringify({ godina, mesec, isPratimChecked }),
     })
       .then((res) => {
         if (!res.ok) throw new Error("Greška u mrežnom zahtevu");
@@ -81,7 +92,7 @@ const KalendarKomponenta = () => {
         setSviDogadjaji({});
         setIzabraniDan(null);
       });
-  }, [currentMonth]);
+  }, [currentMonth, isPratimChecked]);
 
   const handlePreviousMonth = () => {
     setCurrentMonth(subMonths(currentMonth, 1));
@@ -124,6 +135,17 @@ const KalendarKomponenta = () => {
         <button className="mesec-dugme" onClick={handleNextMonth}>
           Sledeći ➡
         </button>
+      </div>
+      
+      <div id="kalendar-filter">
+        <label>
+          <input
+            type="checkbox"
+            checked={isPratimChecked}
+            onChange={() => setIsPratimChecked(!isPratimChecked)}
+          />
+          Prikaži samo događaje od korisnika koje pratim
+        </label>
       </div>
 
       <div id="kalendar-grid">

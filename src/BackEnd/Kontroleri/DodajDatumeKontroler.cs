@@ -1,10 +1,12 @@
 using BackEnd.DTO;
 using DTO.Korisnik;
 using DTO.Usluga;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
 using RadSaBazom;
+using System.Security.Claims;
 
 namespace BackEnd.Kontroleri
 {
@@ -12,6 +14,7 @@ namespace BackEnd.Kontroleri
     {
         public int godina { get; set; }
         public int mesec { get; set; }
+        public bool isPratimChecked { get; set; } 
     }
 
     [Route("api/DodajDatume")]
@@ -27,9 +30,16 @@ namespace BackEnd.Kontroleri
         }
 
         [HttpPost("Mesec")]
+        [Authorize]
         public IActionResult DajDogadjaje([FromBody]Godina godina)
         {
-            var dogadjaji = KonekcijaiRadSaBazom.VratiDogadjajePoMesecu(godina.godina,godina.mesec);
+            var id = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (id == null)
+            {
+                return Unauthorized();
+            }
+            var dogadjaji = KonekcijaiRadSaBazom.VratiDogadjajePoMesecu(godina.godina, godina.mesec, godina.isPratimChecked, id);
 
             return Ok(dogadjaji);
         }

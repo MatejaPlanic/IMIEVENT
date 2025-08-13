@@ -666,7 +666,7 @@ namespace RadSaBazom
                     {
                         Id = dogadjaj.Id,
                         Kategorija = (dogadjaj.Kategorija != null && dogadjaj.Kategorija.Count > 0) ? dogadjaj.Kategorija[0] : "",
-
+                        KorisnikId = dogadjaj.KorisnikId,
                         Naziv = dogadjaj.Naziv,
                         Sesija = sesija,
                         Lokacija = dogadjaj.Lokacija,
@@ -694,7 +694,7 @@ namespace RadSaBazom
                 kolekcijaKalendar.InsertMany(dani);
         }
 
-        public static List<DanDogadjaji> VratiDogadjajePoMesecu(int godina,int mesec)
+        public static List<DanDogadjaji> VratiDogadjajePoMesecu(int godina, int mesec, bool isPratimChecked, string? korisnikId)
         {
             var start = new DateTime(godina, mesec, 1);
             var end = start.AddMonths(1);
@@ -705,8 +705,39 @@ namespace RadSaBazom
 
             var dogadjaji = kolekcijaKalendar.Find(filter).ToList();
 
-            return dogadjaji;
+            if (isPratimChecked && !string.IsNullOrEmpty(korisnikId))
+            {
+                var korisnik = kolekcijaKorisnika.Find(k => k.Id == korisnikId).FirstOrDefault();
 
+                if (korisnik != null && korisnik.Pracenja != null && korisnik.Pracenja.Any())
+                {
+                    var pracenjaIds = korisnik.Pracenja;
+                    var filtriraniDogadjajiPoDani = new List<DanDogadjaji>();
+
+                    foreach (var danDogadjaja in dogadjaji)
+                    {
+                        var filtriraniDogadjaji = danDogadjaja.Dogadjaji
+                            .Where(d => pracenjaIds.Contains(d.KorisnikId)).ToList();
+
+                        if (filtriraniDogadjaji.Any())
+                        {
+                            var noviDanDogadjaja = new DanDogadjaji
+                            {
+                                Datum = danDogadjaja.Datum,
+                                Dogadjaji = filtriraniDogadjaji
+                            };
+                            filtriraniDogadjajiPoDani.Add(noviDanDogadjaja);
+                        }
+                    }
+                    return filtriraniDogadjajiPoDani;
+                }
+                else
+                {
+                    return new List<DanDogadjaji>();
+                }
+            }
+
+            return dogadjaji;
         }
 
         public static bool DodajDogadjajDatumi(Dogadjaj dogadjaj)
@@ -726,6 +757,7 @@ namespace RadSaBazom
                 {
                     Id = dogadjaj?.Id,
                     Kategorija = dogadjaj?.Kategorija?[0],
+                    KorisnikId = dogadjaj.KorisnikId,
                     Naziv = dogadjaj?.Naziv,
                     Sesija = sesija,
                     Lokacija = dogadjaj?.Lokacija,
@@ -852,6 +884,7 @@ namespace RadSaBazom
             var result = dogadjaji.Select(d => new DogadjajPreview
             {
                 Id = d.Id,
+                KorisnikId = d.KorisnikId,
                 Kategorija = d.Kategorija?.FirstOrDefault(), 
                 Naziv = d.Naziv,
                 Sesija = d.Sesije?.FirstOrDefault(),
@@ -954,6 +987,7 @@ namespace RadSaBazom
             {
                 Id = d.Id,
                 Naziv = d.Naziv,
+                KorisnikId = d.KorisnikId,
                 Lokacija = d.Lokacija,
                 Sesija = d.Sesije?.FirstOrDefault(),
                 Kategorija = d.Kategorija?.FirstOrDefault() ?? d.Kategorija?.FirstOrDefault(),

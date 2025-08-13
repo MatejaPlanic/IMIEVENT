@@ -27,6 +27,7 @@
   grid-template-columns: repeat(7, 1fr);
   border-top: 1px solid #e2e8f0;
   border-left: 1px solid #e2e8f0;
+  margin-top: 20px;
 }
 
 .kalendar-dan-naslov {
@@ -155,3 +156,4 @@
   gap: 34px;
 
 }
+

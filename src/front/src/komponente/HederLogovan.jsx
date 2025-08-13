@@ -52,7 +52,6 @@ function HederLogovan(){
                 <button onClick={funkcijaDogadjaj}>Kreiraj <br /> Događaj</button>
               <div className="ikonice">
                 <a href="/omiljeni-dogadjaji"><LuStar size={32} style={{marginBottom: "5px"}} />Omiljeno</a>
-                <Link to="/kasa"><MdOutlineShoppingCart size={32} style={{marginBottom: "5px", color: isActiveKasa ? "#FFC15E" : "#ffffff"}} />Kasa</Link>
                 <div className="nalog-dropdown">
                     <div className="nalog-ikonica">
                         <a href="#"><MdOutlineAccountCircle size={32} style={{marginBottom: "5px"}} />Nalog</a>

@@ -346,7 +346,7 @@ const [novaSesija, setNovaSesija] = useState({
                           type="date"
                           name="datumKraja"
                           value={novaSesija.datumKraja}
-                          min={minDateString()}
+                          min={novaSesija.datumPocetka || minDateString()}
                           onChange={(e) =>{
                             setNovaSesija((s) => ({
                               ...s,

@@ -1,70 +1,136 @@
-import React from 'react';
+import React, { useState, useRef } from 'react';
 import './KupljenaKarta.css';
-import kartaSlika from './arsenal.jpg'; 
+import kartaSlika from './arsenal.jpg';
+import { QRCodeSVG } from 'qrcode.react';
 
 const KupljenaKarta = ({
   nazivDogadjaja,
-  brojNarudzbenice,
-  Kupac,
-  Lokacija,
-  Datum=[],
-  vreme=[],
+  imeKupca,
+  emailKupca,
+  lokacija,
+  datum,
+  narudzbenicaId,
   slika
 }) => {
+  const [zoomData, setZoomData] = useState(null);
+  const [flipped, setFlipped] = useState(false);
+  const cardRef = useRef(null);
 
-  return (
-    <div className="karta-container">
-      <div className="karta">
-        <div className="karta-info">
-          <div className="karta-tbl">
-            <div className="kolona1">
-                <div>
-                    <p>Naziv</p>
-                    <strong>{nazivDogadjaja}</strong>
-                </div>
-                <div>
-                    <p>Kupac</p>
-                    <strong>{Kupac}</strong>
-                </div>
-                <div>
-                    <p>Datum pocetka</p>
-                    <strong>{Datum[0]}</strong>
-                </div>
-            </div>
-            <div className="kolona2">
-                <div>
-                    <p>Broj narudžbenice</p>
-                    <strong>{brojNarudzbenice}</strong>
-                </div>
-                <div>
-                    <p>Lokacija</p>
-                    <strong>{Lokacija}</strong>
-                </div>
-                <div>
-                    <p>Datum Kraja</p>
-                    <strong>{Datum[Datum.length-1]}</strong>
-                </div>
-            </div>
+  const handleZoom = () => {
+    const rect = cardRef.current.getBoundingClientRect();
+    setZoomData({
+      top: rect.top,
+      left: rect.left,
+      width: rect.width,
+      height: rect.height
+    });
+  };
+
+  const handleClose = () => {
+    setZoomData(null);
+    setFlipped(false);
+  };
+
+  const CardContent = () => (
+    <div className="event-pass">
+      <div className="event-pass-image">
+        <img src={slika !== "" ? slika : kartaSlika} alt={nazivDogadjaja} />
+      </div>
+      <div className="event-pass-info">
+        <h2 className="event-pass-title">EVENT PASS</h2>
+        <div className="event-pass-details">
+          <div>
+            <p className="label">Event</p>
+            <p className="value">{nazivDogadjaja}</p>
           </div>
-
-       
-        </div>
-
-        <div className="karta-slika-container">
-          <img src={slika} alt="Arsenal Fest" className="karta-slika" />
-          <div className="karta-naslov">
-           
+          <div>
+            <p className="label">Location</p>
+            <p className="value">{lokacija}</p>
+          </div>
+          <div>
+            <p className="label">Start Date</p>
+            <p className="value">{datum[0]}</p>
+          </div>
+          <div>
+            <p className="label">End Date</p>
+            <p className="value">{datum[datum.length - 1]}</p>
+          </div>
+          <div>
+            <p className="label">Name</p>
+            <p className="value">{imeKupca}</p>
+          </div>
+          <div>
+            <p className="label">Order #</p>
+            <p className="value">{narudzbenicaId}</p>
           </div>
         </div>
       </div>
     </div>
   );
+
+  const BackContent = () => (
+   <div className="flip-back">
+    <div className='iznad'>
+    <div className="back-left">
+      <h2>QR Kod za vašu kartu</h2>
+      <p>Skenirajte kod na ulazu</p>
+    </div>
+    <div className="back-right">
+      <QRCodeSVG value={`Order ID: ${narudzbenicaId}`} size={200} />
+    </div>
+    </div>
+    <div className="back-bottom">
+      <button onClick={() => setFlipped(false)}>⬅ Nazad</button>
+      <button>Email</button>
+      <button>Preuzmi</button>
+
+    </div>
+    
+  </div>
+  );
+
+  return (
+    <>
+      {/* Originalna mala karta */}
+      <div ref={cardRef} className="event-pass">
+        <button className="corner-btn" onClick={handleZoom}>
+          ⟳
+        </button>
+        <CardContent />
+      </div>
+
+      {/* Popup */}
+      {zoomData && (
+        <div className="popup-overlay">
+          <div
+            className="zoomed-card"
+            style={{
+              top: zoomData.top,
+              left: zoomData.left,
+              width: zoomData.width,
+              height: zoomData.height
+            }}
+            onClick={handleClose}
+          >
+            <div className="zoomed-inner" onClick={(e) => e.stopPropagation()}>
+              <div className="flip-container">
+                <div className={`flip-card ${flipped ? 'flipped' : ''}`}>
+                  <div className="flip-front">
+                    <CardContent />
+                    <div className="Ispod">
+                      <button onClick={() => setFlipped(true)}>Pogledaj detalje</button>
+                    </div>
+                  </div>
+                  <BackContent />
+                </div>
+              </div>
+              <button className="close-btn" onClick={handleClose}>✕</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
 };
 
 export default KupljenaKarta;
-
-
-
-
-
-

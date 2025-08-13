@@ -5,7 +5,6 @@ import Footer from "../../komponente/Footer";
 import ListaPracenih from "../../komponente/ListaPracenih";
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 import "./Profil.css";
 
 const API_URL = "http://localhost:5167";
@@ -154,17 +153,18 @@ export default function Profil() {
     
     async function fetchPraceni() {
     try {
-      const res = await fetch(`${API_URL}/api/PracenjeKorisnika/ListaZapracenih`, {
+        const res = await fetch(`${API_URL}/api/PracenjeKorisnikaKontroler/ListaZapracenih`, {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`
         }
-      });
-      if (!res.ok) throw new Error("Neuspešan zahtev");
-      const data = await res.json();
-      return data; // niz id-eva
+    });
+        if (!res.ok) throw new Error("Neuspešan zahtev");
+        const data = await res.json();
+        // console.log("Podaci sa servera:", data);    
+        return data; 
     } catch (error) {
-      console.error("Greška prilikom fetchovanja zapraćenih:", error);
-      return [];
+        console.error("Greška prilikom fetchovanja zapraćenih:", error);
+        return [];
     }
     }
 
@@ -291,6 +291,7 @@ export default function Profil() {
                         open={openPraceni}
                         onClose={() => setOpenPraceni(false)}
                         fetchPraceni={fetchPraceni}
+                        setProfil={setProfil}
                     />
                     <StatCard label="Broj kreiranih resursa" value={profil.brojKreiranihResursa} />
                     <StatCard label="Broj pratioca" value={profil.BrojPratioca} />

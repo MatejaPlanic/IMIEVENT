@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
 import "./ListaPracenih.css";
 
-export default function ListaPracenih({ open, onClose, fetchPraceni }) {
+const API_URL = "http://localhost:5167";
+
+export default function ListaPracenih({ open, onClose, fetchPraceni, setProfil }) {
   const [users, setUsers] = useState([]);
 
   useEffect(() => {
@@ -14,9 +16,31 @@ export default function ListaPracenih({ open, onClose, fetchPraceni }) {
           console.error("Greška pri dohvatanju zapraćenih:", err);
         });
     }
-  }, [open, fetchPraceni]); // kad se modal otvori ili promeni funkcija
+  }, [open, fetchPraceni]); 
 
-  if (!open) return null; // Ako modal nije otvoren, ne renderuje se
+  if (!open) return null; 
+
+  async function handleUnfollow(userId) {
+  try {
+    const res = await fetch(`${API_URL}/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${userId}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`
+      }
+    });
+
+    if (!res.ok) throw new Error("Neuspešan zahtev");
+
+    setUsers(prev => prev.filter(u => u.id !== userId));
+    setProfil(prev => ({
+      ...prev,
+      BrojPracenih: prev.BrojPracenih - 1
+    }));
+  } catch (err) {
+    console.error("Greška pri otpravljanju korisnika:", err);
+  }
+}
+
 
   return (
     <div className="overlay">
@@ -30,8 +54,8 @@ export default function ListaPracenih({ open, onClose, fetchPraceni }) {
           {users.length > 0 ? (
             users.map(user => (
               <div key={user.id} className="user-item">
-                <span className="user-name">{user.ime}</span>
-                <button className="unfollow-btn">Otprati</button>
+                <span className="user-name">{user.username}</span>
+                <button className="unfollow-btn" onClick={() => handleUnfollow(user.id)}>Otprati</button>
               </div>
             ))
           ) : (

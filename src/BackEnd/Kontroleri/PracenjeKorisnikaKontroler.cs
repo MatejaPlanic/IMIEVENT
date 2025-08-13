@@ -83,8 +83,23 @@ namespace BackEnd.Kontroleri
             if (korisnik == null)
                 return NotFound("Korisnik nije pronađen.");
 
-            return Ok(korisnik.Pracenja ?? new List<string>());
+            var lista = new List<object>();
+            if (korisnik.Pracenja != null)
+            {
+                foreach (var id in korisnik.Pracenja)
+                {
+                    var k = KonekcijaiRadSaBazom.VratiPrekoIdKorisnik(id);
+                    if (k != null)
+                    {
+                        lista.Add(new { id = k.Id, username = k.Username });
+                    }
+                }
+            }
+
+            return Ok(lista);
         }
+
+
 
 
     }

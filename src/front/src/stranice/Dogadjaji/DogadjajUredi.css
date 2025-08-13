@@ -1,155 +1,217 @@
-.Opis {
-  max-width: 750px;
-  margin: auto;
+/* ====== DogadjajUredi ====== */
+.dogadjaj-uredi .page-wrapper {
   padding: 20px;
-  font-family: Arial, sans-serif;
+  font-family: 'Segoe UI', sans-serif;
+  color: #222;
 }
 
-.Opis h5 {
-  font-size: 16px;
-  margin: 15px 0 5px;
+.dogadjaj-uredi .form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.dogadjaj-uredi .card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px 20px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+
+.dogadjaj-uredi .card h5 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 6px;
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-.Opis h5 p {
+.dogadjaj-uredi .card h5 p {
   color: red;
   margin: 0;
 }
 
-.Opis input[type="text"] {
+.dogadjaj-uredi .card input,
+.dogadjaj-uredi .card select {
   width: 100%;
   padding: 8px 10px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
   font-size: 14px;
+  border: 1px solid #ccd3e0;
+  border-radius: 6px;
+  outline: none;
+  transition: border 0.2s ease;
 }
 
-.formcard {
-  margin-top: 20px;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  overflow: hidden;
-  background-color: #fff;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+.dogadjaj-uredi .card input:focus,
+.dogadjaj-uredi .card select:focus {
+  border-color: #4d7cff;
 }
 
-.formcard-title {
-  padding: 10px 15px;
-  font-weight: bold;
-  background-color: #f4f8ff;
-  border-bottom: 1px solid #ddd;
+/* Naslovi sekcija */
+.dogadjaj-uredi .formcard-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
 }
 
-.blue-title {
-  color: #1e6ec7;
+.dogadjaj-uredi .blue-title {
+  color: #2563eb;
 }
 
-.datetime-card {
-  padding: 15px;
+/* Sesije */
+.dogadjaj-uredi .no-sessions {
+  color: #888;
+  font-style: italic;
+  margin-bottom: 10px;
 }
 
-.datetime-header-row {
+.dogadjaj-uredi .sesija-heder {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 50px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #444;
+  margin-bottom: 6px;
+}
+
+.dogadjaj-uredi .sesija-itemm {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 50px;
+  align-items: center;
+  background: #f9fbff;
+  border: 1px solid #e4eaf5;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.dogadjaj-uredi .sesija-itemm button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #c94a4a;
+}
+
+.dogadjaj-uredi .datetime-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dogadjaj-uredi .datetime-row input {
+  flex: 1;
+}
+
+.dogadjaj-uredi .datetime-row button {
+  background: #2563eb;
+  border: none;
+  color: white;
+  border-radius: 6px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.dogadjaj-uredi .sesija-error {
+  color: #c3362d;
+  font-size: 14px;
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+/* Karte */
+.dogadjaj-uredi .karte-wrapper {
+  margin-top: 30px;
+}
+
+.dogadjaj-uredi .karte-options {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 15px;
+}
+
+.dogadjaj-uredi .karte-info-besplatno {
+  background: #e9fce9;
+  border: 1px solid #b3e6b3;
+  padding: 12px;
+  border-radius: 6px;
+  color: #2e7d32;
+  font-weight: 500;
+}
+
+/* Karte forma */
+.dogadjaj-uredi .karte-sale-form {
+  background: #fff;
+  border: 1px solid #e4eaf5;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.dogadjaj-uredi .karte-sale-section {
+  margin-bottom: 15px;
+}
+
+.dogadjaj-uredi .karte-sale-label {
+  font-weight: 600;
+  font-size: 15px;
   margin-bottom: 8px;
 }
 
-.datetime-label {
-  font-weight: bold;
-}
-
-.required {
-  color: red;
-  margin-left: 3px;
-}
-
-.sesija-heder {
-  display: flex;
-  justify-content: flex-start;
-  gap: 30px;
-  font-size: 14px;
-  padding: 4px 0;
-}
-
-.sesija-lista {
+.dogadjaj-uredi .karte-sale-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
-.sesija-item {
-  background: #f9f9f9;
-  border-radius: 8px;
-  padding: 8px 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.dogadjaj-uredi .karte-sale-item {
+  border: 1px solid #e4eaf5;
+  border-radius: 6px;
+  padding: 12px;
 }
 
-.sesija-info {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  font-size: 14px;
-}
-
-.sesija-remove-btn {
-  background: transparent;
-  border: none;
-  color: #d11a1a;
-  font-size: 18px;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.sesija-remove-btn:hover {
-  color: #ff4444;
-}
-
-.datetime-row {
+.dogadjaj-uredi .karte-sale-row {
   display: flex;
   gap: 8px;
-  align-items: center;
-  margin-top: 12px;
   flex-wrap: wrap;
 }
 
-.datetime-field {
-  display: flex;
-  align-items: center;
-  position: relative;
-}
-
-.input-icon {
-  position: absolute;
-  left: 8px;
-  color: #666;
-  font-size: 16px;
-}
-
-.datetime-field input {
-  padding: 6px 10px 6px 28px;
+.dogadjaj-uredi .karte-sale-input {
+  padding: 8px;
+  border: 1px solid #ccd3e0;
   border-radius: 6px;
-  border: 1px solid #ccc;
   font-size: 14px;
 }
 
-.datetime-plus {
+.dogadjaj-uredi .karte-sale-add {
   display: flex;
   align-items: center;
-}
-
-.plus-btn {
-  background-color: #1e6ec7;
-  color: #fff;
+  background: #2563eb;
+  color: white;
   border: none;
-  border-radius: 6px;
   padding: 6px 10px;
+  border-radius: 6px;
   cursor: pointer;
-  transition: 0.2s;
-  font-size: 18px;
 }
 
-.plus-btn:hover {
-  background-color: #155a9e;
+.dogadjaj-uredi .karte-sale-add:hover {
+  background: #1d4ed8;
+}
+
+.dogadjaj-uredi .radio-label {
+  font-size: 14px;
+  color: #444;
+}
+
+.dogadjaj-uredi .karte-sale-trash {
+  display: flex;
+  align-items: center;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dogadjaj-uredi .karte-sale-trash:hover {
+  background: #ffdcdc;
 }

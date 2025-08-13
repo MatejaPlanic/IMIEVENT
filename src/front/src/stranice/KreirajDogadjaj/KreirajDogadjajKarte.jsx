@@ -108,7 +108,11 @@ export default function KreirajDogadjajKarte() {
   // Dodavanje nove karte
   function handleAddKarta(e) {
     e.preventDefault();
-    if (!novaKarta.naziv) return;
+
+    if (!novaKarta.naziv.trim()) {
+
+    return;
+  }
     if (!novaKarta.sesije || novaKarta.sesije.length === 0) return;
     
     const brojKarata = novaKarta.tipBrojaKarata === "neograniceno" ? null : novaKarta.dostupneKarte;
@@ -225,6 +229,7 @@ export default function KreirajDogadjajKarte() {
                             setNovaKarta(k => ({ ...k, naziv: e.target.value }))
                           }
                           style={{ flex: 1 }}
+                          required
                         />
 
                         {/* Cena i tip cene */}

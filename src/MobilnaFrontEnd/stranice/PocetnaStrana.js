@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import KarticaPocetna from '../komponente/KarticaPocetna';
+import { api, API_URL } from '../config'; // Import API URL and helper function
 
 const kategorijeOpcije = {
   "Kulturni i umetnički": ["Koncerti", "Predstave", "Izložbe", "Filmske projekcije", "Festival"],
@@ -18,7 +19,6 @@ const kategorijeOpcije = {
 const GLAVNI_GRADOVI = ['Beograd', 'Kragujevac'];
 const CARD_WIDTH = 260;
 const DRAWER_WIDTH = Math.round(Dimensions.get('window').width * 0.8);
-const API_URL = "http://192.168.1.3:5167";
 
 const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
   const insets = useSafeAreaInsets();
@@ -236,7 +236,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
                     <Icon name="star-outline" size={20} color="#FFD93A" style={{ marginRight: 7 }} />
                     <Text style={styles.drawerSubItemText}>Omiljeni događaji</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.drawerSubItem} onPress={() => {}}>
+                  <TouchableOpacity style={styles.drawerSubItem} onPress={() => {navigation.navigate('Interesovanja');}}>
                     <Icon name="bookmark-outline" size={20} color="#72D9C7" style={{ marginRight: 7 }} />
                     <Text style={styles.drawerSubItemText}>Interesovanja</Text>
                   </TouchableOpacity>

@@ -7,8 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Icon from 'react-native-vector-icons/Ionicons';
-
-const API_URL = "http://192.168.1.3:5167";
+import { api, API_URL } from '../config'; // Import API URL from config
 
 const ProfilMobilni = ({ navigation }) => {
   const [profil, setProfil] = useState({

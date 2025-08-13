@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Dimensions, Platform } from 'react-native';
 import KarticaPocetna from '../komponente/KarticaPocetna';
 import { Ionicons } from '@expo/vector-icons';
+import {api, API_URL} from '../config';
 
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = 260;
@@ -9,7 +10,6 @@ const SR_MESECI = [
   'Januar', 'Februar', 'Mart', 'April', 'Maj', 'Jun',
   'Jul', 'Avgust', 'Septembar', 'Oktobar', 'Novembar', 'Decembar'
 ];
-const API_URL = 'http://192.168.1.3:5167';
 
 function formatDatumLat(dt) {
   if (!dt) return '';

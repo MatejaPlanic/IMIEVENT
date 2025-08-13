@@ -57,6 +57,30 @@ namespace BackEnd.Services
                 await _notifikacije.InsertOneAsync(notifikacija);
             }
         }
+        public async Task<bool> AzurirajDogadjaj(Dogadjaj dogadjaj)
+        {
+            if (string.IsNullOrEmpty(dogadjaj.Id))
+                return false;
+
+            var filter = Builders<Dogadjaj>.Filter.Eq(d => d.Id, dogadjaj.Id);
+
+            var update = Builders<Dogadjaj>.Update
+                .Set(d => d.Naziv, dogadjaj.Naziv)
+                .Set(d => d.Sesije, dogadjaj.Sesije)
+                .Set(d => d.Lokacija, dogadjaj.Lokacija)
+                .Set(d => d.Opis, dogadjaj.Opis)
+                .Set(d => d.Usluge, dogadjaj.Usluge)
+                .Set(d => d.Karte, dogadjaj.Karte)
+                .Set(d => d.Slike, dogadjaj.Slike)
+                .Set(d => d.Mapa, dogadjaj.Mapa)
+                .Set(d => d.TvojeUsluge, dogadjaj.TvojeUsluge)
+                .Set(d => d.Kategorija, dogadjaj.Kategorija);
+
+            var result = await _dogadjaji.UpdateOneAsync(filter, update);
+
+            return result.ModifiedCount > 0;
+        }
+
 
 
         public async Task<(List<DogadjajPreview> Dogadjaji, bool HasNextPage)> VratiDogadjajeFiltrirano(DogadjajFilter filter)

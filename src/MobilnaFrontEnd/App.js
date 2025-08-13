@@ -12,7 +12,7 @@ import Novcanik from './stranice/Novcanik';
 import Kasa from './stranice/Kasa';
 import PocetniEkran from './stranice/PocetniEkran';
 import Pretraga from './stranice/Pretraga';
-import KarteMobilna from './stranice/KarteMobilna';
+{/*import KarteMobilna from './stranice/KarteMobilna';*/}
 import OmiljeniDogadjaji from './stranice/OmiljeniDogadjaji';
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -47,7 +47,7 @@ const App = () => {
         <Stack.Screen name="Kasa" component={Kasa} />
         <Stack.Screen name="Pretraga" component={Pretraga} />
         <Stack.Screen name="OmiljeniDogadjaji" component={OmiljeniDogadjaji} />
-        <Stack.Screen name="KarteMobilna" component={KarteMobilna} />
+        {/* <Stack.Screen name="KarteMobilna" component={KarteMobilna} /> */}
       </Stack.Navigator>
     </NavigationContainer>
     </SafeAreaProvider>

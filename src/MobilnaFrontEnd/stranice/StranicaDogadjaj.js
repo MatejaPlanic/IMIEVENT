@@ -7,6 +7,7 @@ import MapView, { Marker, Polygon, PROVIDER_GOOGLE } from 'react-native-maps';
 import { Ionicons } from '@expo/vector-icons';
 import { useRoute } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { api, API_URL } from '../config'; // Import API URL from config
 
 const { width } = Dimensions.get('window');
 const SR_MESECI = [
@@ -52,7 +53,6 @@ function toLatLng(point) {
     longitude: point.longitude ?? point.Longitude ?? 0,
   };
 }
-const API_URL = "http://192.168.1.3:5167";
 
 export default function StranicaDogadjaj({ navigation }) {
   const route = useRoute();

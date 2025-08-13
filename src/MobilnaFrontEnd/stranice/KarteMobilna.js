@@ -17,13 +17,11 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import {api, API_URL} from '../config';
 // ❗ Fiks: nema dinamičkog require-a, time izbegavamo "Requiring unknown module 'undefined'"
 // Ako dodaš QR biblioteku, samo odkomentariši sledeća 2 reda i koristi <QRCodeSvg /> umesto fallback-a:
 //
 // import QRCodeSvg from 'react-native-qrcode-svg';
-
-const API_URL = 'http://192.168.1.3:5167';
 
 // Paleta iz tvoje app
 const C = {

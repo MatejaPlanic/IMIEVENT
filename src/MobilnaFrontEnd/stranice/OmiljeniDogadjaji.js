@@ -6,8 +6,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import KarticaPocetna from '../komponente/KarticaPocetna';
 import { Ionicons } from '@expo/vector-icons';
-
-const API_URL = "http://192.168.1.3:5167";
+import { api, API_URL } from '../config'; // Import API URL from config
 const CARD_WIDTH = 260;
 const { width } = Dimensions.get('window');
 function formatDateRange(sesije) {

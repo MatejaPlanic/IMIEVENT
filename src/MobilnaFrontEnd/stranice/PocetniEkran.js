@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text, Image, TouchableOpacity, StyleSheet, SafeAreaView } from "react-native";
+import {api, API_URL} from '../config';
 
 const PocetniEkran = ({ navigation }) => {
   return (

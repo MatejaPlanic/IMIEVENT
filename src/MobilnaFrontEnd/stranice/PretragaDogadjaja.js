@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, TextInput, FlatList, Text, StyleSheet } from 'react-native';
+import {api, API_URL } from '../config'; // Import API URL from config
 
 const PretragaDogadjaja = () => {
   const [termin, setTermin] = useState('');
@@ -12,7 +13,7 @@ const PretragaDogadjaja = () => {
     }
 
     const delayDebounce = setTimeout(() => {
-      fetch(`http://localhost:5167/api/PretraziDogadjaje?termin=${termin}`)
+      fetch(`${API_URL}/api/PretraziDogadjaje?termin=${termin}`)
         .then(res => res.json())
         .then(data => setDogadjaji(data))
         .catch(err => console.error(err));

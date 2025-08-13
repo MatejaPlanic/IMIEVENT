@@ -13,8 +13,7 @@ import {
   Platform
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-
-const API_URL = "http://192.168.1.3:5167";
+import { api, API_URL } from '../config'; // Import API URL from config
 
 /** Paleta iz tvoje aplikacije */
 const COLORS = {

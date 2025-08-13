@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { api, API_URL } from '../config'; // Import API URL from config
 
 const USER_REGEX = /^[a-zA-Z][a-zA-Z0-9-_]{3,23}$/;
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -50,7 +51,7 @@ const RegisterStrana = ({ navigation, setIsLoggedIn }) => {
   }
   setLoading(true);
   try {
-    const res = await fetch('http://192.168.1.3:5167/api/RegistrujKorisnika', {
+    const res = await fetch(`${API_URL}/api/RegistrujKorisnika`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

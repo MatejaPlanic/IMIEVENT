@@ -301,7 +301,7 @@ export default function IzgledDogadjaj() {
                           >
                       <img
                         className="event-preview-image"
-                        src={`data:image/jpeg;base64,${usluga?.slike[0]}`}
+                        src={usluga?.slike == null || usluga?.slike.length() == 0 ? "" : `data:image/jpeg;base64,${usluga?.slike[0]}`}
                         alt={usluga?.naziv || "Usluga"}
                       />
                       <div className="event-service-info">
@@ -345,7 +345,7 @@ export default function IzgledDogadjaj() {
     <div className="modal-content" onClick={(e) => e.stopPropagation()}>
       <h2>{selektovanaUsluga.naziv}</h2>
       <img
-        src={`data:image/jpeg;base64,${selektovanaUsluga.slike[0]}`}
+        src={selektovanaUsluga.slike==null || selektovanaUsluga.slike.length() == 0 ? "" : `data:image/jpeg;base64,${selektovanaUsluga.slike[0]}`}
         alt="Usluga"
         style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 10 }}
       />

@@ -1,7 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { FiCalendar, FiClock, FiTrash2, FiPlusCircle } from "react-icons/fi";
+// Fi ikone su zamenjene inline SVG-ovima
 import "./DogadjajUredi.css";
+
+// Inline SVG ikone za zamenu react-icons/fi
+const FiCalendar = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>;
+const FiClock = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-clock"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
+const FiTrash2 = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-trash-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 o0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>;
+const FiPlusCircle = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-plus-circle"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>;
+
 
 export default function DogadjajUredi() {
   const { id } = useParams();
@@ -11,17 +18,52 @@ export default function DogadjajUredi() {
     datumPocetka: "",
     vremePocetka: "",
     datumKraja: "",
-    vremeKraja: ""
+    vremeKraja: "",
   });
-  const [novaKarta, setNovaKarta] = useState({ naziv: "", cena: "", kolicina: "" });
-  const [kartaError, setKartaError] = useState("");
-  const [sesijaError, setSesijaError] = useState("");
-  const [NemaKarata,setNemaKarata] = useState(false);
+
+  // Stanje za novu kartu
+  const [novaKarta, setNovaKarta] = useState({
+    naziv: "",
+    cena: "",
+    dostupneKarte: null, // null za neograničeno, broj za ograničeno
+    sesije: [],
+  });
+  // Stanje za inpute sesije za novu kartu
+  const [novaKartaNovaSesija, setNovaKartaNovaSesija] = useState({
+    datumPocetka: "",
+    vremePocetka: "",
+    datumKraja: "",
+    vremeKraja: "",
+  });
+
+  const [kartaError, setKartaError] = useState(""); // Greške za dodavanje nove karte
+  const [sesijaError, setSesijaError] = useState(""); // Greške za sesije događaja
+  const [nemaKarata, setNemaKarata] = useState(false);
+  // Stanje za greške pojedinačnih karata pri ažuriranju
+  const [kartaUpdateErrors, setKartaUpdateErrors] = useState({});
 
   const gradovi = [
-    "Beograd","Novi Sad","Niš","Kragujevac","Subotica","Zrenjanin","Pančevo",
-    "Čačak","Novi Pazar","Kraljevo","Smederevo","Leskovac","Užice","Valjevo",
-    "Vranje","Šabac","Požarevac","Sombor","Pirot","Zaječar","Drugo"
+    "Beograd",
+    "Novi Sad",
+    "Niš",
+    "Kragujevac",
+    "Subotica",
+    "Zrenjanin",
+    "Pančevo",
+    "Čačak",
+    "Novi Pazar",
+    "Kraljevo",
+    "Smederevo",
+    "Leskovac",
+    "Užice",
+    "Valjevo",
+    "Vranje",
+    "Šabac",
+    "Požarevac",
+    "Sombor",
+    "Pirot",
+    "Zaječar",
+    "Drugo",
   ];
 
   const handleChange = (e) => {
@@ -29,23 +71,53 @@ export default function DogadjajUredi() {
     setDogadjaj((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleAddKarta = () => {
-    if (!novaKarta.naziv || !novaKarta.cena || !novaKarta.kolicina) {
-      setKartaError("Popunite sva polja za kartu!");
-      return;
+  // Handler za promenu tipa broja karata za POSTOJEĆE karte
+  const handleTipBrojaKarataChange = (kartaIndex, tip) => {
+    const updatedKarte = [...dogadjaj.karte];
+    if (tip === "ograniceno") {
+      updatedKarte[kartaIndex].dostupneKarte =
+        updatedKarte[kartaIndex].dostupneKarte || 1; // podrazumevano 1
+    } else {
+      updatedKarte[kartaIndex].dostupneKarte = null;
     }
-    setDogadjaj({
-      ...dogadjaj,
-      karte: [...(dogadjaj.karte || []), novaKarta]
-    });
-    setNovaKarta({ naziv: "", cena: "", kolicina: "" });
-    setKartaError("");
+    setDogadjaj((prev) => ({ ...prev, karte: updatedKarte }));
   };
 
+  // Handler za promenu broja karata za POSTOJEĆE karte
+  const handleBrojKarataChange = (kartaIndex, value) => {
+    const updatedKarte = [...dogadjaj.karte];
+    updatedKarte[kartaIndex].dostupneKarte = Number(value);
+    setDogadjaj((prev) => ({ ...prev, karte: updatedKarte }));
+  };
+
+  // Handler za dodavanje NOVE karte
+  const handleAddNewKarta = () => {
+    // Validacija pre dodavanja nove karte
+    if (!novaKarta.naziv || novaKarta.cena === "") {
+      setKartaError("Popunite naziv i cenu za novu kartu!");
+      return;
+    }
+    if (novaKarta.sesije.length === 0) {
+      setKartaError("Nova karta mora imati bar jednu sesiju!");
+      return;
+    }
+
+    setDogadjaj((prev) => ({
+      ...prev,
+      karte: [...(prev.karte || []), novaKarta],
+    }));
+    // Resetuj stanje nove karte
+    setNovaKarta({ naziv: "", cena: "", dostupneKarte: null, sesije: [] });
+    setNovaKartaNovaSesija({ datumPocetka: "", vremePocetka: "", datumKraja: "", vremeKraja: "" });
+    setKartaError(""); // Očisti grešku nakon uspešnog dodavanja
+    setNemaKarata(false); // Ako je prethodno bilo "nema karata", sada postoji
+  };
+
+  // Handler za uklanjanje karte (nije korišćen u UI, ali je ovde)
   const handleRemoveKarta = (index) => {
     setDogadjaj({
       ...dogadjaj,
-      karte: dogadjaj.karte.filter((_, i) => i !== index)
+      karte: dogadjaj.karte.filter((_, i) => i !== index),
     });
   };
 
@@ -55,6 +127,129 @@ export default function DogadjajUredi() {
   };
 
   const minDateString = () => todayString();
+  const [noveSesijeKarata, setNoveSesijeKarata] = useState({});
+
+  // Handler za promenu sesije za POSTOJEĆU kartu
+  const handleNovaSesijaChange = (kartaIndex, field, value) => {
+    setNoveSesijeKarata((prev) => ({
+      ...prev,
+      [kartaIndex]: {
+        ...prev[kartaIndex],
+        [field]: value,
+      },
+    }));
+  };
+
+  // Handler za dodavanje sesije za POSTOJEĆU kartu
+  const handleAddSesijaKarti = (kartaIndex) => {
+    const sesija = noveSesijeKarata[kartaIndex] || {};
+    const { datumPocetka, vremePocetka, datumKraja, vremeKraja } = sesija;
+
+    if (!datumPocetka || !vremePocetka || !datumKraja || !vremeKraja) {
+      setKartaUpdateErrors(prev => ({ ...prev, [kartaIndex]: "Popunite sva polja za sesiju karte!" }));
+      return;
+    }
+
+    const updatedKarte = [...dogadjaj.karte];
+    updatedKarte[kartaIndex] = {
+      ...updatedKarte[kartaIndex],
+      sesije: [
+        ...(updatedKarte[kartaIndex].sesije || []),
+        { datumPocetka, vremePocetka, datumKraja, vremeKraja },
+      ],
+    };
+
+    setDogadjaj((prev) => ({ ...prev, karte: updatedKarte }));
+
+    // Reset za tu kartu
+    setNoveSesijeKarata((prev) => ({
+      ...prev,
+      [kartaIndex]: {
+        datumPocetka: "",
+        vremePocetka: "",
+        datumKraja: "",
+        vremeKraja: "",
+      },
+    }));
+    setKartaUpdateErrors(prev => ({ ...prev, [kartaIndex]: "" })); // Očisti grešku nakon uspešnog dodavanja
+  };
+
+  // Handler za uklanjanje sesije za POSTOJEĆU kartu
+  const handleRemoveSesijaKarte = (kartaIndex, sesijaIndex) => {
+    const updatedKarte = [...dogadjaj.karte];
+    updatedKarte[kartaIndex] = {
+      ...updatedKarte[kartaIndex],
+      sesije: updatedKarte[kartaIndex].sesije.filter((_, i) => i !== sesijaIndex),
+    };
+    setDogadjaj((prev) => ({ ...prev, karte: updatedKarte }));
+  };
+
+  // Handleri za polja nove karte
+  const handleNewKartaChange = (e) => {
+    const { name, value } = e.target;
+    setNovaKarta(prev => ({ ...prev, [name]: value }));
+  };
+
+  // Handleri za radio dugmiće tipa broja karata za NOVU kartu
+  const handleNewKartaTipBrojaKarataChange = (tip) => {
+    setNovaKarta(prev => ({
+      ...prev,
+      dostupneKarte: tip === "ograniceno" ? (prev.dostupneKarte || 1) : null,
+    }));
+  };
+
+  // Handleri za input broja karata za NOVU kartu
+  const handleNewKartaBrojKarataChange = (value) => {
+    setNovaKarta(prev => ({ ...prev, dostupneKarte: Number(value) }));
+  };
+
+  // Handleri za inpute sesije za NOVU kartu
+  const handleNewKartaNovaSesijaChange = (field, value) => {
+    setNovaKartaNovaSesija(prev => ({ ...prev, [field]: value }));
+  };
+
+  // Handler za dodavanje sesije za NOVU kartu
+  const handleAddNewKartaSesija = () => {
+    const { datumPocetka, vremePocetka, datumKraja, vremeKraja } = novaKartaNovaSesija;
+    if (!datumPocetka || !vremePocetka || !datumKraja || !vremeKraja) {
+      setKartaError("Popunite sva polja za sesiju nove karte!");
+      return;
+    }
+    setNovaKarta(prev => ({
+      ...prev,
+      sesije: [...(prev.sesije || []), { datumPocetka, vremePocetka, datumKraja, vremeKraja }]
+    }));
+    setNovaKartaNovaSesija({ datumPocetka: "", vremePocetka: "", datumKraja: "", vremeKraja: "" }); // Resetuj inpute sesije za novu kartu
+    setKartaError(""); // Resetuj grešku nakon uspešnog dodavanja
+  };
+
+  // Handler za uklanjanje sesije za NOVU kartu
+  const handleRemoveNewKartaSesija = (sesijaIndex) => {
+    setNovaKarta(prev => ({
+      ...prev,
+      sesije: prev.sesije.filter((_, i) => i !== sesijaIndex)
+    }));
+  };
+
+  // Handler za ažuriranje postojeće karte
+  const handleUpdateExistingKarta = (kartaIndex) => {
+    const currentKarta = dogadjaj.karte[kartaIndex];
+
+    if (!currentKarta.naziv || currentKarta.cena === "") {
+      setKartaUpdateErrors(prev => ({ ...prev, [kartaIndex]: "Popunite naziv i cenu za kartu!" }));
+      return;
+    }
+    if (!currentKarta.sesije || currentKarta.sesije.length === 0) {
+      setKartaUpdateErrors(prev => ({ ...prev, [kartaIndex]: "Karta mora imati bar jednu sesiju!" }));
+      return;
+    }
+    
+    // Ovde bi išla logika za slanje podataka na backend (npr. PUT API poziv)
+    console.log("Ažuriranje karte:", currentKarta);
+    setKartaUpdateErrors(prev => ({ ...prev, [kartaIndex]: "" })); // Očisti grešku ako je ažuriranje uspešno
+    // Primer: fetch(`/api/updateKarta/${currentKarta.id}`, { method: 'PUT', body: JSON.stringify(currentKarta) });
+  };
+
 
   useEffect(() => {
     if (!id) return;
@@ -63,14 +258,52 @@ export default function DogadjajUredi() {
 
     (async () => {
       try {
-        const res = await fetch(`http://localhost:5167/api/VratiDogadjajId/${id}`, {
-          signal: ac.signal,
-        });
+        const res = await fetch(
+          `http://localhost:5167/api/VratiDogadjajId/${id}`,
+          {
+            signal: ac.signal,
+          }
+        );
         const data = await res.json();
         if (!mounted) return;
+        
+        // Mock usluge ako nisu prisutne u dobijenim podacima
+        if (!data.usluge) {
+          data.usluge = [
+            {
+              id: "mock_usluga_id_1",
+              KorisnikId: "user123",
+              naziv: "Čišćenje Događaja",
+              nizSesija: [{ datum: "2025-08-20", vremePocetno: "09:00", vremeKrajnje: "17:00" }],
+              lokacija: "Beograd, Sajam",
+              opis: "Profesionalno čišćenje nakon događaja.",
+              nizCena: [{ nazivUsluge: "Standardno čišćenje", cenaUsluge: 150.0, nacinNaplacivanja: "Po satu" }],
+              SlikeBase64: ["https://placehold.co/100x100/A0A0FF/000000?text=Slika1", "https://placehold.co/100x100/FFB0B0/000000?text=Slika2"],
+              Kategorije: ["Čišćenje", "Održavanje"],
+              kategorija: "Usluge za događaje",
+              izabraniPaket: [{ nazivUsluge: "Osnovni paket", cenaUsluge: 1000.0, nacinNaplacivanja: "Fiksno" }]
+            },
+            {
+              id: "mock_usluga_id_2",
+              KorisnikId: "user124",
+              naziv: "Obezbeđenje Događaja",
+              nizSesija: [{ datum: "2025-08-20", vremePocetno: "18:00", vremeKrajnje: "23:00" }],
+              lokacija: "Novi Sad, Spens",
+              opis: "Profesionalno obezbeđenje sa obučnim osobljem.",
+              nizCena: [{ nazivUsluge: "Po obezbeđivaču", cenaUsluge: 25.0, nacinNaplacivanja: "Po satu" }],
+              SlikeBase64: ["https://placehold.co/100x100/A0FFB0/000000?text=Security"],
+              Kategorije: ["Obezbeđenje"],
+              kategorija: "Sigurnost",
+              izabraniPaket: null
+            }
+          ];
+        }
+
         setDogadjaj(data);
         setLoading(false);
-        if (!data.karte || data.karte.length === 0 || !data.karte[0].naziv) setNemaKarata(true);
+        // Prilagodite proveru da li ima karata - proverite da li je niz prazan
+        if (!data.karte || data.karte.length === 0)
+          setNemaKarata(true);
         else setNemaKarata(false);
         console.log(data.karte);
         const token = sessionStorage.getItem("token");
@@ -113,224 +346,533 @@ export default function DogadjajUredi() {
     }
     setDogadjaj({
       ...dogadjaj,
-      sesije: [...(dogadjaj.sesije || []), { datumPocetka, vremePocetka, datumKraja, vremeKraja }]
+      sesije: [
+        ...(dogadjaj.sesije || []),
+        { datumPocetka, vremePocetka, datumKraja, vremeKraja },
+      ],
     });
-    setNovaSesija({ datumPocetka: "", vremePocetka: "", datumKraja: "", vremeKraja: "" });
+    setNovaSesija({
+      datumPocetka: "",
+      vremePocetka: "",
+      datumKraja: "",
+      vremeKraja: "",
+    });
     setSesijaError("");
   };
 
   const handleRemoveSesija = (index) => {
     setDogadjaj({
       ...dogadjaj,
-      sesije: dogadjaj.sesije.filter((_, i) => i !== index)
+      sesije: dogadjaj.sesije.filter((_, i) => i !== index),
     });
   };
 
   if (loading) return <p>Učitavanje...</p>;
   if (!dogadjaj) return <p>Nema podataka</p>;
-  function formatDate(dateString) {
-  const date = new Date(dateString);
-  return date.toLocaleString("sr-RS", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit"
-  });
-}
+
   return (
     <div className="dogadjaj-uredi">
-    <div className="page-wrapper">
-      <div className="form-grid">
-        {/* Leva kolona */}
-        <div className="card">
-          <h5>Naziv<p>*</p></h5>
-          <input
-            type="text"
-            name="naziv"
-            value={dogadjaj.naziv}
-            onChange={PromeniNazivDogadjaja}
-          />
+      <div className="page-wrapper">
+        <div className="form-grid">
+          {/* Leva kolona */}
+          <div className="card">
+            <h5>
+              Naziv<p>*</p>
+            </h5>
+            <input
+              type="text"
+              name="naziv"
+              value={dogadjaj.naziv}
+              onChange={PromeniNazivDogadjaja}
+            />
 
-          <h5>Opis<p>*</p></h5>
-          <input
-            type="text"
-            name="opis"
-            value={dogadjaj.opis}
-            onChange={PromeniNazivDogadjaja}
-          />
+            <h5>
+              Opis<p>*</p>
+            </h5>
+            <input
+              type="text"
+              name="opis"
+              value={dogadjaj.opis}
+              onChange={PromeniNazivDogadjaja}
+            />
 
-          <label>
-            Gde se nalazi vaš dogadjaj <span className="zvezdica">*</span>
-          </label>
-          <select
-            name="lokacija"
-            value={dogadjaj.lokacija}
-            onChange={handleChange}
-          >
-            <option value="" disabled>Izaberite lokaciju</option>
-            {gradovi.map((grad, idx) => (
-              <option key={idx} value={grad}>{grad}</option>
-            ))}
-          </select>
-        </div>
-
-        {/* Desna kolona */}
-        <div className="card">
-          <div className="formcard-title blue-title">Datum i vreme</div>
-          {(!dogadjaj.sesije || dogadjaj.sesije.length === 0) ? (
-            <p className="no-sessions">Nema kreiranih sesija</p>
-          ) : (
-            <>
-              <div className="sesija-heder">
-                <span>Datum početka</span>
-                <span>Vreme početka</span>
-                <span>Datum kraja</span>
-                <span>Vreme kraja</span>
-              </div>
-              {dogadjaj.sesije.map((sesija, i) => (
-                <div key={i} className="sesija-itemm">
-                  <span><FiCalendar /> {sesija.datumPocetka}</span>
-                  <span><FiClock /> {sesija.vremePocetka}</span>
-                  <span><FiCalendar /> {sesija.datumKraja}</span>
-                  <span><FiClock /> {sesija.vremeKraja}</span>
-                  <button type="button" onClick={() => handleRemoveSesija(i)}>
-                    <FiTrash2 />
-                  </button>
-                </div>
+            <label>
+              Gde se nalazi vaš dogadjaj <span className="zvezdica">*</span>
+            </label>
+            <select
+              name="lokacija"
+              value={dogadjaj.lokacija}
+              onChange={handleChange}
+            >
+              <option value="" disabled>
+                Izaberite lokaciju
+              </option>
+              {gradovi.map((grad, idx) => (
+                <option key={idx} value={grad}>
+                  {grad}
+                </option>
               ))}
-            </>
-          )}
-
-          <div className="datetime-row">
-            <input type="date" value={novaSesija.datumPocetka} min={minDateString()} onChange={(e) => setNovaSesija({ ...novaSesija, datumPocetka: e.target.value })} />
-            <input type="time" value={novaSesija.vremePocetka} onChange={(e) => setNovaSesija({ ...novaSesija, vremePocetka: e.target.value })} />
-            <input type="date" value={novaSesija.datumKraja} min={novaSesija.datumPocetka || minDateString()} onChange={(e) => setNovaSesija({ ...novaSesija, datumKraja: e.target.value })} />
-            <input type="time" value={novaSesija.vremeKraja} onChange={(e) => setNovaSesija({ ...novaSesija, vremeKraja: e.target.value })} />
-            <button type="button" onClick={handleAddSesija}><FiPlusCircle /></button>
+            </select>
           </div>
 
-          {sesijaError && <div className="sesija-error">{sesijaError}</div>}
-        </div>
-      </div>
-
-      {/* Karte ispod */}
-<div className="karte-wrapper">
-  <h3>Karte</h3>
-
-  <div className="karte-options">
-    <label>
-      <input
-        type="checkbox"
-        checked={NemaKarata === true}
-        onChange={() => setNemaKarata(true)}
-      />
-      Besplatno
-    </label>
-
-    <label>
-      <input
-        type="checkbox"
-        checked={NemaKarata === false}
-        onChange={() => setNemaKarata(false)}
-      />
-      Sa kartama
-    </label>
-  </div>
-
-  {NemaKarata ? (
-    <div className="karte-info-besplatno">
-      🎉 Ovaj događaj je besplatan!
-    </div>
-  ) : (
-    dogadjaj.karte.map((karta,i) => (
- <div className="karte-sale-form">
-      <div className="karte-sale-section">
-        <div className="karte-sale-label">Napravite karte za prodaju</div>
-        <div className="karte-sale-list">
-          <div className="karte-sale-item">
-            {/* Naziv karte i cena */}
-            <div className="karte-sale-row" style={{ alignItems: "center", gap: 10 }}>
-              <input
-                className="karte-sale-input"
-                type="text"
-                placeholder={karta.naziv}
-                style={{ flex: 1 }}
-              />
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <input
-                  className="karte-sale-input"
-                  type="number"
-                  min={0}
-                  placeholder="Cena"
-                  style={{ width: "90px" }}
-                />
-                <div style={{ display: "flex", gap: 8 }}>
-                  <label style={{ display: "flex", alignItems: "center", gap: 4 }} className="radio-label">
-                    <input type="radio" name="tipCene" /> Plaćena
-                  </label>
-                  <label style={{ display: "flex", alignItems: "center", gap: 4 }} className="radio-label">
-                    <input type="radio" name="tipCene" /> Besplatna
-                  </label>
+          {/* Desna kolona */}
+          <div className="card">
+            <div className="formcard-title blue-title">Datum i vreme</div>
+            {dogadjaj.sesije && dogadjaj.sesije.length > 0 ? (
+              <>
+                <div className="sesija-heder">
+                  <span>Datum početka</span>
+                  <span>Vreme početka</span>
+                  <span>Datum kraja</span>
+                  <span>Vreme kraja</span>
                 </div>
-              </div>
-            </div>
+                {dogadjaj.sesije.map((sesija, i) => (
+                  <div key={i} className="sesija-itemm">
+                    <span>
+                      <FiCalendar size={18}/> {sesija.datumPocetka}
+                    </span>
+                    <span>
+                      <FiClock size={18}/> {sesija.vremePocetka}
+                    </span>
+                    <span>
+                      <FiCalendar size={18}/> {sesija.datumKraja}
+                    </span>
+                    <span>
+                      <FiClock size={18}/> {sesija.vremeKraja}
+                    </span>
+                    <button type="button" onClick={() => handleRemoveSesija(i)}>
+                      <FiTrash2 size={18}/>
+                    </button>
+                  </div>
+                ))}
+              </>
+            ) : (
+              <p className="no-sessions">Nema kreiranih sesija</p>
+            )}
 
-            {/* Sesije */}
-            <div className="karte-sale-row">
-              <input className="karte-sale-input" type="date" />
-              <input className="karte-sale-input" type="time" placeholder="Vreme početka" />
-              <input className="karte-sale-input" type="date" />
-              <input className="karte-sale-input" type="time" placeholder="Vreme kraja" />
-              <button type="button" className="karte-sale-add" title="Dodaj sesiju">
+            <div className="datetime-row">
+              <input
+                type="date"
+                value={novaSesija.datumPocetka}
+                min={minDateString()}
+                onChange={(e) =>
+                  setNovaSesija({ ...novaSesija, datumPocetka: e.target.value })
+                }
+              />
+              <input
+                type="time"
+                value={novaSesija.vremePocetka}
+                onChange={(e) =>
+                  setNovaSesija({ ...novaSesija, vremePocetka: e.target.value })
+                }
+              />
+              <input
+                type="date"
+                value={novaSesija.datumKraja}
+                min={novaSesija.datumPocetka || minDateString()}
+                onChange={(e) =>
+                  setNovaSesija({ ...novaSesija, datumKraja: e.target.value })
+                }
+              />
+              <input
+                type="time"
+                value={novaSesija.vremeKraja}
+                onChange={(e) =>
+                  setNovaSesija({ ...novaSesija, vremeKraja: e.target.value })
+                }
+              />
+              <button type="button" onClick={handleAddSesija}>
                 <FiPlusCircle size={22} />
               </button>
             </div>
 
-            {/* Prikaz sesija (primerni placeholder) */}
-            <div style={{ marginTop: 4, display: "flex", flexWrap: "wrap", gap: 8 }}>
-              <div style={{ background: "#eaf0fd", borderRadius: 8, padding: "4px 10px", display: "flex", alignItems: "center", gap: 7, fontSize: 15 }}>
-                <span>2025-08-13 - 2025-08-15</span>
-                <span>10:00 - 18:00</span>
-                <button type="button" style={{ background: "none", border: "none", color: "#be2a2a", cursor: "pointer" }}>
-                  <FiTrash2 size={15} />
-                </button>
-              </div>
-            </div>
-
-            {/* Broj karata i dugme */}
-            <div className="karte-sale-row" style={{ marginTop: 12, justifyContent: "space-between" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <input
-                  className="karte-sale-input"
-                  type="number"
-                  min={1}
-                  placeholder="Broj karata"
-                  style={{ width: "150px" }}
-                />
-                <div className="radio-group" style={{ display: "flex", gap: 8 }}>
-                  <label style={{ display: "flex", alignItems: "center", gap: 4 }} className="radio-label">
-                    <input type="radio" name="tipBrojaKarata" /> Ograničeno
-                  </label>
-                  <label style={{ display: "flex", alignItems: "center", gap: 4 }} className="radio-label">
-                    <input type="radio" name="tipBrojaKarata" /> Neograničeno
-                  </label>
-                </div>
-              </div>
-              <button type="button" className="karte-sale-add" title="Dodaj ovu kartu">
-                <FiPlusCircle size={20} style={{ marginRight: 5 }} />
-                Dodaj kartu
-              </button>
-            </div>
+            {sesijaError && <div className="sesija-error">{sesijaError}</div>}
           </div>
         </div>
+
+        {/* Sekcija za karte */}
+        <div className="karte-wrapper">
+          <h3>Karte</h3>
+
+          <div className="karte-options">
+            <label>
+              <input
+                type="checkbox"
+                checked={nemaKarata}
+                onChange={() => setNemaKarata(true)}
+              />
+              Besplatno
+            </label>
+
+            <label>
+              <input
+                type="checkbox"
+                checked={!nemaKarata}
+                onChange={() => setNemaKarata(false)}
+              />
+              Sa kartama
+            </label>
+          </div>
+
+          {nemaKarata ? (
+            <div className="karte-info-besplatno">
+              🎉 Ovaj događaj je besplatan!
+            </div>
+          ) : (
+            <>
+              {dogadjaj.karte && dogadjaj.karte.map((karta, i) => (
+                <div key={i} className="karte-sale-form">
+                  <div className="karte-sale-section">
+                    <div className="karte-sale-row">
+                      <input
+                        className="karte-sale-input"
+                        type="text"
+                        placeholder="Naziv karte"
+                        value={karta.naziv}
+                        onChange={(e) => {
+                          const updatedKarte = [...dogadjaj.karte];
+                          updatedKarte[i].naziv = e.target.value;
+                          setDogadjaj({ ...dogadjaj, karte: updatedKarte });
+                          setKartaUpdateErrors(prev => ({ ...prev, [i]: "" })); // Očisti grešku prilikom izmene
+                        }}
+                      />
+                      <div className="karte-cena-opcije">
+                        <input
+                          className="karte-sale-input"
+                          type="number"
+                          min={0}
+                          placeholder="Cena"
+                          value={karta.cena}
+                          onChange={(e) => {
+                            const updatedKarte = [...dogadjaj.karte];
+                            updatedKarte[i].cena = e.target.value;
+                            setDogadjaj({ ...dogadjaj, karte: updatedKarte });
+                            setKartaUpdateErrors(prev => ({ ...prev, [i]: "" })); // Očisti grešku prilikom izmene
+                          }}
+                        />
+                        <div className="radio-group">
+                          <label className="radio-label">
+                            <input type="radio" name={`tipCene-${i}`} checked={karta.cena !== "" && parseFloat(karta.cena) > 0} onChange={() => {
+                              const updatedKarte = [...dogadjaj.karte];
+                              updatedKarte[i].cena = updatedKarte[i].cena === "0" ? "1" : (updatedKarte[i].cena || "1"); // Postavi na 1 ako je 0 ili prazno, inače ostavi postojecu vrednost
+                              setDogadjaj({ ...dogadjaj, karte: updatedKarte });
+                              setKartaUpdateErrors(prev => ({ ...prev, [i]: "" }));
+                            }} /> Plaćena
+                          </label>
+                          <label className="radio-label">
+                            <input type="radio" name={`tipCene-${i}`} checked={karta.cena === "0"} onChange={() => {
+                              const updatedKarte = [...dogadjaj.karte];
+                              updatedKarte[i].cena = "0";
+                              setDogadjaj({ ...dogadjaj, karte: updatedKarte });
+                              setKartaUpdateErrors(prev => ({ ...prev, [i]: "" }));
+                            }} /> Besplatna
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="karte-sale-row">
+                      <input
+                        className="karte-sale-input"
+                        type="date"
+                        value={noveSesijeKarata[i]?.datumPocetka || ""}
+                        onChange={(e) =>
+                          handleNovaSesijaChange(i, "datumPocetka", e.target.value)
+                        }
+                      />
+                      <input
+                        className="karte-sale-input"
+                        type="time"
+                        value={noveSesijeKarata[i]?.vremePocetka || ""}
+                        onChange={(e) =>
+                          handleNovaSesijaChange(i, "vremePocetka", e.target.value)
+                        }
+                      />
+                      <input
+                        className="karte-sale-input"
+                        type="date"
+                        value={noveSesijeKarata[i]?.datumKraja || ""}
+                        onChange={(e) =>
+                          handleNovaSesijaChange(i, "datumKraja", e.target.value)
+                        }
+                      />
+                      <input
+                        className="karte-sale-input"
+                        type="time"
+                        value={noveSesijeKarata[i]?.vremeKraja || ""}
+                        onChange={(e) =>
+                          handleNovaSesijaChange(i, "vremeKraja", e.target.value)
+                        }
+                      />
+                      <button
+                        type="button"
+                        className="karte-sale-add-btn"
+                        onClick={() => handleAddSesijaKarti(i)}
+                      >
+                        <FiPlusCircle size={22} />
+                      </button>
+                    </div>
+
+                    {karta.sesije?.map((sesija, si) => (
+                      <div key={si} className="karte-sesija-item">
+                        <span>
+                          {sesija.datumPocetka} {sesija.vremePocetka}
+                        </span>
+                        <span>
+                          {sesija.datumKraja} {sesija.vremeKraja}
+                        </span>
+                        <button onClick={() => handleRemoveSesijaKarte(i, si)}>
+                          <FiTrash2 size={15} />
+                        </button>
+                      </div>
+                    ))}
+                    {kartaUpdateErrors[i] && <div className="karta-error">{kartaUpdateErrors[i]}</div>}
+
+                    <div className="karte-sale-footer">
+                      <div className="karte-broj-opcije">
+                        {karta.dostupneKarte !== null && (
+                          <input
+                            className="karte-sale-input karte-broj-input"
+                            type="number"
+                            min={1}
+                            value={karta.dostupneKarte}
+                            onChange={(e) =>
+                              handleBrojKarataChange(i, e.target.value)
+                            }
+                            placeholder="Broj karata"
+                          />
+                        )}
+                        <div className="radio-group">
+                          <label className="radio-label">
+                            <input
+                              type="radio"
+                              name={`tipBrojaKarata-${i}`}
+                              checked={karta.dostupneKarte !== null}
+                              onChange={() =>
+                                handleTipBrojaKarataChange(i, "ograniceno")
+                              }
+                            />{" "}
+                            Ograničeno
+                          </label>
+                          <label className="radio-label">
+                            <input
+                              type="radio"
+                              name={`tipBrojaKarata-${i}`}
+                              checked={karta.dostupneKarte === null}
+                              onChange={() =>
+                                handleTipBrojaKarataChange(i, "neograniceno")
+                              }
+                            />{" "}
+                            Neograničeno
+                          </label>
+                        </div>
+                      </div>
+                      <button type="button" className="karte-add-btn" onClick={() => handleUpdateExistingKarta(i)} title="Ažuriraj kartu">
+                        <FiPlusCircle size={20} /> {/* Ikona bi ovde trebala biti za ažuriranje, ali zadržana je PlusCircle radi konzistencije */}
+                        Ažuriraj kartu
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              {/* Novi obrazac za dodavanje karte */}
+              <div className="karte-sale-form new-karta-form">
+                <div className="karte-sale-section">
+                  <div className="karte-sale-row">
+                    <input
+                      className="karte-sale-input"
+                      type="text"
+                      placeholder="Naziv nove karte"
+                      name="naziv"
+                      value={novaKarta.naziv}
+                      onChange={handleNewKartaChange}
+                    />
+                    <div className="karte-cena-opcije">
+                      <input
+                        className="karte-sale-input"
+                        type="number"
+                        min={0}
+                        placeholder="Cena"
+                        name="cena"
+                        value={novaKarta.cena}
+                        onChange={handleNewKartaChange}
+                      />
+                      <div className="radio-group">
+                        <label className="radio-label">
+                          <input type="radio" name="tipCeneNewKarta" checked={novaKarta.cena !== "" && parseFloat(novaKarta.cena) > 0} onChange={() => setNovaKarta(prev => ({...prev, cena: "1"}))} /> Plaćena
+                        </label>
+                        <label className="radio-label">
+                          <input type="radio" name="tipCeneNewKarta" checked={novaKarta.cena === "0"} onChange={() => setNovaKarta(prev => ({...prev, cena: "0"}))} /> Besplatna
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="karte-sale-row">
+                    <input
+                      className="karte-sale-input"
+                      type="date"
+                      value={novaKartaNovaSesija.datumPocetka}
+                      min={minDateString()}
+                      onChange={(e) => handleNewKartaNovaSesijaChange("datumPocetka", e.target.value)}
+                    />
+                    <input
+                      className="karte-sale-input"
+                      type="time"
+                      value={novaKartaNovaSesija.vremePocetka}
+                      onChange={(e) => handleNewKartaNovaSesijaChange("vremePocetka", e.target.value)}
+                    />
+                    <input
+                      className="karte-sale-input"
+                      type="date"
+                      value={novaKartaNovaSesija.datumKraja}
+                      min={novaKartaNovaSesija.datumPocetka || minDateString()}
+                      onChange={(e) => handleNewKartaNovaSesijaChange("datumKraja", e.target.value)}
+                    />
+                    <input
+                      className="karte-sale-input"
+                      type="time"
+                      value={novaKartaNovaSesija.vremeKraja}
+                      onChange={(e) => handleNewKartaNovaSesijaChange("vremeKraja", e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="karte-sale-add-btn"
+                      onClick={handleAddNewKartaSesija}
+                    >
+                      <FiPlusCircle size={22} />
+                    </button>
+                  </div>
+
+                  {novaKarta.sesije?.map((sesija, si) => (
+                    <div key={si} className="karte-sesija-item">
+                      <span>
+                        {sesija.datumPocetka} {sesija.vremePocetka}
+                      </span>
+                      <span>
+                        {sesija.datumKraja} {sesija.vremeKraja}
+                      </span>
+                      <button onClick={() => handleRemoveNewKartaSesija(si)}>
+                        <FiTrash2 size={15} />
+                      </button>
+                    </div>
+                  ))}
+
+                  <div className="karte-sale-footer">
+                    <div className="karte-broj-opcije">
+                      {novaKarta.dostupneKarte !== null && (
+                        <input
+                          className="karte-sale-input karte-broj-input"
+                          type="number"
+                          min={1}
+                          value={novaKarta.dostupneKarte}
+                          onChange={(e) => handleNewKartaBrojKarataChange(e.target.value)}
+                          placeholder="Broj karata"
+                        />
+                      )}
+                      <div className="radio-group">
+                        <label className="radio-label">
+                          <input
+                            type="radio"
+                            name="tipBrojaKarataNew"
+                            checked={novaKarta.dostupneKarte !== null}
+                            onChange={() => handleNewKartaTipBrojaKarataChange("ograniceno")}
+                          />{" "}
+                          Ograničeno
+                        </label>
+                        <label className="radio-label">
+                          <input
+                            type="radio"
+                            name="tipBrojaKarataNew"
+                            checked={novaKarta.dostupneKarte === null}
+                            onChange={() => handleNewKartaTipBrojaKarataChange("neograniceno")}
+                          />{" "}
+                          Neograničeno
+                        </label>
+                      </div>
+                    </div>
+                    <button type="button" className="karte-add-btn" onClick={handleAddNewKarta} title="Dodaj novu kartu">
+                      <FiPlusCircle size={20} />
+                      Dodaj kartu
+                    </button>
+                  </div>
+                </div>
+              </div>
+              {kartaError && <div className="karta-error">{kartaError}</div>}
+            </>
+          )}
+        </div>
+
+        {/* Sekcija za usluge */}
+        <div className="usluge-wrapper card"> {/* Dodao sam 'card' klasu za stilizaciju */}
+            <h3>Usluge dostupne za ovaj događaj</h3>
+            {dogadjaj.usluge && dogadjaj.usluge.length > 0 ? (
+                dogadjaj.usluge.map((usluga, uslugaIdx) => (
+                    <div key={usluga.id || uslugaIdx} className="usluga-card">
+                        <h4>{usluga.naziv}</h4>
+                        <p><strong>Opis:</strong> {usluga.opis}</p>
+                        <p><strong>Lokacija:</strong> {usluga.lokacija}</p>
+                        {usluga.Kategorije && usluga.Kategorije.length > 0 && (
+                            <p><strong>Kategorije:</strong> {usluga.Kategorije.join(', ')}</p>
+                        )}
+                        {usluga.kategorija && (
+                            <p><strong>Glavna kategorija:</strong> {usluga.kategorija}</p>
+                        )}
+
+                        {usluga.nizSesija && usluga.nizSesija.length > 0 && (
+                            <div className="usluga-sub-section">
+                                <h5>Sesije usluge:</h5>
+                                {usluga.nizSesija.map((sesija, sesijaIdx) => (
+                                    <div key={sesijaIdx} className="usluga-sesija-item">
+                                        <span><FiCalendar size={15}/> Datum: {sesija.datum}</span>
+                                        <span><FiClock size={15}/> Vreme: {sesija.vremePocetno} - {sesija.vremeKrajnje}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {usluga.nizCena && usluga.nizCena.length > 0 && (
+                            <div className="usluga-sub-section">
+                                <h5>Opcije cena:</h5>
+                                {usluga.nizCena.map((cena, cenaIdx) => (
+                                    <div key={cenaIdx} className="usluga-cena-item">
+                                        <span>{cena.nazivUsluge}: {cena.cenaUsluge} ({cena.nacinNaplacivanja})</span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {usluga.izabraniPaket && usluga.izabraniPaket.length > 0 && (
+                            <div className="usluga-sub-section">
+                                <h5>Izabrani paket:</h5>
+                                {usluga.izabraniPaket.map((paket, paketIdx) => (
+                                    <div key={paketIdx} className="usluga-cena-item">
+                                        <span>{paket.nazivUsluge}: {paket.cenaUsluge} ({paket.nacinNaplacivanja})</span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {usluga.SlikeBase64 && usluga.SlikeBase64.length > 0 && (
+                            <div className="usluga-sub-section usluga-slike">
+                                <h5>Slike usluge:</h5>
+                                <div className="usluga-slike-container">
+                                    {usluga.SlikeBase64.map((base64Image, imgIdx) => (
+                                        <img key={imgIdx} src={base64Image} alt={`Usluga slika ${imgIdx + 1}`} className="usluga-slika"
+                                        onError={(e) => { e.target.onerror = null; e.target.src="https://placehold.co/100x100/CCCCCC/000000?text=NemaSlike"; }} />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                ))
+            ) : (
+                <p className="no-services">Nema dostupnih usluga za ovaj događaj.</p>
+            )}
+        </div>
+
       </div>
-    </div>
-  )))}
-</div>
-
-
-    </div>
     </div>
   );
 }

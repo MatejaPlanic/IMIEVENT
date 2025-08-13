@@ -541,7 +541,7 @@ const [checkedMap, setCheckedMap] = useState({});
     <div className="modal-content" onClick={(e) => e.stopPropagation()}>
       <h2>{uslugaZaPrikaz.naziv}</h2>
       <img
-        src={`data:image/jpeg;base64,${uslugaZaPrikaz.slike[0]}`}
+        src={uslugaZaPrikaz.slike ==null || uslugaZaPrikaz.slike.length() == 0 ? "" : `data:image/jpeg;base64,${uslugaZaPrikaz.slike[0]}`}
         alt="Usluga"
         style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 10 }}
       />

@@ -21,8 +21,9 @@ const KalendarKomponenta = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [dogadjajiPoDanu, setDogadjajiPoDanu] = useState({});
   const [sviDogadjaji, setSviDogadjaji] = useState({});
-  const [izabraniDan, setIzabraniDan] = useState(null);
+  const [izabraniDan, setIzabraniDan] = useState(format(new Date(), "yyyy-MM-dd"));
   const [isPratimChecked, setIsPratimChecked] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const navigate = useNavigate();
   const pragovi = [0, 1, 3, 5, 7];
   const boje = [
@@ -56,7 +57,6 @@ const KalendarKomponenta = () => {
 
     const token = sessionStorage.getItem("token"); 
 
-
     const headers = {
         "Content-Type": "application/json"
     };
@@ -68,7 +68,6 @@ const KalendarKomponenta = () => {
     fetch("http://localhost:5167/api/DodajDatume/Mesec", {
       method: "POST",
       headers: headers, 
-
       body: JSON.stringify({ godina, mesec, isPratimChecked }),
     })
       .then((res) => {
@@ -84,13 +83,11 @@ const KalendarKomponenta = () => {
         });
         setDogadjajiPoDanu(mapaBroja);
         setSviDogadjaji(mapaSvih);
-        setIzabraniDan(null);
       })
       .catch((err) => {
         console.error("Greška pri učitavanju događaja", err);
         setDogadjajiPoDanu({});
         setSviDogadjaji({});
-        setIzabraniDan(null);
       });
   }, [currentMonth, isPratimChecked]);
 
@@ -100,6 +97,14 @@ const KalendarKomponenta = () => {
 
   const handleNextMonth = () => {
     setCurrentMonth(addMonths(currentMonth, 1));
+  };
+  
+  const handleDateChange = (e) => {
+      const newDate = new Date(e.target.value);
+      if (!isNaN(newDate)) {
+        setCurrentMonth(newDate);
+        setShowDatePicker(false);
+      }
   };
 
   const generateCalendarDays = (date) => {
@@ -118,11 +123,7 @@ const KalendarKomponenta = () => {
   const calendarDays = generateCalendarDays(currentMonth);
 
   const handleDanKlik = (danStr) => {
-    if (izabraniDan === danStr) {
-      setIzabraniDan(null);
-    } else {
-      setIzabraniDan(danStr);
-    }
+    setIzabraniDan(danStr);
   };
 
   return (
@@ -131,7 +132,20 @@ const KalendarKomponenta = () => {
         <button className="mesec-dugme" onClick={handlePreviousMonth}>
           ⬅ Prethodni
         </button>
-        <h2 id="kalendar-naslov">{toTitleCase(format(currentMonth, "MMMM yyyy", { locale: sr }))}</h2>
+        {showDatePicker ? (
+          <input
+            type="month"
+            value={format(currentMonth, "yyyy-MM")}
+            onChange={handleDateChange}
+            onBlur={() => setShowDatePicker(false)}
+            autoFocus
+            className="kalendar-naslov-input"
+          />
+        ) : (
+          <h2 id="kalendar-naslov" onClick={() => setShowDatePicker(true)}>
+            {toTitleCase(format(currentMonth, "MMMM yyyy", { locale: sr }))}
+          </h2>
+        )}
         <button className="mesec-dugme" onClick={handleNextMonth}>
           Sledeći ➡
         </button>
@@ -159,15 +173,15 @@ const KalendarKomponenta = () => {
           const danStr = format(dan, "yyyy-MM-dd");
           const brojDogadjaja = dogadjajiPoDanu?.[danStr] ?? 0;
           const jeAktivanMesec = isSameMonth(dan, currentMonth);
-          const jeDanas = isToday(dan);
           const trebaBojiti = brojDogadjaja > 0;
+          const jeIzabraniDan = danStr === izabraniDan;
 
           return (
             <div
               key={danStr}
               className={`kalendar-dan ${
                 !jeAktivanMesec ? "drugi-mesec" : ""
-              } ${jeDanas ? "danas" : ""}`}
+              } ${jeIzabraniDan ? "izabrani-dan" : ""}`}
               style={{
                 backgroundColor: trebaBojiti
                   ? bojaPoBrojuFiksno(brojDogadjaja)

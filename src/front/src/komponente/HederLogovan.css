@@ -80,6 +80,12 @@ header{
     padding: 0.7rem 1rem;
     display: flex;
     border-radius: 10px;
+      transition: color 0.3s ease-in-out; 
+}
+
+.containeri ul li a:hover{
+ 
+   color: #e7d84f;
 }
 
 .containeri ul li:first-child{
@@ -89,9 +95,10 @@ header{
 
 .containeri ul li:first-child a{
   background-color: #FFC107;
-  font-size: 15px;
-    text-align: center;
-    transition: background-color 0.3s ease-in-out; 
+  font-size: 13px;
+  text-align: center;
+  padding: 0.7rem 1.2rem;
+  transition: background-color 0.3s ease-in-out; 
 }
 
 .containeri ul li:first-child a:hover{
@@ -116,6 +123,7 @@ header{
 .containeri .ikonice{
   display: flex;
   gap: 40px;
+
 } 
 
 .containeri .ikonice a {
@@ -125,6 +133,11 @@ header{
   align-items: center;
   font-size: 14px;
   text-decoration: none;
+    transition:color 0.3s ease-in-out; 
+}
+
+.containeri .ikonice a:hover {
+color: #e7af06;
 }
 
 

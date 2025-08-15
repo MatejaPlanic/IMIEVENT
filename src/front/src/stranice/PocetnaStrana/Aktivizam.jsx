@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import KarticaSaDogadjajem from "./KarticaSaDogadjajem";
 import "./Aktivizam.css";
 
 export default function Aktivizam() {
   const navigate = useNavigate();
+  // Lista svih dostupnih kategorija događaja
   const kategorije = [
     "Koncerti", "Predstave", "Izložbe", "Filmske projekcije",
     "Festival", "Radionice", "Konferencije", "Predavanja",
@@ -15,18 +16,24 @@ export default function Aktivizam() {
     "Modne revije", "Degustacije", "Drugo"
   ];
 
+  // Stanje za skladištenje događaja za svaku od tri kategorije
   const [dogadjaji1, setDogadjaji1] = useState([]);
   const [dogadjaji2, setDogadjaji2] = useState([]);
   const [dogadjaji3, setDogadjaji3] = useState([]);
   
+  // Stanje za skladištenje interesovanja korisnika, inicijalno null dok se ne dohvati
   const [interesovanja, setInteresovanja] = useState(null);
+  // Stanje za skladištenje odabranih tagova koji će se prikazivati
   const [selectedTags, setSelectedTags] = useState([]);
 
+  // Funkcija za navigaciju na stranicu događaja kada se klikne na karticu
   const handleClick = (dogadjaj) => {
     navigate(`/dogadjaj/${dogadjaj.id}`);
   };
 
-  const fetchFiltered = async (interesovanje, setDogadjaji) => {
+  // Funkcija za dohvatanje filtriranih događaja na osnovu interesovanja
+  // Koristi useCallback da bi se sprečilo rekreiranje funkcije pri svakom renderu
+  const fetchFiltered = useCallback(async (interesovanje, setDogadjaji) => {
     try {
       const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
         method: "POST",
@@ -49,9 +56,10 @@ export default function Aktivizam() {
     } catch (err) {
       console.error("Fetch greška:", err);
     }
-  };
+  }, []); // Prazan niz zavisnosti znači da se funkcija kreira samo jednom
 
-  async function fetchProfil() {
+  // Funkcija za dohvatanje korisničkog profila i interesovanja
+  const fetchProfil = useCallback(async () => {
     try {
       const intRes = await fetch(`http://localhost:5167/api/VratiInteresovanje`, {
         headers: {
@@ -70,12 +78,22 @@ export default function Aktivizam() {
       console.error("Greška pri dohvatanju profila:", err);
       setInteresovanja([]);
     }
-  }
+  }, []); // Prazan niz zavisnosti znači da se funkcija kreira samo jednom
 
-  // Funkcija za dobijanje nasumičnog jedinstvenog taga
+  // Pomoćna funkcija za mešanje niza (Fisher-Yates algoritam)
+  const shuffleArray = (array) => {
+    const newArray = [...array];
+    for (let i = newArray.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+    }
+    return newArray;
+  };
+
+  // Funkcija za dobijanje nasumičnog, jedinstvenog taga koji nije već odabran
   const getRandomUniqueTag = (existingTags) => {
     const availableTags = kategorije.filter(tag => !existingTags.includes(tag));
-    if (availableTags.length === 0) return null;
+    if (availableTags.length === 0) return null; // Nema više dostupnih tagova
     const randomIndex = Math.floor(Math.random() * availableTags.length);
     return availableTags[randomIndex];
   };
@@ -83,38 +101,55 @@ export default function Aktivizam() {
   // Prvi useEffect: Dohvata interesovanja pri montiranju komponente
   useEffect(() => {
     fetchProfil();
-  }, []);
+  }, [fetchProfil]); // Dodajemo fetchProfil kao zavisnost
 
-  // Drugi useEffect: Pokreće se samo kada se promeni stanje 'interesovanja'
+  // Drugi useEffect: Pokreće se kada se promeni stanje 'interesovanja'
+  // Ova funkcija bira 3 jedinstvena taga za prikaz
   useEffect(() => {
     if (interesovanja !== null) {
-      const newSelectedTags = [];
-      const userInterestTags = interesovanja.slice(0, 3).map(int => int.tagovi[0]).filter(tag => tag);
+      let currentSelectedTags = [];
 
-      // Dodajemo korisnička interesovanja
-      newSelectedTags.push(...userInterestTags);
+      // 1. Dohvatite jedinstvene tagove iz korisničkih interesovanja i promešajte ih
+      const uniqueUserInterestTags = Array.from(new Set(
+        interesovanja.map(int => {
+          // Ako interesovanje ima više tagova, nasumično odaberite jedan
+          if (int.tagovi && int.tagovi.length > 0) {
+            const randomIndex = Math.floor(Math.random() * int.tagovi.length);
+            return int.tagovi[randomIndex];
+          }
+          return null; // Vrati null ako nema tagova
+        }).filter(tag => tag) // Filtriraj null vrednosti
+      ));
+      const shuffledUserInterestTags = shuffleArray(uniqueUserInterestTags);
 
-      // Dopunjavamo do 3 nasumičnim, jedinstvenim tagovima
-      while (newSelectedTags.length < 3) {
-        const randomTag = getRandomUniqueTag(newSelectedTags);
+      // 2. Dodajte do 3 promešana korisnička interesovanja
+      for (let i = 0; i < Math.min(3, shuffledUserInterestTags.length); i++) {
+        currentSelectedTags.push(shuffledUserInterestTags[i]);
+      }
+
+      // 3. Popunite preostala mesta nasumičnim jedinstvenim tagovima iz svih kategorija
+      while (currentSelectedTags.length < 3) {
+        const randomTag = getRandomUniqueTag(currentSelectedTags);
         if (randomTag) {
-          newSelectedTags.push(randomTag);
+          currentSelectedTags.push(randomTag);
         } else {
-          // Ako nema više slobodnih tagova, prekidamo
+          // Ako nema više slobodnih tagova u 'kategorije', prekinite petlju
           break;
         }
       }
 
-      // Ažuriramo stanje sa izabranim tagovima
-      setSelectedTags(newSelectedTags);
+      // Ažurirajte stanje sa konačnim odabranim tagovima
+      setSelectedTags(currentSelectedTags);
       
       // Pozivamo API za svaki izabrani tag
-      if (newSelectedTags[0]) fetchFiltered(newSelectedTags[0], setDogadjaji1);
-      if (newSelectedTags[1]) fetchFiltered(newSelectedTags[1], setDogadjaji2);
-      if (newSelectedTags[2]) fetchFiltered(newSelectedTags[2], setDogadjaji3);
+      // Proveravamo da li tag postoji pre poziva API-ja
+      if (currentSelectedTags[0]) fetchFiltered(currentSelectedTags[0], setDogadjaji1);
+      if (currentSelectedTags[1]) fetchFiltered(currentSelectedTags[1], setDogadjaji2);
+      if (currentSelectedTags[2]) fetchFiltered(currentSelectedTags[2], setDogadjaji3);
     }
-  }, [interesovanja]);
+  }, [interesovanja, fetchFiltered]); // Dodajemo interesovanja i fetchFiltered kao zavisnosti
 
+  // Funkcija za renderovanje sekcije događaja
   const renderDogadjaji = (naslov, lista) => (
     <div id="aktivizamdeo">
       <h3>
@@ -125,6 +160,7 @@ export default function Aktivizam() {
         <div id="grid">
           {lista.slice(0, 6).map((dogadjaj, index) => {
             const prvaSesija = dogadjaj.sesija;
+            // Formatiranje datuma za prikaz
             const datumDetalj = prvaSesija
               ? new Date(prvaSesija.datumPocetka).toLocaleDateString("sr-RS", {
                   day: "2-digit",
@@ -141,6 +177,7 @@ export default function Aktivizam() {
               : "";
 
             const cena = dogadjaj.karta?.cena ?? "Besplatno";
+            // Priprema Base64 slike za prikaz
             const imageBase64 = dogadjaj.slika
               ? `data:image/jpeg;base64,${dogadjaj.slika}`
               : undefined;
@@ -167,8 +204,10 @@ export default function Aktivizam() {
     </div>
   );
 
+  // Glavni render komponente Aktivizam
   return (
     <div id="aktivizam">
+      {/* Renderovanje tri sekcije događaja sa odabranim tagovima */}
       {renderDogadjaji(selectedTags[0] || "Koncerti", dogadjaji1)}
       {renderDogadjaji(selectedTags[1] || "Protesti", dogadjaji2)}
       {renderDogadjaji(selectedTags[2] || "Drugo", dogadjaji3)}

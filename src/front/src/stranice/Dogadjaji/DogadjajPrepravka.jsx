@@ -41,7 +41,26 @@ export default function DogadjajUredi() {
   const [nemaKarata, setNemaKarata] = useState(false);
   // Stanje za greške pojedinačnih karata pri ažuriranju
   const [kartaUpdateErrors, setKartaUpdateErrors] = useState({});
+  const [isServicePopupOpen, setIsServicePopupOpen] = useState(false);
+const [selectedService, setSelectedService] = useState(null);
+const [isAddServicePopupOpen, setIsAddServicePopupOpen] = useState(false);
+// Funkcija za otvaranje popup-a sa detaljima usluge
+const handleViewServiceDetails = (usluga) => {
+  setSelectedService(usluga);
+  setIsServicePopupOpen(true);
+};
 
+// Funkcija za otvaranje popup-a za dodavanje usluge
+const handleAddServiceClick = () => {
+  setIsAddServicePopupOpen(true);
+};
+
+// Funkcija za zatvaranje svih popup-ova
+const handleClosePopup = () => {
+  setIsServicePopupOpen(false);
+  setIsAddServicePopupOpen(false);
+  setSelectedService(null);
+};
   const gradovi = [
     "Beograd",
     "Novi Sad",
@@ -298,7 +317,14 @@ export default function DogadjajUredi() {
             }
           ];
         }
-
+    const imaKarata = data.karte && data.karte.length > 0;
+      if (imaKarata) {
+        // Proverava da li postoji neka karta sa cenom > 0
+        const imaPlacenihKarata = data.karte.some(karta => parseFloat(karta.cena) > 0);
+        setNemaKarata(!imaPlacenihKarata);
+      } else {
+        setNemaKarata(true);
+      }
         setDogadjaj(data);
         setLoading(false);
         // Prilagodite proveru da li ima karata - proverite da li je niz prazan
@@ -806,10 +832,15 @@ export default function DogadjajUredi() {
 
         {/* Sekcija za usluge */}
         <div className="usluge-wrapper card"> {/* Dodao sam 'card' klasu za stilizaciju */}
-            <h3>Usluge dostupne za ovaj događaj</h3>
+            <div className="usluge-header">
+    <h3>Usluge dostupne za ovaj događaj</h3>
+    <button className="add-service-btn" onClick={handleAddServiceClick}>
+      <FiPlusCircle size={20} /> Dodaj uslugu
+    </button>
+  </div>
             {dogadjaj.usluge && dogadjaj.usluge.length > 0 ? (
                 dogadjaj.usluge.map((usluga, uslugaIdx) => (
-                    <div key={usluga.id || uslugaIdx} className="usluga-card">
+                    <div key={usluga.id || uslugaIdx} className="usluga-card" onClick={() => handleViewServiceDetails(usluga)}>
                         <h4>{usluga.naziv}</h4>
                         <p><strong>Opis:</strong> {usluga.opis}</p>
                         <p><strong>Lokacija:</strong> {usluga.lokacija}</p>
@@ -873,6 +904,43 @@ export default function DogadjajUredi() {
         </div>
 
       </div>
+      {isServicePopupOpen && selectedService && (
+  <div className="popup-overlay" onClick={handleClosePopup}>
+    <div className="popup-content" onClick={e => e.stopPropagation()}>
+      <h3>{selectedService.naziv}</h3>
+      <p><strong>Opis:</strong> {selectedService.opis}</p>
+      {/* Prikaz paketa */}
+      {selectedService.izabraniPaket && selectedService.izabraniPaket.length > 0 && (
+        <div className="popup-section">
+          <h5>Izabrani paket:</h5>
+          {selectedService.izabraniPaket.map((paket, idx) => (
+            <p key={idx}>{paket.nazivUsluge}: {paket.cenaUsluge} ({paket.nacinNaplacivanja})</p>
+          ))}
+        </div>
+      )}
+      {/* Prikaz opcija cena */}
+      {selectedService.nizCena && selectedService.nizCena.length > 0 && (
+        <div className="popup-section">
+          <h5>Opcije cena:</h5>
+          {selectedService.nizCena.map((cena, idx) => (
+            <p key={idx}>{cena.nazivUsluge}: {cena.cenaUsluge} ({cena.nacinNaplacivanja})</p>
+          ))}
+        </div>
+      )}
+      <button className="close-popup-btn" onClick={handleClosePopup}>Zatvori</button>
+    </div>
+  </div>
+)}
+
+{isAddServicePopupOpen && (
+  <div className="popup-overlay" onClick={handleClosePopup}>
+    <div className="popup-content" onClick={e => e.stopPropagation()}>
+      <h3>Dodaj novu uslugu</h3>
+      <p>Ovde bi došla forma za dodavanje nove usluge. (npr. inputi za pretragu, dugmad za dodavanje, itd.)</p>
+      <button className="close-popup-btn" onClick={handleClosePopup}>Zatvori</button>
+    </div>
+  </div>
+)}
     </div>
   );
 }

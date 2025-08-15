@@ -598,7 +598,7 @@ namespace RadSaBazom
             }
 
             
-            var updateKorisnik = Builders<Korisnik>.Update.PushEach(k => k.nizKupljenihKarata, kupljeneKarte);
+            var updateKorisnik = Builders<Korisnik>.Update.PushEach(k => k.NizKupljenihKarata, kupljeneKarte);
             await kolekcijaKorisnika.UpdateOneAsync(filterKorisnik, updateKorisnik);
 
             
@@ -628,7 +628,7 @@ namespace RadSaBazom
             var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, id);
             var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
 
-            return korisnik.nizKupljenihKarata;
+            return korisnik.NizKupljenihKarata;
         }
         public static Korisnik DajKorisnikaPoId(string id)
         {
@@ -861,7 +861,7 @@ namespace RadSaBazom
             var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, id);
             var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
 
-            var kupljene = korisnik?.nizKupljenihKarata;
+            var kupljene = korisnik?.NizKupljenihKarata;
 
             if (kupljene == null || !kupljene.Any())
                 return new List<DogadjajPreview>();

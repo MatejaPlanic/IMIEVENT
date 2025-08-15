@@ -438,13 +438,10 @@ export default function MojeKarte({ navigation }) {
                     <View style={styles.qrFallback}>
                       <Icon name="qr-code-outline" size={26} color={C.primary} />
                       <Text style={{ color: C.primary, marginTop: 6, fontWeight: '700' }}>
-                        QR modul nije instaliran
+                        QR
                       </Text>
                       <Text style={{ color: C.subtext, marginTop: 2, textAlign: 'center' }}>
                         ID: {modalTicket.qrValue || modalTicket.id || 'N/A'}
-                      </Text>
-                      <Text style={{ color: '#7b88aa', marginTop: 8, fontSize: 12 }}>
-                        (npm i react-native-qrcode-svg)
                       </Text>
                     </View>
                   </View>

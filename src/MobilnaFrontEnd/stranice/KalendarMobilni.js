@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Dimensions, Platform } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Dimensions, Platform, Modal, useColorScheme } from 'react-native';
+import { Picker } from '@react-native-picker/picker';
 import KarticaPocetna from '../komponente/KarticaPocetna';
 import { Ionicons } from '@expo/vector-icons';
-import {api, API_URL} from '../config';
+import { API_URL } from '../config';
 
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = 260;
@@ -69,12 +70,43 @@ function getMinimalPrice(dogadjaj) {
   let min = Math.min(...cene.filter(c => !isNaN(c)));
   return min > 0 ? `${min} RSD` : 'Besplatno';
 }
+function isPastDate(date) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return date < today;
+}
 
 export default function KalendarMobilni({ navigation }) {
+  const scheme = useColorScheme();
+  const colors = scheme === 'dark'
+    ? {
+        background: '#121212',
+        card: '#1E1E1E',
+        text: '#FFFFFF',
+        subtext: '#AAAAAA',
+        primary: '#4A90E2',
+        dot: '#4A90E2',
+        disabled: '#333333',
+        modalBg: '#1E1E1E'
+      }
+    : {
+        background: '#F8FAFF',
+        card: '#FFFFFF',
+        text: '#324060',
+        subtext: '#9EA7C5',
+        primary: '#4A628A',
+        dot: '#4A628A',
+        disabled: '#F1F3F8',
+        modalBg: '#FFFFFF'
+      };
+
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [dogadjajiPoDanu, setDogadjajiPoDanu] = useState({});
   const [sviDogadjaji, setSviDogadjaji] = useState({});
   const [izabraniDan, setIzabraniDan] = useState(null);
+  const [showMonthPicker, setShowMonthPicker] = useState(false);
+  const [selectedMonth, setSelectedMonth] = useState(currentMonth.getMonth());
+  const [selectedYear, setSelectedYear] = useState(currentMonth.getFullYear());
 
   useEffect(() => {
     const godina = currentMonth.getFullYear();
@@ -106,21 +138,81 @@ export default function KalendarMobilni({ navigation }) {
   const calendarDays = generateCalendarDays(currentMonth);
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#F8FAFF', paddingTop: Platform.OS === 'ios' ? 55 : 22 }}>
-      <View style={styles.headerRow}>
+    <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: Platform.OS === 'ios' ? 55 : 22 }}>
+      {/* Header */}
+      <View style={[styles.headerRow, { backgroundColor: colors.background }]}>
         <TouchableOpacity onPress={() => setCurrentMonth(addMonths(currentMonth, -1))} style={styles.headerBtnIcon}>
-          <Ionicons name="chevron-back" size={27} color="#4A628A" />
+          <Ionicons name="chevron-back" size={27} color={colors.primary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{formatMonthTitle(currentMonth)}</Text>
+
+        <TouchableOpacity onPress={() => {
+          setSelectedMonth(currentMonth.getMonth());
+          setSelectedYear(currentMonth.getFullYear());
+          setShowMonthPicker(true);
+        }}>
+          <Text style={[styles.headerTitle, { color: colors.primary }]}>{formatMonthTitle(currentMonth)}</Text>
+        </TouchableOpacity>
+
         <TouchableOpacity onPress={() => setCurrentMonth(addMonths(currentMonth, 1))} style={styles.headerBtnIcon}>
-          <Ionicons name="chevron-forward" size={27} color="#4A628A" />
+          <Ionicons name="chevron-forward" size={27} color={colors.primary} />
         </TouchableOpacity>
       </View>
+
+      {/* Popup Month-Year Picker */}
+      <Modal visible={showMonthPicker} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: colors.modalBg }]}>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>Izaberi mesec i godinu</Text>
+            <Picker
+              selectedValue={selectedMonth}
+              style={{ width: 200, color: colors.text }}
+              dropdownIconColor={colors.text}
+              onValueChange={(itemValue) => setSelectedMonth(itemValue)}
+            >
+              {SR_MESECI.map((m, i) => (
+                <Picker.Item label={m} value={i} key={i} color={colors.text} />
+              ))}
+            </Picker>
+
+            <Picker
+              selectedValue={selectedYear}
+              style={{ width: 200, color: colors.text }}
+              dropdownIconColor={colors.text}
+              onValueChange={(itemValue) => setSelectedYear(itemValue)}
+            >
+              {Array.from({ length: 10 }, (_, i) => selectedYear - 5 + i).map((y) => (
+                <Picker.Item label={String(y)} value={y} key={y} color={colors.text} />
+              ))}
+            </Picker>
+
+            <TouchableOpacity
+              style={[styles.confirmButton, { backgroundColor: colors.primary }]}
+              onPress={() => {
+                setCurrentMonth(new Date(selectedYear, selectedMonth, 1));
+                setShowMonthPicker(false);
+              }}
+            >
+              <Text style={{ color: '#fff', fontWeight: 'bold' }}>Potvrdi</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.confirmButton, { backgroundColor: colors.disabled, marginTop: 6 }]}
+              onPress={() => setShowMonthPicker(false)}
+            >
+              <Text style={{ color: colors.text }}>Otkaži</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Day Names */}
       <View style={styles.dayNamesRow}>
-        {["Ned", "Pon", "Uto", "Sre", "Čet", "Pet", "Sub"].map((dan, idx) => (
-          <Text key={dan} style={styles.dayName}>{dan}</Text>
+        {["Ned", "Pon", "Uto", "Sre", "Čet", "Pet", "Sub"].map((dan) => (
+          <Text key={dan} style={[styles.dayName, { color: colors.subtext }]}>{dan}</Text>
         ))}
       </View>
+
+      {/* Calendar Grid */}
       <View style={styles.grid}>
         {calendarDays.map((d, idx) => {
           const danStr = formatDayStr(d);
@@ -128,40 +220,50 @@ export default function KalendarMobilni({ navigation }) {
           const aktivan = isSameMonth(d, currentMonth);
           const today = isToday(d);
           const selected = izabraniDan === danStr;
+          const disabled = isPastDate(d);
+
           return (
             <TouchableOpacity
               key={idx}
               onPress={() => {
-                if (brojDogadjaja > 0 && aktivan) setIzabraniDan(danStr);
-                else setIzabraniDan(null);
+                if (brojDogadjaja > 0 && aktivan && !disabled) {
+                  setIzabraniDan(danStr);
+                } else {
+                  setIzabraniDan(null);
+                }
               }}
               style={[
                 styles.dayCell,
-                !aktivan && styles.dayCellDisabled,
-                today && styles.todayCell,
-                selected && styles.selectedCell
+                { backgroundColor: colors.card },
+                !aktivan && { backgroundColor: colors.disabled },
+                disabled && { backgroundColor: colors.disabled },
+                today && { borderWidth: 2, borderColor: colors.primary, backgroundColor: scheme === 'dark' ? '#1f2a3a' : '#e7f2ff' },
+                selected && { backgroundColor: colors.primary }
               ]}
-              activeOpacity={brojDogadjaja > 0 && aktivan ? 0.7 : 1}
+              activeOpacity={brojDogadjaja > 0 && aktivan && !disabled ? 0.7 : 1}
             >
               <Text style={[
                 styles.dayText,
-                !aktivan && { color: "#B7BDD8" },
-                today && { color: "#245CA0", fontWeight: 'bold' },
-                selected && { color: "#fff", fontWeight: 'bold' }
+                { color: colors.text },
+                !aktivan && { color: colors.subtext },
+                disabled && { color: colors.subtext },
+                today && { color: colors.primary, fontWeight: 'bold' },
+                selected && { color: '#fff', fontWeight: 'bold' }
               ]}>
                 {d.getDate()}
               </Text>
-              {brojDogadjaja > 0 && aktivan && (
-                <View style={[styles.dot, selected ? { backgroundColor: '#fff' } : {}]} />
+              {brojDogadjaja > 0 && aktivan && !disabled && (
+                <View style={[styles.dot, { backgroundColor: selected ? '#fff' : colors.dot }]} />
               )}
             </TouchableOpacity>
           );
         })}
       </View>
 
+      {/* Event List */}
       {izabraniDan && (
         <View style={{ width: '100%', marginBottom: 16, marginTop: 5, flex: 1 }}>
-          <Text style={styles.sectionTitleCenter}>
+          <Text style={[styles.sectionTitleCenter, { color: colors.primary }]}>
             Događaji za {formatDatumLat(izabraniDan)}
           </Text>
           {sviDogadjaji[izabraniDan] && sviDogadjaji[izabraniDan].length > 0 ? (
@@ -206,7 +308,7 @@ export default function KalendarMobilni({ navigation }) {
               })}
             </ScrollView>
           ) : (
-            <Text style={{ color: "#666", marginTop: 16, fontSize: 16, textAlign: 'center' }}>
+            <Text style={{ color: colors.subtext, marginTop: 16, fontSize: 16, textAlign: 'center' }}>
               Nema događaja za taj dan.
             </Text>
           )}
@@ -224,12 +326,10 @@ const styles = StyleSheet.create({
     marginBottom: 7,
     paddingHorizontal: 14,
     paddingTop: 8,
-    backgroundColor: "#F8FAFF"
   },
   headerTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#4A628A'
   },
   headerBtnIcon: {
     padding: 5,
@@ -244,7 +344,6 @@ const styles = StyleSheet.create({
   dayName: {
     width: (width - 28) / 7,
     textAlign: 'center',
-    color: '#9EA7C5',
     fontSize: 16,
     fontWeight: 'bold'
   },
@@ -261,36 +360,43 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 9,
     marginVertical: 1,
-    backgroundColor: "#fff"
-  },
-  dayCellDisabled: {
-    backgroundColor: "#F1F3F8"
-  },
-  todayCell: {
-    borderWidth: 2,
-    borderColor: "#4A628A",
-    backgroundColor: "#e7f2ff"
-  },
-  selectedCell: {
-    backgroundColor: "#4A628A"
   },
   dayText: {
     fontSize: 18,
     fontWeight: '500',
-    color: '#324060',
   },
   dot: {
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: "#4A628A",
     marginTop: 4,
   },
   sectionTitleCenter: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#4A628A',
     marginBottom: 8,
     textAlign: 'center',
   },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  modalContent: {
+    padding: 20,
+    borderRadius: 12,
+    alignItems: 'center'
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 10
+  },
+  confirmButton: {
+    paddingVertical: 8,
+    paddingHorizontal: 20,
+    borderRadius: 6,
+    marginTop: 10
+  }
 });

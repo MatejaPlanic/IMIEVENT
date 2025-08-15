@@ -7,7 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { api, API_URL } from '../config'; // Import API URL from config
+import { API_URL } from '../config';
 
 const ProfilMobilni = ({ navigation }) => {
   const [profil, setProfil] = useState({
@@ -24,11 +24,17 @@ const ProfilMobilni = ({ navigation }) => {
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false); // stanje kada je sačuvano
   const [modalDateVisible, setModalDateVisible] = useState(false);
   const [privremeniDatum, setPrivremeniDatum] = useState(null);
 
   const fetchToken = async () => {
     return await AsyncStorage.getItem('jwt_token');
+  };
+
+  const triggerSavedState = () => {
+    setSaved(true);
+    setTimeout(() => setSaved(false), 3000); // vrati na staro posle 3s
   };
 
   useEffect(() => {
@@ -77,33 +83,60 @@ const ProfilMobilni = ({ navigation }) => {
       return;
     }
     let pickerResult = await ImagePicker.launchImageLibraryAsync({
-  base64: true,
-  mediaTypes: ImagePicker.MediaTypeOptions.Images,
-  allowsEditing: true,
-  aspect: [1, 1],
-  quality: 0.8,
-});
+      base64: true,
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
 
-if (!pickerResult.canceled && pickerResult.assets && pickerResult.assets[0].base64) {
-  setProfil(prev => ({
-    ...prev,
-    profilnaSlikaBase64: pickerResult.assets[0].base64,
-  }));
-}};
+    if (!pickerResult.canceled && pickerResult.assets && pickerResult.assets[0].base64) {
+      const novaSlika = pickerResult.assets[0].base64;
+
+      setProfil(prev => ({
+        ...prev,
+        profilnaSlikaBase64: novaSlika,
+      }));
+
+      // Odmah sačuvaj promenu slike
+      try {
+        setSaving(true);
+        const token = await fetchToken();
+        let body = {
+          Ime: profil.ime,
+          Prezime: profil.prezime,
+          DatumRodjenja: privremeniDatum
+            ? privremeniDatum.toISOString().substring(0, 10)
+            : profil.datumRodjenja,
+          Zanimanje: profil.zanimanje,
+          Omeni: profil.oMeni,
+          SlikaBase64: novaSlika,
+        };
+        const res = await fetch(`${API_URL}/api/UpdateKorisnika`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) throw new Error('Greška prilikom čuvanja slike');
+        triggerSavedState();
+      } catch (e) {
+        Alert.alert('Greška', 'Neuspešno čuvanje slike.');
+      } finally {
+        setSaving(false);
+      }
+    }
+  };
 
   let prikazDatuma = privremeniDatum
     ? `${privremeniDatum.getFullYear()}-${(privremeniDatum.getMonth() + 1).toString().padStart(2, '0')}-${privremeniDatum.getDate().toString().padStart(2, '0')}`
     : (profil.datumRodjenja || '');
 
   const openDateModal = () => setModalDateVisible(true);
-
-  const potvrdiDatum = () => {
-    setModalDateVisible(false);
-  };
-
-  const otkaziDatum = () => {
-    setModalDateVisible(false);
-  };
+  const potvrdiDatum = () => setModalDateVisible(false);
+  const otkaziDatum = () => setModalDateVisible(false);
 
   const onChangeDate = (event, selectedDate) => {
     if (event.type === "dismissed") {
@@ -136,7 +169,7 @@ if (!pickerResult.canceled && pickerResult.assets && pickerResult.assets[0].base
         body: JSON.stringify(body),
       });
       if (!res.ok) throw new Error('Greška prilikom čuvanja');
-      Alert.alert('Uspeh', 'Podaci su sačuvani.');
+      triggerSavedState();
       setProfil(prev => ({ ...prev, datumRodjenja: body.DatumRodjenja }));
     } catch (e) {
       Alert.alert('Greška', 'Neuspešno čuvanje podataka.');
@@ -151,7 +184,7 @@ if (!pickerResult.canceled && pickerResult.assets && pickerResult.assets[0].base
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container}>
-        {/* Strelica za nazad */}
+        {/* Nazad */}
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() => navigation && navigation.goBack && navigation.goBack()}
@@ -174,6 +207,7 @@ if (!pickerResult.canceled && pickerResult.assets && pickerResult.assets[0].base
           </TouchableOpacity>
         </View>
 
+        {/* Forma */}
         <View style={styles.form}>
           <Text style={styles.label}>Ime</Text>
           <TextInput
@@ -201,7 +235,7 @@ if (!pickerResult.canceled && pickerResult.assets && pickerResult.assets[0].base
             </Text>
           </TouchableOpacity>
 
-          {/* MODAL ZA DATUM */}
+          {/* Modal */}
           <Modal
             visible={modalDateVisible}
             transparent={true}
@@ -223,10 +257,7 @@ if (!pickerResult.canceled && pickerResult.assets && pickerResult.assets[0].base
                   <TouchableOpacity style={styles.pickerBtn} onPress={otkaziDatum}>
                     <Text style={{ color: "#e24444", fontWeight: "bold", fontSize: 16 }}>Otkaži</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.pickerBtn}
-                    onPress={potvrdiDatum}
-                  >
+                  <TouchableOpacity style={styles.pickerBtn} onPress={potvrdiDatum}>
                     <Text style={{ color: "#4A628A", fontWeight: "bold", fontSize: 16 }}>Potvrdi</Text>
                   </TouchableOpacity>
                 </View>
@@ -252,36 +283,18 @@ if (!pickerResult.canceled && pickerResult.assets && pickerResult.assets[0].base
         </View>
 
         <TouchableOpacity
-          style={styles.saveBtn}
+          style={[styles.saveBtn, saved && styles.saveBtnSaved]}
           onPress={handleSave}
-          disabled={saving}
+          disabled={saving || saved}
         >
-          <Text style={styles.saveBtnText}>{saving ? 'Čuvam...' : 'Sačuvaj'}</Text>
+          <Text style={styles.saveBtnText}>
+            {saved ? '✅ Sačuvano' : saving ? 'Čuvam...' : 'Sačuvaj'}
+          </Text>
         </TouchableOpacity>
-
-        {/* Statistika */}
-        <View style={styles.statsBlock}>
-          <Text style={styles.statsTitle}>Statistika</Text>
-          <View style={styles.statsRow}>
-            <Stat label="Kreiranih događaja" value={profil.brojKreiranihDogadjaja} />
-            <Stat label="Zapraćenih korisnika" value={profil.brojZapracenihKorisnika} />
-          </View>
-          <View style={styles.statsRow}>
-            <Stat label="Kreiranih resursa" value={profil.brojKreiranihResursa} />
-            <Stat label="Sačuvanih događaja" value={profil.brojPosecenihDogadjaja} />
-          </View>
-        </View>
       </ScrollView>
     </SafeAreaView>
   );
 };
-
-const Stat = ({ label, value }) => (
-  <View style={styles.stat}>
-    <Text style={styles.statValue}>{value}</Text>
-    <Text style={styles.statLabel}>{label}</Text>
-  </View>
-);
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F8FAFF' },
@@ -346,54 +359,14 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center'
   },
+  saveBtnSaved: {
+    backgroundColor: '#4CAF50', // zelena kad je sačuvano
+  },
   saveBtnText: {
     color: '#fff',
     fontWeight: 'bold',
     fontSize: 17
   },
-  statsBlock: {
-    marginTop: 34,
-    width: '100%',
-    backgroundColor: '#fff',
-    borderRadius: 13,
-    padding: 17,
-    elevation: 2,
-    shadowColor: '#B0B6C8',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.11,
-    shadowRadius: 6,
-  },
-  statsTitle: {
-    fontSize: 18,
-    color: '#4A628A',
-    fontWeight: 'bold',
-    marginBottom: 10,
-    textAlign: 'center'
-  },
-  statsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginVertical: 4
-  },
-  stat: {
-    flex: 1,
-    alignItems: 'center',
-    marginHorizontal: 8,
-    marginVertical: 6,
-  },
-  statLabel: {
-    color: '#6A7CB0',
-    fontSize: 14,
-    marginTop: 2,
-    textAlign: 'center'
-  },
-  statValue: {
-    fontSize: 22,
-    color: '#2D3A59',
-    fontWeight: 'bold',
-    textAlign: 'center'
-  },
-  // Modal styles
   modalBg: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.2)",

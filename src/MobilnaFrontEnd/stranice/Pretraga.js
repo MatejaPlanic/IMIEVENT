@@ -67,7 +67,7 @@ export default function SearchScreen({ navigation }) {
     const dd = `${d.getDate()}`.padStart(2, '0');
     const mm = `${d.getMonth() + 1}`.padStart(2, '0');
     const yyyy = d.getFullYear();
-    return `${dd}/${mm}/${yyyy}`;
+    return `${dd}.${mm}.${yyyy}`;
   };
 
   /** od/do po POČETNIM datumima sesija */

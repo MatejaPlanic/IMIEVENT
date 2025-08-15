@@ -1,14 +1,26 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+// stranice/PocetnaStrana.js
+import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, Image,
-  TouchableOpacity, SafeAreaView, Dimensions, Animated, Modal
+  TouchableOpacity, SafeAreaView, Dimensions, BackHandler
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import KarticaPocetna from '../komponente/KarticaPocetna';
-import { api, API_URL } from '../config'; // Import API URL and helper function
+import { api, API_URL } from '../config';
+
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+  withTiming,
+  Easing,
+  useDerivedValue,
+  runOnJS
+} from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 const kategorijeOpcije = {
   "Kulturni i umetnički": ["Koncerti", "Predstave", "Izložbe", "Filmske projekcije", "Festival"],
@@ -17,58 +29,288 @@ const kategorijeOpcije = {
   "Zdravlje i rekreacija": ["Joga u parku", "Sportski turniri", "Planinarenje", "Fitness događaji"]
 };
 const GLAVNI_GRADOVI = ['Beograd', 'Kragujevac'];
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const CARD_WIDTH = 260;
-const DRAWER_WIDTH = Math.round(Dimensions.get('window').width * 0.8);
+const DRAWER_WIDTH = Math.round(SCREEN_WIDTH * 0.8);
+const EDGE_SIZE = 24;
+
+/** Collapsible bez bounce-a pri zatvaranju (bez glitcheva) */
+const Collapsible = ({ expanded, children, containerStyle }) => {
+  const [measuredHeight, setMeasuredHeight] = useState(0);
+  const animH = useSharedValue(0);
+
+  useEffect(() => {
+    if (expanded) {
+      animH.value = withSpring(measuredHeight, {
+        mass: 0.5, damping: 24, stiffness: 250, overshootClamping: true
+      });
+    } else {
+      animH.value = withTiming(0, { duration: 180, easing: Easing.out(Easing.cubic) });
+    }
+  }, [expanded, measuredHeight, animH]);
+
+  const aStyle = useAnimatedStyle(() => ({
+    height: animH.value,
+    opacity: measuredHeight === 0 ? 0 : animH.value / measuredHeight,
+    overflow: 'hidden'
+  }));
+
+  return (
+    <>
+      <Animated.View style={[aStyle, containerStyle]}>
+        <View pointerEvents={expanded ? 'auto' : 'none'}>
+          {children}
+        </View>
+      </Animated.View>
+
+      {/* sakriveno merenje radi stabilne visine */}
+      <View
+        style={{ position: 'absolute', left: -10000, top: -10000, opacity: 0 }}
+        pointerEvents="none"
+        onLayout={(e) => {
+          const h = e.nativeEvent.layout.height || 0;
+          if (h !== measuredHeight) setMeasuredHeight(h);
+        }}
+      >
+        {children}
+      </View>
+    </>
+  );
+};
+
+// Header u draweru — memo protiv repaint-a slike
+const DrawerHeader = memo(function DrawerHeader({ uri, username, pratiociCount = 0, pracenjaCount = 0 }) {
+  return (
+    <View
+      style={styles.drawerProfileBlock}
+      renderToHardwareTextureAndroid
+      shouldRasterizeIOS
+      collapsable={false}
+    >
+      <Image source={{ uri }} style={styles.drawerProfileImg} resizeMode="cover" />
+      <Text style={styles.drawerProfileUsername}>{username || 'Korisnik'}</Text>
+
+      <View style={styles.followRow}>
+        <View style={styles.followCol}>
+          <Text style={styles.followCount}>{pratiociCount}</Text>
+          <Text style={styles.followLabel}>Pratioci</Text>
+        </View>
+        <View style={styles.followDivider} />
+        <View style={styles.followCol}>
+          <Text style={styles.followCount}>{pracenjaCount}</Text>
+          <Text style={styles.followLabel}>Prati</Text>
+        </View>
+      </View>
+    </View>
+  );
+});
+
+/** Drawer kao poseban memoizovani blok (bez remount flicker-a) */
+const DrawerView = memo(function DrawerView({
+  insetsTop,
+  screenHeight,
+  drawerX,
+  profilExpanded,
+  onToggleProfil,
+  profilInfo,
+  closeDrawer,
+  navigation,
+  setIsLoggedIn
+}) {
+  // Pan po draweru: prirodno zatvaranje “na desno”
+  const panClose = Gesture.Pan()
+    .activeOffsetX([-20, 20]) // dozvoli i levo i desno
+    .failOffsetY([-15, 15])
+    .onUpdate((e) => {
+      // e.translationX > 0 vuče udesno → zatvaranje
+      const width = DRAWER_WIDTH;
+      const next = Math.min(width, Math.max(0, e.translationX));
+      drawerX.value = next;
+    })
+    .onEnd((e) => {
+      const width = DRAWER_WIDTH;
+      const shouldClose =
+        e.velocityX > 300 || drawerX.value > width * 0.35; // brzi potez udesno ili dovoljno pomeren
+      if (shouldClose) {
+        drawerX.value = withTiming(width, { duration: 220, easing: Easing.out(Easing.cubic) }, (f) => {
+          if (f) runOnJS(closeDrawer)();
+        });
+      } else {
+        drawerX.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.cubic) });
+      }
+    });
+
+  const drawerStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: drawerX.value }],
+  }));
+
+  return (
+    <GestureDetector gesture={panClose}>
+      <Animated.View
+        style={[
+          styles.drawer,
+          drawerStyle,
+          { top: insetsTop, height: screenHeight - insetsTop }
+        ]}
+      >
+        <View style={styles.drawerContent}>
+          <TouchableOpacity style={styles.closeDrawerBtn} onPress={closeDrawer} activeOpacity={0.8}>
+            <Icon name="chevron-back-outline" size={32} color="#4A628A" />
+          </TouchableOpacity>
+
+          <DrawerHeader
+            uri={profilInfo?.slika || `https://ui-avatars.com/api/?name=Profil`}
+            username={profilInfo?.username}
+            pratiociCount={profilInfo?.pratiociCount || 0}
+            pracenjaCount={profilInfo?.pracenjaCount || 0}
+          />
+
+          <View style={styles.drawerMainLinks}>
+            <TouchableOpacity style={styles.drawerItem} onPress={onToggleProfil} activeOpacity={0.7}>
+              <Icon name="person-circle-outline" size={26} color="#4A628A" style={{ marginRight: 9 }} />
+              <Text style={styles.drawerItemText}>Profil</Text>
+              <Icon
+                name={profilExpanded ? "chevron-down-outline" : "chevron-forward-outline"}
+                size={19}
+                color="#4A628A"
+                style={{ marginLeft: 9 }}
+              />
+            </TouchableOpacity>
+
+            <Collapsible expanded={profilExpanded} containerStyle={styles.profilSubMenuAnimated}>
+              <TouchableOpacity style={styles.drawerSubItem} onPress={() => { closeDrawer(); navigation.navigate('Profil'); }}>
+                <Icon name="person-outline" size={20} color="#7BA7D7" style={{ marginRight: 7 }} />
+                <Text style={styles.drawerSubItemText}>Profil</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.drawerSubItem} onPress={() => { closeDrawer(); navigation.navigate('OmiljeniDogadjaji'); }}>
+                <Icon name="star-outline" size={20} color="#FFD93A" style={{ marginRight: 7 }} />
+                <Text style={styles.drawerSubItemText}>Omiljeni događaji</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.drawerSubItem} onPress={() => { closeDrawer(); navigation.navigate('Interesovanja'); }}>
+                <Icon name="bookmark-outline" size={20} color="#72D9C7" style={{ marginRight: 7 }} />
+                <Text style={styles.drawerSubItemText}>Interesovanja</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.drawerSubItem} onPress={() => { closeDrawer(); navigation.navigate('Novcanik'); }}>
+                <Icon name="wallet-outline" size={20} color="#7BA7D7" style={{ marginRight: 7 }} />
+                <Text style={styles.drawerSubItemText}>Novčanik</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.drawerSubItem} onPress={() => { closeDrawer(); navigation.navigate('KarteMobilna'); }}>
+                <Icon name="ticket-outline" size={20} color="#7BA7D7" style={{ marginRight: 7 }} />
+                <Text style={styles.drawerSubItemText}>Moje karte</Text>
+              </TouchableOpacity>
+            </Collapsible>
+
+            <TouchableOpacity style={styles.drawerItem} onPress={() => { closeDrawer(); navigation.navigate('Kasa'); }}>
+              <Icon name="cart-outline" size={24} color="#4A628A" style={{ marginRight: 11 }} />
+              <Text style={styles.drawerItemText}>Kasa</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity style={styles.drawerItem} onPress={() => { closeDrawer(); navigation.navigate('Kalendar'); }}>
+              <Icon name="calendar-outline" size={24} color="#4A628A" style={{ marginRight: 11 }} />
+              <Text style={styles.drawerItemText}>Kalendar</Text>
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity
+            style={styles.drawerLogout}
+            onPress={async () => {
+              closeDrawer();
+              setIsLoggedIn(false);
+              await AsyncStorage.removeItem('jwt_token');
+              navigation.reset({ index: 0, routes: [{ name: 'PocetniEkran' }] });
+            }}
+          >
+            <Icon name="log-out-outline" size={25} color="#E95A5A" style={{ marginRight: 12 }} />
+            <Text style={[styles.drawerItemText, { color: '#E95A5A' }]}>Izloguj se</Text>
+          </TouchableOpacity>
+        </View>
+      </Animated.View>
+    </GestureDetector>
+  );
+});
 
 const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
   const insets = useSafeAreaInsets();
+
   const [dogadjaji, setDogadjaji] = useState([]);
-  const [menuVisible, setMenuVisible] = useState(false);
   const [profilExpanded, setProfilExpanded] = useState(false);
-  const [drawerX] = useState(new Animated.Value(DRAWER_WIDTH));
   const [profilInfo, setProfilInfo] = useState(null);
   const [omiljeniDogadjaji, setOmiljeniDogadjaji] = useState([]);
-  const scrollRefs = {
-    Beograd: useRef(),
-    Kragujevac: useRef(),
-    Drugo: useRef()
-  };
+  const [isOpenUI, setIsOpenUI] = useState(false); // overlay & back handler
 
-  // Reset drawer kada napustiš ekran
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        setMenuVisible(false);
-        setProfilExpanded(false);
-      };
-    }, [])
-  );
+  // debounce za profil toggle (sprečava dupli poziv)
+  const toggleLockRef = useRef(false);
+  const onToggleProfil = useCallback(() => {
+    if (toggleLockRef.current) return;
+    toggleLockRef.current = true;
+    setProfilExpanded(p => !p);
+    setTimeout(() => { toggleLockRef.current = false; }, 220);
+  }, []);
 
-  // Profil info za drawer
+  // Drawer: 0 otvoren, DRAWER_WIDTH zatvoren
+  const drawerX = useSharedValue(DRAWER_WIDTH);
+  const progress = useDerivedValue(() => 1 - drawerX.value / DRAWER_WIDTH);
+
+  const openDrawer = useCallback(() => {
+    setIsOpenUI(true);
+    drawerX.value = withSpring(0, { mass: 0.7, damping: 22, stiffness: 230 });
+  }, [drawerX]);
+
+  const afterClose = useCallback(() => {
+    setProfilExpanded(false);
+    setIsOpenUI(false);
+  }, []);
+
+  const closeDrawer = useCallback(() => {
+    drawerX.value = withTiming(
+      DRAWER_WIDTH,
+      { duration: 220, easing: Easing.out(Easing.cubic) },
+      (finished) => { if (finished) runOnJS(afterClose)(); }
+    );
+  }, [drawerX, afterClose]);
+
+  // Android BACK — zatvara drawer
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (isOpenUI) { closeDrawer(); return true; }
+      return false;
+    });
+    return () => sub.remove();
+  }, [isOpenUI, closeDrawer]);
+
+  // Profil (+ counts)
   useEffect(() => {
     const fetchProfil = async () => {
       try {
         const token = await AsyncStorage.getItem('jwt_token');
         if (!token) return;
-        const res = await fetch(`${API_URL}/api/DajKorisnika`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const res = await fetch(`${API_URL}/api/DajKorisnika`, { headers: { Authorization: `Bearer ${token}` } });
         if (!res.ok) return;
-        const text = await res.text();
-        if (!text) return;
-        const p = JSON.parse(text);
-        setProfilInfo({
-          slika: p.slikaBase64
-            ? `data:image/jpeg;base64,${p.slikaBase64}`
-            : `https://ui-avatars.com/api/?name=${p.ime || ''}+${p.prezime || ''}`,
-          username: p.username || (p.ime || '') + ' ' + (p.prezime || ''),
-        });
-      } catch (err) {}
-    };
-    if (isLoggedIn && menuVisible) fetchProfil();
-  }, [isLoggedIn, menuVisible]);
+        const txt = await res.text();
+        if (!txt) return;
+        const p = JSON.parse(txt);
 
-  // Dohvati sve događaje za prikaz (po sekcijama)
+        const slika = p.slikaBase64
+          ? `data:image/jpeg;base64,${p.slikaBase64}`
+          : `https://ui-avatars.com/api/?name=${encodeURIComponent((p.ime || '') + ' ' + (p.prezime || ''))}`;
+
+        const pratiociArr = Array.isArray(p.Pratioci) ? p.Pratioci
+          : Array.isArray(p.pratioci) ? p.pratioci : [];
+        const pracenjaArr = Array.isArray(p.Pracenja) ? p.Pracenja
+          : Array.isArray(p.pracenja) ? p.pracenja : [];
+
+        setProfilInfo({
+          slika,
+          username: p.username || `${p.ime || ''} ${p.prezime || ''}`.trim(),
+          pratiociCount: (pratiociArr || []).length,
+          pracenjaCount: (pracenjaArr || []).length,
+        });
+      } catch {}
+    };
+    fetchProfil();
+  }, []);
+
+  // Istaknuti
   useEffect(() => {
     if (!isLoggedIn) return;
     fetch(`${API_URL}/api/IstaknutiDogadjaji/Mobilna`)
@@ -77,7 +319,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
       .catch(() => {});
   }, [isLoggedIn]);
 
-  // AUTOMATSKI REFRESH OMILJENIH DOGAĐAJA PRILIKOM POVRATKA NA EKRAN!
+  // Omiljeni na fokus
   useFocusEffect(
     useCallback(() => {
       const fetchOmiljene = async () => {
@@ -89,37 +331,31 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
           });
           const ids = await res.json();
           setOmiljeniDogadjaji(ids);
-        } catch (e) {}
+        } catch {}
       };
       if (isLoggedIn) fetchOmiljene();
     }, [isLoggedIn])
   );
 
-  // Dodavanje/uklanjanje iz omiljenih
+  // Toggle omiljeni
   const handleToggleOmiljeni = async (dogadjajId, noviStatus) => {
     try {
       const token = await AsyncStorage.getItem('jwt_token');
       if (!token) return;
       if (noviStatus) {
         await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/Dodaj?dogadjajId=${dogadjajId}`, {
-          method: "POST",
-          headers: { Authorization: `Bearer ${token}` }
+          method: "POST", headers: { Authorization: `Bearer ${token}` }
         });
       } else {
         await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/UkloniOmiljeni?dogadjajId=${dogadjajId}`, {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` }
+          method: "DELETE", headers: { Authorization: `Bearer ${token}` }
         });
       }
-      setOmiljeniDogadjaji(prev =>
-        noviStatus
-          ? [...prev, dogadjajId]
-          : prev.filter(id => id !== dogadjajId)
-      );
-    } catch (e) {}
+      setOmiljeniDogadjaji(prev => noviStatus ? [...prev, dogadjajId] : prev.filter(id => id !== dogadjajId));
+    } catch {}
   };
 
-  // SORTIRANJE
+  // Sort i grupisanje
   const sortirajPoDatumu = arr =>
     arr.slice().sort((a, b) => {
       const da = a.sesije?.[0]?.datum || "";
@@ -128,16 +364,10 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
     });
 
   const dogadjajiPoGradu = {
-    Beograd: sortirajPoDatumu(dogadjaji.filter(d =>
-      (d.lokacija || '').toLowerCase().includes('beograd')
-    )),
-    Kragujevac: sortirajPoDatumu(dogadjaji.filter(d =>
-      (d.lokacija || '').toLowerCase().includes('kragujevac')
-    )),
+    Beograd: sortirajPoDatumu(dogadjaji.filter(d => (d.lokacija || '').toLowerCase().includes('beograd'))),
+    Kragujevac: sortirajPoDatumu(dogadjaji.filter(d => (d.lokacija || '').toLowerCase().includes('kragujevac'))),
     Drugo: sortirajPoDatumu(
-      dogadjaji.filter(d => !GLAVNI_GRADOVI.some(grad =>
-        (d.lokacija || '').toLowerCase().includes(grad.toLowerCase())
-      ))
+      dogadjaji.filter(d => !GLAVNI_GRADOVI.some(grad => (d.lokacija || '').toLowerCase().includes(grad.toLowerCase())))
     )
   };
 
@@ -155,169 +385,66 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
     return 'Besplatno';
   };
 
-  function openDrawer() {
-    setMenuVisible(true);
-    Animated.timing(drawerX, { toValue: 0, duration: 180, useNativeDriver: false }).start();
-  }
-  function closeDrawer() {
-    Animated.timing(drawerX, { toValue: DRAWER_WIDTH, duration: 180, useNativeDriver: false }).start(() => {
-      setMenuVisible(false);
-      setProfilExpanded(false);
+  // Edge swipe sa desne ivice → otvaranje
+  const edgeOpen = Gesture.Pan()
+    .activeOffsetX([-5, 0])
+    .failOffsetY([-15, 15])
+    .onBegin(() => {
+      runOnJS(setIsOpenUI)(true);
+      drawerX.value = DRAWER_WIDTH;
+    })
+    .onUpdate((e) => {
+      // translationX je negativan dok vučeš ulevo iz desne ivice
+      const next = Math.min(DRAWER_WIDTH, Math.max(0, DRAWER_WIDTH + e.translationX));
+      drawerX.value = next;
+    })
+    .onEnd(() => {
+      if (drawerX.value < DRAWER_WIDTH * 0.65) {
+        drawerX.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.cubic) });
+      } else {
+        drawerX.value = withTiming(DRAWER_WIDTH, { duration: 220, easing: Easing.out(Easing.cubic) }, (f) => {
+          if (f) runOnJS(afterClose)();
+        });
+      }
     });
-  }
 
-  // DRAWER
-  const DrawerMenu = () => (
-    <Modal
-      visible={menuVisible}
-      animationType="none"
-      transparent
-      onRequestClose={closeDrawer}
-    >
-      <View style={styles.drawerModalWrap}>
-        <TouchableOpacity
-          style={styles.menuOverlay}
-          activeOpacity={1}
-          onPress={closeDrawer}
-        />
-        <Animated.View
-          style={[
-            styles.drawer,
-            {
-              right: 0,
-              top: insets.top,
-              height: Dimensions.get('window').height - insets.top,
-              transform: [{ translateX: drawerX }]
-            }
-          ]}
-        >
-          <View style={styles.drawerContent}>
-            <TouchableOpacity
-              style={styles.closeDrawerBtn}
-              onPress={closeDrawer}
-              activeOpacity={0.8}
-            >
-              <Icon name="chevron-back-outline" size={32} color="#4A628A" />
-            </TouchableOpacity>
-            <View style={styles.drawerProfileBlock}>
-              <Image
-                source={{
-                  uri: profilInfo?.slika || `https://ui-avatars.com/api/?name=Profil`
-                }}
-                style={styles.drawerProfileImg}
-              />
-              <Text style={styles.drawerProfileUsername}>{profilInfo?.username || 'Korisnik'}</Text>
-            </View>
-            <View style={styles.drawerMainLinks}>
-              <TouchableOpacity
-                style={styles.drawerItem}
-                onPress={() => setProfilExpanded(p => !p)}
-                activeOpacity={0.7}
-              >
-                <Icon name="person-circle-outline" size={26} color="#4A628A" style={{ marginRight: 9 }} />
-                <Text style={styles.drawerItemText}>Profil</Text>
-                <Icon
-                  name={profilExpanded ? "chevron-down-outline" : "chevron-forward-outline"}
-                  size={19}
-                  color="#4A628A"
-                  style={{ marginLeft: 9 }}
-                />
-              </TouchableOpacity>
-              {profilExpanded && (
-                <View style={styles.profilSubMenu}>
-                  <TouchableOpacity
-                    style={styles.drawerSubItem}
-                    onPress={() => { closeDrawer(); navigation.navigate('Profil'); }}
-                  >
-                    <Icon name="person-outline" size={20} color="#7BA7D7" style={{ marginRight: 7 }} />
-                    <Text style={styles.drawerSubItemText}>Profil</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.drawerSubItem} onPress={() => {navigation.navigate('OmiljeniDogadjaji');}}>
-                    <Icon name="star-outline" size={20} color="#FFD93A" style={{ marginRight: 7 }} />
-                    <Text style={styles.drawerSubItemText}>Omiljeni događaji</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.drawerSubItem} onPress={() => {navigation.navigate('Interesovanja');}}>
-                    <Icon name="bookmark-outline" size={20} color="#72D9C7" style={{ marginRight: 7 }} />
-                    <Text style={styles.drawerSubItemText}>Interesovanja</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.drawerSubItem} onPress={() => {navigation.navigate('Novcanik');}}>
-                    <Icon name="wallet-outline" size={20} color="#7BA7D7" style={{ marginRight: 7 }} />
-                    <Text style={styles.drawerSubItemText}>Novčanik</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.drawerSubItem}
-                    onPress={() => { closeDrawer(); navigation.navigate('KarteMobilna'); }}
-                  >
-                    <Icon name="ticket-outline" size={20} color="#7BA7D7" style={{ marginRight: 7 }} />
-                    <Text style={styles.drawerSubItemText}>Moje karte</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-              <TouchableOpacity
-                style={styles.drawerItem}
-                onPress={() => { closeDrawer(); navigation.navigate('Kasa'); }}
-              >
-                <Icon name="cart-outline" size={24} color="#4A628A" style={{ marginRight: 11 }} />
-                <Text style={styles.drawerItemText}>Kasa</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.drawerItem}
-                onPress={() => { closeDrawer(); navigation.navigate('Kalendar'); }}
-              >
-                <Icon name="calendar-outline" size={24} color="#4A628A" style={{ marginRight: 11 }} />
-                <Text style={styles.drawerItemText}>Kalendar</Text>
-              </TouchableOpacity>
-            </View>
-            <TouchableOpacity
-              style={styles.drawerLogout}
-              onPress={async () => { 
-                closeDrawer(); 
-                setIsLoggedIn(false); 
-                await AsyncStorage.removeItem('jwt_token');
-                navigation.reset({
-                  index: 0,
-                  routes: [{ name: 'PocetniEkran' }]
-                });
-              }}
-            >
-              <Icon name="log-out-outline" size={25} color="#E95A5A" style={{ marginRight: 12 }} />
-              <Text style={[styles.drawerItemText, { color: '#E95A5A' }]}>Izloguj se</Text>
-            </TouchableOpacity>
-          </View>
-        </Animated.View>
-      </View>
-    </Modal>
-  );
+  // Pan po overlay-u → zatvori (i swipe levo i desno)
+  const overlayPan = Gesture.Pan()
+    .activeOffsetX([-10, 10])
+    .onEnd(() => { runOnJS(closeDrawer)(); });
 
-  // MAIN RENDER
+  const overlayStyle = useAnimatedStyle(() => ({
+    opacity: progress.value * 0.25
+  }));
+
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
-        <View style={styles.headerRow}>
-          <Image source={require('../assets/logo.png')} style={styles.logo} />
-          <View style={styles.headerIcons}>
-            <TouchableOpacity
-              style={styles.iconBtn}
-              onPress={() => navigation.navigate('Pretraga')}
-              activeOpacity={0.8}
-            >
-              <Icon name="search-outline" size={28} color="#4A628A" />
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.iconBtn} onPress={openDrawer} activeOpacity={0.7}>
-              <Icon name="reorder-three-outline" size={35} color="#4A628A" />
-            </TouchableOpacity>
-          </View>
+      {/* HEADER sa logoom */}
+      <View style={styles.headerRow}>
+        <Image
+          source={require('../assets/logo.png')}
+          style={styles.logo}
+          resizeMode="contain"
+          collapsable={false}
+        />
+        <View style={styles.headerIcons}>
+          <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('Pretraga')} activeOpacity={0.8}>
+            <Icon name="search-outline" size={28} color="#4A628A" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconBtn} onPress={openDrawer} activeOpacity={0.7}>
+            <Icon name="reorder-three-outline" size={35} color="#4A628A" />
+          </TouchableOpacity>
         </View>
+      </View>
 
+      {/* GLAVNI SADRŽAJ */}
+      <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.mainHeaderBlock}>
           <Text style={styles.title}>Pronađi događaje</Text>
           <Text style={styles.subtitle}>Istraži sve što se dešava!</Text>
         </View>
 
-        <TouchableOpacity
-          style={styles.bigMainBtn}
-          onPress={() => navigation.navigate('SviDogadjaji')}
-        >
+        <TouchableOpacity style={styles.bigMainBtn} onPress={() => navigation.navigate('SviDogadjaji')}>
           <Text style={styles.bigMainBtnText}>Vidi sve događaje</Text>
         </TouchableOpacity>
 
@@ -330,7 +457,6 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
         </ScrollView>
         <View style={{ height: 4 }} />
 
-        {/* Događaji po sekcijama */}
         {["Beograd", "Kragujevac", "Drugo"].map(grad => (
           dogadjajiPoGradu[grad] && dogadjajiPoGradu[grad].length > 0 && (
             <View key={grad} style={styles.sectionBlock}>
@@ -344,7 +470,6 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 style={{ paddingLeft: 10 }}
-                ref={scrollRefs[grad]}
                 contentContainerStyle={{ paddingRight: 18, alignItems: 'center' }}
               >
                 {dogadjajiPoGradu[grad].map((d, idx) => {
@@ -371,184 +496,149 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
             </View>
           )
         ))}
-
-        {isLoggedIn && <DrawerMenu />}
-
       </ScrollView>
+
+      {/* OVERLAY (tap ili swipe levo/desno da se zatvori) */}
+      {isOpenUI && (
+        <GestureDetector gesture={overlayPan}>
+          <Animated.View
+            pointerEvents={isOpenUI ? 'auto' : 'none'}
+            style={[styles.menuOverlay, overlayStyle]}
+          >
+            <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={closeDrawer} />
+          </Animated.View>
+        </GestureDetector>
+      )}
+
+      {/* EDGE zona za otvaranje swipe-om sa desne ivice */}
+      <GestureDetector gesture={edgeOpen}>
+        <Animated.View style={[styles.edgeCatcher, { top: insets.top, height: SCREEN_HEIGHT - insets.top }]} />
+      </GestureDetector>
+
+      {/* DRAWER */}
+      <DrawerView
+        insetsTop={insets.top}
+        screenHeight={SCREEN_HEIGHT}
+        drawerX={drawerX}
+        profilExpanded={profilExpanded}
+        onToggleProfil={onToggleProfil}
+        profilInfo={profilInfo}
+        closeDrawer={closeDrawer}
+        navigation={navigation}
+        setIsLoggedIn={setIsLoggedIn}
+      />
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F8FAFF' },
-  container: { paddingHorizontal: 0, backgroundColor: '#F8FAFF', flex: 1 },
+  container: { backgroundColor: '#F8FAFF', flex: 1 },
+
+  // HEADER
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 8, marginBottom: 2, paddingHorizontal: 16
+    marginTop: 8,
+    marginBottom: 2,
+    paddingHorizontal: 16,
+    backgroundColor: '#F8FAFF'
   },
   logo: { width: 60, height: 60, resizeMode: 'contain' },
-  headerIcons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5
-  },
+  headerIcons: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   iconBtn: { marginLeft: 8, padding: 3, borderRadius: 10 },
+
+  // HERO
   mainHeaderBlock: { marginTop: 12, marginBottom: 12, paddingHorizontal: 16, alignItems: 'center' },
-  title: { fontSize: 29, fontWeight: 'bold', textAlign: 'center' },
+  title: { fontSize: 29, fontWeight: 'bold', textAlign: 'center', color: '#1C2B46' },
   subtitle: { fontSize: 20, color: '#7BA7D7', fontWeight: '500', marginTop: 2, textAlign: 'center' },
   bigMainBtn: {
-    marginHorizontal: 20,
-    backgroundColor: '#4A628A',
-    paddingVertical: 13,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginBottom: 11,
-    marginTop: 7
+    marginHorizontal: 20, backgroundColor: '#4A628A', paddingVertical: 13,
+    borderRadius: 12, alignItems: 'center', marginBottom: 11, marginTop: 7
   },
-  bigMainBtnText: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 17
-  },
-  categoriesRow: {
-    flexGrow: 0,
-    marginBottom: 8,
-    marginTop: 4,
-    marginLeft: 8
-  },
+  bigMainBtnText: { color: '#fff', fontWeight: '700', fontSize: 17 },
+
+  categoriesRow: { flexGrow: 0, marginBottom: 8, marginTop: 4, marginLeft: 8 },
   categoryBtn: {
-    paddingVertical: 11,
-    paddingHorizontal: 22,
-    borderRadius: 10,
-    marginRight: 11,
-    marginBottom: 6,
-    borderWidth: 0,
-    elevation: 2
+    paddingVertical: 11, paddingHorizontal: 22, borderRadius: 10,
+    marginRight: 11, marginBottom: 6, borderWidth: 0, elevation: 2
   },
-  categoryBtnText: {
-    color: '#445',
-    fontWeight: '600',
-    fontSize: 16
-  },
+  categoryBtnText: { color: '#445', fontWeight: '600', fontSize: 16 },
+
+  // SECTION
   sectionBlock: { marginBottom: 12 },
   section: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginVertical: 12,
-    marginHorizontal: 16
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+    marginVertical: 12, marginHorizontal: 16
   },
-  sectionTitle: {
-    fontSize: 19,
-    fontWeight: 'bold',
-    color: '#1C2B46'
+  sectionTitle: { fontSize: 19, fontWeight: 'bold', color: '#1C2B46' },
+  link: { color: '#6EA8DA', fontWeight: '600', fontSize: 14, marginLeft: 8 },
+
+  // OVERLAY
+  menuOverlay: {
+    position: 'absolute', left: 0, right: 0, top: 0, bottom: 0,
+    backgroundColor: '#000', zIndex: 20
   },
-  link: {
-    color: '#6EA8DA',
-    fontWeight: '600',
-    fontSize: 14,
-    marginLeft: 8
-  },
-  // DRAWER
-  drawerModalWrap: { flex: 1, flexDirection: 'row', width: '100%', height: '100%' },
-  menuOverlay: { flex: 1, backgroundColor: 'rgba(34,40,60,0.22)' },
-  drawer: {
-    width: DRAWER_WIDTH,
-    backgroundColor: '#fff',
-    borderTopLeftRadius: 22,
-    borderBottomLeftRadius: 36,
-    elevation: 22,
-    shadowColor: '#22283C',
-    shadowOpacity: 0.12,
-    shadowRadius: 33,
-    shadowOffset: { width: -3, height: 7 },
+
+  // EDGE CATCHER
+  edgeCatcher: {
     position: 'absolute',
     right: 0,
-    zIndex: 25,
-    overflow: 'hidden',
+    width: EDGE_SIZE,
+    backgroundColor: 'transparent',
+    zIndex: 21
   },
-  drawerContent: {
-    flex: 1,
-    paddingTop: 18,
-    paddingHorizontal: 18,
-    justifyContent: 'flex-start',
-    paddingBottom: 30
+
+  // DRAWER
+  drawer: {
+    width: DRAWER_WIDTH, backgroundColor: '#fff',
+    borderTopLeftRadius: 22, borderBottomLeftRadius: 36,
+    elevation: 22, shadowColor: '#22283C', shadowOpacity: 0.12,
+    shadowRadius: 33, shadowOffset: { width: -3, height: 7 },
+    position: 'absolute', right: 0, zIndex: 25, overflow: 'hidden',
   },
-  closeDrawerBtn: {
-    alignSelf: 'flex-start',
-    marginBottom: 18,
-    marginLeft: 2,
-    marginTop: 2,
-    padding: 3,
-    borderRadius: 24,
-    backgroundColor: '#F2F4F9',
-  },
-  drawerProfileBlock: {
-    alignItems: 'center',
-    marginBottom: 17,
-    marginTop: 4,
-  },
+  drawerContent: { flex: 1, paddingTop: 18, paddingHorizontal: 18, paddingBottom: 30 },
+  closeDrawerBtn: { alignSelf: 'flex-start', marginBottom: 8, padding: 3 },
+
+  drawerProfileBlock: { alignItems: 'center', marginBottom: 10, marginTop: 4 },
   drawerProfileImg: {
-    width: 100,
-    height: 100,
-    borderRadius: 33,
-    backgroundColor: '#f7f7fc',
-    marginBottom: 6,
-    borderWidth: 1,
-    borderColor: "#e4e9f7",
+    width: 100, height: 100, borderRadius: 33, backgroundColor: '#f7f7fc',
+    marginBottom: 6, borderWidth: 1, borderColor: '#e4e9f7'
   },
-  drawerProfileUsername: {
-    color: '#243556',
-    fontWeight: '700',
-    fontSize: 24,
-    marginBottom: 8
-  },
-  drawerMainLinks: {
-    marginTop: 3,
-    marginBottom: 16,
-  },
-  drawerItem: {
+  drawerProfileUsername: { color: '#243556', fontWeight: '700', fontSize: 22, marginBottom: 10 },
+
+  // Followers row
+  followRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 15,
+    backgroundColor: '#F6F9FF',
+    borderRadius: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    marginBottom: 8,
   },
-  drawerItemText: {
-    color: '#21345A',
-    fontSize: 18,
-    fontWeight: '600',
-    flex: 1
-  },
-  profilSubMenu: {
+  followCol: { alignItems: 'center', flex: 1 },
+  followCount: { fontSize: 18, fontWeight: '800', color: '#1C2B46' },
+  followLabel: { fontSize: 12, color: '#6C7A99', marginTop: 2 },
+  followDivider: { width: 1, height: 22, backgroundColor: '#E3E8F5', marginHorizontal: 12 },
+
+  drawerMainLinks: { marginTop: 3, marginBottom: 16 },
+  drawerItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 15 },
+  drawerItemText: { color: '#21345A', fontSize: 18, fontWeight: '600', flex: 1 },
+
+  profilSubMenuAnimated: {
     marginLeft: 37,
     borderLeftWidth: 1.1,
     borderLeftColor: '#EAF0FA',
-    marginBottom: 2
   },
-  drawerSubItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingLeft: 8,
-  },
-  drawerSubItemText: {
-    color: '#4A628A',
-    fontSize: 16,
-    fontWeight: '500'
-  },
+  drawerSubItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingLeft: 8 },
+  drawerSubItemText: { color: '#4A628A', fontSize: 16, fontWeight: '500' },
+
   drawerLogout: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 18,
-    paddingLeft: 2,
-    borderTopWidth: 1,
-    borderTopColor: '#EAF0FA',
-    position: 'absolute',
-    bottom: 13,
-    left: 18,
-    right: 18
-  }
+    flexDirection: 'row', alignItems: 'center', paddingVertical: 18, paddingLeft: 2,
+    borderTopWidth: 1, borderTopColor: '#EAF0FA', marginTop: 'auto'
+  },
 });
 
 export default PocetnaStrana;

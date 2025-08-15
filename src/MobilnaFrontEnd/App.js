@@ -16,6 +16,7 @@ import KarteMobilna from './stranice/KarteMobilna';
 import OmiljeniDogadjaji from './stranice/OmiljeniDogadjaji';
 import Interesovanja from './stranice/Interesovanja';
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { LogBox } from 'react-native';
 LogBox.ignoreLogs([
@@ -27,6 +28,7 @@ const App = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <SafeAreaProvider>
     <NavigationContainer>
       <StatusBar barStyle="dark-content" />
@@ -53,6 +55,7 @@ const App = () => {
       </Stack.Navigator>
     </NavigationContainer>
     </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 };
 

@@ -1,29 +1,32 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import {
   View, Text, Image, StyleSheet, ScrollView, TouchableOpacity,
   FlatList, TextInput, Dimensions, SafeAreaView
 } from 'react-native';
 import MapView, { Marker, Polygon, PROVIDER_GOOGLE } from 'react-native-maps';
 import { Ionicons } from '@expo/vector-icons';
-import { useRoute } from '@react-navigation/native';
+import { useRoute, useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { api, API_URL } from '../config'; // Import API URL from config
+import { api, API_URL } from '../config';
 
 const { width } = Dimensions.get('window');
-const SR_MESECI = [
-  'januar', 'februar', 'mart', 'april', 'maj', 'jun',
-  'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar'
-];
+
+// Format datuma: DD/MM/YYYY
 function formatDatumLat(dt) {
   if (!dt) return '';
   const d = new Date(dt);
-  return `${d.getDate()}. ${SR_MESECI[d.getMonth()]} ${d.getFullYear()}.`;
+  const dan = String(d.getDate()).padStart(2, '0');
+  const mesec = String(d.getMonth() + 1).padStart(2, '0');
+  const godina = d.getFullYear();
+  return `${dan}.${mesec}.${godina}`;
 }
+
 function formatVreme(vreme) {
   if (!vreme) return '';
   if (vreme.length > 5) return vreme.substring(0, 5);
   return vreme;
 }
+
 function sesijePeriod(sesije) {
   if (!sesije?.length) return '';
   const datumi = sesije.map((s) => new Date(s.datumPocetka));
@@ -32,6 +35,7 @@ function sesijePeriod(sesije) {
   if (min.getTime() === max.getTime()) return formatDatumLat(min);
   return `${formatDatumLat(min)} - ${formatDatumLat(max)}`;
 }
+
 function brojDana(sesije) {
   if (!sesije?.length) return 1;
   const datumi = sesije.map((s) => new Date(s.datumPocetka));
@@ -39,11 +43,13 @@ function brojDana(sesije) {
   const max = new Date(Math.max(...datumi));
   return Math.max(1, Math.round((max - min) / (1000 * 60 * 60 * 24)) + 1);
 }
+
 const minCenaKarta = (karte) => {
   if (!karte?.length) return null;
   let min = Math.min(...karte.map((k) => +k.cena || 0));
   return min;
 };
+
 function toLatLng(point) {
   if (Array.isArray(point) && point.length === 2) {
     return { latitude: point[0], longitude: point[1] };
@@ -67,8 +73,47 @@ export default function StranicaDogadjaj({ navigation }) {
   const galerijaRef = useRef();
   const [slikaIdx, setSlikaIdx] = useState(0);
   const [mapType, setMapType] = useState('standard');
+  const [omiljen, setOmiljen] = useState(false);
 
-  // Galerija auto-scroll
+  // Provera da li je događaj omiljen
+  useFocusEffect(
+    useCallback(() => {
+      const fetchOmiljen = async () => {
+        try {
+          const token = await AsyncStorage.getItem('jwt_token');
+          if (!token || !id) return;
+          const res = await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const ids = await res.json();
+          setOmiljen(ids.includes(id));
+        } catch (e) {}
+      };
+      fetchOmiljen();
+    }, [id])
+  );
+
+  const handleToggleOmiljeni = async () => {
+    try {
+      const token = await AsyncStorage.getItem('jwt_token');
+      if (!token) return;
+      if (!omiljen) {
+        await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/Dodaj?dogadjajId=${id}`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setOmiljen(true);
+      } else {
+        await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/UkloniOmiljeni?dogadjajId=${id}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setOmiljen(false);
+      }
+    } catch (e) {}
+  };
+
+  // Auto-scroll galerije
   useEffect(() => {
     if (!dogadjaj?.slike?.length) return;
     const timer = setInterval(() => {
@@ -155,7 +200,6 @@ export default function StranicaDogadjaj({ navigation }) {
       </SafeAreaView>
     );
 
-  // Galerija priprema
   const slike = dogadjaj.slike?.length
     ? dogadjaj.slike.map((s) =>
       typeof s === 'string' && s.startsWith('data:')
@@ -164,7 +208,6 @@ export default function StranicaDogadjaj({ navigation }) {
     )
     : [{ uri: 'https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=cover&w=900&q=80' }];
 
-  // Mapa priprema
   const mapa = dogadjaj.mapa || {};
   const pinovi = mapa.pinovi || mapa.Pinovi || [];
   const zone = mapa.zone || mapa.Zone || [];
@@ -203,7 +246,6 @@ export default function StranicaDogadjaj({ navigation }) {
               <Image source={item} style={styles.heroImage} resizeMode="cover" />
             )}
           />
-          {/* Dots za slike */}
           <View style={styles.dotsWrap}>
             {slike.map((_, i) => (
               <View key={i} style={[styles.dot, slikaIdx === i && styles.dotActive]} />
@@ -213,10 +255,19 @@ export default function StranicaDogadjaj({ navigation }) {
 
         {/* Info */}
         <View style={styles.infoCard}>
-          <Text style={styles.title}>
-            {dogadjaj.naziv}
-            <Text style={styles.trajanje}>  • {brojDana(dogadjaj.sesije)} {brojDana(dogadjaj.sesije) === 1 ? "dan" : "dana"}</Text>
-          </Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={styles.title}>
+              {dogadjaj.naziv}
+              <Text style={styles.trajanje}>  • {brojDana(dogadjaj.sesije)} {brojDana(dogadjaj.sesije) === 1 ? "dan" : "dana"}</Text>
+            </Text>
+            <TouchableOpacity onPress={handleToggleOmiljeni} style={{ padding: 6 }}>
+              <Ionicons
+                name={omiljen ? "star" : "star-outline"}
+                size={26}
+                color={omiljen ? "#FFD93A" : "#A0AEC0"}
+              />
+            </TouchableOpacity>
+          </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 6 }}>
             {dogadjaj.kategorija?.map((k, i) => (
               <Text key={i} style={styles.kat}>{k}</Text>
@@ -250,7 +301,7 @@ export default function StranicaDogadjaj({ navigation }) {
                   <View key={i} style={styles.sesijaRow}>
                     <Ionicons name="time-outline" size={16} color="#9eb3dc" />
                     <Text style={styles.sesijaText}>
-                      {`${formatDatumLat(s.datumPocetka)} :  ${formatVreme(s.vremePocetka)} | ${formatDatumLat(s.datumKraja)} : ${formatVreme(s.vremeKraja)}`}
+                      {`${formatDatumLat(s.datumPocetka)} : ${formatVreme(s.vremePocetka)} | ${formatDatumLat(s.datumKraja)} : ${formatVreme(s.vremeKraja)}`}
                     </Text>
                   </View>
                 ))}
@@ -261,7 +312,7 @@ export default function StranicaDogadjaj({ navigation }) {
           </View>
         </View>
 
-        {/* Mapa */}
+        {/* Mapa događaja */}
         <View style={styles.section}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text style={styles.sectionTitle}>Mapa događaja</Text>
@@ -426,7 +477,7 @@ export default function StranicaDogadjaj({ navigation }) {
         </View>
       </ScrollView>
 
-      {/* MODAL */}
+      {/* Modal za kupovinu karte */}
       {popupKarta && (
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
@@ -501,12 +552,12 @@ export default function StranicaDogadjaj({ navigation }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F8FAFF' },
-  galerija: { width: '100%', height: 260, borderBottomLeftRadius: 18, borderBottomRightRadius: 18, backgroundColor: "#fff" },
+  galerija: { width: '100%', height: 260 },
   heroImage: { width, height: 260 },
   dotsWrap: { flexDirection: 'row', justifyContent: 'center', marginTop: -18, marginBottom: 8 },
   dot: { width: 8, height: 8, borderRadius: 4, margin: 3, backgroundColor: '#e5e7eb' },
   dotActive: { backgroundColor: '#4A628A' },
-  infoCard: { backgroundColor: '#fff', padding: 18, marginHorizontal: 16, borderRadius: 17, marginTop: -35, shadowColor: '#B0B6C8', shadowOpacity: 0.13, shadowOffset: { width: 0, height: 4 }, shadowRadius: 12, elevation: 4, marginBottom: 7 },
+  infoCard: { backgroundColor: '#fff', padding: 18, marginHorizontal: 16, borderRadius: 17, marginTop: -35, elevation: 4 },
   title: { fontSize: 23, fontWeight: 'bold', color: '#22324D', marginBottom: 3 },
   trajanje: { fontSize: 14, color: '#7BA7D7', fontWeight: '700' },
   kat: { fontSize: 14, color: '#566795', backgroundColor: '#EEF3FF', borderRadius: 7, paddingHorizontal: 9, paddingVertical: 2, marginRight: 4, marginTop: 2 },
@@ -524,78 +575,12 @@ const styles = StyleSheet.create({
   legendaPin: { fontSize: 15, marginRight: 8 },
   legendaEmoji: { fontSize: 16 },
   zoneColor: { width: 16, height: 16, borderRadius: 4, marginRight: 3, borderWidth: 1, borderColor: '#e5e7eb', marginBottom: 1 },
-  kartaCardBeautiful: {
-    backgroundColor: '#EEF3FF',
-    borderRadius: 12,
-    padding: 16,
-    marginVertical: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    elevation: 2,
-    shadowColor: '#B0B6C8',
-    shadowOpacity: 0.13,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 8,
-    borderWidth: 1,
-    borderColor: "#e0e7ff",
-  },
-  kartaNazivBeautiful: {
-    color: '#22324D',
-    fontWeight: 'bold',
-    fontSize: 17,
-    marginBottom: 2,
-  },
-  kartaTipBeautiful: {
-    color: '#7BA7D7',
-    fontWeight: '500',
-    fontSize: 14,
-    marginBottom: 2,
-    marginTop: 2,
-  },
-  kartaCenaBeautiful: {
-    color: '#4A628A',
-    fontWeight: 'bold',
-    fontSize: 17,
-    marginTop: 2,
-  },
-  kartaDatumBeautiful: {
-    color: '#49558a',
-    fontSize: 13,
-    marginTop: 1,
-  },
-  kartaBuyRowBeautiful: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 15,
-    minWidth: 88,
-    flexDirection: 'column',
-  },
-  kartaKolicinaBeautiful: {
-    borderRadius: 7,
-    borderWidth: 1,
-    borderColor: '#dee2ef',
-    width: 55,
-    fontSize: 16,
-    padding: 5,
-    marginBottom: 7,
-    textAlign: 'center',
-    backgroundColor: '#f7f8fd'
-  },
-  kartaDodajBeautiful: {
-    backgroundColor: '#4A628A',
-    borderRadius: 7,
-    paddingVertical: 9,
-    paddingHorizontal: 18,
-    fontSize: 16,
-    fontWeight: '600'
-  },
-  kartaIconBtn: {
-    padding: 7,
-    borderRadius: 100,
-    backgroundColor: '#eaf0ff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  kartaCardBeautiful: { backgroundColor: '#EEF3FF', borderRadius: 12, padding: 16, marginVertical: 8, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: "#e0e7ff" },
+  kartaNazivBeautiful: { color: '#22324D', fontWeight: 'bold', fontSize: 17, marginBottom: 2 },
+  kartaTipBeautiful: { color: '#7BA7D7', fontWeight: '500', fontSize: 14, marginBottom: 2 },
+  kartaCenaBeautiful: { color: '#4A628A', fontWeight: 'bold', fontSize: 17, marginTop: 2 },
+  kartaDatumBeautiful: { color: '#49558a', fontSize: 13, marginTop: 1 },
+  kartaIconBtn: { padding: 7, borderRadius: 100, backgroundColor: '#eaf0ff', alignItems: 'center', justifyContent: 'center' },
   orgCard: { backgroundColor: '#f7faff', borderRadius: 12, flexDirection: 'row', gap: 13, alignItems: 'center', padding: 12, marginTop: 4 },
   orgImg: { width: 64, height: 64, borderRadius: 33, backgroundColor: '#f4f7ff' },
   orgInfo: { flex: 1, minWidth: 50 },
@@ -605,46 +590,9 @@ const styles = StyleSheet.create({
   orgOmeni: { color: '#445', fontSize: 14, marginTop: 2 },
   orgEmail: { color: '#324060', fontSize: 13, marginTop: 4 },
   orgBlank: { color: '#a66', fontSize: 15, marginTop: 8 },
-  modalOverlay: {
-    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: 'rgba(44,60,92,0.18)',
-    alignItems: 'center', justifyContent: 'center', zIndex: 15
-  },
-  modalBox: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 27,
-    width: '86%',
-    elevation: 9,
-    shadowColor: '#445',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.13,
-    shadowRadius: 14,
-    alignItems: 'center',
-    position: 'relative',
-  },
-  modalInput: {
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#d0d6ec',
-    width: 95,
-    fontSize: 18,
-    padding: 8,
-    marginBottom: 17,
-    textAlign: 'center',
-    backgroundColor: '#f6f7fa'
-  },
-  modalBtn: {
-    backgroundColor: '#4A628A',
-    borderRadius: 7,
-    paddingVertical: 12,
-    paddingHorizontal: 33,
-    fontSize: 17,
-    fontWeight: '700',
-    alignItems: 'center',
-    marginTop: 7
-  },
-  modalClose: {
-    position: 'absolute', right: 15, top: 12, zIndex: 2, padding: 7
-  },
+  modalOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(44,60,92,0.18)', alignItems: 'center', justifyContent: 'center', zIndex: 15 },
+  modalBox: { backgroundColor: '#fff', borderRadius: 16, padding: 27, width: '86%', elevation: 9, alignItems: 'center', position: 'relative' },
+  modalInput: { borderRadius: 8, borderWidth: 1, borderColor: '#d0d6ec', width: 95, fontSize: 18, padding: 8, marginBottom: 17, textAlign: 'center', backgroundColor: '#f6f7fa' },
+  modalBtn: { backgroundColor: '#4A628A', borderRadius: 7, paddingVertical: 12, paddingHorizontal: 33, fontSize: 17, fontWeight: '700', alignItems: 'center', marginTop: 7 },
+  modalClose: { position: 'absolute', right: 15, top: 12, zIndex: 2, padding: 7 }
 });

@@ -61,10 +61,9 @@ namespace DTO.Korisnik
         public int? BrojPratioca { get; set; } = 0;
         public int? BrojPracenih { get; set; } = 0;
 
-        public List<int> Ocene { get; set; } = new List<int>();
-
-        // Srednja ocena
-        public double SrednjaOcena { get; set; }
+        public long BrojOcena { get; set; } = 0;
+        public long SumaOcena { get; set; } = 0;
+        public double SrednjaOcena { get; set; } = 0.0;
     }
 
     public class OrganizatorMobilniDto

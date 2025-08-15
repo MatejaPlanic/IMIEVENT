@@ -12,15 +12,18 @@ import {
   isSameMonth,
   isToday,
 } from "date-fns";
+import { sr } from "date-fns/locale"; 
 import "./Kalendar.css";
 
 import EventCard from "../stranice/PocetnaStrana/KarticaSaDogadjajem";
 
 const KalendarKomponenta = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [dogadjajiPoDanu, setDogadjajiPoDanu] = useState({}); 
-  const [sviDogadjaji, setSviDogadjaji] = useState({}); 
-  const [izabraniDan, setIzabraniDan] = useState(null); 
+  const [dogadjajiPoDanu, setDogadjajiPoDanu] = useState({});
+  const [sviDogadjaji, setSviDogadjaji] = useState({});
+  const [izabraniDan, setIzabraniDan] = useState(format(new Date(), "yyyy-MM-dd"));
+  const [isPratimChecked, setIsPratimChecked] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const navigate = useNavigate();
   const pragovi = [0, 1, 3, 5, 7];
   const boje = [
@@ -30,6 +33,11 @@ const KalendarKomponenta = () => {
     "rgba(59, 130, 246, 0.7)",
     "rgba(59, 130, 246, 1)",
   ];
+
+  const toTitleCase = (str) => {
+    if (!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  };
 
   const bojaPoBrojuFiksno = (broj) => {
     if (broj === 0) return boje[0];
@@ -47,12 +55,20 @@ const KalendarKomponenta = () => {
     const godina = currentMonth.getFullYear();
     const mesec = currentMonth.getMonth() + 1;
 
+    const token = sessionStorage.getItem("token"); 
+
+    const headers = {
+        "Content-Type": "application/json"
+    };
+
+    if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+    }
+
     fetch("http://localhost:5167/api/DodajDatume/Mesec", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ godina, mesec }),
+      headers: headers, 
+      body: JSON.stringify({ godina, mesec, isPratimChecked }),
     })
       .then((res) => {
         if (!res.ok) throw new Error("Greška u mrežnom zahtevu");
@@ -67,15 +83,13 @@ const KalendarKomponenta = () => {
         });
         setDogadjajiPoDanu(mapaBroja);
         setSviDogadjaji(mapaSvih);
-        setIzabraniDan(null);
       })
       .catch((err) => {
         console.error("Greška pri učitavanju događaja", err);
         setDogadjajiPoDanu({});
         setSviDogadjaji({});
-        setIzabraniDan(null);
       });
-  }, [currentMonth]);
+  }, [currentMonth, isPratimChecked]);
 
   const handlePreviousMonth = () => {
     setCurrentMonth(subMonths(currentMonth, 1));
@@ -84,10 +98,18 @@ const KalendarKomponenta = () => {
   const handleNextMonth = () => {
     setCurrentMonth(addMonths(currentMonth, 1));
   };
+  
+  const handleDateChange = (e) => {
+      const newDate = new Date(e.target.value);
+      if (!isNaN(newDate)) {
+        setCurrentMonth(newDate);
+        setShowDatePicker(false);
+      }
+  };
 
   const generateCalendarDays = (date) => {
-    const start = startOfWeek(startOfMonth(date), { weekStartsOn: 0 });
-    const end = endOfWeek(endOfMonth(date), { weekStartsOn: 0 });
+    const start = startOfWeek(startOfMonth(date), { locale: sr });
+    const end = endOfWeek(endOfMonth(date), { locale: sr });
     const days = [];
     let day = start;
 
@@ -101,11 +123,7 @@ const KalendarKomponenta = () => {
   const calendarDays = generateCalendarDays(currentMonth);
 
   const handleDanKlik = (danStr) => {
-    if (izabraniDan === danStr) {
-      setIzabraniDan(null);
-    } else {
-      setIzabraniDan(danStr);
-    }
+    setIzabraniDan(danStr);
   };
 
   return (
@@ -114,10 +132,34 @@ const KalendarKomponenta = () => {
         <button className="mesec-dugme" onClick={handlePreviousMonth}>
           ⬅ Prethodni
         </button>
-        <h2 id="kalendar-naslov">{format(currentMonth, "MMMM yyyy")}</h2>
+        {showDatePicker ? (
+          <input
+            type="month"
+            value={format(currentMonth, "yyyy-MM")}
+            onChange={handleDateChange}
+            onBlur={() => setShowDatePicker(false)}
+            autoFocus
+            className="kalendar-naslov-input"
+          />
+        ) : (
+          <h2 id="kalendar-naslov" onClick={() => setShowDatePicker(true)}>
+            {toTitleCase(format(currentMonth, "MMMM yyyy", { locale: sr }))}
+          </h2>
+        )}
         <button className="mesec-dugme" onClick={handleNextMonth}>
           Sledeći ➡
         </button>
+      </div>
+      
+      <div id="kalendar-filter">
+        <label>
+          <input
+            type="checkbox"
+            checked={isPratimChecked}
+            onChange={() => setIsPratimChecked(!isPratimChecked)}
+          />
+          Prikaži samo događaje od korisnika koje pratim
+        </label>
       </div>
 
       <div id="kalendar-grid">
@@ -131,15 +173,15 @@ const KalendarKomponenta = () => {
           const danStr = format(dan, "yyyy-MM-dd");
           const brojDogadjaja = dogadjajiPoDanu?.[danStr] ?? 0;
           const jeAktivanMesec = isSameMonth(dan, currentMonth);
-          const jeDanas = isToday(dan);
           const trebaBojiti = brojDogadjaja > 0;
+          const jeIzabraniDan = danStr === izabraniDan;
 
           return (
             <div
               key={danStr}
               className={`kalendar-dan ${
                 !jeAktivanMesec ? "drugi-mesec" : ""
-              } ${jeDanas ? "danas" : ""}`}
+              } ${jeIzabraniDan ? "izabrani-dan" : ""}`}
               style={{
                 backgroundColor: trebaBojiti
                   ? bojaPoBrojuFiksno(brojDogadjaja)
@@ -160,7 +202,7 @@ const KalendarKomponenta = () => {
 
       {izabraniDan && sviDogadjaji[izabraniDan] && (
         <div id="dogadjaji-lista">
-          <h3>Događaji za {format(new Date(izabraniDan), "d. MMMM yyyy.")}</h3>
+          <h3>Događaji za {toTitleCase(format(new Date(izabraniDan), "d. MMMM yyyy.", { locale: sr }))}</h3>
           <div id="dogadjaji-klik-kalendar">
             {sviDogadjaji[izabraniDan].map((dogadjaj, index) => {
               const prvaSesija = dogadjaj.sesija;
@@ -203,7 +245,7 @@ const KalendarKomponenta = () => {
                 />
               );
             })}
-            </div>
+          </div>
         </div>
       )}
     </div>

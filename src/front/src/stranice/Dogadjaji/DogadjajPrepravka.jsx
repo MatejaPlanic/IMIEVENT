@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 // Fi ikone su zamenjene inline SVG-ovima
 import "./DogadjajUredi.css";
-
+import UlogovanHeder from "../../komponente/HederLogovan";
+import Footer from "../../komponente/Footer";
 // Inline SVG ikone za zamenu react-icons/fi
 const FiCalendar = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>;
 const FiClock = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-clock"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
@@ -397,7 +398,10 @@ const handleClosePopup = () => {
   if (!dogadjaj) return <p>Nema podataka</p>;
 
   return (
+    <>
+    <UlogovanHeder></UlogovanHeder>
     <div className="dogadjaj-uredi">
+      
       <div className="page-wrapper">
         <div className="form-grid">
           {/* Leva kolona */}
@@ -941,6 +945,9 @@ const handleClosePopup = () => {
     </div>
   </div>
 )}
+
     </div>
+    <Footer></Footer>
+    </>
   );
 }

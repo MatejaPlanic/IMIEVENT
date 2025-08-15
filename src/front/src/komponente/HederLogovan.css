@@ -50,8 +50,11 @@ header{
   border-radius: 8px;
   margin-right: 20px;
   cursor: pointer;
+  transition: background-color 0.3s ease-in-out; 
 }
-
+.containeri button:hover {
+  background-color: #e7af06; 
+}
 
 
 .containeri .logo h2 {
@@ -85,10 +88,14 @@ header{
 
 
 .containeri ul li:first-child a{
-    color: gold; 
-    font-size: 15px;
+  background-color: #FFC107;
+  font-size: 15px;
     text-align: center;
-    
+    transition: background-color 0.3s ease-in-out; 
+}
+
+.containeri ul li:first-child a:hover{
+  background-color: #e7af06; 
 }
 
 .containeri .desno{

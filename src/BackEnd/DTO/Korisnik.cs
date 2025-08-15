@@ -60,6 +60,11 @@ namespace DTO.Korisnik
         public List<Aktivnosti>? listaAktivnosti { get; set; }
         public int? BrojPratioca { get; set; } = 0;
         public int? BrojPracenih { get; set; } = 0;
+
+        public List<int> Ocene { get; set; } = new List<int>();
+
+        // Srednja ocena
+        public double SrednjaOcena { get; set; }
     }
 
     public class OrganizatorMobilniDto
@@ -68,5 +73,6 @@ namespace DTO.Korisnik
         public string? Zanimanje { get; set; }
         public string? SlikaBase64 { get; set; }
     }
+
 
 }

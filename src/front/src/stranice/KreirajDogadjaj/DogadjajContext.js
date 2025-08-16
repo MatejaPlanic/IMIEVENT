@@ -19,6 +19,7 @@ export function DogadjajProvider({ children }) {
     Slike: [],
     Mapa: null,
     TvojeUsluge: [],
+    PodDogadjaji: [],
   });
 
   function updateField(field, value) {
@@ -39,6 +40,9 @@ export function DogadjajProvider({ children }) {
     setDogadjaj(prev =>  ({ ...prev, TvojeUsluge: uslugalokalna }) )
     console.log(dogadjaj.TvojeUsluge);
   }
+  function updatePodDogadjaji(podDogadjaji) {
+    setDogadjaj(prev => ({ ...prev, PodDogadjaji: podDogadjaji }));
+  }
   return (
     <DogadjajContext.Provider value={{
       dogadjaj,
@@ -47,7 +51,8 @@ export function DogadjajProvider({ children }) {
       updateUsluge,
       updateTvojeUsluge,
       updateMapa,
-      setDogadjaj
+      setDogadjaj,
+      updatePodDogadjaji
     }}>
       {children}
     </DogadjajContext.Provider>

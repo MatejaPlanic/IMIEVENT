@@ -1,4 +1,5 @@
 ﻿
+using BackEnd.Config;
 using BackEnd.DTO;
 using DTO.Korisnik;
 using Microsoft.Extensions.Options;
@@ -11,16 +12,18 @@ public class KorisnikService
 {
     private readonly IMongoCollection<Korisnik> _korisnici;
 
-    public KorisnikService()
+    public KorisnikService(IOptions<MongoSettings> mongo)
     {
-        
-        var client = new MongoClient("mongodb://localhost:27017");
-        var database = client.GetDatabase("Organizacija");
-        _korisnici = database.GetCollection<Korisnik>("Korisnik");
+        var client = new MongoClient(mongo.Value.ConnectionString);
+        var db = client.GetDatabase(mongo.Value.Database);
+        _korisnici = db.GetCollection<Korisnik>("Korisnik");
     }
 
-
-    
+    /// <summary>
+    /// Atomski u jednoj Mongo operaciji:
+    ///  - uvećava sumu i broj ocena
+    ///  - računa novu srednju kao (Suma + ocena) / (Broj + 1)
+    /// </summary>
     public async Task<bool> DodajOcenuAsync(string korisnikId, int ocena, CancellationToken ct = default)
     {
         var filter = Builders<Korisnik>.Filter.Eq(x => x.Id, korisnikId);

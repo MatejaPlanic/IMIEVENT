@@ -200,9 +200,9 @@ const DrawerView = memo(function DrawerView({
               </TouchableOpacity>
             </Collapsible>
 
-            <TouchableOpacity style={styles.drawerItem} onPress={() => { closeDrawer(); navigation.navigate('Kasa'); }}>
-              <Icon name="cart-outline" size={24} color="#4A628A" style={{ marginRight: 11 }} />
-              <Text style={styles.drawerItemText}>Kasa</Text>
+            <TouchableOpacity style={styles.drawerItem} onPress={() => { closeDrawer(); navigation.navigate('Notifikacije'); }}>
+              <Icon name="notifications-outline" size={24} color="#4A628A" style={{ marginRight: 11 }} />
+              <Text style={styles.drawerItemText}>Notifikacije</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.drawerItem} onPress={() => { closeDrawer(); navigation.navigate('Kalendar'); }}>

@@ -2,5 +2,6 @@
   "dependencies": {
     "qrcode": "^1.5.4",
     "qrcode.react": "^4.2.0"
-  }
+  },
+  "proxy": "http://localhost:5167"
 }

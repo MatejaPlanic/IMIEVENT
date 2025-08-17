@@ -278,70 +278,75 @@ export default function KreirajDogadjajResursi() {
   );
   const [checkedMap, setCheckedMap] = useState({});
 
-  useEffect(() => {
-    const generisiVremena = (startSati, startMinuti, endSati, endMinuti) => {
-      let vremena = [];
-      let currentTime = new Date();
-      currentTime.setHours(startSati, startMinuti, 0, 0);
+ useEffect(() => {
+  const generisiVremena = (startSati, startMinuti, endSati, endMinuti) => {
+    let vremena = [];
+    let currentTime = new Date();
+    currentTime.setHours(startSati, startMinuti, 0, 0);
 
-      const endTime = new Date();
-      endTime.setHours(endSati, endMinuti, 0, 0);
+    const endTime = new Date();
+    endTime.setHours(endSati, endMinuti, 0, 0);
 
-      while (currentTime <= endTime) {
-        vremena.push(currentTime.toLocaleTimeString('sr-RS', { hour: '2-digit', minute: '2-digit' }));
-        currentTime.setMinutes(currentTime.getMinutes() + 15);
-      }
-      return vremena;
-    };
 
-    const pocetniDatumGlavnog = dogadjaj?.Sesije?.length > 0 ? dogadjaj.Sesije[0].DatumPocetka : null;
-    const krajnjiDatumGlavnog = dogadjaj?.Sesije?.length > 0 ? dogadjaj.Sesije[dogadjaj.Sesije.length - 1].DatumKraja : null;
-    const prviDatumGlavnogObj = dogadjaj?.Sesije?.find(s => s.DatumPocetka === pocetniDatumGlavnog);
-    const poslednjiDatumGlavnogObj = dogadjaj?.Sesije?.find(s => s.DatumKraja === krajnjiDatumGlavnog);
+    if (currentTime > endTime) {
+        return [];
+    }
+
+    while (currentTime <= endTime) {
+      vremena.push(currentTime.toLocaleTimeString('sr-RS', { hour: '2-digit', minute: '2-digit' }));
+      currentTime.setMinutes(currentTime.getMinutes() + 15);
+    }
+    return vremena;
+  };
+
+  const pocetniDatumGlavnog = dogadjaj?.Sesije?.length > 0 ? dogadjaj.Sesije[0].DatumPocetka : null;
+  const krajnjiDatumGlavnog = dogadjaj?.Sesije?.length > 0 ? dogadjaj.Sesije[dogadjaj.Sesije.length - 1].DatumKraja : null;
+  const prviDatumGlavnogObj = dogadjaj?.Sesije?.find(s => s.DatumPocetka === pocetniDatumGlavnog);
+  const poslednjiDatumGlavnogObj = dogadjaj?.Sesije?.find(s => s.DatumKraja === krajnjiDatumGlavnog);
+
+
+  if (novaSesija.pocetanDatum) {
+    let pocetnoVremeStart, pocetnoVremeEnd;
+    if (novaSesija.pocetanDatum === pocetniDatumGlavnog) {
+      pocetnoVremeStart = prviDatumGlavnogObj.VremePocetka.substring(0, 5);
+      pocetnoVremeEnd = "23:59";
+    } else if (novaSesija.pocetanDatum === krajnjiDatumGlavnog) {
+      pocetnoVremeStart = "00:00";
+      pocetnoVremeEnd = poslednjiDatumGlavnogObj.VremeKraja.substring(0, 5);
+    } else {
+      pocetnoVremeStart = "00:00";
+      pocetnoVremeEnd = "23:59";
+    }
+    const [startSati, startMinuti] = pocetnoVremeStart.split(':').map(Number);
+    const [endSati, endMinuti] = pocetnoVremeEnd.split(':').map(Number);
+    setDostupnaVremenaPocetak(generisiVremena(startSati, startMinuti, endSati, endMinuti));
+  } else {
+    setDostupnaVremenaPocetak([]);
+  }
+
+ 
+  if (novaSesija.krajnjiDatum && novaSesija.pocetnoVreme) {
+    let krajnjeVremeStart, krajnjeVremeEnd;
+    const pocetniDatum = new Date(novaSesija.pocetanDatum);
+    const krajnjiDatum = new Date(novaSesija.krajnjiDatum);
     
-    // Logika za početna vremena poddogađaja
-    if (novaSesija.pocetanDatum) {
-      let pocetnoVremeStart, pocetnoVremeEnd;
-      if (novaSesija.pocetanDatum === pocetniDatumGlavnog) {
-        pocetnoVremeStart = prviDatumGlavnogObj.VremePocetka.substring(0, 5);
-        pocetnoVremeEnd = "23:59";
-      } else if (novaSesija.pocetanDatum === krajnjiDatumGlavnog) {
-        pocetnoVremeStart = "00:00";
-        pocetnoVremeEnd = poslednjiDatumGlavnogObj.VremeKraja.substring(0, 5);
-      } else {
-        pocetnoVremeStart = "00:00";
-        pocetnoVremeEnd = "23:59";
-      }
-      const [startSati, startMinuti] = pocetnoVremeStart.split(':').map(Number);
-      const [endSati, endMinuti] = pocetnoVremeEnd.split(':').map(Number);
-      setDostupnaVremenaPocetak(generisiVremena(startSati, startMinuti, endSati, endMinuti));
+    if (pocetniDatum.getTime() === krajnjiDatum.getTime()) {
+      
+      krajnjeVremeStart = novaSesija.pocetnoVreme;
+      krajnjeVremeEnd = novaSesija.pocetanDatum === krajnjiDatumGlavnog ? poslednjiDatumGlavnogObj.VremeKraja.substring(0, 5) : "23:59";
     } else {
-      setDostupnaVremenaPocetak([]);
+      
+      krajnjeVremeStart = "00:00";
+      krajnjeVremeEnd = novaSesija.krajnjiDatum === krajnjiDatumGlavnog ? poslednjiDatumGlavnogObj.VremeKraja.substring(0, 5) : "23:59";
     }
 
-    // Logika za krajnja vremena poddogađaja
-    if (novaSesija.krajnjiDatum && novaSesija.pocetnoVreme) {
-      let krajnjeVremeStart, krajnjeVremeEnd;
-      if (novaSesija.krajnjiDatum === pocetniDatumGlavnog) {
-        krajnjeVremeStart = novaSesija.pocetnoVreme;
-        krajnjeVremeEnd = "23:59";
-      } else if (novaSesija.krajnjiDatum === krajnjiDatumGlavnog) {
-        krajnjeVremeStart = novaSesija.pocetnoVreme;
-        krajnjeVremeEnd = poslednjiDatumGlavnogObj.VremeKraja.substring(0, 5);
-      } else if (novaSesija.pocetanDatum === novaSesija.krajnjiDatum) {
-        krajnjeVremeStart = novaSesija.pocetnoVreme;
-        krajnjeVremeEnd = "23:59";
-      } else {
-        krajnjeVremeStart = "00:00";
-        krajnjeVremeEnd = "23:59";
-      }
-      const [startSati, startMinuti] = krajnjeVremeStart.split(':').map(Number);
-      const [endSati, endMinuti] = krajnjeVremeEnd.split(':').map(Number);
-      setDostupnaVremenaKraj(generisiVremena(startSati, startMinuti, endSati, endMinuti));
-    } else {
-      setDostupnaVremenaKraj([]);
-    }
-  }, [novaSesija.pocetanDatum, novaSesija.krajnjiDatum, novaSesija.pocetnoVreme, dogadjaj.Sesije]);
+    const [startSati, startMinuti] = krajnjeVremeStart.split(':').map(Number);
+    const [endSati, endMinuti] = krajnjeVremeEnd.split(':').map(Number);
+    setDostupnaVremenaKraj(generisiVremena(startSati, startMinuti, endSati, endMinuti));
+  } else {
+    setDostupnaVremenaKraj([]);
+  }
+}, [novaSesija.pocetanDatum, novaSesija.krajnjiDatum, novaSesija.pocetnoVreme, dogadjaj.Sesije]);
 
   const sviDatumiGlavnogDogadjaja = (dogadjaj?.Sesije || []).flatMap(sesija => {
     const datumi = [];

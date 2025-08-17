@@ -300,11 +300,15 @@ export default function IzgledDogadjaj() {
                       setPrikaziPopup(true);
                         }}
                           >
-                      <img
-                        className="event-preview-image"
-                        src={`data:image/jpeg;base64,${usluga?.slike[0]}`}
-                        alt={usluga?.naziv || "Usluga"}
-                      />
+                      {usluga?.slike && usluga.slike.length > 0 ? (
+                        <img
+                          className="event-preview-image"
+                          src={`data:image/jpeg;base64,${usluga.slike[0]}`}
+                          alt={usluga?.naziv || "Usluga"}
+                        />
+                      ) : (
+                        <div className="placeholder-image">Nema slike</div>
+                      )}
                       <div className="event-service-info">
                         <h4>{usluga?.naziv}</h4>
                         <p>Lokacija: {usluga?.lokacija}</p>
@@ -329,12 +333,12 @@ export default function IzgledDogadjaj() {
                                 {pod.slika && (
                                     <img
                                         className="event-preview-image"
-                                        src={pod.slika}
+                                        src={pod.slika||""}
                                         alt={pod.naziv || "Poddogađaj"}
                                     />
                                 )}
                                 <div className="event-service-info">
-                                    <h4>{pod.naziv}</h4>
+                                    <h4>{pod.naziv || ""}</h4>
                                     <p>Opis: {pod.opis || "Nije uneto"}</p>
                                     {pod.sesije && pod.sesije.length > 0 && (
                                         <div className="event-preview-sessions-pod">

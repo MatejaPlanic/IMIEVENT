@@ -557,6 +557,13 @@ namespace RadSaBazom
                 return "Greška: Nema dovoljno dostupnih karata.";
             }
 
+            if (korisnik.NizKupljenihKarata == null)
+            {
+                var updateNullCheck = Builders<Korisnik>.Update.Set(k => k.NizKupljenihKarata, new List<KupljenaKarta>());
+                await kolekcijaKorisnika.UpdateOneAsync(filterKorisnik, updateNullCheck);
+            }
+
+
             var filterDogadjaj = Builders<Dogadjaj>.Filter.Eq(d => d.Id, karta.idDogadjaja);
             var dogadjaj = await kolekcijaDogadjaj.Find(filterDogadjaj).FirstOrDefaultAsync();
 

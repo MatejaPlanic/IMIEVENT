@@ -11,8 +11,8 @@ function formatDatumSesije(s) {
   if (!s) return "";
 
   const datumPoc = s.datumPocetka || s.DatumPocetka || s.pocetanDatum || "";
-  const vremePoc = s.vremePocetka || s.VremePocetka || s.pocetnoVreme ||"";
-  const datumKraj = s.datumKraja || s.DatumKraja || s.krajnjiDatum ||"";
+  const vremePoc = s.vremePocetka || s.VremePocetka || s.pocetnoVreme || "";
+  const datumKraj = s.datumKraja || s.DatumKraja || s.krajnjiDatum || "";
   const vremeKraj = s.vremeKraja || s.VremeKraja || s.krajnjeVreme || "";
 
   if (!datumPoc) return "";
@@ -30,7 +30,6 @@ function formatDatumSesije(s) {
   const mesKraj = (datKraj.getMonth() + 1).toString().padStart(2, "0");
   const godKraj = datKraj.getFullYear();
 
-
   if (!datumKraj || datPoc.toDateString() === datKraj.toDateString()) {
     let rez = `${danPoc}.${mesPoc}.${godPoc}.`;
     if (vremePoc) rez += ` (${vremePoc}`;
@@ -38,7 +37,6 @@ function formatDatumSesije(s) {
     else if (vremePoc) rez += `)`;
     return rez;
   }
-
 
   let rez = `${danPoc}.${mesPoc}.${godPoc}.`;
   if (vremePoc) rez += ` (${vremePoc})`;
@@ -62,14 +60,23 @@ function mapFrontendToBackendMap(mapa) {
 export default function IzgledDogadjaj() {
   const [prikaziPopup, setPrikaziPopup] = useState(false);
   const [selektovanaUsluga, setSelektovanaUsluga] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(null);
   const fileInput = useRef();
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { dogadjaj, setDogadjaj } = useDogadjaj();
-  console.log(dogadjaj);
+
+  const openImageModal = (slika) => {
+    setSelectedImage(slika);
+  };
+
+  const closeImageModal = () => {
+    setSelectedImage(null);
+  };
+
   function todayString() {
     const d = new Date();
-    return d.toISOString().split("T")[0]; 
+    return d.toISOString().split("T")[0];
   }
 
   function base64ToFile(base64String, filename) {
@@ -87,29 +94,24 @@ export default function IzgledDogadjaj() {
   const handleSave = async () => {
     setLoading(true);
     try {
-      //console.log("Šaljem dogadjaj:", dogadjaj);
-      //console.log("Mapa koju šaljem:", dogadjaj.Mapa);
       const formData = new FormData();
-
       formData.append(
         "dogadjaj",
         JSON.stringify({
           ...dogadjaj,
           Mapa: mapFrontendToBackendMap(dogadjaj.Mapa),
           Slike: undefined,
-          Usluge: dogadjaj.Usluge?.map(usl => ({
-      ...usl,
-      izabraniPaket: Array.isArray(usl.izabraniPaket)
-        ? usl.izabraniPaket.flat() 
-        : [usl.izabraniPaket]
-    }))
+          Usluge: dogadjaj.Usluge?.map((usl) => ({
+            ...usl,
+            izabraniPaket: Array.isArray(usl.izabraniPaket)
+              ? usl.izabraniPaket.flat()
+              : [usl.izabraniPaket],
+          })),
         })
       );
       dogadjaj.Slike?.forEach((slika, i) => {
         const isFullBase64 = slika.startsWith("data:");
-        const fullBase64 = isFullBase64
-          ? slika
-          : `data:image/jpeg;base64,${slika}`;
+        const fullBase64 = isFullBase64 ? slika : `data:image/jpeg;base64,${slika}`;
         const file = base64ToFile(fullBase64, `slika${i}.jpg`);
         formData.append("slike", file);
       });
@@ -127,17 +129,17 @@ export default function IzgledDogadjaj() {
       const noviId = await res.text();
 
       await fetch("http://localhost:5167/api/Aktivnost", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + sessionStorage.getItem("token"),
-      },
-      body: JSON.stringify({
-        Tip: "Kreiranje Dogadjaja",
-        Aktinovst: `Kreirali ste događaj: ${dogadjaj.Naziv}`,
-        datum: todayString(),
-      }),
-    });
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + sessionStorage.getItem("token"),
+        },
+        body: JSON.stringify({
+          Tip: "Kreiranje Dogadjaja",
+          Aktinovst: `Kreirali ste događaj: ${dogadjaj.Naziv}`,
+          datum: todayString(),
+        }),
+      });
 
       const preview = {
         Id: noviId,
@@ -147,7 +149,7 @@ export default function IzgledDogadjaj() {
         Lokacija: dogadjaj.Lokacija,
         Karte: dogadjaj.Karte,
         Slike: dogadjaj.Slike,
-      }
+      };
 
       const res2 = await fetch("http://localhost:5167/api/DodajDatume/Novi", {
         method: "POST",
@@ -172,7 +174,6 @@ export default function IzgledDogadjaj() {
   };
 
   return (
-    
     <div className="app-root">
       {console.log(dogadjaj)}
       <HederLogovan />
@@ -228,6 +229,7 @@ export default function IzgledDogadjaj() {
                       src={`data:image/jpeg;base64,${slika}`}
                       alt={`Slika ${i + 1}`}
                       className="event-preview-image"
+                      onClick={() => openImageModal(`data:image/jpeg;base64,${slika}`)}
                     />
                   ))}
                 </div>
@@ -291,15 +293,15 @@ export default function IzgledDogadjaj() {
                 <div className="event-preview-services">
                   {dogadjaj.Usluge.map((usluga, i) => (
                     <div
-                       className="event-service-card"
+                      className="event-service-card"
                       key={i}
                       onClick={() => {
                         console.log("Kliknuto na uslugu:", usluga);
-                      setSelektovanaUsluga(usluga);
-                      console.log(usluga);
-                      setPrikaziPopup(true);
-                        }}
-                          >
+                        setSelektovanaUsluga(usluga);
+                        console.log(usluga);
+                        setPrikaziPopup(true);
+                      }}
+                    >
                       {usluga?.slike && usluga.slike.length > 0 ? (
                         <img
                           className="event-preview-image"
@@ -323,38 +325,38 @@ export default function IzgledDogadjaj() {
                 </div>
               </div>
             )}
-              {/* NOVI PRIKAZ PODDOGADJAJA  */}
+            {/* NOVI PRIKAZ PODDOGADJAJA  */}
             {dogadjaj.PodDogadjaji && dogadjaj.PodDogadjaji.length > 0 && (
-                <div className="event-preview-section">
-                    <label className="event-preview-label">Poddogađaji:</label>
-                    <div className="event-preview-services">
-                        {dogadjaj.PodDogadjaji.map((pod, i) => (
-                            <div key={i} className="event-service-card">
-                                {pod.slika && (
-                                    <img
-                                        className="event-preview-image"
-                                        src={pod.slika||""}
-                                        alt={pod.naziv || "Poddogađaj"}
-                                    />
-                                )}
-                                <div className="event-service-info">
-                                    <h4>{pod.naziv || ""}</h4>
-                                    <p>Opis: {pod.opis || "Nije uneto"}</p>
-                                    {pod.sesije && pod.sesije.length > 0 && (
-                                        <div className="event-preview-sessions-pod">
-                                            <p>Sesije:</p>
-                                            <ul className="event-preview-sessions-ul">
-                                                {pod.sesije.map((sesija, j) => (
-                                                    <li key={j}>{formatDatumSesije(sesija)}</li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        ))}
+              <div className="event-preview-section">
+                <label className="event-preview-label">Poddogađaji:</label>
+                <div className="event-preview-services">
+                  {dogadjaj.PodDogadjaji.map((pod, i) => (
+                    <div key={i} className="event-service-card">
+                      {pod.slika && (
+                        <img
+                          className="event-preview-image"
+                          src={pod.slika || ""}
+                          alt={pod.naziv || "Poddogađaj"}
+                        />
+                      )}
+                      <div className="event-service-info">
+                        <h4>{pod.naziv || ""}</h4>
+                        <p>Opis: {pod.opis || "Nije uneto"}</p>
+                        {pod.sesije && pod.sesije.length > 0 && (
+                          <div className="event-preview-sessions-pod">
+                            <p>Sesije:</p>
+                            <ul className="event-preview-sessions-ul">
+                              {pod.sesije.map((sesija, j) => (
+                                <li key={j}>{formatDatumSesije(sesija)}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
                     </div>
+                  ))}
                 </div>
+              </div>
             )}
             {/* PRIKAZ DOGADJAJ MAPE (READONLY) */}
             {dogadjaj.Mapa && (
@@ -378,33 +380,66 @@ export default function IzgledDogadjaj() {
         </div>
       </div>
       {prikaziPopup && selektovanaUsluga && (
-  <div className="modal-bg" onClick={() => setPrikaziPopup(false)}>
-    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-      <h2>{selektovanaUsluga.naziv}</h2>
-      <img
-        src={`data:image/jpeg;base64,${selektovanaUsluga.slike[0]}`}
-        alt="Usluga"
-        style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 10 }}
-      />
-      <p><b>Lokacija:</b> {selektovanaUsluga.lokacija}</p>
-      {selektovanaUsluga.opis && <p><b>Opis:</b> {selektovanaUsluga.opis}</p>}
-      <div className="paketiUsluge">
-        
-      {selektovanaUsluga.izabraniPaket && selektovanaUsluga?.izabraniPaket?.map((paket) =>(
-        <div className="paketic">
-          <p><b>Paket:</b> {paket.nazivUsluge}</p>
-          <p><b>Cena:</b> {paket.cenaUsluge} RSD</p>
-          <p><b>Način naplate:</b> {paket.nacinNaplacivanja}</p>
+        <div className="modal-bg" onClick={() => setPrikaziPopup(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2>{selektovanaUsluga.naziv}</h2>
+            <img
+              src={`data:image/jpeg;base64,${selektovanaUsluga.slike[0]}`}
+              alt="Usluga"
+              style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 10 }}
+            />
+            <p>
+              <b>Lokacija:</b> {selektovanaUsluga.lokacija}
+            </p>
+            {selektovanaUsluga.opis && <p>
+              <b>Opis:</b> {selektovanaUsluga.opis}
+            </p>}
+            <div className="paketiUsluge">
+              {selektovanaUsluga.izabraniPaket && selektovanaUsluga?.izabraniPaket?.map((paket) => (
+                <div className="paketic">
+                  <p>
+                    <b>Paket:</b> {paket.nazivUsluge}
+                  </p>
+                  <p>
+                    <b>Cena:</b> {paket.cenaUsluge} RSD
+                  </p>
+                  <p>
+                    <b>Način naplate:</b> {paket.nacinNaplacivanja}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <button onClick={() => setPrikaziPopup(false)} style={{ marginTop: 15 }}>
+              Zatvori
+            </button>
+          </div>
         </div>
-      ))}
-      
-      </div>
-      <button onClick={() => setPrikaziPopup(false)} style={{ marginTop: 15 }}>
-        Zatvori
-      </button>
-    </div>
-  </div>
-)}
+      )}
+      {/* Modal za prikaz uvećane slike */}
+      {selectedImage && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100%",
+            height: "100%",
+            backgroundColor: "rgba(0, 0, 0, 0.8)",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            zIndex: 1001,
+          }}
+          onClick={closeImageModal}
+        >
+          <img
+            src={selectedImage}
+            alt="Uvećana slika"
+            style={{ maxWidth: "90%", maxHeight: "90%", objectFit: "contain" }}
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
       <Footer />
     </div>
   );

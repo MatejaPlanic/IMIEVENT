@@ -10,30 +10,51 @@ export default function KreirajDogadjajMediji() {
   const fileInput = useRef();
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null); // Novo stanje za odabranu sliku
   const navigate = useNavigate();
   const { dogadjaj, updateField, setDogadjaj } = useDogadjaj();
 
   const handleFileChange = (e) => {
-    const selected = Array.from(e.target.files);
-    setFiles(selected);
-    const readerPromises = selected.map(
-      file =>
-        new Promise(resolve => {
-          const reader = new FileReader();
-          reader.onload = (ev) => resolve(ev.target.result.split(",")[1]); // skini "data:image/png;base64,"
-          reader.readAsDataURL(file);
-        })
-    );
-    Promise.all(readerPromises).then(base64Slike => {
-      updateField("Slike", base64Slike);
-    });
-  };
-  const handleSave = async () => {
-  setLoading(true);
-  navigate("/kreiraj-dogadjaj-pregled")
+  // Prvo, dobijemo nove fajlove koje je korisnik izabrao
+  const newlySelectedFiles = Array.from(e.target.files);
+
+  // Zatim, spojimo (merge) nove fajlove sa starim
+  const updatedFiles = [...files, ...newlySelectedFiles];
+
+  // Postavimo novo stanje sa svim fajlovima
+  setFiles(updatedFiles);
+
+  // Sada, obradimo sve fajlove zajedno (i stare i nove)
+  const readerPromises = updatedFiles.map(
+    file =>
+      new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = (ev) => resolve(ev.target.result.split(",")[1]);
+        reader.readAsDataURL(file);
+      })
+  );
+
+  Promise.all(readerPromises).then(base64Slike => {
+    updateField("Slike", base64Slike);
+  });
 };
 
+  const handleSave = async () => {
+    setLoading(true);
+    navigate("/kreiraj-dogadjaj-pregled");
+  };
+
   const handleDropzoneClick = () => fileInput.current.click();
+
+  // Dodate funkcije
+  const openModal = (e,file) => {
+     e.stopPropagation(); 
+    setSelectedImage(URL.createObjectURL(file));
+  };
+
+  const closeModal = () => {
+    setSelectedImage(null);
+  };
 
   return (
     <div className="mediji-page">
@@ -88,12 +109,19 @@ export default function KreirajDogadjajMediji() {
                   <IoDownloadOutline size={64} color="#818181" />
                 </div>
                 <div className="dropzone-text">
-                  Ubaci fajlove koje želiš da dodaš (slika-snimak)
+                  Ubaci fajlove koje želiš da dodaš (slika)
                 </div>
                 {files.length > 0 && (
                   <div style={{ marginTop: 18, display: "flex", gap: 12, flexWrap: "wrap" }}>
                     {files.map((f, i) => (
-                      <div key={i} style={{ width: 60, height: 60, borderRadius: 8, overflow: "hidden", border: "1px solid #b6b6b6", background: "#fafafa" }}>
+                      <div
+                        key={i}
+                        style={{ width: 60, height: 60, borderRadius: 8, overflow: "hidden", border: "1px solid #b6b6b6", background: "#fafafa", cursor: "pointer" }}
+                        onClick={(e) => {
+                            e.stopPropagation(); 
+                            openModal(e, f);
+                        }} 
+                      >
                         {f.type.startsWith("image") ? (
                           <img src={URL.createObjectURL(f)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                         ) : (
@@ -119,6 +147,31 @@ export default function KreirajDogadjajMediji() {
         </div>
       </div>
       <Footer />
+      {/* Modal za prikaz uvećane slike */}
+      {selectedImage && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100%",
+            height: "100%",
+            backgroundColor: "rgba(0, 0, 0, 0.8)",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            zIndex: 1000,
+          }}
+          onClick={closeModal} // Zatvara modal klikom van slike
+        >
+          <img
+            src={selectedImage}
+            alt="Uvećana slika"
+            style={{ maxWidth: "90%", maxHeight: "90%" }}
+            onClick={(e) => e.stopPropagation()} // Sprečava zatvaranje modala klikom na sliku
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -699,6 +699,8 @@ const handleTogglePaket = (uslugaId, paketId) => {
     }
   };
   const posaljiDogadjaj = async () => {
+    if(nemaKarata)
+      dogadjaj.karte=null;
   try {
     const response = await fetch("http://localhost:5167/api/dogadjaj", {
       method: "PUT",

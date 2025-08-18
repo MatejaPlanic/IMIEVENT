@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import KarticaPocetna from '../komponente/KarticaPocetna';
 import { api, API_URL } from '../config';
@@ -28,7 +28,6 @@ const kategorijeOpcije = {
   'Edukacija i karijera': ['Konferencije', 'Radionice', 'Seminari', 'Umrežavanje'],
   'Umetnost i kultura': ['Pozorište', 'Izložbe', 'Film', 'Balet'],
   'Zabava i noćni život': ['Žurke', 'Kvizovi', 'Karaoke', 'Standup'],
-
 };
 const GLAVNI_GRADOVI = ['Beograd', 'Kragujevac'];
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -231,7 +230,8 @@ const DrawerView = memo(function DrawerView({
   );
 });
 
-const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
+const PocetnaStrana = ({ navigation: navProp, isLoggedIn, setIsLoggedIn }) => {
+  const navigation = useNavigation(); // sigurnije za setOptions
   const insets = useSafeAreaInsets();
 
   const [dogadjaji, setDogadjaji] = useState([]);
@@ -239,6 +239,14 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
   const [profilInfo, setProfilInfo] = useState(null);
   const [omiljeniDogadjaji, setOmiljeniDogadjaji] = useState([]);
   const [isOpenUI, setIsOpenUI] = useState(false); // overlay & back handler
+
+  // Disable iOS swipe-back i header back
+  useEffect(() => {
+    navigation.setOptions?.({
+      gestureEnabled: false,
+      headerShown: false,
+    });
+  }, [navigation]);
 
   // debounce za profil toggle (sprečava dupli poziv)
   const toggleLockRef = useRef(false);
@@ -271,11 +279,12 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
     );
   }, [drawerX, afterClose]);
 
-  // Android BACK — zatvara drawer
+  // Android BACK — zatvara drawer ili blokira odlazak nazad ka login-u
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (isOpenUI) { closeDrawer(); return true; }
-      return false;
+      // BLokiramo back da ne vrati na login
+      return true;
     });
     return () => sub.remove();
   }, [isOpenUI, closeDrawer]);
@@ -452,7 +461,12 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoriesRow}>
           {Object.keys(kategorijeOpcije).map((glavna, idx) => (
-            <TouchableOpacity key={glavna} style={[styles.categoryBtn, { backgroundColor: idx % 2 === 0 ? '#EDEBFF' : '#E7FCEB' }]}>
+            <TouchableOpacity
+              key={glavna}
+              style={[styles.categoryBtn, { backgroundColor: idx % 2 === 0 ? '#EDEBFF' : '#E7FCEB' }]}
+              onPress={() => navigation.navigate('SviDogadjaji', { kategorija: glavna })}
+              activeOpacity={0.85}
+            >
               <Text style={styles.categoryBtnText}>{glavna}</Text>
             </TouchableOpacity>
           ))}

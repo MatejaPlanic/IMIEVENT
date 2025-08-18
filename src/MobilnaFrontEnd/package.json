@@ -9,8 +9,10 @@
     "ios": "expo start --ios",
     "web": "expo start --web"
   },
+  "proxy": "http://localhost:5167",
   "dependencies": {
     "@expo/metro-runtime": "~5.0.4",
+    "@microsoft/signalr": "^9.0.6",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-native-community/datetimepicker": "^8.4.2",
     "@react-native-picker/picker": "2.11.1",
@@ -20,6 +22,7 @@
     "expo": "~53.0.12",
     "expo-blur": "~14.1.5",
     "expo-font": "~13.3.2",
+    "expo-image": "~2.4.0",
     "expo-image-picker": "~16.1.4",
     "expo-linear-gradient": "~14.1.5",
     "expo-status-bar": "~2.2.3",
@@ -34,8 +37,7 @@
     "react-native-safe-area-context": "^5.5.2",
     "react-native-screens": "~4.11.1",
     "react-native-vector-icons": "^10.3.0",
-    "react-native-web": "^0.20.0",
-    "expo-image": "~2.4.0"
+    "react-native-web": "^0.20.0"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0"

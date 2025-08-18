@@ -107,6 +107,7 @@ export default function DogadjajKlik() {
     };
   }, [id]);
 
+
   if (loading)
     return (
       <>
@@ -153,8 +154,9 @@ export default function DogadjajKlik() {
               naziv={dogadjaj.naziv}
             />
           )}
+          
           {activeTab === 3 && <TabGalerija slike={dogadjaj.slike} />}
-          {activeTab === 4 && <TabResursi resursi={dogadjaj.usluge} tvojeUsluge={dogadjaj.tvojeUsluge} />}
+          {activeTab === 4 && <TabResursi resursi={dogadjaj.usluge} tvojeUsluge={dogadjaj.tvojeUsluge} podeventovi={dogadjaj.podDogadjaji} />}
           {activeTab === 5 && <TabOrganizator kreatorId={dogadjaj.korisnikId} />}
         </div>
       </div>
@@ -522,12 +524,12 @@ function TabGalerija({ slike }) {
     </div>
   );
 }
-function TabResursi({ resursi, tvojeUsluge }) {
+
+function TabResursi({ resursi, tvojeUsluge,podeventovi }) {
   const idKorisnika = sessionStorage.getItem("id");
   const [popupOpen, setPopupOpen] = useState(false);
   const [odabranaUsluga, setOdabranaUsluga] = useState(null);
   const [odabranaUslugalokalna, setOdabranaUslugalokalna] = useState(null);
-
   if (!resursi?.length && !tvojeUsluge?.length)
     return <div className="resursi-blank">Nema resursa za ovaj događaj.</div>;
 
@@ -546,7 +548,6 @@ function TabResursi({ resursi, tvojeUsluge }) {
     ...(resursi?.filter((r) => r.kreiranOdId === idKorisnika) || []),
     ...(tvojeUsluge || []),
   ];
-  const poddogadjaji = resursi?.filter((r) => r.jePoddogadj === true) || [];
   const unajmljeni =
     resursi?.filter(
       (r) => r.kreiranOdId !== idKorisnika && !r.jePoddogadj
@@ -586,7 +587,7 @@ function TabResursi({ resursi, tvojeUsluge }) {
                 style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 10 }}
               />
             )}
-            <p><b>Lokacija:</b> {odabranaUsluga.lokacija}</p>
+            <p><b>Lokacija:</b> {odabranaUsluga.lokacija || "Neodredjeno"}</p>
             {odabranaUsluga.opis && <p><b>Opis:</b> {odabranaUsluga.opis}</p>}
             <div className="paketiUsluge">
               {odabranaUsluga.izabraniPaket && odabranaUsluga?.izabraniPaket?.map((paket, idx) => (
@@ -618,7 +619,7 @@ function TabResursi({ resursi, tvojeUsluge }) {
     <div className="resursi-sekcije">
       <Sekcija naslov=" Resursi koje sam unajmio" lista={unajmljeni} />
       <Sekcija naslov=" Resursi koje sam kreirao" lista={kreirani} tip={"lokalni"} />
-      <Sekcija naslov=" Desavanja" lista={poddogadjaji} />
+      <Sekcija naslov=" Desavanja" lista={podeventovi  || []} />
     </div>
   );
 }

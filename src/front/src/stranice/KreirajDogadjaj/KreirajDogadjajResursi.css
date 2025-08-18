@@ -127,13 +127,19 @@
 }
 
 .modal-bg {
-  position: fixed;
-  z-index: 1999;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(50,56,75,0.16);
+position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
   display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 20px; 
+  box-sizing: border-box;
+  overflow-y: auto; 
 }
 
 .modal-resurs {
@@ -286,17 +292,21 @@
 }
 
 .KreirajSvojuUslugu {
-  background-color: white;
-  border-radius: 16px;
-  padding: 30px;
-  max-width: 500px;
-  width: 90%;
-  margin: 0 auto;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-  position: relative;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 6px 42px rgba(138, 154, 201, 0.2);
+  padding: 20px; 
+  max-width: 450px; 
+  width: 90%; 
+  max-height: 95vh; 
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  box-sizing: border-box;
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  overflow-y: auto; 
 }
 .KreirajSvojuUslugu {
   position: fixed;
@@ -308,11 +318,12 @@
   box-shadow: 0px 0px 20px rgba(0,0,0,0.2);
   z-index: 999;
   border-radius: 10px;
+  gap: 1.5rem;
 }
 .KreirajSvojuUslugu h2 {
-  text-align: center;
-  font-size: 24px;
-  margin-bottom: 10px;
+   font-size: 1.5rem; 
+  margin-top: 0;
+  margin-bottom: 20px;
 }
 
 .KreirajSvojuUslugu .form-polje {
@@ -375,6 +386,8 @@
   color: #000;
 }
 
+
+
 @keyframes fadeInUp {
   from {
     transform: translateY(40px);
@@ -422,4 +435,180 @@
 }
 .resursi-odabir-wrap h2{
   margin-bottom: 4vh;
+}
+
+.modal-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    z-index: 1000;
+}
+
+/* Naslov modala */
+.KreirajSvojuUslugu h2 {
+    font-size: 1.8rem;
+    color: #333;
+    text-align: center;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+/* Opšte stilizovanje forme i polja */
+.form-polje {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 0.5rem;
+}
+
+.form-polje label {
+  font-size: 0.9rem;
+  margin-bottom: 5px;
+}
+
+.form-polje input[type="text"],
+.form-polje textarea,
+.form-polje input[type="file"],
+.form-polje select {
+    width: 100%;
+    padding: 8px; 
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+.form-polje input:focus,
+.form-polje textarea:focus,
+.form-polje select:focus {
+    border-color: #007bff;
+    outline: none;
+}
+
+
+.sesije-sekcija h3 {
+    margin-top: 1rem;
+    margin-bottom: 0.8rem;
+    color: #444;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.sesije-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.sesija-item {
+    background-color: #e9ecef;
+    color: #495057;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.dodaj-sesiju-forma {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-gap: 1rem;
+    align-items: end;
+}
+
+.dodaj-sesiju-forma label {
+    font-weight: 500;
+    color: #555;
+    font-size: 1rem;
+    grid-column: span 2;
+}
+
+.dodaj-sesiju-forma select,
+.dodaj-sesiju-forma input[type="time"] {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1rem;
+    color: #333;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M7 10l5 5 5-5z"/></svg>');
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 16px;
+}
+
+.dodaj-sesiju-forma input[type="time"] {
+    background-image: none;
+}
+
+
+.dodaj-sesiju-forma button {
+    grid-column: span 2;
+    padding: 0.75rem;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.dodaj-sesiju-forma button:hover {
+    background-color: #0056b3;
+}
+
+
+.modal-dugmad {
+   display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.modal-dugmad button {
+   flex-grow: 1;
+  padding: 10px;
+  font-size: 1rem;
+}
+
+.modal-dugmad button:first-child {
+    background-color: #007bff;
+    color: white;
+}
+
+.modal-dugmad button:first-child:hover {
+    background-color: #0056b3;
+}
+
+.modal-dugmad button:last-child {
+    background-color: #6c757d;
+    color: white;
+}
+
+.modal-dugmad button:last-child:hover {
+    background-color: #5a6268;
+}
+
+@media (max-width: 768px) {
+    .KreirajSvojuUslugu {
+        padding: 1.5rem;
+        margin: 1rem;
+    }
+    .dodaj-sesiju-forma {
+        grid-template-columns: 1fr;
+    }
+    .dodaj-sesiju-forma label,
+    .dodaj-sesiju-forma button {
+        grid-column: span 1;
+    }
 }

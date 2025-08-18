@@ -103,7 +103,6 @@ function Dogadjaji() {
     
       const fetchFiltered = async () => {
         try {
-          console.log(kategorijeFilter);
           const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
             method: "POST",
             headers: { "Content-Type": "application/json",

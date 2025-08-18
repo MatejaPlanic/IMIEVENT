@@ -10,10 +10,10 @@ import PrikazDogadjajMape from "./PrikazDogadjajMape";
 function formatDatumSesije(s) {
   if (!s) return "";
 
-  const datumPoc = s.datumPocetka || s.DatumPocetka || "";
-  const vremePoc = s.vremePocetka || s.VremePocetka || "";
-  const datumKraj = s.datumKraja || s.DatumKraja || "";
-  const vremeKraj = s.vremeKraja || s.VremeKraja || "";
+  const datumPoc = s.datumPocetka || s.DatumPocetka || s.pocetanDatum || "";
+  const vremePoc = s.vremePocetka || s.VremePocetka || s.pocetnoVreme ||"";
+  const datumKraj = s.datumKraja || s.DatumKraja || s.krajnjiDatum ||"";
+  const vremeKraj = s.vremeKraja || s.VremeKraja || s.krajnjeVreme || "";
 
   if (!datumPoc) return "";
 
@@ -66,6 +66,7 @@ export default function IzgledDogadjaj() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { dogadjaj, setDogadjaj } = useDogadjaj();
+  console.log(dogadjaj);
   function todayString() {
     const d = new Date();
     return d.toISOString().split("T")[0]; 
@@ -99,7 +100,7 @@ export default function IzgledDogadjaj() {
           Usluge: dogadjaj.Usluge?.map(usl => ({
       ...usl,
       izabraniPaket: Array.isArray(usl.izabraniPaket)
-        ? usl.izabraniPaket.flat() // 👈 ovo rešava problem!
+        ? usl.izabraniPaket.flat() 
         : [usl.izabraniPaket]
     }))
         })
@@ -299,11 +300,15 @@ export default function IzgledDogadjaj() {
                       setPrikaziPopup(true);
                         }}
                           >
-                      <img
-                        className="event-preview-image"
-                        src={usluga?.slike == null || usluga?.slike.length == 0 ? "" : `data:image/jpeg;base64,${usluga?.slike[0]}`}
-                        alt={usluga?.naziv || "Usluga"}
-                      />
+                      {usluga?.slike && usluga.slike.length > 0 ? (
+                        <img
+                          className="event-preview-image"
+                          src={`data:image/jpeg;base64,${usluga.slike[0]}`}
+                          alt={usluga?.naziv || "Usluga"}
+                        />
+                      ) : (
+                        <div className="placeholder-image">Nema slike</div>
+                      )}
                       <div className="event-service-info">
                         <h4>{usluga?.naziv}</h4>
                         <p>Lokacija: {usluga?.lokacija}</p>
@@ -318,7 +323,39 @@ export default function IzgledDogadjaj() {
                 </div>
               </div>
             )}
-
+              {/* NOVI PRIKAZ PODDOGADJAJA  */}
+            {dogadjaj.PodDogadjaji && dogadjaj.PodDogadjaji.length > 0 && (
+                <div className="event-preview-section">
+                    <label className="event-preview-label">Poddogađaji:</label>
+                    <div className="event-preview-services">
+                        {dogadjaj.PodDogadjaji.map((pod, i) => (
+                            <div key={i} className="event-service-card">
+                                {pod.slika && (
+                                    <img
+                                        className="event-preview-image"
+                                        src={pod.slika||""}
+                                        alt={pod.naziv || "Poddogađaj"}
+                                    />
+                                )}
+                                <div className="event-service-info">
+                                    <h4>{pod.naziv || ""}</h4>
+                                    <p>Opis: {pod.opis || "Nije uneto"}</p>
+                                    {pod.sesije && pod.sesije.length > 0 && (
+                                        <div className="event-preview-sessions-pod">
+                                            <p>Sesije:</p>
+                                            <ul className="event-preview-sessions-ul">
+                                                {pod.sesije.map((sesija, j) => (
+                                                    <li key={j}>{formatDatumSesije(sesija)}</li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
             {/* PRIKAZ DOGADJAJ MAPE (READONLY) */}
             {dogadjaj.Mapa && (
               <div className="event-preview-section">

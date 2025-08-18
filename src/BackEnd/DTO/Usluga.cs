@@ -24,6 +24,7 @@ namespace DTO.Usluga {
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         public string? id { get; set; }
+        public string? IdZaDogadjaj { get; set; }
         public string? KorisnikId { get; set; }
         public string? naziv { get; set; }
         public Sesija[]? nizSesija { get; set; }

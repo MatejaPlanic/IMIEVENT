@@ -307,7 +307,16 @@ namespace RadSaBazom
         private static IMongoCollection<Dogadjaj> kolekcijaDogadjaj = baza.GetCollection<Dogadjaj>("Dogadjaj");
         public static void SacuvajDogadjaj(BackEnd.DTO.Dogadjaj dogadjaj)
         {
-           
+            Console.WriteLine(dogadjaj);
+            if (dogadjaj.Usluge != null)
+            {
+                foreach (var usluga in dogadjaj.Usluge)
+                {
+                    usluga.IdZaDogadjaj = ObjectId.GenerateNewId().ToString();
+                    Console.WriteLine(usluga.IdZaDogadjaj);
+                }
+            }
+
             kolekcijaDogadjaj.InsertOne(dogadjaj);
             KonekcijaiRadSaBazom.UvecajBrojKreiranihDogadjaja(dogadjaj.KorisnikId);
         }

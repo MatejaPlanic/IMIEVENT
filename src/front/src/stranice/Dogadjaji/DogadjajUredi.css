@@ -554,3 +554,146 @@ label {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   transform: translateY(-2px);
 }
+
+
+.confirm-btn-container {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+/* Stil za dugmad */
+.confirm-btn {
+  padding: 8px 18px;
+  font-size: 15px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+/* "Da" dugme */
+.confirm-btn-yes {
+  background-color: #e63946;
+  color: #fff;
+}
+
+.confirm-btn-yes:hover {
+  background-color: #c92c3b;
+}
+
+/* "Ne" dugme */
+.confirm-btn-no {
+  background-color: #ddd;
+  color: #333;
+}
+
+.confirm-btn-no:hover {
+  background-color: #bbb;
+}
+/* Popravljam izgled modalne pozadine */
+.modal-bg {
+  position: fixed;
+  z-index: 1999;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(50, 56, 75, 0.4); /* Malo tamnija pozadina da bi se modal istakao */
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Vertikalno centriranje */
+  justify-content: center; /* Horizontalno centriranje */
+  animation: fadeIn 0.3s ease-out; /* Dodaje lepu animaciju ulaska */
+}
+
+/* Stil za unutrašnji modalni prozor */
+.modal-resurs-lista {
+  width: 100%;
+  margin: 10px 0 22px 0;
+  
+  /* Ključna promena: Fiksiramo broj kolona na 3 sa `1fr 1fr 1fr` */
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+
+  /* Centriranje celog grida unutar kontejnera */
+  justify-content: center;
+  
+  /* Poravnanje stavki unutar svake ćelije */
+  justify-items: center; /* Vraćamo `justify-items: center` da bi se sadržaj centrirao u svom polju */
+  align-items: center;
+
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 0 8px;
+}
+
+
+/* Naslov modala */
+.modal-resurs h2 {
+  font-size: 1.5rem;
+  color: var(--text-dark); /* Koristim vašu boju iz :root */
+  margin: 0;
+  text-align: center;
+}
+
+/* Filteri */
+.filteriUslugaIzbor {
+  display: flex;
+  flex-direction: row; /* Prikazuje elemente horizontalno */
+  flex-wrap: wrap; /* Omogućava prelom linije na manjim ekranima */
+  gap: 16px;
+  justify-content: center;
+  width: 100%;
+}
+
+.filteriUslugaIzbor input,
+.filteriUslugaIzbor select {
+  flex: 1; /* Omogućava da se elementi ravnomerno šire */
+  min-width: 150px; /* Minimalna širina da ne bi bili previše uski */
+}
+
+
+
+.karticaklik {
+  width: 100%; /* Da se kartica raširi unutar grida */
+  cursor: pointer;
+}
+
+/* Dugme za zatvaranje */
+.modal-zatvori-btn {
+  background-color: var(--error-color);
+  color: #fff;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  align-self: center; /* Centriranje dugmeta */
+  margin-top: 1rem;
+  transition: background-color 0.2s;
+}
+
+.modal-zatvori-btn:hover {
+  background-color: #c0392b;
+}
+
+/* Animacije (dodajte ih na dno vašeg CSS-a ako ih nemate) */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

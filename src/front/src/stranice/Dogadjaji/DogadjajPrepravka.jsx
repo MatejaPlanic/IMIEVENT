@@ -4,16 +4,34 @@ import { useParams } from "react-router-dom";
 import "./DogadjajUredi.css";
 import UlogovanHeder from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
-// Inline SVG ikone za zamenu react-icons/fi
+import UslugaKartica from "../../komponente/UslugaKartica";
 const FiCalendar = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>;
 const FiClock = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-clock"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
-const FiTrash2 = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-trash-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 o0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>;
+const FiTrash2 = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-trash-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>;
 const FiPlusCircle = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-plus-circle"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>;
+// Dodate Lucide ikone kao inline SVG komponente
+const FiTicket = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 14.99V7c0-1.1.9-2 2-2h16c1.1 0 2 .9 2 2v7.99c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2z"/><circle cx="8" cy="11" r="2"/><path d="M12 11h8"/></svg>;
+const FiPackage = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12.89 1.45l8 4A2 2 0 0 1 22 7.24v9.52a2 2 0 0 1-1.11 1.79l-8 4a2 2 0 0 1-1.79 0l-8-4a2 2 0 0 1-1.11-1.79V7.24a2 2 0 0 1 1.11-1.79l8-4a2 2 0 0 1 1.79 0z"/><polyline points="2.32 6.78 12 12.55 21.68 6.78"/><line x1="12" y1="22.55" x2="12" y2="12.55"/></svg>;
+const FiMapPin = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21.7C17.3 17 22 13.5 22 10a8 8 0 0 0-16 0c0 3.5 4.7 7 10 11.7z"/><circle cx="12" cy="10" r="3"/></svg>;
+const FiInfo = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="8"/></svg>;
+const FiTag = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.5 4.5l-1.5-1.5a2.12 2.12 0 0 0-3 0L3 16v5h5L20.5 7.5a2.12 2.12 0 0 0 0-3z"/><polyline points="14.5 3.5 17 6 20.5 2.5"/><line x1="17.5" y1="6.5" x2="10" y2="14"/></svg>;
+const FiDollarSign = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>;
+const FiUsers = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
+const FiGrid3X3 = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>;
 
+
+const styles = `
+/* ------------------ OSNOVNE DEFINICIJE I VARIJABLE ------------------ */
+/* Definišemo CSS varijable za boje, senke, razmake i zaobljenja.
+   Ovo olakšava održavanje i omogućava brze promene dizajna. */
+
+`;
 
 export default function DogadjajUredi() {
   const { id } = useParams();
   const [dogadjaj, setDogadjaj] = useState(null);
+  const [prikazKarte,setPrikazKarte] = useState(true);
+  const [prikazResurs,setPrikazResurs] = useState(false);
   const [loading, setLoading] = useState(true);
   const [novaSesija, setNovaSesija] = useState({
     datumPocetka: "",
@@ -46,8 +64,9 @@ export default function DogadjajUredi() {
 const [selectedService, setSelectedService] = useState(null);
 const [isAddServicePopupOpen, setIsAddServicePopupOpen] = useState(false);
 // Funkcija za otvaranje popup-a sa detaljima usluge
-const handleViewServiceDetails = (usluga) => {
+const handleViewServiceDetails = (usluga,idx) => {
   setSelectedService(usluga);
+  setSelectedServiceIdx(idx);
   setIsServicePopupOpen(true);
 };
 
@@ -62,30 +81,150 @@ const handleClosePopup = () => {
   setIsAddServicePopupOpen(false);
   setSelectedService(null);
 };
-  const gradovi = [
-    "Beograd",
-    "Novi Sad",
-    "Niš",
-    "Kragujevac",
-    "Subotica",
-    "Zrenjanin",
-    "Pančevo",
-    "Čačak",
-    "Novi Pazar",
-    "Kraljevo",
-    "Smederevo",
-    "Leskovac",
-    "Užice",
-    "Valjevo",
-    "Vranje",
-    "Šabac",
-    "Požarevac",
-    "Sombor",
-    "Pirot",
-    "Zaječar",
-    "Drugo",
-  ];
 
+  const [selectedServiceIdx, setSelectedServiceIdx] = useState(null);
+  const openPopup = (usluga, idx) => {
+  setSelectedService(usluga);
+  setSelectedServiceIdx(idx);
+  setIsServicePopupOpen(true);
+};
+const [confirmPopup, setConfirmPopup] = useState({
+  open: false,
+  uslugaIndex: null,
+  paketIndex: null,
+});
+const [modalOpen,setModalOpen]=useState(false);
+const [modalResurs,setModalResurs]=useState(null);
+const [lokacijaFilter,setLokacijaFilter] =useState("");
+const [pretragaFilter,setPretragaFilter]=useState("");
+const [strana,setStrana]=useState();
+const [velicinaStrane,setVelicinaStrane]=useState();
+const [kategorijeFilter,setKategorijeFilter]=useState("");
+const [usluga,setUsluga]=useState();
+const [korisnik,setKorisnik]=useState();
+
+ const gradovi = [
+  "Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Zrenjanin",
+  "Pančevo", "Čačak", "Novi Pazar", "Kraljevo", "Smederevo", "Leskovac",
+  "Užice", "Valjevo", "Vranje", "Šabac", "Požarevac", "Sombor",
+  "Pirot", "Zaječar", "Drugo"];
+  const sveKategorije = [
+    "Fotografisanje",
+    "Dizajn",
+    "Umetničke ",
+    "Šminkanje",
+    "Frizura",
+    "Programiranje",
+    "Konsalting",
+    "Pisanje",
+    "Prevod",
+    "Pravno savetovanje",
+    "Edukacija i časovi",
+    "Čišćenje",
+    "Popravke",
+    "Selidbe",
+    "Vrtlarstvo",
+    "Dekoracije",
+    "Ketering",
+    "DJ",
+    "Bend",
+    "Iznajmljivanje prostora",
+    "Negovatelji",
+    "Šetanje pasa",
+    "Čuvanje dece",
+    "Masaža",
+    "Relaksacija",
+    "Drugo"
+  ];
+  const [imaJos,setImaJos]=useState();
+  const [dostupneUsluge,setDostupneUsluge]=useState();
+  const fetchFiltered = async () => {
+  setImaJos(false);
+  try{
+      const res = await fetch("http://localhost:5167/api/VratiParcijalnoUsluge",{
+        method:"POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+          naziv:pretragaFilter,
+          lokacija:lokacijaFilter,
+          opis:"",
+          kategorija:kategorijeFilter,
+          strana:strana,
+          velicinastrane:velicinaStrane
+        })
+      });
+  
+      const data=await res.json();
+      setDostupneUsluge(data.usluge);
+      console.log(dostupneUsluge);
+      setImaJos(data.hasNextPage)
+  }
+  catch(err){
+  
+  }
+  };
+  useEffect(() => {
+        const UzmiUsluguIKorisnika = async () => {
+          try {
+            const resUsluga = await fetch(`http://localhost:5167/api/VratiUslugu?id=${modalResurs.id}`);
+            const dataUsluga = await resUsluga.json();
+            setUsluga(dataUsluga);
+    
+            const resKorisnik = await fetch(`http://localhost:5167/api/VratiKorisnikaUsluga?idKorisnika=${dataUsluga.korisnikId}`);
+            const dataKorisnik = await resKorisnik.json();
+            setKorisnik(dataKorisnik);
+    
+            const opis = dataKorisnik.omeni || "";
+          } catch (err) {
+            console.error("Greška prilikom fetchovanja:", err);
+          }
+        };
+        fetchFiltered();
+        UzmiUsluguIKorisnika();
+    }, [modalResurs]);
+  
+    
+    
+    useEffect(()=>{
+    fetchFiltered();
+    },[pretragaFilter,kategorijeFilter,lokacijaFilter,strana]);
+     
+      
+const confirmRemovePaket = () => {
+  if (confirmPopup.uslugaId !== null && confirmPopup.paketIndex !== null) {
+    handleTogglePaket(confirmPopup.uslugaId, confirmPopup.paketIndex);
+  }
+  console.log(dogadjaj);
+  setConfirmPopup({ open: false, uslugaId: null, paketIndex: null });
+};
+  const handleToggleSelectedPackage = (uslugaIndex, paketIndex, isChecked) => {
+     if (!isChecked) {
+    // samo otvori confirm popup
+    setConfirmPopup({ open: true, uslugaIndex, paketIndex });
+  }
+  else{
+    setDogadjaj(prevDogadjaj => {
+      const updatedUsluge = [...prevDogadjaj.usluge];
+      const targetUsluga = { ...updatedUsluge[uslugaIndex] };
+
+      if (!targetUsluga.izabraniPaket) {
+        targetUsluga.izabraniPaket = [];
+      }
+
+      // Ako je checkbox odznačena, ukloni paket
+      if (!isChecked) { 
+        targetUsluga.izabraniPaket = targetUsluga.izabraniPaket.filter(
+          (_, idx) => idx !== paketIndex
+        );
+      }
+      // Logika za dodavanje paketa (ako je potrebno) bi bila izvan ove funkcije,
+      // npr. u modal-u za dodavanje nove usluge.
+
+      updatedUsluge[uslugaIndex] = targetUsluga;
+      return { ...prevDogadjaj, usluge: updatedUsluge };
+    
+    });}
+  };
   const handleChange = (e) => {
     const { name, value } = e.target;
     setDogadjaj((prev) => ({ ...prev, [name]: value }));
@@ -193,7 +332,25 @@ const handleClosePopup = () => {
     }));
     setKartaUpdateErrors(prev => ({ ...prev, [kartaIndex]: "" })); // Očisti grešku nakon uspešnog dodavanja
   };
+const handleTogglePaket = (uslugaId, paketIdx) => {
+  setDogadjaj((prev) => {
+    const noveUsluge = prev.usluge.map((usluga) => {
+      if (usluga.idZaDogadjaj === uslugaId) {
+        const noviPaketi = usluga.izabraniPaket.filter((_, idx) => idx !== paketIdx);
 
+        // ako je baš ovaj usluga == selectedService, update i njega
+        if (selectedService && selectedService.idZaDogadjaj === uslugaId) {
+          setSelectedService({ ...selectedService, izabraniPaket: noviPaketi });
+        }
+
+        return { ...usluga, izabraniPaket: noviPaketi };
+      }
+      return usluga;
+    });
+
+    return { ...prev, usluge: noveUsluge };
+  });
+};
   // Handler za uklanjanje sesije za POSTOJEĆU kartu
   const handleRemoveSesijaKarte = (kartaIndex, sesijaIndex) => {
     const updatedKarte = [...dogadjaj.karte];
@@ -398,277 +555,463 @@ const handleClosePopup = () => {
   if (!dogadjaj) return <p>Nema podataka</p>;
 
   return (
-    <>
-    <UlogovanHeder></UlogovanHeder>
-    <div className="dogadjaj-uredi">
-      
-      <div className="page-wrapper">
-        <div className="form-grid">
-          {/* Leva kolona */}
-          <div className="card">
-            <h5>
-              Naziv<p>*</p>
-            </h5>
-            <input
-              type="text"
-              name="naziv"
-              value={dogadjaj.naziv}
-              onChange={PromeniNazivDogadjaja}
-            />
+     <>
+      <style>{styles}</style> {/* Ugrađeni stilovi */}
+      <UlogovanHeder />
+      <div className="dogadjaj-uredi">
+        <div className="page-wrapper">
+          <div className="form-grid">
+            {/* Leva kolona: Osnovne informacije o događaju */}
+            <div className="card">
+              <h2 className="formcard-title">
+                <FiInfo size={24} /> Osnovne Informacije
+              </h2>
 
-            <h5>
-              Opis<p>*</p>
-            </h5>
-            <input
-              type="text"
-              name="opis"
-              value={dogadjaj.opis}
-              onChange={PromeniNazivDogadjaja}
-            />
+              <div className="form-group">
+                <label htmlFor="naziv">
+                  Naziv <span className="zvezdica">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="naziv"
+                  name="naziv"
+                  value={dogadjaj.naziv}
+                  onChange={PromeniNazivDogadjaja}
+                  placeholder="Unesite naziv događaja"
+                />
+              </div>
 
-            <label>
-              Gde se nalazi vaš dogadjaj <span className="zvezdica">*</span>
-            </label>
-            <select
-              name="lokacija"
-              value={dogadjaj.lokacija}
-              onChange={handleChange}
-            >
-              <option value="" disabled>
-                Izaberite lokaciju
-              </option>
-              {gradovi.map((grad, idx) => (
-                <option key={idx} value={grad}>
-                  {grad}
-                </option>
-              ))}
-            </select>
-          </div>
+              <div className="form-group">
+                <label htmlFor="opis">
+                  Opis <span className="zvezdica">*</span>
+                </label>
+                <textarea
+                  id="opis"
+                  name="opis"
+                  value={dogadjaj.opis}
+                  onChange={PromeniNazivDogadjaja}
+                  rows="4"
+                  placeholder="Detaljan opis vašeg događaja..."
+                ></textarea>
+                
+              </div>
 
-          {/* Desna kolona */}
-          <div className="card">
-            <div className="formcard-title blue-title">Datum i vreme</div>
-            {dogadjaj.sesije && dogadjaj.sesije.length > 0 ? (
-              <>
-                <div className="sesija-heder">
-                  <span>Datum početka</span>
-                  <span>Vreme početka</span>
-                  <span>Datum kraja</span>
-                  <span>Vreme kraja</span>
-                </div>
-                {dogadjaj.sesije.map((sesija, i) => (
-                  <div key={i} className="sesija-itemm">
-                    <span>
-                      <FiCalendar size={18}/> {sesija.datumPocetka}
-                    </span>
-                    <span>
-                      <FiClock size={18}/> {sesija.vremePocetka}
-                    </span>
-                    <span>
-                      <FiCalendar size={18}/> {sesija.datumKraja}
-                    </span>
-                    <span>
-                      <FiClock size={18}/> {sesija.vremeKraja}
-                    </span>
-                    <button type="button" onClick={() => handleRemoveSesija(i)}>
-                      <FiTrash2 size={18}/>
-                    </button>
+              <div className="form-group">
+                <label htmlFor="lokacija">
+                  <FiMapPin size={18} /> Gde se nalazi vaš dogadjaj <span className="zvezdica">*</span>
+                </label>
+                <select
+                  id="lokacija"
+                  name="lokacija"
+                  value={dogadjaj.lokacija}
+                  onChange={handleChange}
+                >
+                  <option value="" disabled>
+                    Izaberite lokaciju
+                  </option>
+                  {gradovi.map((grad, idx) => (
+                    <option key={idx} value={grad}>
+                      {grad}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Desna kolona: Datum i Vreme Sesija */}
+            <div className="card">
+              <h2 className="formcard-title blue-title">
+                <FiCalendar size={24} /> Datum i Vreme
+              </h2>
+              {dogadjaj.sesije && dogadjaj.sesije.length > 0 ? (
+                <>
+                  <div className="sesija-heder">
+                    <span>Datum poč.</span>
+                    <span>Vreme poč.</span>
+                    <span>Datum kraja</span>
+                    <span>Vreme kraja</span>
+                    <span>Akcija</span>
                   </div>
-                ))}
-              </>
-            ) : (
-              <p className="no-sessions">Nema kreiranih sesija</p>
-            )}
+                  {dogadjaj.sesije.map((sesija, i) => (
+                    <div key={i} className="sesija-itemm">
+                      <span>
+                        <FiCalendar size={18} /> {sesija.datumPocetka}
+                      </span>
+                      <span>
+                        <FiClock size={18} /> {sesija.vremePocetka}
+                      </span>
+                      <span>
+                        <FiCalendar size={18} /> {sesija.datumKraja}
+                      </span>
+                      <span>
+                        <FiClock size={18} /> {sesija.vremeKraja}
+                      </span>
+                      <button type="button" onClick={() => handleRemoveSesija(i)} title="Ukloni sesiju">
+                        <FiTrash2 size={18} />
+                      </button>
+                    </div>
+                  ))}
+                </>
+              ) : (
+                <p className="no-sessions">Nema kreiranih sesija</p>
+              )}
 
-            <div className="datetime-row">
-              <input
-                type="date"
-                value={novaSesija.datumPocetka}
-                min={minDateString()}
-                onChange={(e) =>
-                  setNovaSesija({ ...novaSesija, datumPocetka: e.target.value })
-                }
-              />
-              <input
-                type="time"
-                value={novaSesija.vremePocetka}
-                onChange={(e) =>
-                  setNovaSesija({ ...novaSesija, vremePocetka: e.target.value })
-                }
-              />
-              <input
-                type="date"
-                value={novaSesija.datumKraja}
-                min={novaSesija.datumPocetka || minDateString()}
-                onChange={(e) =>
-                  setNovaSesija({ ...novaSesija, datumKraja: e.target.value })
-                }
-              />
-              <input
-                type="time"
-                value={novaSesija.vremeKraja}
-                onChange={(e) =>
-                  setNovaSesija({ ...novaSesija, vremeKraja: e.target.value })
-                }
-              />
-              <button type="button" onClick={handleAddSesija}>
-                <FiPlusCircle size={22} />
-              </button>
+              <div className="datetime-row">
+                <input
+                  type="date"
+                  value={novaSesija.datumPocetka}
+                  min={minDateString()}
+                  onChange={(e) =>
+                    setNovaSesija({ ...novaSesija, datumPocetka: e.target.value })
+                  }
+                  title="Datum početka"
+                />
+                <input
+                  type="time"
+                  value={novaSesija.vremePocetka}
+                  onChange={(e) =>
+                    setNovaSesija({ ...novaSesija, vremePocetka: e.target.value })
+                  }
+                  title="Vreme početka"
+                />
+                <input
+                  type="date"
+                  value={novaSesija.datumKraja}
+                  min={novaSesija.datumPocetka || minDateString()}
+                  onChange={(e) =>
+                    setNovaSesija({ ...novaSesija, datumKraja: e.target.value })
+                  }
+                  title="Datum kraja"
+                />
+                <input
+                  type="time"
+                  value={novaSesija.vremeKraja}
+                  onChange={(e) =>
+                    setNovaSesija({ ...novaSesija, vremeKraja: e.target.value })
+                  }
+                  title="Vreme kraja"
+                />
+                <button type="button" onClick={handleAddSesija} title="Dodaj sesiju">
+                  <FiPlusCircle size={22} />
+                </button>
+              </div>
+
+              {sesijaError && <div className="sesija-error">{sesijaError}</div>}
             </div>
-
-            {sesijaError && <div className="sesija-error">{sesijaError}</div>}
-          </div>
-        </div>
-
-        {/* Sekcija za karte */}
-        <div className="karte-wrapper">
-          <h3>Karte</h3>
-
-          <div className="karte-options">
-            <label>
-              <input
-                type="checkbox"
-                checked={nemaKarata}
-                onChange={() => setNemaKarata(true)}
-              />
-              Besplatno
-            </label>
-
-            <label>
-              <input
-                type="checkbox"
-                checked={!nemaKarata}
-                onChange={() => setNemaKarata(false)}
-              />
-              Sa kartama
-            </label>
           </div>
 
-          {nemaKarata ? (
-            <div className="karte-info-besplatno">
-              🎉 Ovaj događaj je besplatan!
-            </div>
-          ) : (
-            <>
-              {dogadjaj.karte && dogadjaj.karte.map((karta, i) => (
-                <div key={i} className="karte-sale-form">
-                  <div className="karte-sale-section">
-                    <div className="karte-sale-row">
-                      <input
-                        className="karte-sale-input"
-                        type="text"
-                        placeholder="Naziv karte"
-                        value={karta.naziv}
-                        onChange={(e) => {
-                          const updatedKarte = [...dogadjaj.karte];
-                          updatedKarte[i].naziv = e.target.value;
-                          setDogadjaj({ ...dogadjaj, karte: updatedKarte });
-                          setKartaUpdateErrors(prev => ({ ...prev, [i]: "" })); // Očisti grešku prilikom izmene
-                        }}
-                      />
-                      <div className="karte-cena-opcije">
+          {/* Sekcija za karte / resurse (prekidači) */}
+          <div className="karte-toggle-buttons"> {/* Promenjeno iz karte-wrapperr u karte-toggle-buttons */}
+            <button
+              onClick={() => { setPrikazKarte(true); setPrikazResurs(false); }}
+              className={prikazKarte ? "active" : ""}
+            >
+              <h3>
+                <FiTicket size={20} /> Karte
+              </h3>
+            </button>
+            <button
+              onClick={() => { setPrikazResurs(true); setPrikazKarte(false); }}
+              className={prikazResurs ? "active" : ""}
+            >
+              <h3>
+                <FiPackage size={20} /> Resursi
+              </h3>
+            </button>
+          </div>
+
+          {prikazKarte ? (
+            <div className="card ticket-management-card"> {/* Nova kartica za upravljanje kartama */}
+              <div className="karte-options">
+                <label>
+                  <input
+                    type="radio"
+                    checked={nemaKarata}
+                    onChange={() => setNemaKarata(true)}
+                  />
+                  Besplatno
+                </label>
+
+                <label>
+                  <input
+                    type="radio"
+                    checked={!nemaKarata}
+                    onChange={() => setNemaKarata(false)}
+                  />
+                  Sa kartama
+                </label>
+              </div>
+
+              {nemaKarata ? (
+                <div className="karte-info-besplatno">
+                  🎉 Ovaj događaj je besplatan!
+                </div>
+              ) : (
+                <>
+                  {dogadjaj.karte && dogadjaj.karte.map((karta, i) => (
+                    <div key={i} className="karte-sale-form">
+                      <h3 className="formcard-title">
+                          <FiTag size={20} /> Karta: {karta.naziv || "Naziv karte"}
+                      </h3>
+                      <div className="karte-sale-section">
+                        <div className="karte-sale-row">
+                          <input
+                            className="karte-sale-input"
+                            type="text"
+                            placeholder="Naziv karte"
+                            value={karta.naziv}
+                            onChange={(e) => {
+                              const updatedKarte = [...dogadjaj.karte];
+                              updatedKarte[i].naziv = e.target.value;
+                              setDogadjaj({ ...dogadjaj, karte: updatedKarte });
+                              setKartaUpdateErrors(prev => ({ ...prev, [i]: "" }));
+                            }}
+                          />
+                          <div className="karte-cena-opcije">
+                            <input
+                              className="karte-sale-input"
+                              type="number"
+                              min={0}
+                              placeholder="Cena"
+                              value={karta.cena}
+                              onChange={(e) => {
+                                const updatedKarte = [...dogadjaj.karte];
+                                updatedKarte[i].cena = e.target.value;
+                                setDogadjaj({ ...dogadjaj, karte: updatedKarte });
+                                setKartaUpdateErrors(prev => ({ ...prev, [i]: "" }));
+                              }}
+                            />
+                            <div className="radio-group">
+                              <label className="radio-label">
+                                <input type="radio" name={`tipCene-${i}`} checked={karta.cena !== "" && parseFloat(karta.cena) > 0} onChange={() => {
+                                  const updatedKarte = [...dogadjaj.karte];
+                                  updatedKarte[i].cena = updatedKarte[i].cena === "0" ? "1" : (updatedKarte[i].cena || "1");
+                                  setDogadjaj({ ...dogadjaj, karte: updatedKarte });
+                                  setKartaUpdateErrors(prev => ({ ...prev, [i]: "" }));
+                                }} /> Plaćena
+                              </label>
+                              <label className="radio-label">
+                                <input type="radio" name={`tipCene-${i}`} checked={karta.cena === "0"} onChange={() => {
+                                  const updatedKarte = [...dogadjaj.karte];
+                                  updatedKarte[i].cena = "0";
+                                  setDogadjaj({ ...dogadjaj, karte: updatedKarte });
+                                  setKartaUpdateErrors(prev => ({ ...prev, [i]: "" }));
+                                }} /> Besplatna
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="karte-sale-section">
+                        <h4 className="formcard-title smaller">
+                          <FiCalendar size={18} /> Sesije za ovu kartu
+                        </h4>
+                        {karta.sesije?.length > 0 ? (
+                          <div className="sesija-list">
+                            {karta.sesije.map((sesija, si) => (
+                              <div key={si} className="karte-sesija-item">
+                                <span>
+                                  <FiCalendar size={15} /> {sesija.datumPocetka} {sesija.vremePocetka}
+                                </span>
+                                <span>
+                                  <FiClock size={15} /> {sesija.datumKraja} {sesija.vremeKraja}
+                                </span>
+                                <button onClick={() => handleRemoveSesijaKarte(i, si)} title="Ukloni sesiju">
+                                  <FiTrash2 size={15} />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="no-sessions">Nema dodatih sesija za ovu kartu.</p>
+                        )}
+
+                        <div className="karte-sale-row">
+                          <input
+                            className="karte-sale-input"
+                            type="date"
+                            value={dogadjaj.karte[i]?.novaSesijaZaKartu?.datumPocetka || ""}
+                            onChange={(e) => handleNovaSesijaChange(i, "datumPocetka", e.target.value)}
+                          />
+                          <input
+                            className="karte-sale-input"
+                            type="time"
+                            value={dogadjaj.karte[i]?.novaSesijaZaKartu?.vremePocetka || ""}
+                            onChange={(e) => handleNovaSesijaChange(i, "vremePocetka", e.target.value)}
+                          />
+                          <input
+                            className="karte-sale-input"
+                            type="date"
+                            value={dogadjaj.karte[i]?.novaSesijaZaKartu?.datumKraja || ""}
+                            onChange={(e) => handleNovaSesijaChange(i, "datumKraja", e.target.value)}
+                          />
+                          <input
+                            className="karte-sale-input"
+                            type="time"
+                            value={dogadjaj.karte[i]?.novaSesijaZaKartu?.vremeKraja || ""}
+                            onChange={(e) => handleNovaSesijaChange(i, "vremeKraja", e.target.value)}
+                          />
+                          <button
+                            type="button"
+                            className="karte-sale-add-btn"
+                            onClick={() => handleAddSesijaKarti(i)}
+                            title="Dodaj sesiju karti"
+                          >
+                            <FiPlusCircle size={22} />
+                          </button>
+                        </div>
+                        {kartaUpdateErrors[i] && <div className="karta-error">{kartaUpdateErrors[i]}</div>}
+                      </div>
+
+                      <div className="karte-sale-footer">
+                        <div className="karte-broj-opcije">
+                          {karta.dostupneKarte !== null && (
+                            <input
+                              className="karte-sale-input karte-broj-input"
+                              type="number"
+                              min={1}
+                              value={karta.dostupneKarte}
+                              onChange={(e) => handleBrojKarataChange(i, e.target.value)}
+                              placeholder="Broj karata"
+                            />
+                          )}
+                          <div className="radio-group">
+                            <label className="radio-label">
+                              <input
+                                type="radio"
+                                name={`tipBrojaKarata-${i}`}
+                                checked={karta.dostupneKarte !== null}
+                                onChange={() => handleTipBrojaKarataChange(i, "ograniceno")}
+                              />{" "}
+                              Ograničeno
+                            </label>
+                            <label className="radio-label">
+                              <input
+                                type="radio"
+                                name={`tipBrojaKarata-${i}`}
+                                checked={karta.dostupneKarte === null}
+                                onChange={() => handleTipBrojaKarataChange(i, "neograniceno")}
+                              />{" "}
+                              Neograničeno
+                            </label>
+                          </div>
+                        </div>
+                        <button type="button" className="karte-add-btn" onClick={() => handleUpdateExistingKarta(i)} title="Ažuriraj kartu">
+                          <FiPlusCircle size={20} /> Ažuriraj kartu
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+
+                  {/* Novi obrazac za dodavanje karte */}
+                  <div className="karte-sale-form new-karta-form">
+                    <h3 className="formcard-title">
+                      <FiPlusCircle size={22} /> Dodaj Novu Kartu
+                    </h3>
+                    <div className="karte-sale-section">
+                      <div className="karte-sale-row">
                         <input
                           className="karte-sale-input"
-                          type="number"
-                          min={0}
-                          placeholder="Cena"
-                          value={karta.cena}
-                          onChange={(e) => {
-                            const updatedKarte = [...dogadjaj.karte];
-                            updatedKarte[i].cena = e.target.value;
-                            setDogadjaj({ ...dogadjaj, karte: updatedKarte });
-                            setKartaUpdateErrors(prev => ({ ...prev, [i]: "" })); // Očisti grešku prilikom izmene
-                          }}
+                          type="text"
+                          placeholder="Naziv nove karte"
+                          name="naziv"
+                          value={novaKarta.naziv}
+                          onChange={handleNewKartaChange}
                         />
-                        <div className="radio-group">
-                          <label className="radio-label">
-                            <input type="radio" name={`tipCene-${i}`} checked={karta.cena !== "" && parseFloat(karta.cena) > 0} onChange={() => {
-                              const updatedKarte = [...dogadjaj.karte];
-                              updatedKarte[i].cena = updatedKarte[i].cena === "0" ? "1" : (updatedKarte[i].cena || "1"); // Postavi na 1 ako je 0 ili prazno, inače ostavi postojecu vrednost
-                              setDogadjaj({ ...dogadjaj, karte: updatedKarte });
-                              setKartaUpdateErrors(prev => ({ ...prev, [i]: "" }));
-                            }} /> Plaćena
-                          </label>
-                          <label className="radio-label">
-                            <input type="radio" name={`tipCene-${i}`} checked={karta.cena === "0"} onChange={() => {
-                              const updatedKarte = [...dogadjaj.karte];
-                              updatedKarte[i].cena = "0";
-                              setDogadjaj({ ...dogadjaj, karte: updatedKarte });
-                              setKartaUpdateErrors(prev => ({ ...prev, [i]: "" }));
-                            }} /> Besplatna
-                          </label>
+                        <div className="karte-cena-opcije">
+                          <input
+                            className="karte-sale-input"
+                            type="number"
+                            min={0}
+                            placeholder="Cena"
+                            name="cena"
+                            value={novaKarta.cena}
+                            onChange={handleNewKartaChange}
+                          />
+                          <div className="radio-group">
+                            <label className="radio-label">
+                              <input type="radio" name="tipCeneNewKarta" checked={novaKarta.cena !== "" && parseFloat(novaKarta.cena) > 0} onChange={() => setNovaKarta(prev => ({ ...prev, cena: "1" }))} /> Plaćena
+                            </label>
+                            <label className="radio-label">
+                              <input type="radio" name="tipCeneNewKarta" checked={novaKarta.cena === "0"} onChange={() => setNovaKarta(prev => ({ ...prev, cena: "0" }))} /> Besplatna
+                            </label>
+                          </div>
                         </div>
                       </div>
                     </div>
 
-                    <div className="karte-sale-row">
-                      <input
-                        className="karte-sale-input"
-                        type="date"
-                        value={noveSesijeKarata[i]?.datumPocetka || ""}
-                        onChange={(e) =>
-                          handleNovaSesijaChange(i, "datumPocetka", e.target.value)
-                        }
-                      />
-                      <input
-                        className="karte-sale-input"
-                        type="time"
-                        value={noveSesijeKarata[i]?.vremePocetka || ""}
-                        onChange={(e) =>
-                          handleNovaSesijaChange(i, "vremePocetka", e.target.value)
-                        }
-                      />
-                      <input
-                        className="karte-sale-input"
-                        type="date"
-                        value={noveSesijeKarata[i]?.datumKraja || ""}
-                        onChange={(e) =>
-                          handleNovaSesijaChange(i, "datumKraja", e.target.value)
-                        }
-                      />
-                      <input
-                        className="karte-sale-input"
-                        type="time"
-                        value={noveSesijeKarata[i]?.vremeKraja || ""}
-                        onChange={(e) =>
-                          handleNovaSesijaChange(i, "vremeKraja", e.target.value)
-                        }
-                      />
-                      <button
-                        type="button"
-                        className="karte-sale-add-btn"
-                        onClick={() => handleAddSesijaKarti(i)}
-                      >
-                        <FiPlusCircle size={22} />
-                      </button>
-                    </div>
+                    <div className="karte-sale-section">
+                      <h4 className="formcard-title smaller">
+                        <FiCalendar size={18} /> Sesije za novu kartu
+                      </h4>
+                      {novaKarta.sesije?.length > 0 ? (
+                        <div className="sesija-list">
+                          {novaKarta.sesije.map((sesija, si) => (
+                            <div key={si} className="karte-sesija-item">
+                              <span>
+                                <FiCalendar size={15} /> {sesija.datumPocetka} {sesija.vremePocetka}
+                              </span>
+                              <span>
+                                <FiClock size={15} /> {sesija.datumKraja} {sesija.vremeKraja}
+                              </span>
+                              <button onClick={() => handleRemoveNewKartaSesija(si)} title="Ukloni sesiju">
+                                <FiTrash2 size={15} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="no-sessions">Nema dodatih sesija za ovu kartu.</p>
+                      )}
 
-                    {karta.sesije?.map((sesija, si) => (
-                      <div key={si} className="karte-sesija-item">
-                        <span>
-                          {sesija.datumPocetka} {sesija.vremePocetka}
-                        </span>
-                        <span>
-                          {sesija.datumKraja} {sesija.vremeKraja}
-                        </span>
-                        <button onClick={() => handleRemoveSesijaKarte(i, si)}>
-                          <FiTrash2 size={15} />
+                      <div className="karte-sale-row">
+                        <input
+                          className="karte-sale-input"
+                          type="date"
+                          value={novaKartaNovaSesija.datumPocetka}
+                          min={minDateString()}
+                          onChange={(e) => handleNewKartaNovaSesijaChange("datumPocetka", e.target.value)}
+                        />
+                        <input
+                          className="karte-sale-input"
+                          type="time"
+                          value={novaKartaNovaSesija.vremePocetka}
+                          onChange={(e) => handleNewKartaNovaSesijaChange("vremePocetka", e.target.value)}
+                        />
+                        <input
+                          className="karte-sale-input"
+                          type="date"
+                          value={novaKartaNovaSesija.datumKraja}
+                          min={novaKartaNovaSesija.datumPocetka || minDateString()}
+                          onChange={(e) => handleNewKartaNovaSesijaChange("datumKraja", e.target.value)}
+                        />
+                        <input
+                          className="karte-sale-input"
+                          type="time"
+                          value={novaKartaNovaSesija.vremeKraja}
+                          onChange={(e) => handleNewKartaNovaSesijaChange("vremeKraja", e.target.value)}
+                        />
+                        <button
+                          type="button"
+                          className="karte-sale-add-btn"
+                          onClick={handleAddNewKartaSesija}
+                          title="Dodaj sesiju novoj karti"
+                        >
+                          <FiPlusCircle size={22} />
                         </button>
                       </div>
-                    ))}
-                    {kartaUpdateErrors[i] && <div className="karta-error">{kartaUpdateErrors[i]}</div>}
+                    </div>
 
                     <div className="karte-sale-footer">
                       <div className="karte-broj-opcije">
-                        {karta.dostupneKarte !== null && (
+                        {novaKarta.dostupneKarte !== null && (
                           <input
                             className="karte-sale-input karte-broj-input"
                             type="number"
                             min={1}
-                            value={karta.dostupneKarte}
-                            onChange={(e) =>
-                              handleBrojKarataChange(i, e.target.value)
-                            }
+                            value={novaKarta.dostupneKarte}
+                            onChange={(e) => handleNewKartaBrojKarataChange(e.target.value)}
                             placeholder="Broj karata"
                           />
                         )}
@@ -676,278 +1019,244 @@ const handleClosePopup = () => {
                           <label className="radio-label">
                             <input
                               type="radio"
-                              name={`tipBrojaKarata-${i}`}
-                              checked={karta.dostupneKarte !== null}
-                              onChange={() =>
-                                handleTipBrojaKarataChange(i, "ograniceno")
-                              }
+                              name="tipBrojaKarataNew"
+                              checked={novaKarta.dostupneKarte !== null}
+                              onChange={() => handleNewKartaTipBrojaKarataChange("ograniceno")}
                             />{" "}
                             Ograničeno
                           </label>
                           <label className="radio-label">
                             <input
                               type="radio"
-                              name={`tipBrojaKarata-${i}`}
-                              checked={karta.dostupneKarte === null}
-                              onChange={() =>
-                                handleTipBrojaKarataChange(i, "neograniceno")
-                              }
+                              name="tipBrojaKarataNew"
+                              checked={novaKarta.dostupneKarte === null}
+                              onChange={() => handleNewKartaTipBrojaKarataChange("neograniceno")}
                             />{" "}
                             Neograničeno
                           </label>
                         </div>
                       </div>
-                      <button type="button" className="karte-add-btn" onClick={() => handleUpdateExistingKarta(i)} title="Ažuriraj kartu">
-                        <FiPlusCircle size={20} /> {/* Ikona bi ovde trebala biti za ažuriranje, ali zadržana je PlusCircle radi konzistencije */}
-                        Ažuriraj kartu
+                      <button type="button" className="karte-add-btn" onClick={handleAddNewKarta} title="Dodaj novu kartu">
+                        <FiPlusCircle size={20} /> Dodaj kartu
                       </button>
                     </div>
                   </div>
+                  {kartaError && <div className="karta-error">{kartaError}</div>}
+                </>
+              )}
+            </div>
+          ) : (
+            /* Sekcija za usluge */
+            <>
+            <div className="usluge-wrapper card">
+              <div className="usluge-header">
+                <h3>Usluge dostupne za ovaj događaj</h3>
+                <button className="add-service-btn" onClick={()=>setModalOpen(true)} title="Dodaj uslugu">
+                  <FiPlusCircle size={20} /> Dodaj uslugu
+                </button>
+              </div>
+              {dogadjaj.usluge && dogadjaj.usluge.length > 0 ? (
+  <div className="usluge-list">
+    {dogadjaj.usluge
+      .filter(usluga => usluga.izabraniPaket && usluga.izabraniPaket.length > 0)
+      .map((usluga) => (
+        
+        <div
+          key={usluga.idZaDogadjaj}
+          className="usluga-card"
+          onClick={() => handleViewServiceDetails(usluga, usluga.idZaDogadjaj)}
+        >
+          <h4>{usluga.naziv}</h4>
+          <p><strong>Opis:</strong> {usluga.opis}</p>
+          <p><strong>Lokacija:</strong> {usluga.lokacija}</p>
+
+          {usluga.Kategorije && usluga.Kategorije.length > 0 && (
+            <p><strong>Kategorije:</strong> {usluga.Kategorije.join(", ")}</p>
+          )}
+          {usluga.kategorija && (
+            <p><strong>Glavna kategorija:</strong> {usluga.kategorija}</p>
+          )}
+
+          {usluga.nizSesija && usluga.nizSesija.length > 0 && (
+            <div className="usluga-sub-section">
+              <h5><FiCalendar size={15}/> Sesije usluge:</h5>
+              {usluga.nizSesija.map((sesija, sesijaIdx) => (
+                <div key={sesijaIdx} className="usluga-sesija-item">
+                  <span><FiCalendar size={15}/> Datum: {sesija.datum}</span>
+                  <span><FiClock size={15}/> Vreme: {sesija.vremePocetno} - {sesija.vremeKrajnje}</span>
                 </div>
               ))}
+            </div>
+          )}
 
-              {/* Novi obrazac za dodavanje karte */}
-              <div className="karte-sale-form new-karta-form">
-                <div className="karte-sale-section">
-                  <div className="karte-sale-row">
-                    <input
-                      className="karte-sale-input"
-                      type="text"
-                      placeholder="Naziv nove karte"
-                      name="naziv"
-                      value={novaKarta.naziv}
-                      onChange={handleNewKartaChange}
-                    />
-                    <div className="karte-cena-opcije">
-                      <input
-                        className="karte-sale-input"
-                        type="number"
-                        min={0}
-                        placeholder="Cena"
-                        name="cena"
-                        value={novaKarta.cena}
-                        onChange={handleNewKartaChange}
-                      />
-                      <div className="radio-group">
-                        <label className="radio-label">
-                          <input type="radio" name="tipCeneNewKarta" checked={novaKarta.cena !== "" && parseFloat(novaKarta.cena) > 0} onChange={() => setNovaKarta(prev => ({...prev, cena: "1"}))} /> Plaćena
-                        </label>
-                        <label className="radio-label">
-                          <input type="radio" name="tipCeneNewKarta" checked={novaKarta.cena === "0"} onChange={() => setNovaKarta(prev => ({...prev, cena: "0"}))} /> Besplatna
-                        </label>
-                      </div>
-                    </div>
-                  </div>
+          {usluga.nizCena && usluga.nizCena.length > 0 && (
+            <div className="usluga-sub-section">
+              <h5><FiDollarSign size={15}/> Opcije cena:</h5>
+              {usluga.nizCena.map((cena, cenaIdx) => (
+                <div key={cenaIdx} className="usluga-cena-item">
+                  <span>{cena.nazivUsluge}: {cena.cenaUsluge} ({cena.nacinNaplacivanja})</span>
+                </div>
+              ))}
+            </div>
+          )}
 
-                  <div className="karte-sale-row">
-                    <input
-                      className="karte-sale-input"
-                      type="date"
-                      value={novaKartaNovaSesija.datumPocetka}
-                      min={minDateString()}
-                      onChange={(e) => handleNewKartaNovaSesijaChange("datumPocetka", e.target.value)}
-                    />
-                    <input
-                      className="karte-sale-input"
-                      type="time"
-                      value={novaKartaNovaSesija.vremePocetka}
-                      onChange={(e) => handleNewKartaNovaSesijaChange("vremePocetka", e.target.value)}
-                    />
-                    <input
-                      className="karte-sale-input"
-                      type="date"
-                      value={novaKartaNovaSesija.datumKraja}
-                      min={novaKartaNovaSesija.datumPocetka || minDateString()}
-                      onChange={(e) => handleNewKartaNovaSesijaChange("datumKraja", e.target.value)}
-                    />
-                    <input
-                      className="karte-sale-input"
-                      type="time"
-                      value={novaKartaNovaSesija.vremeKraja}
-                      onChange={(e) => handleNewKartaNovaSesijaChange("vremeKraja", e.target.value)}
-                    />
-                    <button
-                      type="button"
-                      className="karte-sale-add-btn"
-                      onClick={handleAddNewKartaSesija}
-                    >
-                      <FiPlusCircle size={22} />
-                    </button>
-                  </div>
+          <div className="usluga-sub-section">
+            <h5><FiUsers size={15}/> Izabrani paket:</h5>
+            {usluga.izabraniPaket.map((paket, paketIdx) => (
+              <div key={paketIdx} className="usluga-cena-item">
+                <span>{paket.nazivUsluge}: {paket.cenaUsluge} ({paket.nacinNaplacivanja})</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+  </div>
+) : (
+  <p className="no-services">Nema dostupnih usluga za ovaj događaj.</p>
+)}
 
-                  {novaKarta.sesije?.map((sesija, si) => (
-                    <div key={si} className="karte-sesija-item">
-                      <span>
-                        {sesija.datumPocetka} {sesija.vremePocetka}
-                      </span>
-                      <span>
-                        {sesija.datumKraja} {sesija.vremeKraja}
-                      </span>
-                      <button onClick={() => handleRemoveNewKartaSesija(si)}>
-                        <FiTrash2 size={15} />
-                      </button>
+            </div>
+            <div className="usluge-wrapper card">
+              <div className="usluge-header">
+                <h3>Tvoje usluge za ovaj događaj</h3>
+                <button className="add-service-btn" onClick={handleAddServiceClick} title="Dodaj uslugu">
+                  <FiPlusCircle size={20} /> Dodaj uslugu
+                </button>
+              </div>
+              {dogadjaj.tvojeUsluge && dogadjaj.tvojeUsluge.length > 0 ? (
+                <div className="usluge-list">
+                  {dogadjaj.tvojeUsluge.map((usluga) => (
+                    <div key={usluga.id } className="usluga-card" onClick={() => handleViewServiceDetails(usluga,usluga.id)}>
+                      <h4>{usluga.naziv}</h4>
+                      <p><strong>Opis:</strong> {usluga.opis}</p>
+                      <p><strong>Kolicina:</strong>{usluga.kolicina}</p>
                     </div>
                   ))}
-
-                  <div className="karte-sale-footer">
-                    <div className="karte-broj-opcije">
-                      {novaKarta.dostupneKarte !== null && (
-                        <input
-                          className="karte-sale-input karte-broj-input"
-                          type="number"
-                          min={1}
-                          value={novaKarta.dostupneKarte}
-                          onChange={(e) => handleNewKartaBrojKarataChange(e.target.value)}
-                          placeholder="Broj karata"
-                        />
-                      )}
-                      <div className="radio-group">
-                        <label className="radio-label">
-                          <input
-                            type="radio"
-                            name="tipBrojaKarataNew"
-                            checked={novaKarta.dostupneKarte !== null}
-                            onChange={() => handleNewKartaTipBrojaKarataChange("ograniceno")}
-                          />{" "}
-                          Ograničeno
-                        </label>
-                        <label className="radio-label">
-                          <input
-                            type="radio"
-                            name="tipBrojaKarataNew"
-                            checked={novaKarta.dostupneKarte === null}
-                            onChange={() => handleNewKartaTipBrojaKarataChange("neograniceno")}
-                          />{" "}
-                          Neograničeno
-                        </label>
-                      </div>
-                    </div>
-                    <button type="button" className="karte-add-btn" onClick={handleAddNewKarta} title="Dodaj novu kartu">
-                      <FiPlusCircle size={20} />
-                      Dodaj kartu
-                    </button>
-                  </div>
                 </div>
-              </div>
-              {kartaError && <div className="karta-error">{kartaError}</div>}
+              ) : (
+                <p className="no-services">Nema dostupnih usluga za ovaj događaj.</p>
+              )}
+            </div>
             </>
           )}
         </div>
 
-        {/* Sekcija za usluge */}
-        <div className="usluge-wrapper card"> {/* Dodao sam 'card' klasu za stilizaciju */}
-            <div className="usluge-header">
-    <h3>Usluge dostupne za ovaj događaj</h3>
-    <button className="add-service-btn" onClick={handleAddServiceClick}>
-      <FiPlusCircle size={20} /> Dodaj uslugu
-    </button>
-  </div>
-            {dogadjaj.usluge && dogadjaj.usluge.length > 0 ? (
-                dogadjaj.usluge.map((usluga, uslugaIdx) => (
-                    <div key={usluga.id || uslugaIdx} className="usluga-card" onClick={() => handleViewServiceDetails(usluga)}>
-                        <h4>{usluga.naziv}</h4>
-                        <p><strong>Opis:</strong> {usluga.opis}</p>
-                        <p><strong>Lokacija:</strong> {usluga.lokacija}</p>
-                        {usluga.Kategorije && usluga.Kategorije.length > 0 && (
-                            <p><strong>Kategorije:</strong> {usluga.Kategorije.join(', ')}</p>
-                        )}
-                        {usluga.kategorija && (
-                            <p><strong>Glavna kategorija:</strong> {usluga.kategorija}</p>
-                        )}
 
-                        {usluga.nizSesija && usluga.nizSesija.length > 0 && (
-                            <div className="usluga-sub-section">
-                                <h5>Sesije usluge:</h5>
-                                {usluga.nizSesija.map((sesija, sesijaIdx) => (
-                                    <div key={sesijaIdx} className="usluga-sesija-item">
-                                        <span><FiCalendar size={15}/> Datum: {sesija.datum}</span>
-                                        <span><FiClock size={15}/> Vreme: {sesija.vremePocetno} - {sesija.vremeKrajnje}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {usluga.nizCena && usluga.nizCena.length > 0 && (
-                            <div className="usluga-sub-section">
-                                <h5>Opcije cena:</h5>
-                                {usluga.nizCena.map((cena, cenaIdx) => (
-                                    <div key={cenaIdx} className="usluga-cena-item">
-                                        <span>{cena.nazivUsluge}: {cena.cenaUsluge} ({cena.nacinNaplacivanja})</span>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {usluga.izabraniPaket && usluga.izabraniPaket.length > 0 && (
-                            <div className="usluga-sub-section">
-                                <h5>Izabrani paket:</h5>
-                                {usluga.izabraniPaket.map((paket, paketIdx) => (
-                                    <div key={paketIdx} className="usluga-cena-item">
-                                        <span>{paket.nazivUsluge}: {paket.cenaUsluge} ({paket.nacinNaplacivanja})</span>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {usluga.SlikeBase64 && usluga.SlikeBase64.length > 0 && (
-                            <div className="usluga-sub-section usluga-slike">
-                                <h5>Slike usluge:</h5>
-                                <div className="usluga-slike-container">
-                                    {usluga.SlikeBase64.map((base64Image, imgIdx) => (
-                                        <img key={imgIdx} src={base64Image} alt={`Usluga slika ${imgIdx + 1}`} className="usluga-slika"
-                                        onError={(e) => { e.target.onerror = null; e.target.src="https://placehold.co/100x100/CCCCCC/000000?text=NemaSlike"; }} />
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                ))
-            ) : (
-                <p className="no-services">Nema dostupnih usluga za ovaj događaj.</p>
-            )}
-        </div>
-
-      </div>
-      {isServicePopupOpen && selectedService && (
-  <div className="popup-overlay" onClick={handleClosePopup}>
-    <div className="popup-content" onClick={e => e.stopPropagation()}>
-      <h3>{selectedService.naziv}</h3>
+         {selectedService && (
+  <div className="popup-overlay" onClick={() => setSelectedService(null)}>
+    <div className="popup-content" onClick={(e) => e.stopPropagation()}>
+      <h3>Detalji usluge</h3>
+      <p><strong>Naziv:</strong> {selectedService.naziv}</p>
       <p><strong>Opis:</strong> {selectedService.opis}</p>
-      {/* Prikaz paketa */}
-      {selectedService.izabraniPaket && selectedService.izabraniPaket.length > 0 && (
-        <div className="popup-section">
-          <h5>Izabrani paket:</h5>
-          {selectedService.izabraniPaket.map((paket, idx) => (
-            <p key={idx}>{paket.nazivUsluge}: {paket.cenaUsluge} ({paket.nacinNaplacivanja})</p>
-          ))}
-        </div>
-      )}
-      {/* Prikaz opcija cena */}
-      {selectedService.nizCena && selectedService.nizCena.length > 0 && (
-        <div className="popup-section">
-          <h5>Opcije cena:</h5>
-          {selectedService.nizCena.map((cena, idx) => (
-            <p key={idx}>{cena.nazivUsluge}: {cena.cenaUsluge} ({cena.nacinNaplacivanja})</p>
-          ))}
-        </div>
-      )}
-      <button className="close-popup-btn" onClick={handleClosePopup}>Zatvori</button>
+      <p><strong>Lokacija:</strong> {selectedService.lokacija}</p>
+
+      <div className="popup-section">
+        <h4>Paketi</h4>
+        {selectedService.izabraniPaket && selectedService.izabraniPaket.length > 0 ? (
+          selectedService.izabraniPaket.map((paket, paketIdx) => (
+            <div key={paketIdx} className="paket-item">
+              <input
+  type="checkbox"
+  checked={true}
+  onChange={() => {
+    setConfirmPopup({
+      open: true,
+      uslugaId: selectedService.idZaDogadjaj,
+      paketIndex: paketIdx,
+    })}
+  }
+/>
+              <span>{paket.nazivUsluge} - {paket.cenaUsluge} ({paket.nacinNaplacivanja})</span>
+            </div>
+          ))
+        ) : (
+          <p>Nema paketa</p>
+        )}
+      </div>
+
+      <div className="popup-buttons">
+        <button onClick={() => setSelectedService(null)} className="btn-cancel">Zatvori</button>
+      </div>
     </div>
   </div>
 )}
 
-{isAddServicePopupOpen && (
-  <div className="popup-overlay" onClick={handleClosePopup}>
-    <div className="popup-content" onClick={e => e.stopPropagation()}>
-      <h3>Dodaj novu uslugu</h3>
-      <p>Ovde bi došla forma za dodavanje nove usluge. (npr. inputi za pretragu, dugmad za dodavanje, itd.)</p>
-      <button className="close-popup-btn" onClick={handleClosePopup}>Zatvori</button>
+
+
+
+        {/* Popup za dodavanje usluge (Placeholder) */}
+        {modalOpen && (
+          <>
+          <div className="modal-bg" >
+          <div className="modal-resurs" >
+          {!modalResurs ? (
+              <>
+                <h2>Izaberi resurs</h2>
+                <div className="filteriUslugaIzbor">
+                <input type="text"
+                 placeholder="Uneti Naziv Usluge"
+                 onChange={(e)=>setPretragaFilter(e.target.value)}
+                />
+                <select
+                  name="lokacija"
+                  value={lokacijaFilter || ""}
+                  onChange={(e) => setLokacijaFilter(e.target.value)}
+                  required
+                >
+                  <option value="">Bez filtera</option>
+                  {gradovi.map((grad) => (
+                  <option value={grad} key={grad}>{grad}</option>
+                   ))}
+                </select>
+                <select value={kategorijeFilter} onChange={(e) => setKategorijeFilter(e.target.value)}>
+                 <option value="">Bez filtera</option>
+                 {sveKategorije.map((kat, i) => <option key={i} value={kat}>{kat}</option>)}
+                </select>
+                </div>
+                <div className="modal-resurs-lista">
+                  {dostupneUsluge
+                    .map(resurs => {
+                     return(
+                      <div className="karticaklik" onClick={()=>{setModalResurs(resurs)}}>
+          <UslugaKartica key={resurs.id} usluga={resurs} izgled={"Izbor"} DodajResurs={true}/>
+                      </div>
+                  );
+                  })}
+                  {dostupneUsluge?.length === 0 && (
+                    <div className="modal-resurs-item prazno">Nema resursa za izbor.</div>
+                  )}
+                </div>
+                <button
+                  className="modal-zatvori-btn"
+                  onClick={() => {
+                    setModalOpen(false);
+                    
+                  }}
+                >
+                  Zatvori
+                </button>
+          </>
+          ):(<div></div>)}
+          </div>
+          </div>
+          </>
+        )}
+        {confirmPopup.open && (
+  <div className="popup-overlay" onClick={() => setConfirmPopup({ open: false, uslugaIndex: null, paketIndex: null })}>
+    <div className="popup-content" onClick={(e) => e.stopPropagation()}>
+      <h3>Da li ste sigurni?</h3>
+      <p>Želite da uklonite ovaj paket.</p>
+      <div className="confirm-btn-container">
+      <button onClick={confirmRemovePaket} className="confirm-btn confirm-btn-yes">Da</button>
+      <button onClick={() => setConfirmPopup({ open: false, uslugaIndex: null, paketIndex: null })} className="confirm-btn confirm-btn-no">
+        Ne
+      </button>
+      </div>
     </div>
   </div>
 )}
-
-    </div>
-    <Footer></Footer>
+      </div>
+      <Footer />
     </>
   );
 }

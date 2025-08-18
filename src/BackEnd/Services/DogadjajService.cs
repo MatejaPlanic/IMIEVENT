@@ -28,6 +28,8 @@ namespace BackEnd.Services
 
         public async Task KreirajDogadjaj(Dogadjaj dogadjaj)
         {
+            
+
             await _dogadjaji.InsertOneAsync(dogadjaj);
 
             // Pretpostavljamo da dogadjaj.KorisnikId sadrži ID korisnika koji kreira događaj

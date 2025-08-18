@@ -1,58 +1,46 @@
 ﻿
-using BackEnd.Config;
-using BackEnd.DTO;
+using BackEnd.DTO; // <-- proveri da je tvoj model ovde
 using DTO.Korisnik;
-using Microsoft.Extensions.Options;
-using MongoDB.Bson;
 using MongoDB.Driver;
-
-namespace BackEnd.Services;
+using System;
+using System.Threading.Tasks;
 
 public class KorisnikService
 {
     private readonly IMongoCollection<Korisnik> _korisnici;
 
-    public KorisnikService(IOptions<MongoSettings> mongo)
+    public KorisnikService()
     {
-        var client = new MongoClient(mongo.Value.ConnectionString);
-        var db = client.GetDatabase(mongo.Value.Database);
+        var client = new MongoClient("mongodb://localhost:27017");
+        var db = client.GetDatabase("Organizacija");
         _korisnici = db.GetCollection<Korisnik>("Korisnik");
     }
 
-    /// <summary>
-    /// Atomski u jednoj Mongo operaciji:
-    ///  - uvećava sumu i broj ocena
-    ///  - računa novu srednju kao (Suma + ocena) / (Broj + 1)
-    /// </summary>
-    public async Task<bool> DodajOcenuAsync(string korisnikId, int ocena, CancellationToken ct = default)
+    public async Task<bool> DodajOcenuAsync(string korisnikId, int ocena)
     {
         var filter = Builders<Korisnik>.Filter.Eq(x => x.Id, korisnikId);
 
-        // Update PIPELINE (Mongo 4.2+): koristi izraze u $set
-        var pipelineUpdate = new[]
-        {
-            new BsonDocument("$set", new BsonDocument
-            {
-                { "SumaOcena",  new BsonDocument("$add", new BsonArray{ "$SumaOcena", ocena }) },
-                { "BrojOcena",  new BsonDocument("$add", new BsonArray{ "$BrojOcena", 1 }) },
-                { "SrednjaOcena",
-                    new BsonDocument("$round", new BsonArray
-                    {
-                        new BsonDocument("$divide", new BsonArray
-                        {
-                            new BsonDocument("$add", new BsonArray{ "$SumaOcena", ocena }),
-                            new BsonDocument("$add", new BsonArray{ "$BrojOcena", 1 })
-                        }),
-                        2 // zaokruži na 2 decimale (po želji)
-                    })
-                }
-            })
-        };
+        // 1) Uvećaj sumu i broj ocena
+        var updateAgg = Builders<Korisnik>.Update
+            .Inc(x => x.SumaOcena, ocena)
+            .Inc(x => x.BrojOcena, 1);
 
-        var result = await _korisnici.UpdateOneAsync(filter, pipelineUpdate, cancellationToken: ct);
-        return result.MatchedCount == 1;
+        var result = await _korisnici.UpdateOneAsync(filter, updateAgg);
+        if (result.MatchedCount == 0)
+            return false;
+
+        // 2) Pročitaj i postavi SrednjaOcena
+        var k = await _korisnici.Find(filter).FirstOrDefaultAsync();
+        if (k is null) return false;
+
+        var prosek = k.BrojOcena > 0
+            ? Math.Round((double)k.SumaOcena / k.BrojOcena, 2)
+            : 0.0;
+
+        var updateProsek = Builders<Korisnik>.Update.Set(x => x.SrednjaOcena, prosek);
+        await _korisnici.UpdateOneAsync(filter, updateProsek);
+
+        return true;
     }
-
-    public async Task<Korisnik?> GetByIdAsync(string id) =>
-        await _korisnici.Find(x => x.Id == id).FirstOrDefaultAsync();
 }
+

@@ -23,10 +23,12 @@ import Animated, {
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 const kategorijeOpcije = {
-  "Kulturni i umetnički": ["Koncerti", "Predstave", "Izložbe", "Filmske projekcije", "Festival"],
-  "Edukativni": ["Radionice", "Konferencije", "Predavanja", "Kursevi", "Meetupi"],
-  "Društveni i aktivistički": ["Protesti", "Volontiranje", "Eko akcije", "Humanitarni događaji", "Marševi"],
-  "Zdravlje i rekreacija": ["Joga u parku", "Sportski turniri", "Planinarenje", "Fitness događaji"]
+  'Muzika': ['Koncerti', 'Festivali', 'Klubovi', 'Klasika'],
+  'Sport i rekreacija': ['Utakmice', 'Turniri', 'Trke', 'Planinarenje'],
+  'Edukacija i karijera': ['Konferencije', 'Radionice', 'Seminari', 'Umrežavanje'],
+  'Umetnost i kultura': ['Pozorište', 'Izložbe', 'Film', 'Balet'],
+  'Zabava i noćni život': ['Žurke', 'Kvizovi', 'Karaoke', 'Standup'],
+
 };
 const GLAVNI_GRADOVI = ['Beograd', 'Kragujevac'];
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -200,9 +202,9 @@ const DrawerView = memo(function DrawerView({
               </TouchableOpacity>
             </Collapsible>
 
-            <TouchableOpacity style={styles.drawerItem} onPress={() => { closeDrawer(); navigation.navigate('Kasa'); }}>
-              <Icon name="cart-outline" size={24} color="#4A628A" style={{ marginRight: 11 }} />
-              <Text style={styles.drawerItemText}>Kasa</Text>
+            <TouchableOpacity style={styles.drawerItem} onPress={() => { closeDrawer(); navigation.navigate('Notifikacije'); }}>
+              <Icon name="notifications-outline" size={24} color="#4A628A" style={{ marginRight: 11 }} />
+              <Text style={styles.drawerItemText}>Notifikacije</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.drawerItem} onPress={() => { closeDrawer(); navigation.navigate('Kalendar'); }}>

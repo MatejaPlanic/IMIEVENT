@@ -7,15 +7,22 @@ export default function Aktivizam() {
   const navigate = useNavigate();
   // Lista svih dostupnih kategorija događaja
   const kategorije = [
-    "Koncerti", "Predstave", "Izložbe", "Filmske projekcije",
-    "Festival", "Radionice", "Konferencije", "Predavanja",
-    "Kursevi", "Meetupi", "Protesti", "Volontiranje",
-    "Eko akcije", "Humanitarni događaji", "Marševi",
-    "Joga u parku", "Sportski turniri", "Planinarenje",
-    "Fitness događaji", "Sajmovi", "Žurke",
-    "Modne revije", "Degustacije", "Drugo"
+    'Koncerti', 'Festivali', 'Klubovi', 'Klasika',
+    'Utakmice', 'Turniri', 'Trke', 'Planinarenje',
+    "Kursevi", "Meetupi", "Protesti", "Volontiranje",,
+    'Konferencije', 'Radionice', 'Seminari', 'Umrežavanje',
+    'Žurke', 'Kvizovi', 'Karaoke', 'Standup',
+    'Pozorište', 'Izložbe', 'Film', 'Balet',
+    "Drugo"
   ];
 
+  const PRESET_INTERESOVANJA = {
+  'Muzika': ['Koncerti', 'Festivali', 'Klubovi', 'Klasika'],
+  'Sport i rekreacija': ['Utakmice', 'Turniri', 'Trke', 'Planinarenje'],
+  'Edukacija i karijera': ['Konferencije', 'Radionice', 'Seminari', 'Umrežavanje'],
+  'Umetnost i kultura': ['Pozorište', 'Izložbe', 'Film', 'Balet'],
+  'Zabava i noćni život': ['Žurke', 'Kvizovi', 'Karaoke', 'Standup'],
+};
   // Stanje za skladištenje događaja za svaku od tri kategorije
   const [dogadjaji1, setDogadjaji1] = useState([]);
   const [dogadjaji2, setDogadjaji2] = useState([]);

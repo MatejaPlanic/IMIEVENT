@@ -294,6 +294,11 @@ function handleAddResurs(resurs, paketi) {
   setModalResurs(null);
   setUsluga(null);
 }
+const handleRemoveKarta = (index) => {
+  const updatedKarte = [...dogadjaj.karte];
+  updatedKarte.splice(index, 1); // izbaci kartu na poziciji index
+  setDogadjaj({ ...dogadjaj, karte: updatedKarte });
+};
 function handleAddPodDogadjaj() {
     const noviPodDogadjaj = {
       id: uuidv4(),
@@ -691,7 +696,30 @@ const handleTogglePaket = (uslugaId, paketId) => {
       });
     }
   };
+  const posaljiDogadjaj = async () => {
+  try {
+    const response = await fetch("http://localhost:5167/api/dogadjaj", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(dogadjaj), // šalješ ceo objekat
+    });
 
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error("Greška: " + errText);
+    }
+
+    const data = await response.json();
+    console.log("✅ Uspešno poslato:", data);
+    alert(data.poruka); // možeš staviti toast umesto alert
+    return data;
+  } catch (error) {
+    console.error("❌ Došlo je do greške:", error);
+    alert("Greška prilikom slanja događaja!");
+  }
+};
   const handleRemoveSesija = (index) => {
     setDogadjaj({
       ...dogadjaj,
@@ -708,6 +736,7 @@ const handleTogglePaket = (uslugaId, paketId) => {
       <UlogovanHeder />
       <div className="dogadjaj-uredi">
         <div className="page-wrapper">
+          <button onClick={()=>posaljiDogadjaj()}>Posalji</button>
           <div className="form-grid">
             {/* Leva kolona: Osnovne informacije o događaju */}
             <div className="card">
@@ -1049,6 +1078,14 @@ const handleTogglePaket = (uslugaId, paketId) => {
                         <button type="button" className="karte-add-btn" onClick={() => handleUpdateExistingKarta(i)} title="Ažuriraj kartu">
                           <FiPlusCircle size={20} /> Ažuriraj kartu
                         </button>
+                        <button
+      type="button"
+      className="karte-delete-btn"
+      onClick={() => handleRemoveKarta(i)}
+      title="Obriši kartu"
+    >
+      <FiTrash2 size={20} /> Obriši kartu
+    </button>
                       </div>
                     </div>
                   ))}

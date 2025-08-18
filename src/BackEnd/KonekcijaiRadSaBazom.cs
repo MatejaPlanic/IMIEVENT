@@ -557,6 +557,13 @@ namespace RadSaBazom
                 return "Greška: Nema dovoljno dostupnih karata.";
             }
 
+            if (korisnik.NizKupljenihKarata == null)
+            {
+                var updateNullCheck = Builders<Korisnik>.Update.Set(k => k.NizKupljenihKarata, new List<KupljenaKarta>());
+                await kolekcijaKorisnika.UpdateOneAsync(filterKorisnik, updateNullCheck);
+            }
+
+
             var filterDogadjaj = Builders<Dogadjaj>.Filter.Eq(d => d.Id, karta.idDogadjaja);
             var dogadjaj = await kolekcijaDogadjaj.Find(filterDogadjaj).FirstOrDefaultAsync();
 
@@ -598,7 +605,7 @@ namespace RadSaBazom
             }
 
             
-            var updateKorisnik = Builders<Korisnik>.Update.PushEach(k => k.nizKupljenihKarata, kupljeneKarte);
+            var updateKorisnik = Builders<Korisnik>.Update.PushEach(k => k.NizKupljenihKarata, kupljeneKarte);
             await kolekcijaKorisnika.UpdateOneAsync(filterKorisnik, updateKorisnik);
 
             
@@ -628,7 +635,7 @@ namespace RadSaBazom
             var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, id);
             var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
 
-            return korisnik.nizKupljenihKarata;
+            return korisnik.NizKupljenihKarata;
         }
         public static Korisnik DajKorisnikaPoId(string id)
         {
@@ -861,7 +868,7 @@ namespace RadSaBazom
             var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, id);
             var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
 
-            var kupljene = korisnik?.nizKupljenihKarata;
+            var kupljene = korisnik?.NizKupljenihKarata;
 
             if (kupljene == null || !kupljene.Any())
                 return new List<DogadjajPreview>();

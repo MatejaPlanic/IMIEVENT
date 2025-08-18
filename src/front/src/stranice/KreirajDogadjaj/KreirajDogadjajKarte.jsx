@@ -18,6 +18,7 @@ function minDateString() {
 export default function KreirajDogadjajKarte() {
   const [tipCene, setTipCene] = useState("placena");
   const { dogadjaj, updateField } = useDogadjaj();
+
   const navigate = useNavigate();
 
   const [tipKarte, setTipKarte] = useState(
@@ -144,7 +145,6 @@ export default function KreirajDogadjajKarte() {
     }
     navigate("/kreiraj-dogadjaj-mediji");
   }
-  console.log("SESIJE",dogadjaj.Sesije);
   return (
     <div className="karte-page">
       <HederLogovan />

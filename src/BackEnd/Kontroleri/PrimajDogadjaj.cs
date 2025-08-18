@@ -60,6 +60,10 @@ namespace BackEnd.Kontroleri
                 }
             }
 
+            Console.WriteLine($"Primljeno slika: {slike?.Count ?? 0}");
+            Console.WriteLine($"Dogadjaj naziv: {dogadjajObj.Naziv}");
+            Console.WriteLine($"Dogadjaj sadrži {dogadjajObj.Slike?.Count ?? 0} slika");
+
             // Sačuvaj događaj (tvoja postojeća logika)
             KonekcijaiRadSaBazom.SacuvajDogadjaj(dogadjajObj);
 

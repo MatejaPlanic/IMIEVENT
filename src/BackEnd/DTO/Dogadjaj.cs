@@ -19,6 +19,21 @@ namespace BackEnd.DTO
         public string? Opis { get; set; }
         public int? Kolicina { get; set; } = 0;
     }
+    public class PodDogadjajSesija
+    {
+        public string? pocetanDatum { get; set; }
+        public string? pocetnoVreme { get; set; }
+        public string? krajnjiDatum { get; set; }
+        public string? krajnjeVreme { get; set; }
+    }
+    public class DogadjajPodDogadjaj
+    {
+        public string? Id { get; set; }
+        public string? Naziv { get; set; }
+        public string? Opis { get; set; }
+        public string? Slika { get; set; }
+        public List<PodDogadjajSesija>? Sesije { get; set; }
+    }
     public class Dogadjaj
     {
         [BsonId]
@@ -38,5 +53,6 @@ namespace BackEnd.DTO
         public EventMapDto? Mapa { get; set; }
 
         public List<DogadjajTvojaUsluga>? TvojeUsluge { get; set; }
+        public List<DogadjajPodDogadjaj>? PodDogadjaji { get; set; }
     }
 }

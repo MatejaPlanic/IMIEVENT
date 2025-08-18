@@ -54,7 +54,7 @@ namespace DTO.Korisnik
         public byte[]? Slika { get; set; }
         [Newtonsoft.Json.JsonIgnore]
         public string? SlikaBase64 { get; set; }
-        public List<KupljenaKarta>? nizKupljenihKarata { get; set; }
+        public List<KupljenaKarta>? NizKupljenihKarata { get; set; }
         public List<string>? OmiljeniDogadjaji { get; set; }
 
         public List<Aktivnosti>? listaAktivnosti { get; set; }

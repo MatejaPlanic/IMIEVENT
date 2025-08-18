@@ -15,6 +15,7 @@ namespace DTO.Usluga {
 
     public class Cena
     {
+        public string? id { get; set; }
         public string? nazivUsluge { get; set; }
         public float? cenaUsluge { get; set; }
         public string? nacinNaplacivanja { get; set; }

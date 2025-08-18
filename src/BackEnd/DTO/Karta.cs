@@ -7,6 +7,7 @@ namespace DTO.Karta
 {
     public class Karta
     {
+        public string? id { get; set; }
         public string? naziv { get; set; }
         public string? cena { get; set; }
         public bool besplatna { get; set; }

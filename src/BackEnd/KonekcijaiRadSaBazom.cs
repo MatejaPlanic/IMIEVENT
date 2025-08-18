@@ -312,8 +312,18 @@ namespace RadSaBazom
             {
                 foreach (var usluga in dogadjaj.Usluge)
                 {
+
                     usluga.IdZaDogadjaj = ObjectId.GenerateNewId().ToString();
                     Console.WriteLine(usluga.IdZaDogadjaj);
+                }
+            }
+            if (dogadjaj.Karte != null)
+            {
+                foreach (var karta in dogadjaj.Karte)
+                {
+                    if(karta.besplatna != true)
+                    karta.id = ObjectId.GenerateNewId().ToString();
+       
                 }
             }
 

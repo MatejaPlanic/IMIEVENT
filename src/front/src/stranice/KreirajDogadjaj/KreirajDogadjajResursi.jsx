@@ -139,7 +139,15 @@ useEffect(() => {
    
     
   function handleAddPaket(resurs, paket) {
-  setIzabraniPaketi(prev => [...prev, paket]);
+  setIzabraniPaketi(prev => {
+    const postoji = prev.some(p => p.id === paket.id);
+
+    if (postoji) {
+      return prev.map(p => (p.id === paket.id ? paket : p));
+    }
+
+    return [...prev, paket];
+  });
 }
 
 function handleRemovePaket(resursId, nazivUsluge) {
@@ -156,18 +164,36 @@ function handleRemovePaket(resursId, nazivUsluge) {
 }
 
 
-  function handleAddResurs(resurs, paketi) {
-  const base64slike = resurs?.slike && resurs?.slike?.length > 0 ? resurs?.slike : null;
-  const novi = {
-    id: resurs.id,
-    naziv: resurs.naziv,
-    lokacija: resurs.lokacija,
-    slike: base64slike,
-    opis: resurs.opis || "",
-    izabraniPaket: paketi,
-  };
+ function handleAddResurs(resurs, paketi) {
+  const base64slike =
+    resurs?.slike && resurs?.slike?.length > 0 ? resurs?.slike : null;
 
-  const noviNiz = [...(dogadjaj.Usluge || []), novi];
+  const usluge = dogadjaj.Usluge || [];
+
+  // Proveri da li usluga već postoji
+  const postojiUsluga = usluge.find(u => u.id === resurs.id);
+
+  let noviNiz;
+  if (postojiUsluga) {
+    // Ako postoji → zadrži sve isto osim paketa (overwrite)
+    noviNiz = usluge.map(u =>
+      u.id === resurs.id ? { ...u, izabraniPaket: paketi } : u
+    );
+  } else {
+    // Ako ne postoji → napravi novu uslugu
+    const novi = {
+      id: resurs.id,
+      naziv: resurs.naziv,
+      lokacija: resurs.lokacija,
+      slike: base64slike,
+      opis: resurs.opis || "",
+      izabraniPaket: paketi,
+    };
+
+    noviNiz = [...usluge, novi];
+  }
+
+  // ažuriraj usluge
   updateUsluge(noviNiz);
 
   // resetuj izabrane pakete i checkboxe
@@ -185,7 +211,7 @@ function handleAddTvojaUsluga(usluga) {
 
 function handleRemoveResurs(resursId, nazivUsluge) {
   const noviNiz = (dogadjaj?.Usluge || []).filter(
-    r => !(r.id === resursId && r.izabraniPaket && r.izabraniPaket.nazivUsluge === nazivUsluge)
+    r => !(r.id === resursId && r.izabraniPaket && r.izabraniPaket.id === nazivUsluge)
   );
   updateUsluge(noviNiz);
 
@@ -250,7 +276,7 @@ const [checkedMap, setCheckedMap] = useState({});
                 )}
                 {(dogadjaj.Usluge || []).map((r, idx) => (
                   <div
-                    key={r.id + "-" + (r.izabraniPaket?.nazivUsluge || idx)}
+                    key={r.id + "-" + (r.izabraniPaket?.id || idx)}
                     className="resurs-kartica small"
                     onClick={
                       () => {setUslugaZaPrikaz(r)
@@ -279,7 +305,7 @@ const [checkedMap, setCheckedMap] = useState({});
                       className="ukloni-btn"
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleRemoveResurs(r.id, r.izabraniPaket?.nazivUsluge)
+                        handleRemoveResurs(r.id, r.izabraniPaket?.id)
                       }}
                     >
                       x
@@ -420,7 +446,7 @@ const [checkedMap, setCheckedMap] = useState({});
 
   <div className="modal-resurs-lista-paketaa">
    {usluga?.nizCena?.map((paket, idx) => {
-  const key = `${usluga.id}-${paket.nazivUsluge}`;
+  const key = `${usluga.id}-${paket.id}`;
   const isChecked = checkedMap[key] || false;
 
   return (

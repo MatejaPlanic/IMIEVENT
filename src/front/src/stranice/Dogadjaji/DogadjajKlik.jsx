@@ -59,10 +59,36 @@ function minCenaKarta(karte) {
 
 export default function DogadjajKlik() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState(0);
   const [dogadjaj, setDogadjaj] = useState(null);
   const [loading, setLoading] = useState(true);
-
+const [korisnik, setKorisnik] = useState({
+      id: "",
+      username: "",
+      email: "",
+      slika: null,
+    });
+useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    fetch("http://localhost:5167/api/DajKorisnikaParcijalno", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        setKorisnik({
+          id: data.id,
+          username: data.username,
+          email: data.email,
+          slika: data.slika,
+        });
+      })
+      .catch((err) => {
+        console.error("Greška prilikom dohvatanja korisnika:", err);
+      });
+  }, []);
   useEffect(() => {
     if (!id) return;
     const ac = new AbortController();
@@ -129,6 +155,13 @@ export default function DogadjajKlik() {
     <>
       <HederLogovan />
       <div className="main-1200">
+        {korisnik.id == dogadjaj.kreatorId ?
+        <div>
+          {console.log(korisnik.id,
+                      dogadjaj.kreatorId
+          )}
+          <button onClick={()=>navigate(`/dogadjaj-uredjivanje/${dogadjaj.id}`)}>Pogledaj kao organizator</button>
+        </div>:""}
         <div className="dogadjajklik-tabovi-bar">
           {TABOVI.map((tab, i) => (
             <button

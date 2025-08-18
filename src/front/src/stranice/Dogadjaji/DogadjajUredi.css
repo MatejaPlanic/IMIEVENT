@@ -26,7 +26,39 @@
   border-radius: 6px;
   cursor: pointer;
 }
+.vrhPregledaDogadjaja {
+  display: flex;
+  justify-content: center;   /* centriranje po horizontali */
+  gap: 20px;                 /* razmak između dugmića */
+  margin-top: 20px;
+}
 
+.vrhPregledaDogadjaja .btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  color: white;
+}
+
+/* Zeleno dugme */
+.vrhPregledaDogadjaja .btn.zeleno {
+  background-color: #28a745;
+}
+.vrhPregledaDogadjaja .btn.zeleno:hover {
+  background-color: #218838;
+}
+
+/* Plavo dugme */
+.vrhPregledaDogadjaja .btn.plavo {
+  background-color: #007bff;
+}
+.vrhPregledaDogadjaja .btn.plavo:hover {
+  background-color: #0069d9;
+}
 .karte-delete-btn:hover {
   background-color: #d9363e;
 }
@@ -37,7 +69,52 @@
   flex-direction: column;
   gap: 2rem;
 }
+.karte-toggle-buttons {
+  display: flex;
+  justify-content: center;   /* centrirano */
+  gap: 20px;                 /* razmak između dugmadi */
+  margin: 20px 0;
+}
 
+.karte-toggle-buttons button {
+  background: #f4f4f4;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.karte-toggle-buttons button h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #555;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Aktivni tab */
+.karte-toggle-buttons button.active {
+  background: #007bff;   /* plava pozadina */
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.karte-toggle-buttons button.active h3 {
+  color: white;   /* tekst postaje beo */
+}
+
+/* Hover efekat */
+.karte-toggle-buttons button:hover {
+  background: #e0e0e0;
+}
+.karte-toggle-buttons button.active:hover {
+  background: #0069d9;
+}
 /* --- GRID RASPORED --- */
 .form-grid {
   display: grid;

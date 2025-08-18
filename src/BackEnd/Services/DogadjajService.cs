@@ -76,7 +76,8 @@ namespace BackEnd.Services
                 .Set(d => d.Slike, dogadjaj.Slike)
                 .Set(d => d.Mapa, dogadjaj.Mapa)
                 .Set(d => d.TvojeUsluge, dogadjaj.TvojeUsluge)
-                .Set(d => d.Kategorija, dogadjaj.Kategorija);
+                .Set(d => d.Kategorija, dogadjaj.Kategorija)
+                .Set(d=>d.PodDogadjaji, dogadjaj.PodDogadjaji);
 
             var result = await _dogadjaji.UpdateOneAsync(filter, update);
 

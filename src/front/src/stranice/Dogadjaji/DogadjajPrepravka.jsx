@@ -5,6 +5,7 @@ import "./DogadjajUredi.css";
 import UlogovanHeder from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
 import UslugaKartica from "../../komponente/UslugaKartica";
+import { v4 as uuidv4 } from 'uuid';
 const FiCalendar = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>;
 const FiClock = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-clock"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
 const FiTrash2 = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-trash-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>;
@@ -34,6 +35,101 @@ export default function DogadjajUredi() {
   const [prikazResurs,setPrikazResurs] = useState(false);
   const [loading, setLoading] = useState(true);
   const [noveSesijePoKarti, setNoveSesijePoKarti] = useState({});
+  const [kreirajPodDogadjajOpen, setKreirajPodDogadjajOpen] = useState(false);
+    const [nazivPodDogadjaja, setNazivPodDogadjaja] = useState("");
+    const [opisPodDogadjaja, setOpisPodDogadjaja] = useState("");
+    const [slikaPodDogadjaja, setSlikaPodDogadjaja] = useState(null);
+    const [sesijePodDogadjaja, setSesijePodDogadjaja] = useState([]);
+    const [novaSesijapod, setNovaSesijapod] = useState({
+      pocetanDatum: "",
+      pocetnoVreme: "",
+      krajnjiDatum: "",
+      krajnjeVreme: "",
+    });
+    const sviDatumiGlavnogDogadjaja = (dogadjaj?.sesije || []).flatMap(sesija => {
+    const datumi = [];
+    let currentDate = new Date(sesija.datumPocetka);
+    const endDate = new Date(sesija.datumKraja);
+    while (currentDate <= endDate) {
+      datumi.push(currentDate.toISOString().substring(0, 10));
+      currentDate.setDate(currentDate.getDate() + 1);
+    }
+    return datumi;
+  });
+useEffect(() => {
+  const generisiVremena = (startSati, startMinuti, endSati, endMinuti) => {
+    
+    let vremena = [];
+    let currentTime = new Date();
+    currentTime.setHours(startSati, startMinuti, 0, 0);
+
+    const endTime = new Date();
+    endTime.setHours(endSati, endMinuti, 0, 0);
+
+
+    if (currentTime > endTime) {
+        return [];
+    }
+
+    while (currentTime <= endTime) {
+      vremena.push(currentTime.toLocaleTimeString('sr-RS', { hour: '2-digit', minute: '2-digit' }));
+      currentTime.setMinutes(currentTime.getMinutes() + 15);
+    }
+    return vremena;
+  };
+
+  const pocetniDatumGlavnog = dogadjaj?.sesije?.length > 0 ? dogadjaj.sesije[0].datumPocetka : null;
+  const krajnjiDatumGlavnog = dogadjaj?.sesije?.length > 0 ? dogadjaj.sesije[dogadjaj.sesije.length - 1].datumKraja : null;
+  const prviDatumGlavnogObj = dogadjaj?.sesije?.find(s => s.datumPocetka === pocetniDatumGlavnog);
+  const poslednjiDatumGlavnogObj = dogadjaj?.sesije?.find(s => s.datumKraja === krajnjiDatumGlavnog);
+
+
+  if (novaSesijapod.pocetanDatum) {
+    let pocetnoVremeStart, pocetnoVremeEnd;
+    if (novaSesijapod.pocetanDatum === pocetniDatumGlavnog) {
+      pocetnoVremeStart = prviDatumGlavnogObj.vremePocetka.substring(0, 5);
+      pocetnoVremeEnd = "23:59";
+    } else if (novaSesijapod.pocetanDatum === krajnjiDatumGlavnog) {
+      pocetnoVremeStart = "00:00";
+      pocetnoVremeEnd = poslednjiDatumGlavnogObj.vremeKraja.substring(0, 5);
+    } else {
+      pocetnoVremeStart = "00:00";
+      pocetnoVremeEnd = "23:59";
+    }
+    const [startSati, startMinuti] = pocetnoVremeStart.split(':').map(Number);
+    const [endSati, endMinuti] = pocetnoVremeEnd.split(':').map(Number);
+    setDostupnaVremenaPocetak(generisiVremena(startSati, startMinuti, endSati, endMinuti));
+  } else {
+    setDostupnaVremenaPocetak([]);
+  }
+
+ 
+  if (novaSesijapod.krajnjiDatum && novaSesijapod.pocetnoVreme) {
+    let krajnjeVremeStart, krajnjeVremeEnd;
+    const pocetniDatum = new Date(novaSesijapod.pocetanDatum);
+    const krajnjiDatum = new Date(novaSesijapod.krajnjiDatum);
+    
+    if (pocetniDatum.getTime() === krajnjiDatum.getTime()) {
+      
+      krajnjeVremeStart = novaSesijapod.pocetnoVreme;
+      krajnjeVremeEnd = novaSesijapod.pocetanDatum === krajnjiDatumGlavnog ? poslednjiDatumGlavnogObj.VremeKraja.substring(0, 5) : "23:59";
+    } else {
+      
+      krajnjeVremeStart = "00:00";
+      krajnjeVremeEnd = novaSesijapod.krajnjiDatum === krajnjiDatumGlavnog ? poslednjiDatumGlavnogObj.VremeKraja.substring(0, 5) : "23:59";
+    }
+
+    const [startSati, startMinuti] = krajnjeVremeStart?.split(':').map(Number);
+    const [endSati, endMinuti] = krajnjeVremeEnd?.split(':').map(Number);
+    setDostupnaVremenaKraj(generisiVremena(startSati, startMinuti, endSati, endMinuti));
+  } else {
+    setDostupnaVremenaKraj([]);
+  }
+}, [novaSesijapod?.pocetanDatum, novaSesijapod?.krajnjiDatum, novaSesijapod?.pocetnoVreme, dogadjaj?.sesije]);
+  const jedinstveniDatumi = [...new Set(sviDatumiGlavnogDogadjaja)].sort();
+    const [dostupnaVremenaPocetak, setDostupnaVremenaPocetak] = useState([]);
+    const [dostupnaVremenaKraj, setDostupnaVremenaKraj] = useState([]);
+    const [podDogadjaji, setPodDogadjaji] = useState([]);
   const [novaSesija, setNovaSesija] = useState({
     datumPocetka: "",
     vremePocetka: "",
@@ -77,6 +173,9 @@ const PregledLokalne = (usluga,idx) => {
   setIsServiceLokalnaPopupOpen(true);
 
 };
+function updatePodDogadjaji(podDogadjaji) {
+    dogadjaj.podDogadjaji=podDogadjaji;
+  }
 // Funkcija za otvaranje popup-a za dodavanje usluge
 const handleAddServiceClick = () => {
   setIsAddServicePopupOpen(true);
@@ -187,7 +286,28 @@ function handleAddResurs(resurs, paketi) {
   setModalResurs(null);
   setUsluga(null);
 }
+function handleAddPodDogadjaj() {
+    const noviPodDogadjaj = {
+      id: uuidv4(),
+      naziv: nazivPodDogadjaja,
+      opis: opisPodDogadjaja,
+      slika: slikaPodDogadjaja,
+      sesije: sesijePodDogadjaja,
+    };
+    setPodDogadjaji((prev) => [...prev, noviPodDogadjaj]);
+    updatePodDogadjaji([...podDogadjaji, noviPodDogadjaj]);
+    setKreirajPodDogadjajOpen(false);
+    setNazivPodDogadjaja("");
+    setOpisPodDogadjaja("");
+    setSlikaPodDogadjaja(null);
+    setSesijePodDogadjaja([]);
+  }
 
+  function handleRemovePodDogadjaj(id) {
+    const noviPodDogadjaji = podDogadjaji.filter((p) => p.id !== id);
+    setPodDogadjaji(noviPodDogadjaji);
+    updatePodDogadjaji(noviPodDogadjaji);
+  }
 
  const [checkedMap, setCheckedMap] = useState({});
  const gradovi = [
@@ -484,7 +604,7 @@ const handleTogglePaket = (uslugaId, paketId) => {
         );
         const data = await res.json();
         if (!mounted) return;
-        (data?.karte && data?.karte?.length > 0 && (data?.karte?.length == 1 && data?.karte[0]?.naziv !=null ? true : false)) ? setNemaKarata(false) : setNemaKarata(true);
+        (data?.karte && data?.karte?.length > 0 && (data?.karte?.length == 1 && data?.karte[0]?.naziv !=null ? true: false)) ? setNemaKarata(false) : setNemaKarata(true);
     
       
         setDogadjaj(data);
@@ -545,6 +665,23 @@ const handleTogglePaket = (uslugaId, paketId) => {
       vremeKraja: "",
     });
     setSesijaError("");
+  };
+
+   const handleAddSesijapod = () => {
+    if (
+      novaSesijapod.pocetanDatum &&
+      novaSesijapod.pocetnoVreme &&
+      novaSesijapod.krajnjiDatum &&
+      novaSesijapod.krajnjeVreme
+    ) {
+      setSesijePodDogadjaja((prev) => [...prev, novaSesijapod]);
+      setNovaSesijapod({
+        pocetanDatum: "",
+        pocetnoVreme: "",
+        krajnjiDatum: "",
+        krajnjeVreme: "",
+      });
+    }
   };
 
   const handleRemoveSesija = (index) => {
@@ -1142,6 +1279,30 @@ const handleTogglePaket = (uslugaId, paketId) => {
                 <p className="no-services">Nema dostupnih usluga za ovaj događaj.</p>
               )}
             </div>
+            <div className="usluge-wrapper card">
+              <div className="usluge-header">
+                <h3>Poddogadjaji</h3>
+                <button className="add-service-btn"  title="Dodaj uslugu" onClick={() => setKreirajPodDogadjajOpen(true)}>
+                  <FiPlusCircle size={20} /> Dodaj desavanje
+                </button>
+              </div>
+              {dogadjaj.podDogadjaji && dogadjaj.podDogadjaji.length > 0 ? (
+                <div className="usluge-list">
+                  {dogadjaj.podDogadjaji.map((poddogadjaj) => (
+                    <div key={poddogadjaj.id } className="usluga-card">
+                      <h4>{poddogadjaj.naziv}</h4>
+                      <p><strong>Opis:</strong> {poddogadjaj.opis}</p>
+                      {poddogadjaj.sesije.map((sesija)=>
+                      <p><strong>Sesija:</strong>{sesija.pocetanDatum}{sesija.pocetnoVreme}{sesija.krajnjiDatum}{sesija.krajnjeVreme}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="no-services">Nema dostupnih usluga za ovaj događaj.</p>
+              )}
+            </div>
+
             </>
           )}
         </div>
@@ -1491,6 +1652,93 @@ const handleTogglePaket = (uslugaId, paketId) => {
           Ne
         </button>
       </div>
+    </div>
+  </div>
+)}
+{kreirajPodDogadjajOpen && (
+        <div className="modal-bg" onClick={() => setKreirajPodDogadjajOpen(false)}>
+          <div className="KreirajSvojuUslugu" onClick={(e) => e.stopPropagation()}>
+            <h2>Kreiraj poddogađaj</h2>
+            <div className="form-polje">
+              <label>Naziv:</label>
+              <input
+                type="text"
+                value={nazivPodDogadjaja}
+                onChange={(e) => setNazivPodDogadjaja(e.target.value)}
+              />
+            </div>
+            <div className="form-polje">
+              <label>Opis:</label>
+              <textarea
+                value={opisPodDogadjaja}
+                onChange={(e) => setOpisPodDogadjaja(e.target.value)}
+              />
+            </div>
+            
+
+            <div className="sesije-sekcija">
+              <h3>Sesije poddogađaja</h3>
+              <div className="sesije-lista">
+                {sesijePodDogadjaja.map((sesija, index) => (
+                  <div key={index} className="sesija-item">
+                    {sesija.pocetanDatum} {sesija.pocetnoVreme} - {sesija.krajnjiDatum} {sesija.krajnjeVreme}
+                  </div>
+                ))}
+              </div>
+              <div className="dodaj-sesiju-forma">
+                <label>Početni datum:</label>
+                <select
+                  value={novaSesijapod.pocetanDatum}
+                  onChange={(e) => setNovaSesijapod({ ...novaSesijapod, pocetanDatum: e.target.value, pocetnoVreme: "", krajnjiDatum: "", krajnjeVreme: "" })}
+                >
+                  <option value="">Izaberi datum</option>
+                  {jedinstveniDatumi.map((datum, index) => (
+                    <option key={index} value={datum}>
+                      {datum}
+                    </option>
+                  ))}
+                </select>
+                <label>Početno vreme:</label>
+                <select
+                  value={novaSesijapod.pocetnoVreme}
+                  onChange={(e) => setNovaSesijapod({ ...novaSesijapod, pocetnoVreme: e.target.value, krajnjeVreme: "" })}
+                >
+                  <option value="">Izaberi vreme</option>
+                  {dostupnaVremenaPocetak.map((vreme) => (
+                    <option key={vreme} value={vreme}>{vreme}</option>
+                  ))}
+                </select>
+                <label>Krajnji datum:</label>
+                <select
+                  value={novaSesijapod.krajnjiDatum}
+                  onChange={(e) => setNovaSesijapod({ ...novaSesijapod, krajnjiDatum: e.target.value, krajnjeVreme: "" })}
+                >
+                  <option value="">Izaberi datum</option>
+                  {jedinstveniDatumi.filter(d => d >= novaSesijapod.pocetanDatum).map((datum, index) => (
+                    <option key={index} value={datum}>
+                      {datum}
+                    </option>
+                  ))}
+                </select>
+                <label>Krajnje vreme:</label>
+                <select
+                  value={novaSesijapod.krajnjeVreme}
+                  onChange={(e) => setNovaSesijapod({ ...novaSesijapod, krajnjeVreme: e.target.value })}
+                >
+                  <option value="">Izaberi vreme</option>
+                  {dostupnaVremenaKraj.map((vreme) => (
+                    <option key={vreme} value={vreme}>{vreme}</option>
+                  ))}
+                </select>
+                <button onClick={handleAddSesijapod}>Dodaj sesiju</button>
+              </div>
+            </div>
+
+            <div className="modal-dugmad">
+              <button onClick={handleAddPodDogadjaj}>Kreiraj poddogađaj</button>
+              <button onClick={() => setKreirajPodDogadjajOpen(false)}>Zatvori</button>
+            </div>
+
     </div>
   </div>
 )}

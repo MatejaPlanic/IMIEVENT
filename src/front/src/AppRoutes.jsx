@@ -33,7 +33,7 @@ import VasiDogadjaji from './stranice/Dogadjaji/VasiDogadjaji';
 import OmiljeniDogadjaji from './stranice/OmiljeniDogadjaji/OmiljeniDogadjaji';
 import ProfilJavni from './stranice/Profil/ProfilJavni';
 import Notifikacije from './stranice/Notifikacije/Notifikacije';
-
+import DogadjajUredi from './stranice/Dogadjaji/DogadjajPrepravka';
 
 function AppRoutes() {
   return (
@@ -70,6 +70,7 @@ function AppRoutes() {
       <Route path='/profilJavni/:id' element={<PrivatnaRuta><ProfilJavni></ProfilJavni></PrivatnaRuta>}></Route>
       <Route path="/notifikacije" element={<PrivatnaRuta><Notifikacije/></PrivatnaRuta>}/>
 
+      <Route path='/dogadjaj-uredjivanje/:id' element={<PrivatnaRuta><DogadjajUredi></DogadjajUredi></PrivatnaRuta>}></Route>
    </Routes>
   );
 }

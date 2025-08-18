@@ -16,7 +16,8 @@ namespace BackEnd.DTO
         public Karta? Karta { get; set; }
         public byte[]? Slika { get; set; }
         public string? KorisnikId { get; set; }
-
+        
+        [BsonRepresentation(BsonType.ObjectId)] 
         public string? IdKorisnika { get; set; }
     }
 }

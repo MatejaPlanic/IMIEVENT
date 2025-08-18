@@ -16,6 +16,7 @@ import KarteMobilna from './stranice/KarteMobilna';
 import OmiljeniDogadjaji from './stranice/OmiljeniDogadjaji';
 import Interesovanja from './stranice/Interesovanja';
 import Notifikacije from './stranice/Notifikacije';
+import ProfilJavni from './stranice/ProfilJavni';
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -54,6 +55,7 @@ const App = () => {
         <Stack.Screen name="KarteMobilna" component={KarteMobilna} />
         <Stack.Screen name="Interesovanja" component={Interesovanja} />
         <Stack.Screen name="Notifikacije" component={Notifikacije} />
+        <Stack.Screen name="ProfilJavni" component={ProfilJavni} />
       </Stack.Navigator>
     </NavigationContainer>
     </SafeAreaProvider>

@@ -173,8 +173,16 @@ const PregledLokalne = (usluga,idx) => {
   setIsServiceLokalnaPopupOpen(true);
 
 };
-function updatePodDogadjaji(podDogadjaji) {
-    dogadjaj.podDogadjaji=podDogadjaji;
+function updatePodDogadjaji(noviPodDogadjaji) {
+     setDogadjaj(prev => ({
+  ...prev,
+  podDogadjaji: [
+    ...(prev.podDogadjaji || []),
+    ...noviPodDogadjaji.filter(
+      novi => !(prev.podDogadjaji || []).some(stari => stari.id === novi.id)
+    )
+  ]
+}));
   }
 // Funkcija za otvaranje popup-a za dodavanje usluge
 const handleAddServiceClick = () => {
@@ -606,7 +614,7 @@ const handleTogglePaket = (uslugaId, paketId) => {
         if (!mounted) return;
         (data?.karte && data?.karte?.length > 0 && (data?.karte?.length == 1 && data?.karte[0]?.naziv !=null ? true: false)) ? setNemaKarata(false) : setNemaKarata(true);
     
-      
+        setPodDogadjaji(data.podDogadjaji);
         setDogadjaj(data);
         setLoading(false);
         // Prilagodite proveru da li ima karata - proverite da li je niz praza

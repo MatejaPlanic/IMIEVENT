@@ -111,14 +111,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #2b2c5b;
-  font-weight: bold;
+  width: 36px;         /* kontrola dimenzije wrappera */
+  height: 36px;
+  border-radius: 50%;  /* krug oko strelice */
   cursor: pointer;
-  font-size: 18px;
+  transition: background-color 0.2s ease;
 }
 
-.strelica-ikonica {
-  font-size: 18px;
+
+.nazad-strelica img {
+  width: 4vh;   /* da bude ujednačeno */
+  height: 4vh;
+  object-fit: contain;
 }
 
 .zaglavlje-blok {

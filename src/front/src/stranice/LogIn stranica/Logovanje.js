@@ -96,7 +96,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
     
       <div className="register-right">
       
-
+      <img src=""/>
       <div className="separator">
         <hr /> <span><h1>Ulogujte se</h1></span> <hr />
       </div>

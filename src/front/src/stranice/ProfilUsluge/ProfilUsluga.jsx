@@ -80,7 +80,6 @@ export default function ProfilUsluge() {
                   }
                   alt="Cena slika"
                   className="slika"
-                  onClick={navigate}
                 />
                 <div className="opiscene">
                   <h6>{cena?.nazivUsluge}</h6>

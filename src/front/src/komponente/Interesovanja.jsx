@@ -4,7 +4,7 @@ import './Interesovanja.css';
 import { FaArrowLeft } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import config from "../config"
-
+import strelica from "./strelica.png"
 
 const interesovanja = {
    'Muzika': ['Koncerti', 'Festivali', 'Klubovi', 'Klasika'],
@@ -108,7 +108,7 @@ const Interesovanja = () => {
         <div className="zaglavlje-blok">
     <div className="zaglavlje-levo">
         <div className="nazad-strelica" onClick={() => navigate(-1)}>
-        <FaArrowLeft className="strelica-ikonica" />
+        <img src={strelica} alt="aaaaa" />
         </div>
     </div>
     <div className="zaglavlje-desno">

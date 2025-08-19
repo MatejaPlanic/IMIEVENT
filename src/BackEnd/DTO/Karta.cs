@@ -13,5 +13,7 @@ namespace DTO.Karta
         public bool besplatna { get; set; }
         public List<DogadjajSesija>? sesije { get; set; }
         public int? dostupneKarte { get; set; }
+
+        
     }
 }

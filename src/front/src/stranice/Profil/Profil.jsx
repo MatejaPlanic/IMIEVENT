@@ -7,7 +7,9 @@ import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Profil.css";
 import ListaPratilaca from "../../komponente/ListaPratioca";
+import { FiDollarSign, FiKey } from "react-icons/fi";
 const API_URL = "http://localhost:5167";
+
 
 function StatCard({ label, value, onClick }) {
     return (
@@ -23,7 +25,7 @@ export default function Profil() {
     const [openPratioci, setOpenPratioci] = useState(false);
     const fileInputRef = useRef(null);
     const navigate = useNavigate();
-
+    const [showCredentialsForm, setShowCredentialsForm] = useState(false);
     const [profil, setProfil] = useState({
         ime: "",
         prezime: "",
@@ -203,7 +205,7 @@ export default function Profil() {
                         </p>
                     </div>
                 </div>
-
+                {!showCredentialsForm ? (
                 <div className="profil-card-row">
                     <div className="profil-form-col">
                         <div className="profil-form-group">
@@ -277,7 +279,23 @@ export default function Profil() {
                             />
                         </div>
                         <p className="profil-image-text">Promenite profilnu sliku</p>
+                         <div className="profil-buttons">
+                            <button 
+                            className="profil-action-btn" 
+                            onClick={() => navigate("/novcanik")}
+                            >
+                            <FiDollarSign className="profil-btn-icon" />
+                            <span>Novčanik</span>
+                            </button>
 
+                            <button 
+                            className="profil-action-btn"
+                            onClick={() => setShowCredentialsForm(true)}
+                            >
+                            <FiKey className="profil-btn-icon" />
+                            <span>Promeni kredencijale</span>
+                            </button>
+                        </div>
                         {/* INTERESOVANJA ISPOD PROFILNE SLIKE */}
                         {interesovanja.length > 0 && (
                             <div className="profil-interesovanja-section profil-interesovanja-right">
@@ -298,6 +316,27 @@ export default function Profil() {
                         )}
                     </div>
                 </div>
+                 ) : (
+                    <>
+                        {/* OVO SE PRIKAZUJE SAMO KADA JE showCredentialsForm === true */}
+                        <div className="profil-card-row">
+                            <div className="profil-form-col">
+                            <div className="profil-form-group">
+                                <label className="profil-label">Username</label>
+                                <input className="profil-input" placeholder="Novi username" />
+                            </div>
+                            <div className="profil-form-group">
+                                <label className="profil-label">Stara lozinka</label>
+                                <input type="password" className="profil-input" placeholder="Unesite staru lozinku" />
+                            </div>
+                            <div className="profil-form-group">
+                                <label className="profil-label">Nova lozinka</label>
+                                <input type="password" className="profil-input" placeholder="Unesite novu lozinku" />
+                            </div>
+                            </div>
+                        </div>
+                        </>
+                    )}
 
                 <div className="profil-stats-row">
                     <div onClick={() => navigate('/vasi-dogadjaji')}>
@@ -330,7 +369,14 @@ export default function Profil() {
 
                
 
-                <button className="profil-save-btn" onClick={handleSave}>
+                <button className="profil-save-btn" onClick={() => {
+                    if (showCredentialsForm) {
+                    
+                        setShowCredentialsForm(false); 
+                    } else {
+                        handleSave(); 
+                    }
+                 }}>
                     Sačuvaj izmene
                 </button>
                 {poruka && (

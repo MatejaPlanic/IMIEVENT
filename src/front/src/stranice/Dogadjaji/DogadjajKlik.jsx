@@ -561,9 +561,11 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
                 Kupi
               </button>
             </div>
-            {karta.dostupneKarte &&
-            <span className="karte-dostupno">Dostupno: {karta.dostupneKarte}</span>
-            }
+            {karta.dostupneKarte !== null ? (
+              <span className="karte-dostupno">Dostupno: {karta.dostupneKarte}</span>
+            ) : (
+              <span className="karte-dostupno">Dostupno: Neograničeno</span>
+            )}
           </div>
         </div>
       ))}

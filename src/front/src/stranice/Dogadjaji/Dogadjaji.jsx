@@ -18,6 +18,14 @@ function Dogadjaji() {
   const location = useLocation();
   const [prikaziSveKategorije, setPrikaziSveKategorije] = useState(false);
   const [dogadjaji, setDogadjaji] = useState([]);
+
+  const gradovi = [
+  "Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Zrenjanin",
+  "Pančevo", "Čačak", "Novi Pazar", "Kraljevo", "Smederevo", "Leskovac",
+  "Užice", "Valjevo", "Vranje", "Šabac", "Požarevac", "Sombor",
+  "Pirot", "Zaječar", "Drugo"
+  ];
+
   const kategorije = [
     "Koncerti",
     "Predstave",
@@ -59,10 +67,11 @@ function Dogadjaji() {
   const [datumFilter, setDatumFilter] = useState("");
   const [imaJos, setImaJos] = useState(false);
   const [strana, setStrana] = useState(1);
+  const [sortiranje, setSortiranje] = useState("");
 
   useEffect(() => {
   setStrana(1);
-}, [searchTerm, cenaFilter, datumFilter, kategorijeFilter]);
+}, [searchTerm, cenaFilter, datumFilter, kategorijeFilter, sortiranje]);
 
   const velicinaStrane = 15;
   const [loading, setLoading] = useState(false);
@@ -133,7 +142,8 @@ function Dogadjaji() {
       
           fetchFiltered();
 
-  }, [searchTerm,cenaFilter,datumFilter,kategorijeFilter,strana]);
+          console.log("SORTIRANJEEE: "+sortiranje)
+  }, [searchTerm,cenaFilter,datumFilter,kategorijeFilter,strana,sortiranje]);
 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
@@ -232,11 +242,11 @@ function Dogadjaji() {
           <div className="dogadjaji-desno">
             <div className="sortiranje">
               <label>Sortiraj po</label>
-              <select defaultValue="">
-                <option value="">Izaberi</option>
-                <option value="cena">Cena</option>
-                <option value="datum">Datum</option>
-                <option value="naziv">Naziv</option>
+              <select value={sortiranje} onChange={(e) => setSortiranje(e.target.value)}>
+                <option value="">Izaberi</option>
+                <option value="cena">Cena</option>
+                <option value="datum">Datum</option>
+                <option value="naziv">Naziv</option>
               </select>
             </div>
 

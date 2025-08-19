@@ -13,6 +13,8 @@ using System.Net.NetworkInformation;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using BackEnd.Kontroleri;
 using System.Net;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace RadSaBazom
 {
@@ -617,10 +619,16 @@ namespace RadSaBazom
                     username = user,
                     SlikaDogadjaja = karta.SlikaDogadjaja,
                     nazivDogadjaja = karta.nazivDogadjaja,
-                    sesije = karta.sesije,
-                    qrCode = GenerateQrCode($"https://moja-aplikacija.com/api/validate/{karta.idDogadjaja}/{Guid.NewGuid()}"),
-                    daLiJeSkenirana = false,
-                    skeniranoSesije = []
+                    sesije = karta?.sesije?.Select(s => new SkeniranoDogadjajSesija
+                    {
+                        datumPocetka = s.datumPocetka,
+                        datumKraja = s.datumKraja,
+                        vremePocetka = s.vremePocetka,
+                        vremeKraja = s.vremeKraja,
+                        skenirano = false
+                    })
+    .ToList(),
+                    qrCode = GenerisanjeQrKoda.GenerateQrCode($"https://moja-aplikacija.com/api/validate/{karta.idDogadjaja}/{Guid.NewGuid()}"),
 
                 };
                 kupljeneKarte.Add(novaKarta);

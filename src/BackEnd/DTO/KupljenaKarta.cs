@@ -6,6 +6,14 @@ using BackEnd.DTO;
 
 namespace DTO.Kupljena
 {
+    public class SkeniranoDogadjajSesija
+    {
+        public string? datumPocetka { get; set; }
+        public string? datumKraja { get; set; }
+        public string? vremePocetka { get; set; }
+        public string? vremeKraja { get; set; }
+        public bool? skenirano { get; set; }
+    }
     public class KupljenaKarta
     {
         [BsonId]
@@ -19,10 +27,8 @@ namespace DTO.Kupljena
         public string? username { get; set; }
         public byte[]? SlikaDogadjaja { get; set; }
         public string? nazivDogadjaja { get; set; }
-        public List<DogadjajSesija>? sesije { get; set; }
+        public List<SkeniranoDogadjajSesija>? sesije { get; set; }
         public string? qrCode { get; set; }
-        public bool? daLiJeSkenirana { get; set; } = false;
-        public List<DogadjajSesija>? skeniranoSesije { get; set; }
     }
 
 }

@@ -49,11 +49,11 @@ const KupljenaKarta = ({
           </div>
           <div>
             <p className="label">Start Date</p>
-            <p className="value">{datum[0]}</p>
+            <p className="value">{0}</p>
           </div>
           <div>
             <p className="label">End Date</p>
-            <p className="value">{datum[datum.length - 1]}</p>
+            <p className="value">{0}</p>
           </div>
           <div>
             <p className="label">Name</p>

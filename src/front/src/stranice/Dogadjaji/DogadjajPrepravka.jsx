@@ -511,65 +511,32 @@ const handleAddSesijaKarti = (karteIdx) => {
 
 
 const handleTogglePaket = (uslugaId, paketId) => {
-  // 1. Provera postojanja događaja
-  if (!dogadjaj || !dogadjaj.usluge) {
-    console.error("Događaj ili usluge nisu definisani.");
-    return;
-  }
+  if (!dogadjaj || !dogadjaj.usluge) return;
 
-  // 2. Pronađi postojeću uslugu
-  const staraUsluga = dogadjaj.usluge.find(u => u.idZaDogadjaj === uslugaId);
-  if (!staraUsluga) {
-    console.error("Usluga sa datim ID-jem nije pronađena.");
-    return;
-  }
+  // nađi uslugu direktno po id-ju
+  const usluga = dogadjaj.usluge.find(u => u.id === uslugaId);
+  if (!usluga) return;
 
-  // 3. Napravi kopiju niza izabranih paketa
-  let noviPaketi = [...staraUsluga.izabraniPaket];
-
-  // 4. Proveri da li paket već postoji
-  const postoji = noviPaketi.some(p => p.id === paketId);
-
+  // toggle logika:
+  const postoji = usluga.izabraniPaket.some(p => p.id === paketId);
   if (postoji) {
-    // Ako paket postoji, izbaci ga iz niza
-    noviPaketi = noviPaketi.filter(p => p.id !== paketId);
+    // ako postoji → izbaci ga
+    usluga.izabraniPaket = usluga.izabraniPaket.filter(p => p.id !== paketId);
   } else {
-    // Ako paket ne postoji, pronađi ga i dodaj u niz
-    const paketZaDodavanje = staraUsluga?.paketi?.find(p => p.id === paketId);
+    // ako ne postoji → dodaj ga nazad (ako imaš izvor paketa)
+    const paketZaDodavanje = selectedService?.izabraniPaket.find(p => p.id === paketId);
     if (paketZaDodavanje) {
-      noviPaketi.push(paketZaDodavanje);
+      usluga.izabraniPaket = [...usluga.izabraniPaket, paketZaDodavanje];
     }
   }
-
-  // 5. Kreiraj novu listu usluga na osnovu promene
-  let noveUsluge;
-  if (noviPaketi.length === 0) {
-    // Ako je lista paketa prazna, ukloni celu uslugu
-    noveUsluge = dogadjaj.usluge.filter(u => u.idZaDogadjaj !== uslugaId);
-  } else {
-    // Inače, ažuriraj uslugu sa novim paketima
-    const azuriranaUsluga = {
-      ...staraUsluga,
-      izabraniPaket: noviPaketi,
-    };
-    noveUsluge = dogadjaj.usluge.map(u =>
-      u.idZaDogadjaj === uslugaId ? azuriranaUsluga : u
-    );
+  
+  // osveži popup detalj ako je otvoren
+  if (selectedService && selectedService.id === uslugaId) {
+    setSelectedService({ ...usluga });
   }
-
-  // 6. Ažuriraj stanje događaja
-  setDogadjaj({
-    ...dogadjaj,
-    usluge: noveUsluge,
-  });
-
-  // 7. Ažuriraj selectedService za iskačući prozor
-  if (selectedService && selectedService.idZaDogadjaj === uslugaId) {
-    const azuriranaUslugaZaPopup = noveUsluge.find(u => u.idZaDogadjaj === uslugaId);
-    setSelectedService(azuriranaUslugaZaPopup || null);
-  }
+  console.log(postoji);
+  console.log("Direktno ažuriran dogadjaj.usluge:", dogadjaj.usluge);
 };
-
   // Handler za uklanjanje sesije za POSTOJEĆU kartu
   const handleRemoveSesijaKarte = (kartaIndex, sesijaIndex) => {
     const updatedKarte = [...dogadjaj.karte];
@@ -793,9 +760,8 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
 
   return (
      <>
-
+      <style>{styles}</style> {/* Ugrađeni stilovi */}
       <UlogovanHeder />
-      {console.log(dogadjaj)}
       <div className="dogadjaj-uredi">
         <div className="page-wrapper">
           <div className="vrhPregledaDogadjaja">
@@ -1332,16 +1298,16 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
       .map((usluga) => (
         
         <div
-          key={usluga.idZaDogadjaj}
+          key={usluga.id}
           className="usluga-card"
-          onClick={() => handleViewServiceDetails(usluga, usluga.idZaDogadjaj)}
+          onClick={() => handleViewServiceDetails(usluga, usluga.id)}
         >
           <h4>{usluga.naziv}</h4>
           <p><strong>Opis:</strong> {usluga.opis}</p>
           <p><strong>Lokacija:</strong> {usluga.lokacija}</p>
 
-          {usluga.Kategorije && usluga.Kategorije.length > 0 && (
-            <p><strong>Kategorije:</strong> {usluga.Kategorije.join(", ")}</p>
+          {usluga.kategorije && usluga.kategorije.length > 0 && (
+            <p><strong>Kategorije:</strong> {usluga.kategorije}</p>
           )}
           {usluga.kategorija && (
             <p><strong>Glavna kategorija:</strong> {usluga.kategorija}</p>
@@ -1455,7 +1421,7 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
   onChange={() => 
     setConfirmPopup({
       open: true,
-      uslugaId: selectedService.idZaDogadjaj,
+      uslugaId: selectedService.id,
       paketIndex: paket.id,
     })
   }
@@ -1671,16 +1637,15 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
   );
 })}
   </div>
-<div className="modal-actions">
-  <button
-    className="modal-btn confirm"
-    onClick={() => handleAddResurs(usluga, izabraniPaketi)}
-    disabled={izabraniPaketi?.length === 0}
-  >
-    Potvrdi
-  </button>
-  <button
-    className="modal-btn cancel"
+<button
+  className="modal-zatvori-btn"
+  onClick={() => handleAddResurs(usluga, izabraniPaketi)}
+  disabled={izabraniPaket?.length === 0}
+>
+  Potvrdi
+</button>
+    <button
+    className="modal-zatvori-btn"
     onClick={() => {
       setIzabraniPaketi([]);
       setModalResurs(null);
@@ -1689,7 +1654,6 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
   >
     Nazad
   </button>
-</div>
 </>
 
 

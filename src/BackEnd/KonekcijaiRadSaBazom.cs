@@ -613,12 +613,15 @@ namespace RadSaBazom
                     idDogadjaja = karta.idDogadjaja,
                     lokacijaDogadjaja = karta.lokacijaDogadjaja,
                     nazivKarte = karta.nazivKarte,
-                    vremeOdrzavanja = karta.vremeOdrzavanja,
-                    datumOdrzavanja = karta.datumOdrzavanja,
-                    narudzbenica = ObjectId.GenerateNewId().ToString(), 
+                    narudzbenica = ObjectId.GenerateNewId().ToString(),
                     username = user,
                     SlikaDogadjaja = karta.SlikaDogadjaja,
                     nazivDogadjaja = karta.nazivDogadjaja,
+                    sesije = karta.sesije,
+                    qrCode = GenerateQrCode($"https://moja-aplikacija.com/api/validate/{karta.idDogadjaja}/{Guid.NewGuid()}"),
+                    daLiJeSkenirana = false,
+                    skeniranoSesije = []
+
                 };
                 kupljeneKarte.Add(novaKarta);
             }

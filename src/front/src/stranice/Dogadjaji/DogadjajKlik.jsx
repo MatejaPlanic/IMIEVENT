@@ -468,11 +468,9 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
       alert("Molimo odaberite količinu veću od nule.");
       return;
     }
+    console.log(karta.sesije);
     const ukupnaCena = karta.cena * kolicina;
     const dostupno = karta.dostupneKarte;
-    const sesijeZaKupovinu = karta.sesije?.length ? karta.sesije : dogadjaj.sesije;
-    const datumOdrzavanja = sesijeZaKupovinu.map((s) => s.datumPocetka);
-    const vremeOdrzavanja = sesijeZaKupovinu.map((s) => `${s.vremePocetka} - ${s.vremeKraja}`);
 
     const podaciZaKupovinu = {
       ukupnoPara: ukupnaCena,
@@ -482,8 +480,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
         lokacijadogadjaja: dogadjaj.lokacija,
         nazivDogadjaja: naziv,
         SlikaDogadjaja: dogadjaj.slike?.[0],
-        datumOdrzavanja,
-        vremeOdrzavanja,
+        sesije:dogadjaj.sesije
       },
       kolicina,
       dostupno,
@@ -499,6 +496,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
     })
       .then((res) => res.json())
       .then((data) => {
+        console.log(data)
         alert(data.poruka);
         if (!data.poruka?.startsWith("Greška:")) {
           const azuriraneKarte = dogadjaj.karte.map((k) =>
@@ -511,6 +509,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
         }
       })
       .catch(() => alert("Došlo je do greške prilikom kupovine. Pokušajte ponovo."));
+      
   };
 
   return (

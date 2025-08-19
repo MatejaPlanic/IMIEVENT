@@ -14,6 +14,6 @@ namespace DTO.Karta
         public List<DogadjajSesija>? sesije { get; set; }
         public int? dostupneKarte { get; set; }
 
-        public string? QrImageBase64 { get; set; }
+        
     }
 }

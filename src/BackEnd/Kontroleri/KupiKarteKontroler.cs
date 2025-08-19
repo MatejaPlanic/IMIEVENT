@@ -23,12 +23,12 @@ namespace Kontroleri
 
     [ApiController]
     [Route("api/[controller]")] // api/KupiKarte
-    public class KupiKarteKontroler : ControllerBase
+    public class KupiKarte : ControllerBase
     {
         private readonly IMongoCollection<Notifikacija> _notifikacije;
         private readonly IHubContext<NotifikacijeHub> _hub;
 
-        public KupiKarteKontroler(IHubContext<NotifikacijeHub> hub)
+        public KupiKarte(IHubContext<NotifikacijeHub> hub)
         {
             var client = new MongoClient("mongodb://localhost:27017/");
             var database = client.GetDatabase("Organizacija");

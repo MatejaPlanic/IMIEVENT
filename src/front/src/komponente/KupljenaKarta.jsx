@@ -4,13 +4,16 @@ import kartaSlika from './arsenal.jpg';
 import { QRCodeSVG } from 'qrcode.react';
 
 const KupljenaKarta = ({
+  id,
+  idDogadjaja,
+  lokacijaDogadjaja,
+  nazivKarte,
+  narudzbenica,
+  SlikaDogadjaja,
   nazivDogadjaja,
-  imeKupca,
-  emailKupca,
-  lokacija,
-  datum,
-  narudzbenicaId,
-  slika
+  sesije,
+  qrCode,
+  
 }) => {
   const [zoomData, setZoomData] = useState(null);
   const [flipped, setFlipped] = useState(false);

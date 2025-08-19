@@ -609,7 +609,7 @@ namespace RadSaBazom
             for (int i = 0; i < kolicina; i++)
             {
                 var novaKartaId = ObjectId.GenerateNewId().ToString();
-
+                Console.WriteLine(karta?.sesije[0]?.datumPocetka);
                 var novaKarta = new KupljenaKarta
                 {
                     id = novaKartaId,
@@ -629,7 +629,7 @@ namespace RadSaBazom
                         skenirano = false
                     }).ToList(),
                     qrCode = GenerisanjeQrKoda.GenerateQrCode(
-                        $"https://5167/api/karte/validate/{novaKartaId}"
+                        $"localhost:5167/api/karte/validate/{novaKartaId}"
                     ),
                 };
 

@@ -34,7 +34,8 @@ import OmiljeniDogadjaji from './stranice/OmiljeniDogadjaji/OmiljeniDogadjaji';
 import ProfilJavni from './stranice/Profil/ProfilJavni';
 import Notifikacije from './stranice/Notifikacije/Notifikacije';
 import DogadjajUredi from './stranice/Dogadjaji/DogadjajPrepravka';
-
+import Validacija from './stranice/Validacije/Validacija';
+import LosaValidacija from './stranice/Validacije/LosaValidacija';
 function AppRoutes() {
   return (
     <Routes>
@@ -69,8 +70,9 @@ function AppRoutes() {
       <Route path='/kreiraj-mapu' element={<PrivatnaRuta><DogadjajProvider><KreirajMapu/></DogadjajProvider></PrivatnaRuta>}/>
       <Route path='/profilJavni/:id' element={<PrivatnaRuta><ProfilJavni></ProfilJavni></PrivatnaRuta>}></Route>
       <Route path="/notifikacije" element={<PrivatnaRuta><Notifikacije/></PrivatnaRuta>}/>
-
-      <Route path='/dogadjaj-uredjivanje/:id' element={<PrivatnaRuta><DogadjajUredi></DogadjajUredi></PrivatnaRuta>}></Route>
+      <Route path="/validate/success" element={<Validacija />} />
+        <Route path="/validate/error" element={<LosaValidacija />} />
+      <Route path='/dogadjaj-uredjivanje/:id' element={<PrivatnaRuta><DogadjajUredi></DogadjajUredi></PrivatnaRuta>}/>
    </Routes>
   );
 }

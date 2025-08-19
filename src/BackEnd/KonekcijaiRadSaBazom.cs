@@ -555,7 +555,7 @@ namespace RadSaBazom
 
         }
 
-        public static async Task<string> KupiIzKase(string korisnikId, int ukupnoPara, string user, KupljenaKarta karta, int kolicina, int dostupno)
+        public static async Task<string> KupiIzKase(string korisnikId, int ukupnoPara, string user, KupljenaKarta karta, int kolicina, int? dostupno)
         {
             var filterKorisnik = Builders<Korisnik>.Filter.Eq(k => k.Id, korisnikId);
             var korisnik = await kolekcijaKorisnika.Find(filterKorisnik).FirstOrDefaultAsync();
@@ -573,7 +573,8 @@ namespace RadSaBazom
                 return "Greška: Nemate dovoljno sredstava za kupovinu.";
             }
 
-            if (dostupno < kolicina)
+            // Provera dostupnosti samo ako je broj karata ograničen (ako 'dostupno' ima vrednost)
+            if (dostupno!=-1 && dostupno.Value < kolicina)
             {
                 return "Greška: Nema dovoljno dostupnih karata.";
             }
@@ -584,7 +585,6 @@ namespace RadSaBazom
                 await kolekcijaKorisnika.UpdateOneAsync(filterKorisnik, updateNullCheck);
             }
 
-
             var filterDogadjaj = Builders<Dogadjaj>.Filter.Eq(d => d.Id, karta.idDogadjaja);
             var dogadjaj = await kolekcijaDogadjaj.Find(filterDogadjaj).FirstOrDefaultAsync();
 
@@ -593,12 +593,15 @@ namespace RadSaBazom
                 return "Greška: Događaj nije pronađen.";
             }
 
-        
             foreach (var item in dogadjaj.Karte)
             {
                 if (item.naziv == karta.nazivKarte)
                 {
-                    item.dostupneKarte -= kolicina;
+                    // Smanji broj dostupnih karata samo ako je ograničen
+                    if (item.dostupneKarte.HasValue)
+                    {
+                        item.dostupneKarte -= kolicina;
+                    }
                     break;
                 }
             }
@@ -629,19 +632,16 @@ namespace RadSaBazom
                         skenirano = false
                     }).ToList(),
                     qrCode = GenerisanjeQrKoda.GenerateQrCode(
-                        $"https://5167/api/karte/validate/{novaKartaId}"
-                    ),
+                    $"https://5167/api/karte/validate/{novaKartaId}"
+                  ),
                 };
 
                 kupljeneKarte.Add(novaKarta);
             }
 
-
-
             var updateKorisnik = Builders<Korisnik>.Update.PushEach(k => k.NizKupljenihKarata, kupljeneKarte);
             await kolekcijaKorisnika.UpdateOneAsync(filterKorisnik, updateKorisnik);
 
-            
             var transakcija = new Transakcija
             {
                 Id = ObjectId.GenerateNewId().ToString(),

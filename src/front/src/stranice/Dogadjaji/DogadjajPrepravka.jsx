@@ -511,38 +511,63 @@ const handleAddSesijaKarti = (karteIdx) => {
 
 
 const handleTogglePaket = (uslugaId, paketId) => {
-  if (!dogadjaj || !dogadjaj?.usluge) return;
+  // 1. Provera postojanja događaja
+  if (!dogadjaj || !dogadjaj.usluge) {
+    console.error("Događaj ili usluge nisu definisani.");
+    return;
+  }
 
-  // nađi uslugu po id-ju
-  const usluga = dogadjaj?.usluge?.find(u => u.idZaDogadjaj === uslugaId);
-  if (!usluga) return;
+  // 2. Pronađi postojeću uslugu
+  const staraUsluga = dogadjaj.usluge.find(u => u.idZaDogadjaj === uslugaId);
+  if (!staraUsluga) {
+    console.error("Usluga sa datim ID-jem nije pronađena.");
+    return;
+  }
 
-  // proveri da li je već selektovan
-  const postoji = usluga?.izabraniPaket.some(p => p.id === paketId);
+  // 3. Napravi kopiju niza izabranih paketa
+  let noviPaketi = [...staraUsluga.izabraniPaket];
+
+  // 4. Proveri da li paket već postoji
+  const postoji = noviPaketi.some(p => p.id === paketId);
 
   if (postoji) {
-    // izbaci ga
-    usluga.izabraniPaket = usluga?.izabraniPaket?.filter(p => p.id !== paketId);
+    // Ako paket postoji, izbaci ga iz niza
+    noviPaketi = noviPaketi.filter(p => p.id !== paketId);
   } else {
-    // nađi paket u listi svih paketa za tu uslugu
-    const paketZaDodavanje = usluga?.paketi?.find(p => p.id === paketId);
+    // Ako paket ne postoji, pronađi ga i dodaj u niz
+    const paketZaDodavanje = staraUsluga?.paketi?.find(p => p.id === paketId);
     if (paketZaDodavanje) {
-      usluga.izabraniPaket = [...usluga.izabraniPaket, paketZaDodavanje];
+      noviPaketi.push(paketZaDodavanje);
     }
   }
 
-  // osveži selectedService ako treba
-  if (selectedService && selectedService.idZaDogadjaj === uslugaId) {
-    setSelectedService({ ...usluga });
+  // 5. Kreiraj novu listu usluga na osnovu promene
+  let noveUsluge;
+  if (noviPaketi.length === 0) {
+    // Ako je lista paketa prazna, ukloni celu uslugu
+    noveUsluge = dogadjaj.usluge.filter(u => u.idZaDogadjaj !== uslugaId);
+  } else {
+    // Inače, ažuriraj uslugu sa novim paketima
+    const azuriranaUsluga = {
+      ...staraUsluga,
+      izabraniPaket: noviPaketi,
+    };
+    noveUsluge = dogadjaj.usluge.map(u =>
+      u.idZaDogadjaj === uslugaId ? azuriranaUsluga : u
+    );
   }
 
-  // napravi novi dogadjaj objekat da triggeruje rerender
+  // 6. Ažuriraj stanje događaja
   setDogadjaj({
     ...dogadjaj,
-    usluge: dogadjaj?.usluge.map(u =>
-      u.idZaDogadjaj === uslugaId ? { ...usluga } : u
-    ),
+    usluge: noveUsluge,
   });
+
+  // 7. Ažuriraj selectedService za iskačući prozor
+  if (selectedService && selectedService.idZaDogadjaj === uslugaId) {
+    const azuriranaUslugaZaPopup = noveUsluge.find(u => u.idZaDogadjaj === uslugaId);
+    setSelectedService(azuriranaUslugaZaPopup || null);
+  }
 };
 
   // Handler za uklanjanje sesije za POSTOJEĆU kartu
@@ -768,8 +793,9 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
 
   return (
      <>
-      <style>{styles}</style> {/* Ugrađeni stilovi */}
+
       <UlogovanHeder />
+      {console.log(dogadjaj)}
       <div className="dogadjaj-uredi">
         <div className="page-wrapper">
           <div className="vrhPregledaDogadjaja">

@@ -468,10 +468,10 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
       alert("Molimo odaberite količinu veću od nule.");
       return;
     }
-    console.log(karta.sesije);
+    
     const ukupnaCena = karta.cena * kolicina;
     const dostupno = karta.dostupneKarte;
-
+    console.log("BROJ DOSTUPNIH KARATA: "+dostupno)
     const podaciZaKupovinu = {
       ukupnoPara: ukupnaCena,
       karta: {
@@ -483,8 +483,16 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
         sesije:karta.sesije
       },
       kolicina,
-      dostupno,
+      
     };
+
+    if(dostupno!=null)
+    {
+      podaciZaKupovinu.dostupno = karta.dostupneKarte;
+    }
+    else{
+      podaciZaKupovinu.dostupno = -1;
+    }
 
     fetch("http://localhost:5167/api/KupiKarte", {
       method: "POST",
@@ -501,7 +509,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
         if (!data.poruka?.startsWith("Greška:")) {
           const azuriraneKarte = dogadjaj.karte.map((k) =>
             k.naziv === karta.naziv
-              ? { ...k, dostupneKarte: (k.dostupneKarte || 0) - kolicina }
+              ? { ...k, dostupneKarte: k.dostupneKarte !== null ? k.dostupneKarte - kolicina : null }
               : k
           );
           setDogadjaj({ ...dogadjaj, karte: azuriraneKarte });
@@ -548,12 +556,16 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
               <button
                 onClick={() => kupiKartu(karta)}
                 className="karte-dodaj"
-                disabled={(kolicine[karta.naziv] || 0) <= 0 || (karta.dostupneKarte || 0) <= 0}
+                disabled={(kolicine[karta.naziv] || 0) <= 0 || (karta.dostupneKarte !== null && karta.dostupneKarte <= 0)}
               >
                 Kupi
               </button>
             </div>
-            <span className="karte-dostupno">Dostupno: {karta.dostupneKarte}</span>
+            {karta.dostupneKarte !== null ? (
+              <span className="karte-dostupno">Dostupno: {karta.dostupneKarte}</span>
+            ) : (
+              <span className="karte-dostupno">Dostupno: Neograničeno</span>
+            )}
           </div>
         </div>
       ))}

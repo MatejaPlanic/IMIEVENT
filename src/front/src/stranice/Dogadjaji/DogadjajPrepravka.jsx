@@ -62,6 +62,58 @@ const [selektovaneUsluge, setSelektovaneUsluge] = useState([]);
     }
     return datumi;
   });
+  const syncKarteSaUslugama = () => {
+  setDogadjaj((prev) => {
+    const noveKarte = prev?.karte?.map((karta) => {
+      if (!karta.usluge) return karta;
+
+      const noveUsluge = karta.usluge
+        .map((usluga) => {
+          const uslugaDogadjaja = prev.usluge.find(u => u.id === usluga.id);
+          if (!uslugaDogadjaja) return null;
+
+          const validniPaketi = usluga.izabraniPaket.filter(paket =>
+            uslugaDogadjaja.izabraniPaket.some(dp => dp.id === paket.id)
+          );
+
+          if (validniPaketi.length === 0) return null;
+
+          return { ...usluga, izabraniPaket: validniPaketi };
+        })
+        .filter(Boolean);
+
+      return { ...karta, usluge: noveUsluge };
+    });
+
+    return { ...prev, karte: noveKarte };
+  });
+
+  // isto uradi i za novaKarta
+  setNovaKarta((prev) => {
+    if (!prev?.usluge) return prev;
+
+    const noveUsluge = prev.usluge
+      .map((usluga) => {
+        const uslugaDogadjaja = dogadjaj.usluge.find(u => u.id === usluga.id);
+        if (!uslugaDogadjaja) return null;
+
+        const validniPaketi = usluga.izabraniPaket.filter(paket =>
+          uslugaDogadjaja.izabraniPaket.some(dp => dp.id === paket.id)
+        );
+
+        if (validniPaketi.length === 0) return null;
+
+        return { ...usluga, izabraniPaket: validniPaketi };
+      })
+      .filter(Boolean);
+
+    return { ...prev, usluge: noveUsluge };
+  });
+};
+
+useEffect(() => {
+  syncKarteSaUslugama();
+}, [dogadjaj?.usluge]);
 useEffect(() => {
   const generisiVremena = (startSati, startMinuti, endSati, endMinuti) => {
     
@@ -517,8 +569,10 @@ const handleTogglePaket = (uslugaId, paketId) => {
   if (!dogadjaj || !dogadjaj.usluge) return;
 
   // nađi uslugu direktno po id-ju
-  const usluga = dogadjaj.usluge.find(u => u.id === uslugaId);
-  if (!usluga) return;
+  const uslugaIndex = dogadjaj.usluge.findIndex(u => u.id === uslugaId);
+  if (uslugaIndex === -1) return;
+
+  const usluga = dogadjaj.usluge[uslugaIndex];
 
   // toggle logika:
   const postoji = usluga.izabraniPaket.some(p => p.id === paketId);
@@ -532,14 +586,27 @@ const handleTogglePaket = (uslugaId, paketId) => {
       usluga.izabraniPaket = [...usluga.izabraniPaket, paketZaDodavanje];
     }
   }
-  
+
+  // ❗ ako nema više paketa u toj usluzi → obriši uslugu iz dogadjaj.usluge
+  if (usluga.izabraniPaket.length === 0) {
+    const noveUsluge = dogadjaj.usluge.filter(u => u.id !== uslugaId);
+    setDogadjaj(prev => ({ ...prev, usluge: noveUsluge }));
+  } else {
+    // update konkretne usluge u nizu
+    const noveUsluge = [...dogadjaj.usluge];
+    noveUsluge[uslugaIndex] = { ...usluga };
+    setDogadjaj(prev => ({ ...prev, usluge: noveUsluge }));
+  }
+
   // osveži popup detalj ako je otvoren
   if (selectedService && selectedService.id === uslugaId) {
     setSelectedService({ ...usluga });
   }
+
   console.log(postoji);
   console.log("Direktno ažuriran dogadjaj.usluge:", dogadjaj.usluge);
 };
+
   // Handler za uklanjanje sesije za POSTOJEĆU kartu
   const handleRemoveSesijaKarte = (kartaIndex, sesijaIndex) => {
     const updatedKarte = [...dogadjaj.karte];

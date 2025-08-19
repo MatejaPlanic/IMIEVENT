@@ -574,8 +574,8 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
 }
 
 function TabGalerija({ slike, openImageModal }) {
-  if (!slike || slike.length === 0)
-    return <div className="galerija-blank">Nema slika za prikaz.</div>;
+if (!slike || slike.length === 0)
+return <div className="galerija-blank">Nema slika za prikaz.</div>;
   return (
     <div className="galerija-grid">
       {slike.map((slika, i) => (

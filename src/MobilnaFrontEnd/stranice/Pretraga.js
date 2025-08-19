@@ -104,7 +104,7 @@ export default function SearchScreen({ navigation }) {
       <TouchableOpacity
         activeOpacity={0.9}
         style={styles.card}
-        onPress={() => navigation.navigate('Dogadjaj', { id: item.id, ...item })}
+        onPress={() => navigation.navigate('StranicaDogadjaj', { id: item.id, ...item })}
       >
         {/* 1) Slika */}
         <Image source={imageSource} style={styles.cover} />

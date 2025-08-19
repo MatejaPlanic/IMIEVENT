@@ -15,8 +15,9 @@ import {
   LayoutAnimation,
   UIManager,
 } from 'react-native';
-import { useRoute, useNavigation } from '@react-navigation/native';
+import { useRoute, useNavigation, useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '../config';
 import { Animated as RNA } from 'react-native';
 import Animated, { FadeInDown, FadeOutUp, LinearTransition } from 'react-native-reanimated';
@@ -42,19 +43,33 @@ const COLORS = {
   greenBg: '#E9F8EF',
   greenBorder: '#CBEFDB',
   danger: '#E95A5A',
+  star: '#FFD93A',
 };
 
+/* Glavne kategorije (+ Ostalo) */
 const KATEGORIJE = [
   'Muzika',
   'Sport i rekreacija',
   'Edukacija i karijera',
   'Umetnost i kultura',
   'Zabava i noćni život',
+  'Ostalo',
 ];
 
-const SORT_OPCIJE = ['Popularnost', 'Datum (najskorije)', 'Cena (najniža)', 'Cena (najviša)'];
-const GRAD_PRESETS = ['Kragujevac', 'Beograd', 'Niš', 'Novi Sad'];
+/* Mapa glavna → tagovi koje očekuje API */
+const KATEGORIJE_MAP = {
+  'Muzika': ['Koncerti', 'Festivali', 'Klubovi', 'Klasika'],
+  'Sport i rekreacija': ['Utakmice', 'Turniri', 'Trke', 'Planinarenje'],
+  'Edukacija i karijera': ['Konferencije', 'Radionice', 'Seminari', 'Umrežavanje'],
+  'Umetnost i kultura': ['Pozorište', 'Izložbe', 'Film', 'Balet'],
+  'Zabava i noćni život': ['Žurke', 'Kvizovi', 'Karaoke', 'Standup'],
+  'Ostalo': [],
+};
 
+/* ——— Uklonjena „Popularnost“ ——— */
+const SORT_OPCIJE = ['Datum (najskorije)', 'Cena (najniža)', 'Cena (najviša)'];
+
+const GRAD_PRESETS = ['Kragujevac', 'Beograd', 'Niš', 'Novi Sad'];
 const DATE_PRESETS = ['Danas', 'Sutra', 'Ove nedelje', 'Sledećeg meseca'];
 
 const PAGE_SIZE = 15;
@@ -64,12 +79,6 @@ const TARGET_RESULTS = 24;
 const toISOStart = (d) => { if (!d) return null; const x = new Date(d); x.setHours(0,0,0,0); return x.toISOString(); };
 const toISOEnd   = (d) => { if (!d) return null; const x = new Date(d); x.setHours(23,59,59,999); return x.toISOString(); };
 
-const tryParseDate = (txt) => {
-  if (!txt) return null;
-  const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(txt.trim());
-  if (m) { const d = new Date(+m[3], +m[2]-1, +m[1], 12,0,0,0); return isNaN(d) ? null : d; }
-  const d = new Date(txt); return isNaN(d) ? null : d;
-};
 const fmtDDMMYYYY = (d) => {
   if (!d) return '';
   const dd = `${d.getDate()}`.padStart(2,'0');
@@ -90,6 +99,7 @@ const coverSrc = (item) => {
   const b64 = maybe?.$binary?.base64 || maybe?.base64 || null;
   return b64 ? { uri: `data:image/jpeg;base64,${b64}` } : require('../assets/default.jpg');
 };
+
 const dateRangeText = (item) => {
   const sesije = Array.isArray(item?.sesije) ? item.sesije : (item?.sesija ? [item.sesija] : []);
   if (!sesije.length) return '';
@@ -100,6 +110,7 @@ const dateRangeText = (item) => {
   const a = fmtDDMMYYYY(min), b = fmtDDMMYYYY(max);
   return a === b ? a : `${a} — ${b}`;
 };
+
 const priceInfo = (item) => {
   const arr = Array.isArray(item?.karte) ? item.karte : (item?.karta ? [item.karta] : []);
   if (!arr.length) return { free: true, text: 'BESPLATNO' };
@@ -108,18 +119,21 @@ const priceInfo = (item) => {
   return { free: false, text: Number(min).toLocaleString('sr-RS') };
 };
 
-/* Događaj je vidljiv ako postoji bar jedna sesija koja NIJE završena.
-   Ako datumKraja postoji -> koristimo njega; ako ne -> koristimo datumPocetka. */
-const hasActiveSession = (item) => {
-  const now = new Date();
+/* --- Novi helpers za dan-scope filtering (ignorišemo sate) --- */
+const atStartOfDay = (d) => { const x = new Date(d); x.setHours(0,0,0,0); return x; };
+
+/* Događaj prolazi ako ima bar jednu sesiju čiji je START ili END
+   na referentni dan ili posle (po danu; sati se ignorišu). */
+const hasSessionOnOrAfterDay = (item, refDay) => {
   const sesije = Array.isArray(item?.sesije) ? item.sesije : (item?.sesija ? [item.sesija] : []);
   if (!sesije.length) return false;
+  const ref = atStartOfDay(refDay || new Date());
   return sesije.some(s => {
-    const start = new Date(s.datumPocetka || s.datum);
-    const end = s.datumKraja ? new Date(s.datumKraja) : start;
-    if (isNaN(start)) return false;
-    // aktivno ako kraj nije prošao
-    return !isNaN(end) ? end >= now : start >= now;
+    const startRaw = s?.datumPocetka || s?.datum;
+    const endRaw   = s?.datumKraja   || startRaw;
+    const start = startRaw ? atStartOfDay(new Date(startRaw)) : null;
+    const end   = endRaw   ? atStartOfDay(new Date(endRaw))   : null;
+    return (end && end >= ref) || (start && start >= ref);
   });
 };
 
@@ -195,11 +209,12 @@ const Field = ({ icon, placeholder, valueText, onPress, chevronUp }) => (
 );
 
 /* --------- Kartica --------- */
-const Card = ({ item, index, onPress }) => {
+const Card = ({ item, index, onPress, favActive, onToggleFavorite }) => {
   const [ok, setOk] = useState(true);
   const src = ok ? coverSrc(item) : require('../assets/default.jpg');
   const datum = dateRangeText(item);
   const price = priceInfo(item);
+
   return (
     <Animated.View
       entering={FadeInDown.delay(index * 40).springify().damping(16)}
@@ -208,6 +223,20 @@ const Card = ({ item, index, onPress }) => {
     >
       <TouchableOpacity activeOpacity={0.9} style={styles.card} onPress={onPress}>
         <Image source={src} style={styles.cover} onError={() => setOk(false)} />
+
+        {/* Favorite star (kao na početnoj) */}
+        <TouchableOpacity
+          activeOpacity={0.85}
+          style={styles.favBtn}
+          onPress={() => onToggleFavorite && onToggleFavorite(!favActive)}
+        >
+          <Ionicons
+            name={favActive ? 'star' : 'star-outline'}
+            size={20}
+            color={favActive ? COLORS.star : COLORS.primary}
+          />
+        </TouchableOpacity>
+
         <Text style={styles.title} numberOfLines={2}>{item.naziv || 'Događaj'}</Text>
 
         <View style={styles.row}>
@@ -263,18 +292,21 @@ export default function SviDogadjaji() {
   // Datum – samo preset
   const [datePreset, setDatePreset] = useState('');
 
-  // Cene: default SVE neselektovano
+  // Cene: default oba OFF
   const [freeOn, setFreeOn] = useState(false);
   const [paidOn, setPaidOn] = useState(false);
 
-  // Sort
-  const [sortBy, setSortBy] = useState('Popularnost');
+  // Sort — default na datum
+  const [sortBy, setSortBy] = useState('Datum (najskorije)');
 
   // data
   const [items, setItems] = useState([]);
   const [nextPage, setNextPage] = useState(1);
   const [imaJos, setImaJos] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  // OMILJENI
+  const [omiljeniDogadjaji, setOmiljeniDogadjaji] = useState([]);
 
   // pulse anim
   const pulse = useRef(new RNA.Value(0)).current;
@@ -315,23 +347,34 @@ export default function SviDogadjaji() {
     return { od: null, do: null };
   }, []);
 
+  // Proširi glavne kategorije na tagove koje API očekuje
+  const expandInteresovanja = useCallback((arr) => {
+    const set = new Set();
+    arr.forEach(cat => {
+      if (!cat) return;
+      set.add(cat);
+      (KATEGORIJE_MAP[cat] || []).forEach(t => set.add(t));
+    });
+    return Array.from(set);
+  }, []);
+
   // build body
   const buildBody = useCallback((page) => {
     const { od, do: ddo } = presetToRange(datePreset);
     let cenaDogadjaja = '';
     if (freeOn && !paidOn) cenaDogadjaja = 'Besplatno';
     else if (!freeOn && paidOn) cenaDogadjaja = 'Sa Cenom';
-    // ako su oba false -> bez cena filtera
+
     return {
       naziv: search || '',
       cenaDogadjaja,
       datumOd: od ? toISOStart(od) : null,
       datumDo: ddo ? toISOEnd(ddo) : null,
-      interesovanja: kats,
+      interesovanja: expandInteresovanja(kats),
       strana: page,
       velicinaStrane: PAGE_SIZE,
     };
-  }, [search, freeOn, paidOn, datePreset, kats, presetToRange]);
+  }, [search, freeOn, paidOn, datePreset, kats, presetToRange, expandInteresovanja]);
 
   // fetch jedne strane
   const fetchPage = useCallback(async (page) => {
@@ -355,8 +398,17 @@ export default function SviDogadjaji() {
     return arr.filter(d => (d.lokacija || '').toLowerCase().includes(g.toLowerCase()));
   }, [grad, customGrad]);
 
-  // ukloni skroz prošle događaje
-  const filterOutPast = useCallback((arr) => arr.filter(hasActiveSession), []);
+  // REFERENTNI DAN (ako nema preset-a, danas)
+  const dayRef = useMemo(() => {
+    const { od } = presetToRange(datePreset);
+    return od ? new Date(od) : new Date();
+  }, [datePreset, presetToRange]);
+
+  // filter: prikaži događaje koji imaju sesiju na referentni dan ili kasnije (po danu)
+  const filterByDayOrLater = useCallback(
+    (arr) => arr.filter(it => hasSessionOnOrAfterDay(it, dayRef)),
+    [dayRef]
+  );
 
   // sortiranje klijentski
   const applySort = useCallback((arr) => {
@@ -385,7 +437,7 @@ export default function SviDogadjaji() {
       let page = 1, all = [], hasNext = true;
       while (hasNext && all.length < TARGET_RESULTS) {
         const { arr, hasNext: hn } = await fetchPage(page);
-        const filtered = applySort(filterOutPast(applyGrad(arr)));
+        const filtered = applySort(filterByDayOrLater(applyGrad(arr)));
         all = all.concat(filtered);
         hasNext = hn; page += 1;
       }
@@ -395,7 +447,7 @@ export default function SviDogadjaji() {
     } finally {
       setLoading(false);
     }
-  }, [fetchPage, applyGrad, filterOutPast, applySort]);
+  }, [fetchPage, applyGrad, applySort, filterByDayOrLater]);
 
   // init
   useEffect(() => { refetchAll(); }, [refetchAll]);
@@ -414,12 +466,12 @@ export default function SviDogadjaji() {
     setLoading(true);
     try {
       const { arr, hasNext } = await fetchPage(nextPage);
-      const merged = applySort(filterOutPast(applyGrad([...items, ...arr])));
+      const merged = applySort(filterByDayOrLater(applyGrad([...items, ...arr])));
       setItems(merged);
       setNextPage(nextPage + 1);
       setImaJos(hasNext);
     } finally { setLoading(false); }
-  }, [imaJos, loading, nextPage, fetchPage, applyGrad, filterOutPast, applySort, items]);
+  }, [imaJos, loading, nextPage, fetchPage, applyGrad, filterByDayOrLater, applySort, items]);
 
   const resetAll = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -430,7 +482,7 @@ export default function SviDogadjaji() {
     setDatePreset('');
     setFreeOn(false);
     setPaidOn(false);
-    setSortBy('Popularnost');
+    setSortBy('Datum (najskorije)'); // reset na datum
     closeAll();
     doPulse();
     refetchAll();
@@ -441,209 +493,48 @@ export default function SviDogadjaji() {
   const catValue = kats.join(', ');
   const dateValue = datePreset || '';
 
-  // toggles bez ograničenja (mogu biti oba false)
+  // toggles cene
   const toggleFree = () => { setFreeOn(v => !v); doPulse(); refetchAll(); };
   const togglePaid = () => { setPaidOn(v => !v); doPulse(); refetchAll(); };
 
-  /* --------- Header sa filterima --------- */
-  const Header = (
-    <RNA.View style={styles.headerWrap}>
-      <RNA.View style={[styles.headerCard, { transform: [{ scale }] }]}>
+  /* ---------- OMILJENI: učitaj na fokus ---------- */
+  const fetchOmiljene = useCallback(async () => {
+    try {
+      const token = await AsyncStorage.getItem('jwt_token');
+      if (!token) return;
+      const res = await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const ids = await res.json();
+      setOmiljeniDogadjaji(Array.isArray(ids) ? ids : []);
+    } catch {}
+  }, []);
 
-        <View style={styles.headerTopRow}>
-          <Text style={styles.h1}>Pretraga događaja</Text>
-          <TouchableOpacity onPress={resetAll} style={styles.resetIcon} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <Ionicons name="refresh" size={20} color={COLORS.primary} />
-          </TouchableOpacity>
-        </View>
-
-        {/* Search */}
-        <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color="#97A4C2" />
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Pretraži po nazivu ili opisu..."
-            placeholderTextColor="#A6B1CF"
-            style={styles.searchInput}
-            returnKeyType="search"
-          />
-          {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch('')}>
-              <Ionicons name="close-circle" size={18} color="#C7D0E6" />
-            </TouchableOpacity>
-          )}
-        </View>
-
-        {/* Row 1: Lokacija + Kategorija */}
-        <View style={styles.row2}>
-          <Field
-            icon="location-outline"
-            placeholder="Lokacija"
-            valueText={locValue}
-            onPress={() => { LayoutAnimation.easeInEaseOut(); setLocOpen(!locOpen); setCatOpen(false); setDateOpen(false); setSortOpen(false); }}
-            chevronUp={locOpen}
-          />
-          <Field
-            icon="albums-outline"
-            placeholder="Odaberi kategoriju"
-            valueText={catValue}
-            onPress={() => { LayoutAnimation.easeInEaseOut(); setCatOpen(!catOpen); setLocOpen(false); setDateOpen(false); setSortOpen(false); }}
-            chevronUp={catOpen}
-          />
-        </View>
-
-        {/* Lokacija panel */}
-        <Collapsible open={locOpen}>
-          <View style={styles.panel}>
-            <View style={styles.grid2}>
-              {GRAD_PRESETS.map(g => {
-                const active = (customGrad || grad) === g;
-                return (
-                  <TouchableOpacity
-                    key={g}
-                    style={[styles.tile, active && styles.tileActive]}
-                    onPress={() => { setGrad(g); setCustomGrad(''); setLocOpen(false); doPulse(); refetchAll(); }}
-                    activeOpacity={0.9}
-                  >
-                    <Ionicons name={active ? 'radio-button-on' : 'radio-button-off'} size={18} color={active ? COLORS.primary : '#8FA2C9'} />
-                    <Text style={[styles.tileTxt, active && styles.tileTxtActive]}>{g}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
-            <View style={styles.inputRow}>
-              <Ionicons name="location-outline" size={18} color={COLORS.primary} />
-              <TextInput
-                placeholder="Drugo mesto…"
-                placeholderTextColor="#9AA5BF"
-                style={styles.input}
-                value={customGrad}
-                onChangeText={(t) => { setCustomGrad(t); setGrad(''); }}
-                onSubmitEditing={() => { setLocOpen(false); doPulse(); refetchAll(); }}
-                returnKeyType="done"
-              />
-              <TouchableOpacity style={styles.applyBtnMini} onPress={() => { setLocOpen(false); doPulse(); refetchAll(); }}>
-                <Text style={styles.applyBtnMiniTxt}>Primeni</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </Collapsible>
-
-        {/* Kategorije panel */}
-        <Collapsible open={catOpen}>
-          <View style={styles.panel}>
-            <View style={styles.grid2}>
-              {KATEGORIJE.map(k => {
-                const active = kats.includes(k);
-                return (
-                  <TouchableOpacity
-                    key={k}
-                    style={[styles.tile, active && styles.tileActive]}
-                    onPress={() => {
-                      LayoutAnimation.easeInEaseOut();
-                      setKats(prev => prev.includes(k) ? prev.filter(x => x!==k) : [...prev, k]);
-                    }}
-                    activeOpacity={0.9}
-                  >
-                    <Ionicons name={active ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={active ? COLORS.primary : '#8FA2C9'} />
-                    <Text style={[styles.tileTxt, active && styles.tileTxtActive]}>{k}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-            <View style={styles.panelRowEnd}>
-              <TouchableOpacity style={styles.ghostBtn} onPress={() => { LayoutAnimation.easeInEaseOut(); setKats([]); }}>
-                <Text style={styles.ghostBtnTxt}>Poništi</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.applyBtn} onPress={() => { setCatOpen(false); doPulse(); refetchAll(); }}>
-                <Text style={styles.applyBtnTxt}>Primeni</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </Collapsible>
-
-        {/* Row 2: Datum (preset) + Sort */}
-        <View style={styles.row2}>
-          <Field
-            icon="calendar-outline"
-            placeholder="Datum"
-            valueText={dateValue}
-            onPress={() => { LayoutAnimation.easeInEaseOut(); setDateOpen(!dateOpen); setLocOpen(false); setCatOpen(false); setSortOpen(false); }}
-            chevronUp={dateOpen}
-          />
-          <Field
-            icon="swap-vertical"
-            placeholder="Sortiranje"
-            valueText={sortBy}
-            onPress={() => { LayoutAnimation.easeInEaseOut(); setSortOpen(!sortOpen); setDateOpen(false); setLocOpen(false); setCatOpen(false); }}
-            chevronUp={sortOpen}
-          />
-        </View>
-
-        {/* Datum panel — preset čipovi */}
-        <Collapsible open={dateOpen}>
-          <View style={styles.panel}>
-            <View style={[styles.quickRow, { marginTop: 0 }]}>
-              {DATE_PRESETS.map(lbl => {
-                const active = datePreset === lbl;
-                return (
-                  <TouchableOpacity
-                    key={lbl}
-                    style={[styles.quickChip, active && { backgroundColor: '#EAF1FF', borderColor: '#D7E6FF' }]}
-                    onPress={() => setDatePreset(prev => prev === lbl ? '' : lbl)}
-                  >
-                    <Text style={[styles.quickChipTxt, active && { color: COLORS.primary, fontWeight: '900' }]}>{lbl}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-              <View style={{ flexGrow: 1 }} />
-              {!!datePreset && (
-                <TouchableOpacity style={styles.ghostBtn} onPress={() => setDatePreset('')}>
-                  <Text style={styles.ghostBtnTxt}>Poništi</Text>
-                </TouchableOpacity>
-              )}
-              <TouchableOpacity style={styles.applyBtn} onPress={() => { setDateOpen(false); doPulse(); refetchAll(); }}>
-                <Text style={styles.applyBtnTxt}>Primeni</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </Collapsible>
-
-        {/* Sort panel */}
-        <Collapsible open={sortOpen}>
-          <View style={styles.panel}>
-            {SORT_OPCIJE.map(opt => {
-              const active = sortBy === opt;
-              return (
-                <TouchableOpacity
-                  key={opt}
-                  style={[styles.listItem, active && styles.listItemActive]}
-                  onPress={() => { setSortBy(opt); setSortOpen(false); doPulse(); refetchAll(); }}
-                >
-                  <Text style={[styles.listItemTxt, active && styles.tileTxtActive]}>{opt}</Text>
-                  <Ionicons name={active ? 'radio-button-on' : 'radio-button-off'} size={18} color={active ? COLORS.primary : '#8FA2C9'} />
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </Collapsible>
-
-        {/* CENE: 2 toggle-a, default oba OFF */}
-        <View style={styles.priceRow}>
-          <TouchableOpacity style={[styles.toggleChip, freeOn && styles.toggleOn]} onPress={toggleFree} activeOpacity={0.9}>
-            <Ionicons name={freeOn ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={COLORS.primary} />
-            <Text style={[styles.toggleTxt, freeOn && styles.toggleTxtOn]}>Besplatno</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.toggleChip, paidOn && styles.toggleOn]} onPress={togglePaid} activeOpacity={0.9}>
-            <Ionicons name={paidOn ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={COLORS.primary} />
-            <Text style={[styles.toggleTxt, paidOn && styles.toggleTxtOn]}>Sa cenom</Text>
-          </TouchableOpacity>
-        </View>
-      </RNA.View>
-    </RNA.View>
+  useFocusEffect(
+    useCallback(() => {
+      fetchOmiljene();
+    }, [fetchOmiljene])
   );
+
+  // Toggle omiljeni za karticu
+  const handleToggleOmiljeni = useCallback(async (dogadjajId, noviStatus) => {
+    try {
+      const token = await AsyncStorage.getItem('jwt_token');
+      if (!token) return;
+      if (noviStatus) {
+        await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/Dodaj?dogadjajId=${dogadjajId}`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+      } else {
+        await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/UkloniOmiljeni?dogadjajId=${dogadjajId}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+      }
+      setOmiljeniDogadjaji(prev => noviStatus ? [...prev, dogadjajId] : prev.filter(id => id !== dogadjajId));
+    } catch {}
+  }, []);
 
   /* --------- Render --------- */
   return (
@@ -651,13 +542,220 @@ export default function SviDogadjaji() {
       <FlatList
         data={loading && items.length === 0 ? Array.from({ length: 6 }, (_, i) => ({ __sk: i })) : items}
         keyExtractor={(it, idx) => it.__sk !== undefined ? `sk-${it.__sk}` : (getId(it) || `${idx}`)}
-        renderItem={({ item, index }) =>
-          item.__sk !== undefined
-            ? <SkeletonCard />
-            : <Card item={item} index={index} onPress={() => { const id = getId(item); id && navigation.navigate('Dogadjaj', { id, ...item }); }} />
-        }
+        renderItem={({ item, index }) => {
+          if (item.__sk !== undefined) return <SkeletonCard />;
+
+          const id = getId(item);
+          const favActive = !!(id && Array.isArray(omiljeniDogadjaji) && omiljeniDogadjaji.includes(id));
+
+          return (
+            <Card
+              item={item}
+              index={index}
+              favActive={favActive}
+              onToggleFavorite={(newState) => id && handleToggleOmiljeni(id, newState)}
+              onPress={() => { id && navigation.navigate('StranicaDogadjaj', { id, ...item }); }}
+            />
+          );
+        }}
         contentContainerStyle={{ paddingBottom: 36 }}
-        ListHeaderComponent={Header}
+        ListHeaderComponent={
+          <RNA.View style={styles.headerWrap}>
+            <RNA.View style={[styles.headerCard, { transform: [{ scale }] }]}>
+              <View style={styles.headerTopRow}>
+                <Text style={styles.h1}>Pretraga događaja</Text>
+                <TouchableOpacity onPress={resetAll} style={styles.resetIcon} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                  <Ionicons name="refresh" size={20} color={COLORS.primary} />
+                </TouchableOpacity>
+              </View>
+
+              {/* Search */}
+              <View style={styles.searchBar}>
+                <Ionicons name="search" size={18} color="#97A4C2" />
+                <TextInput
+                  value={search}
+                  onChangeText={setSearch}
+                  placeholder="Pretraži po nazivu ili opisu..."
+                  placeholderTextColor="#A6B1CF"
+                  style={styles.searchInput}
+                  returnKeyType="search"
+                />
+                {search.length > 0 && (
+                  <TouchableOpacity onPress={() => setSearch('')}>
+                    <Ionicons name="close-circle" size={18} color="#C7D0E6" />
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              {/* Row 1: Lokacija + Kategorija */}
+              <View style={styles.row2}>
+                <Field
+                  icon="location-outline"
+                  placeholder="Lokacija"
+                  valueText={locValue}
+                  onPress={() => { LayoutAnimation.easeInEaseOut(); setLocOpen(!locOpen); setCatOpen(false); setDateOpen(false); setSortOpen(false); }}
+                  chevronUp={locOpen}
+                />
+                <Field
+                  icon="albums-outline"
+                  placeholder="Odaberi kategoriju"
+                  valueText={catValue}
+                  onPress={() => { LayoutAnimation.easeInEaseOut(); setCatOpen(!catOpen); setLocOpen(false); setDateOpen(false); setSortOpen(false); }}
+                  chevronUp={catOpen}
+                />
+              </View>
+
+              {/* Lokacija panel */}
+              <Collapsible open={locOpen}>
+                <View style={styles.panel}>
+                  <View style={styles.grid2}>
+                    {GRAD_PRESETS.map(g => {
+                      const active = (customGrad || grad) === g;
+                      return (
+                        <TouchableOpacity
+                          key={g}
+                          style={[styles.tile, active && styles.tileActive]}
+                          onPress={() => { setGrad(g); setCustomGrad(''); setLocOpen(false); doPulse(); refetchAll(); }}
+                          activeOpacity={0.9}
+                        >
+                          <Ionicons name={active ? 'radio-button-on' : 'radio-button-off'} size={18} color={active ? COLORS.primary : '#8FA2C9'} />
+                          <Text style={[styles.tileTxt, active && styles.tileTxtActive]}>{g}</Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+
+                  <View style={styles.inputRow}>
+                    <Ionicons name="location-outline" size={18} color={COLORS.primary} />
+                    <TextInput
+                      placeholder="Drugo mesto…"
+                      placeholderTextColor="#9AA5BF"
+                      style={styles.input}
+                      value={customGrad}
+                      onChangeText={(t) => { setCustomGrad(t); setGrad(''); }}
+                      onSubmitEditing={() => { setLocOpen(false); doPulse(); refetchAll(); }}
+                      returnKeyType="done"
+                    />
+                    <TouchableOpacity style={styles.applyBtnMini} onPress={() => { setLocOpen(false); doPulse(); refetchAll(); }}>
+                      <Text style={styles.applyBtnMiniTxt}>Primeni</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </Collapsible>
+
+              {/* Kategorije panel */}
+              <Collapsible open={catOpen}>
+                <View style={styles.panel}>
+                  <View style={styles.grid2}>
+                    {KATEGORIJE.map(k => {
+                      const active = kats.includes(k);
+                      return (
+                        <TouchableOpacity
+                          key={k}
+                          style={[styles.tile, active && styles.tileActive]}
+                          onPress={() => {
+                            LayoutAnimation.easeInEaseOut();
+                            setKats(prev => prev.includes(k) ? prev.filter(x => x!==k) : [...prev, k]);
+                          }}
+                          activeOpacity={0.9}
+                        >
+                          <Ionicons name={active ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={active ? COLORS.primary : '#8FA2C9'} />
+                          <Text style={[styles.tileTxt, active && styles.tileTxtActive]}>{k}</Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                  <View style={styles.panelRowEnd}>
+                    <TouchableOpacity style={styles.ghostBtn} onPress={() => { LayoutAnimation.easeInEaseOut(); setKats([]); }}>
+                      <Text style={styles.ghostBtnTxt}>Poništi</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.applyBtn} onPress={() => { setCatOpen(false); doPulse(); refetchAll(); }}>
+                      <Text style={styles.applyBtnTxt}>Primeni</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </Collapsible>
+
+              {/* Row 2: Datum (preset) + Sort */}
+              <View style={styles.row2}>
+                <Field
+                  icon="calendar-outline"
+                  placeholder="Datum"
+                  valueText={dateValue}
+                  onPress={() => { LayoutAnimation.easeInEaseOut(); setDateOpen(!dateOpen); setLocOpen(false); setCatOpen(false); setSortOpen(false); }}
+                  chevronUp={dateOpen}
+                />
+                <Field
+                  icon="swap-vertical"
+                  placeholder="Sortiranje"
+                  valueText={sortBy}
+                  onPress={() => { LayoutAnimation.easeInEaseOut(); setSortOpen(!sortOpen); setDateOpen(false); setLocOpen(false); setCatOpen(false); }}
+                  chevronUp={sortOpen}
+                />
+              </View>
+
+              {/* Datum panel — preset čipovi */}
+              <Collapsible open={dateOpen}>
+                <View style={styles.panel}>
+                  <View style={[styles.quickRow, { marginTop: 0 }]}>
+                    {DATE_PRESETS.map(lbl => {
+                      const active = datePreset === lbl;
+                      return (
+                        <TouchableOpacity
+                          key={lbl}
+                          style={[styles.quickChip, active && { backgroundColor: '#EAF1FF', borderColor: '#D7E6FF' }]}
+                          onPress={() => setDatePreset(prev => prev === lbl ? '' : lbl)}
+                        >
+                          <Text style={[styles.quickChipTxt, active && { color: COLORS.primary, fontWeight: '900' }]}>{lbl}</Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                    <View style={{ flexGrow: 1 }} />
+                    {!!datePreset && (
+                      <TouchableOpacity style={styles.ghostBtn} onPress={() => setDatePreset('')}>
+                        <Text style={styles.ghostBtnTxt}>Poništi</Text>
+                      </TouchableOpacity>
+                    )}
+                    <TouchableOpacity style={styles.applyBtn} onPress={() => { setDateOpen(false); doPulse(); refetchAll(); }}>
+                      <Text style={styles.applyBtnTxt}>Primeni</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </Collapsible>
+
+              {/* Sort panel — bez „Popularnost“ */}
+              <Collapsible open={sortOpen}>
+                <View style={styles.panel}>
+                  {SORT_OPCIJE.map(opt => {
+                    const active = sortBy === opt;
+                    return (
+                      <TouchableOpacity
+                        key={opt}
+                        style={[styles.listItem, active && styles.listItemActive]}
+                        onPress={() => { setSortBy(opt); setSortOpen(false); doPulse(); refetchAll(); }}
+                      >
+                        <Text style={[styles.listItemTxt, active && styles.tileTxtActive]}>{opt}</Text>
+                        <Ionicons name={active ? 'radio-button-on' : 'radio-button-off'} size={18} color={active ? COLORS.primary : '#8FA2C9'} />
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </Collapsible>
+
+              {/* CENE: 2 toggle-a, default oba OFF */}
+              <View style={styles.priceRow}>
+                <TouchableOpacity style={[styles.toggleChip, freeOn && styles.toggleOn]} onPress={toggleFree} activeOpacity={0.9}>
+                  <Ionicons name={freeOn ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={COLORS.primary} />
+                  <Text style={[styles.toggleTxt, freeOn && styles.toggleTxtOn]}>Besplatno</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.toggleChip, paidOn && styles.toggleOn]} onPress={togglePaid} activeOpacity={0.9}>
+                  <Ionicons name={paidOn ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={COLORS.primary} />
+                  <Text style={[styles.toggleTxt, paidOn && styles.toggleTxtOn]}>Sa cenom</Text>
+                </TouchableOpacity>
+              </View>
+            </RNA.View>
+          </RNA.View>
+        }
         stickyHeaderIndices={[0]}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
@@ -803,6 +901,23 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: COLORS.border,
   },
   cover: { width: '100%', height: 160, borderRadius: 12, backgroundColor: '#E7EFFF', marginBottom: 10 },
+
+  // Star button
+  favBtn: {
+    position: 'absolute',
+    right: 14,
+    top: 14,
+    zIndex: 2,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+
   title: { fontSize: 18, fontWeight: '900', color: COLORS.text, marginBottom: 4 },
   row: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
   rowIcon: { marginRight: 8 },

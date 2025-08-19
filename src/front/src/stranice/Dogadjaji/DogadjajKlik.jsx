@@ -480,7 +480,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
         lokacijadogadjaja: dogadjaj.lokacija,
         nazivDogadjaja: naziv,
         SlikaDogadjaja: dogadjaj.slike?.[0],
-        sesije:dogadjaj.sesije
+        sesije:karta.sesije
       },
       kolicina,
       
@@ -517,7 +517,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
         }
       })
       .catch(() => alert("Došlo je do greške prilikom kupovine. Pokušajte ponovo."));
-      
+
   };
 
   return (

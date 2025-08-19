@@ -818,6 +818,7 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
                       onClick={otvoriKategorijePopup}
                       placeholder="Izaberite kategoriju"
                       required
+                      id="smele"
                       style={{ cursor: "pointer", background: "#f6f6fa" }}
                     />
                   </div>

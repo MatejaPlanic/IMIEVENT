@@ -173,7 +173,11 @@ h5 p {
 .zvezdica {
   color: var(--error-color);
 }
-
+#opis,
+#smele,
+#naziv,
+.karte-sale-input,
+.popup-section
 input[type="text"],
 input[type="number"],
 input[type="date"],
@@ -187,7 +191,7 @@ select {
   transition: all 0.2s ease-in-out;
   background-color: #fcfcfc;
 }
-
+#opis:focus,
 input:focus,
 select:focus {
   outline: none;

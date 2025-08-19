@@ -27,8 +27,11 @@
   font-size: 20px;
   margin-right: 10px;
 }
-
-.search-input {
+.search-input,
+.search-icon
+input[type="text"]{
+  border-radius: 0;
+  border: 0;
   flex: 1;
   border: none;
   outline: none;

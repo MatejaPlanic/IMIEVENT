@@ -20,8 +20,8 @@ namespace BackEnd.Kontroleri
         }
 
         // GET /api/SortirajDogadjaje?po= ("" | "datum" | "cena")
-        [HttpGet]
-        public async Task<IActionResult> Vrati([FromQuery] string? po = "")
+        [HttpPost]
+        public async Task<IActionResult> Vrati([FromBody] string? po = "")
         {
             var pipeline = new List<BsonDocument>
             {

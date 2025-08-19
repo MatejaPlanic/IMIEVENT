@@ -36,8 +36,21 @@
 }
 
 .location {
+  display: flex;
   margin-left: 15px;
   font-size: 16px;
   color: #333;
   cursor: pointer;
+  align-items: center;
+}
+
+#strelica-searchbar{
+  justify-self: center;
+  align-self: center;
+  margin-bottom: 0;
+}
+
+#Kragujevac{
+  justify-self: center;
+  align-self: center;
 }

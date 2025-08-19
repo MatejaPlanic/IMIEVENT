@@ -61,6 +61,7 @@ function HederLogovan(){
                     <Link to="/profil">Profil</Link>
                     <Link to="/novcanik">Novcanik</Link>
                     <Link to="/karte">Moje karte</Link>
+                    <Link to="/notifikacije">Notifikacije</Link>
                     <Link to="/interesovanja">Interesovanja</Link>
                      <div onClick={handleLogout}>
                         Odjavi se

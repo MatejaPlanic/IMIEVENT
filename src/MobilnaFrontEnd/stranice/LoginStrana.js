@@ -15,6 +15,8 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { api, API_URL } from '../config';
+
 const LoginStrana = ({ navigation, setIsLoggedIn }) => {
   const [email, setEmail] = useState('');
   const [pwd, setPwd] = useState('');
@@ -27,7 +29,7 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
     }
     setLoading(true);
     try {
-      const res = await fetch('http://192.168.1.3:5167/api/UlogujKorisnika', {
+      const res = await fetch(`${API_URL}/api/UlogujKorisnika`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -1,7 +1,7 @@
 .interesovanja-container {
   max-width: 100%;
   padding: 80px;
-  font-family: sans-serif;
+
 }
 @media (min-width: 768px) {
   .interesovanja-container {

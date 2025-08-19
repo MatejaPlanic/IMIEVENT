@@ -46,22 +46,12 @@ const LOKACIJE_KOORDINATE = {
 };
 
 const kategorijeOpcije = {
-  "Kulturni i umetnički": [
-    "Koncerti", "Predstave", "Izložbe", "Filmske projekcije", "Festival"
-  ],
-  "Edukativni": [
-    "Radionice", "Konferencije", "Predavanja", "Kursevi", "Meetupi"
-  ],
-  "Društveni i aktivistički": [
-    "Protesti", "Volontiranje", "Eko akcije", "Humanitarni događaji", "Marševi"
-  ],
-  "Zdravlje i rekreacija": [
-    "Joga u parku", "Sportski turniri", "Planinarenje", "Fitness događaji"
-  ],
-  "Komercijalni i zabavni": [
-    "Sajmovi", "Žurke", "Modne revije", "Degustacije"
-  ],
-  "Drugo": [] // Ova grupa prikazuje samo "Drugo" kao opciju, popup ce prikazati checkbox za nju
+  'Muzika': ['Koncerti', 'Festivali', 'Klubovi', 'Klasika'],
+  'Sport i rekreacija': ['Utakmice', 'Turniri', 'Trke', 'Planinarenje'],
+  'Edukacija i karijera': ['Konferencije', 'Radionice', 'Seminari', 'Umrežavanje'],
+  'Umetnost i kultura': ['Pozorište', 'Izložbe', 'Film', 'Balet'],
+  'Zabava i noćni život': ['Žurke', 'Kvizovi', 'Karaoke', 'Standup'],
+  'Drugo':[]
 };
 
 function getKoordinateZaLokaciju(lokacija) {
@@ -90,6 +80,12 @@ export default function KreirajDogadjaj() {
   const [privremeneKategorije, setPrivremeneKategorije] = useState(dogadjaj.Kategorija || []);
   const [popupOtvoren, setPopupOtvoren] = useState(false);
 
+  // Dodatna stanja za greške
+  const [nazivError, setNazivError] = useState("");
+  const [kategorijaError, setKategorijaError] = useState("");
+  const [lokacijaError, setLokacijaError] = useState("");
+  const [opisError, setOpisError] = useState("");
+
   function otvoriKategorijePopup() {
     setPrivremeneKategorije(izabraneKategorije);
     setPopupOtvoren(true);
@@ -101,12 +97,12 @@ export default function KreirajDogadjaj() {
   }
 
   // DATUM I SESIJE
-const [novaSesija, setNovaSesija] = useState({
-  datumPocetka: "",
-  vremePocetka: "",
-  datumKraja: "",
-  vremeKraja: "",
-});
+  const [novaSesija, setNovaSesija] = useState({
+    datumPocetka: "",
+    vremePocetka: "",
+    datumKraja: "",
+    vremeKraja: "",
+  });
   const [sesijaError, setSesijaError] = useState("");
 
   useEffect(() => {
@@ -119,52 +115,50 @@ const [novaSesija, setNovaSesija] = useState({
     // eslint-disable-next-line
   }, [location.state]);
 
- async function handleAddSesija() {
-  setSesijaError("");
-  const now = new Date();
-  const { datumPocetka, vremePocetka, datumKraja, vremeKraja } = novaSesija;
+  async function handleAddSesija() {
+    setSesijaError("");
+    const { datumPocetka, vremePocetka, datumKraja, vremeKraja } = novaSesija;
 
-  if (!datumPocetka || !vremePocetka || !datumKraja || !vremeKraja) {
-    setSesijaError("Morate uneti sve datume i vremena.");
-    return;
-  }
-
-  try {
-    const response = await fetch("http://localhost:5167/api/ProveriDatum", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        datumPocetka,
-        vremePocetka,
-        datumKraja,
-        vremeKraja
-      }),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      setSesijaError(errorData.poruka || "Greška pri validaciji sesije.");
+    if (!datumPocetka || !vremePocetka || !datumKraja || !vremeKraja) {
+      setSesijaError("Morate uneti sve datume i vremena.");
       return;
     }
 
-  const result = await response.json();
+    try {
+      const response = await fetch("http://localhost:5167/api/ProveriDatum", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          datumPocetka,
+          vremePocetka,
+          datumKraja,
+          vremeKraja
+        }),
+      });
 
-    updateSesije([...(dogadjaj.Sesije || []), {
-      DatumPocetka: result.sesija.datumPocetka.split("T")[0],
-      VremePocetka: result.sesija.vremePocetka,
-      DatumKraja: result.sesija.datumKraja.split("T")[0],
-      VremeKraja: result.sesija.vremeKraja,
-    }]);
-  
+      if (!response.ok) {
+        const errorData = await response.json();
+        setSesijaError(errorData.poruka || "Greška pri validaciji sesije.");
+        return;
+      }
+
+      const result = await response.json();
+
+      updateSesije([...(dogadjaj.Sesije || []), {
+        DatumPocetka: result.sesija.datumPocetka.split("T")[0],
+        VremePocetka: result.sesija.vremePocetka,
+        DatumKraja: result.sesija.datumKraja.split("T")[0],
+        VremeKraja: result.sesija.vremeKraja,
+      }]);
     
-    setNovaSesija({ datumPocetka: "", vremePocetka: "", datumKraja: "", vremeKraja: "" });
+      
+      setNovaSesija({ datumPocetka: "", vremePocetka: "", datumKraja: "", vremeKraja: "" });
 
-  } catch (err) {
-    setSesijaError("Greška u komunikaciji sa serverom.");
-    console.error(err);
+    } catch (err) {
+      setSesijaError("Greška u komunikaciji sa serverom.");
+      console.error(err);
+    }
   }
-}
-
 
   function handleRemoveSesija(idx) {
     const nove = dogadjaj.Sesije.filter((_, i) => i !== idx);
@@ -173,7 +167,47 @@ const [novaSesija, setNovaSesija] = useState({
 
   function handleNext(e) {
     e.preventDefault();
-    navigate("/kreiraj-dogadjaj-resursi");
+    let isValid = true;
+    
+    // Resetovanje grešaka
+    setNazivError("");
+    setKategorijaError("");
+    setLokacijaError("");
+    setOpisError("");
+
+    // Validacija Naziva
+    if (!dogadjaj.Naziv) {
+      setNazivError("Naziv događaja je obavezno polje.");
+      isValid = false;
+    }
+
+    // Validacija Kategorija
+    if (izabraneKategorije.length === 0) {
+      setKategorijaError("Morate izabrati barem jednu kategoriju.");
+      isValid = false;
+    }
+
+    // Validacija Sesija
+    if (!dogadjaj.Sesije || dogadjaj.Sesije.length === 0) {
+      setSesijaError("Morate dodati barem jednu sesiju.");
+      isValid = false;
+    }
+
+    // Validacija Lokacije
+    if (!dogadjaj.Lokacija) {
+      setLokacijaError("Lokacija je obavezno polje.");
+      isValid = false;
+    }
+
+    // Validacija Opisa
+    if (!dogadjaj.Opis) {
+      setOpisError("Opis događaja je obavezno polje.");
+      isValid = false;
+    }
+    
+    if (isValid) {
+      navigate("/kreiraj-dogadjaj-resursi");
+    }
   }
 
   function otvoriMapu() {
@@ -235,8 +269,12 @@ const [novaSesija, setNovaSesija] = useState({
                       value={dogadjaj.Naziv || ""}
                       onChange={(e) => updateField("Naziv", e.target.value)}
                       placeholder="Unesite naziv vašeg događaja"
-                      required
                     />
+                    {nazivError && (
+                      <div className="error-message">
+                        {nazivError}
+                      </div>
+                    )}
                   </div>
                   <div className="form-col">
                     <label>
@@ -248,9 +286,13 @@ const [novaSesija, setNovaSesija] = useState({
                       value={izabraneKategorije.join(", ")}
                       onClick={otvoriKategorijePopup}
                       placeholder="Izaberite kategoriju"
-                      required
                       style={{ cursor: "pointer", background: "#f6f6fa" }}
                     />
+                    {kategorijaError && (
+                      <div className="error-message">
+                        {kategorijaError}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -392,7 +434,7 @@ const [novaSesija, setNovaSesija] = useState({
                     </div>
                   </div>
                   {sesijaError && (
-                    <div style={{ color: "#D11A1A", fontSize: 15, marginTop: 7, marginLeft: 3, fontWeight: 600 }}>
+                    <div className="error-message">
                       {sesijaError}
                     </div>
                   )}
@@ -409,13 +451,17 @@ const [novaSesija, setNovaSesija] = useState({
                       name="lokacija"
                       value={dogadjaj.Lokacija || ""}
                       onChange={(e) => updateField("Lokacija", e.target.value)}
-                      required
                     >
                       <option value="">Izaberite lokaciju</option>
                       {gradovi.map((grad) => (
                         <option value={grad} key={grad}>{grad}</option>
                       ))}
                     </select>
+                    {lokacijaError && (
+                      <div className="error-message">
+                        {lokacijaError}
+                      </div>
+                    )}
                   </div>
                 </div>
                 <div className="map-feature-card">
@@ -446,8 +492,12 @@ const [novaSesija, setNovaSesija] = useState({
                       onChange={(e) => updateField("Opis", e.target.value)}
                       placeholder="Ovde ostavljamo detaljan opis događaja"
                       rows={4}
-                      required
                     />
+                    {opisError && (
+                      <div className="error-message">
+                        {opisError}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

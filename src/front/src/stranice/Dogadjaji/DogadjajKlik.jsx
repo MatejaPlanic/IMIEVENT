@@ -59,10 +59,21 @@ function minCenaKarta(karte) {
 
 export default function DogadjajKlik() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState(0);
   const [dogadjaj, setDogadjaj] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [selectedImage, setSelectedImage] = useState(null); 
+  const [showModal, setShowModal] = useState(false);
+  const openImageModal = (imageSrc) => {
+    setSelectedImage(imageSrc);
+    setShowModal(true);
+  };
 
+  const closeImageModal = () => {
+    setSelectedImage(null);
+    setShowModal(false);
+  };
   useEffect(() => {
     if (!id) return;
     const ac = new AbortController();
@@ -107,6 +118,7 @@ export default function DogadjajKlik() {
     };
   }, [id]);
 
+
   if (loading)
     return (
       <>
@@ -127,6 +139,7 @@ export default function DogadjajKlik() {
   return (
     <>
       <HederLogovan />
+     
       <div className="main-1200">
         <div className="dogadjajklik-tabovi-bar">
           {TABOVI.map((tab, i) => (
@@ -153,25 +166,68 @@ export default function DogadjajKlik() {
               naziv={dogadjaj.naziv}
             />
           )}
-          {activeTab === 3 && <TabGalerija slike={dogadjaj.slike} />}
-          {activeTab === 4 && <TabResursi resursi={dogadjaj.usluge} tvojeUsluge={dogadjaj.tvojeUsluge} />}
+          
+          {activeTab === 3 && <TabGalerija slike={dogadjaj.slike} openImageModal={openImageModal}/>}
+          {activeTab === 4 && <TabResursi resursi={dogadjaj.usluge} tvojeUsluge={dogadjaj.tvojeUsluge} podeventovi={dogadjaj.podDogadjaji} />}
           {activeTab === 5 && <TabOrganizator kreatorId={dogadjaj.korisnikId} />}
         </div>
       </div>
+      {showModal && (
+        <div className="modal-bg" onClick={closeImageModal}>
+          <div className="modal-content-image" onClick={(e) => e.stopPropagation()}>
+            <img src={selectedImage} alt="Uvećana slika" className="modal-image" />
+          </div>
+        </div>
+      )}
       <Footer />
     </>
   );
 }
-
+  
 function TabOdogadjaju({ dogadjaj }) {
+  const navigate=useNavigate();
+  const [korisnik, setKorisnik] = useState({
+      id: "",
+      username: "",
+      email: "",
+      slika: null,
+    });
+useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    fetch("http://localhost:5167/api/DajKorisnikaParcijalno", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        setKorisnik({
+          id: data.id,
+          username: data.username,
+          email: data.email,
+          slika: data.slika,
+        });
+      })
+      .catch((err) => {
+        console.error("Greška prilikom dohvatanja korisnika:", err);
+      });
+  }, []);
   const glavnaSlika = dogadjaj.slike?.length
     ? `data:image/jpeg;base64,${dogadjaj.slike[0]}`
     : "https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=cover&w=900&q=80";
   return (
     <section className="dogadjajtab-maininfo">
       <div className="dogadjajtab-mainimg-wrap">
-        <img className="dogadjajtab-mainimg" src={glavnaSlika} alt="Slika događaja" />
-      </div>
+  <img className="dogadjajtab-mainimg" src={glavnaSlika} alt="Slika događaja" />
+  {korisnik.id === dogadjaj.korisnikId && (
+    <div className="dogadjajtab-organizer-actions">
+      <button onClick={() => navigate(`/dogadjaj-uredjivanje/${dogadjaj.id}`)}>
+        Pogledaj kao organizator
+      </button>
+    </div>
+  )}
+</div>
+      
       <div className="dogadjajtab-mainblock">
         <div className="dogadjajtab-titleline">
           {dogadjaj.kategorija?.map((kategorija, i) => (
@@ -412,11 +468,9 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
       alert("Molimo odaberite količinu veću od nule.");
       return;
     }
+    console.log(karta.sesije);
     const ukupnaCena = karta.cena * kolicina;
     const dostupno = karta.dostupneKarte;
-    const sesijeZaKupovinu = karta.sesije?.length ? karta.sesije : dogadjaj.sesije;
-    const datumOdrzavanja = sesijeZaKupovinu.map((s) => s.datumPocetka);
-    const vremeOdrzavanja = sesijeZaKupovinu.map((s) => `${s.vremePocetka} - ${s.vremeKraja}`);
 
     const podaciZaKupovinu = {
       ukupnoPara: ukupnaCena,
@@ -426,8 +480,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
         lokacijadogadjaja: dogadjaj.lokacija,
         nazivDogadjaja: naziv,
         SlikaDogadjaja: dogadjaj.slike?.[0],
-        datumOdrzavanja,
-        vremeOdrzavanja,
+        sesije:dogadjaj.sesije
       },
       kolicina,
       dostupno,
@@ -443,6 +496,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
     })
       .then((res) => res.json())
       .then((data) => {
+        console.log(data)
         alert(data.poruka);
         if (!data.poruka?.startsWith("Greška:")) {
           const azuriraneKarte = dogadjaj.karte.map((k) =>
@@ -455,6 +509,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
         }
       })
       .catch(() => alert("Došlo je do greške prilikom kupovine. Pokušajte ponovo."));
+      
   };
 
   return (
@@ -506,28 +561,29 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
   );
 }
 
-function TabGalerija({ slike }) {
-  if (!slike || slike.length === 0)
-    return <div className="galerija-blank">Nema slika za prikaz.</div>;
-  return (
-    <div className="galerija-grid">
-      {slike.map((slika, i) => (
-        <img
-          key={i}
-          src={`data:image/jpeg;base64,${slika}`}
-          alt={`Slika ${i + 1}`}
-          className="galerija-img"
-        />
-      ))}
-    </div>
-  );
+function TabGalerija({ slike, openImageModal }) {
+  if (!slike || slike.length === 0)
+    return <div className="galerija-blank">Nema slika za prikaz.</div>;
+  return (
+    <div className="galerija-grid">
+      {slike.map((slika, i) => (
+        <img
+          key={i}
+          src={`data:image/jpeg;base64,${slika}`}
+          alt={`Slika ${i + 1}`}
+          className="galerija-img"
+          onClick={() => openImageModal(`data:image/jpeg;base64,${slika}`)} 
+        />
+      ))}
+    </div>
+  );
 }
-function TabResursi({ resursi, tvojeUsluge }) {
+
+function TabResursi({ resursi, tvojeUsluge,podeventovi }) {
   const idKorisnika = sessionStorage.getItem("id");
   const [popupOpen, setPopupOpen] = useState(false);
   const [odabranaUsluga, setOdabranaUsluga] = useState(null);
   const [odabranaUslugalokalna, setOdabranaUslugalokalna] = useState(null);
-
   if (!resursi?.length && !tvojeUsluge?.length)
     return <div className="resursi-blank">Nema resursa za ovaj događaj.</div>;
 
@@ -546,7 +602,6 @@ function TabResursi({ resursi, tvojeUsluge }) {
     ...(resursi?.filter((r) => r.kreiranOdId === idKorisnika) || []),
     ...(tvojeUsluge || []),
   ];
-  const poddogadjaji = resursi?.filter((r) => r.jePoddogadj === true) || [];
   const unajmljeni =
     resursi?.filter(
       (r) => r.kreiranOdId !== idKorisnika && !r.jePoddogadj
@@ -586,7 +641,7 @@ function TabResursi({ resursi, tvojeUsluge }) {
                 style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 10 }}
               />
             )}
-            <p><b>Lokacija:</b> {odabranaUsluga.lokacija}</p>
+            <p><b>Lokacija:</b> {odabranaUsluga.lokacija || "Neodredjeno"}</p>
             {odabranaUsluga.opis && <p><b>Opis:</b> {odabranaUsluga.opis}</p>}
             <div className="paketiUsluge">
               {odabranaUsluga.izabraniPaket && odabranaUsluga?.izabraniPaket?.map((paket, idx) => (
@@ -618,7 +673,7 @@ function TabResursi({ resursi, tvojeUsluge }) {
     <div className="resursi-sekcije">
       <Sekcija naslov=" Resursi koje sam unajmio" lista={unajmljeni} />
       <Sekcija naslov=" Resursi koje sam kreirao" lista={kreirani} tip={"lokalni"} />
-      <Sekcija naslov=" Desavanja" lista={poddogadjaji} />
+      <Sekcija naslov=" Desavanja" lista={podeventovi  || []} />
     </div>
   );
 }

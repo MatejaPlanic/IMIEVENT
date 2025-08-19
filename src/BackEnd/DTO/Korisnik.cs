@@ -54,12 +54,16 @@ namespace DTO.Korisnik
         public byte[]? Slika { get; set; }
         [Newtonsoft.Json.JsonIgnore]
         public string? SlikaBase64 { get; set; }
-        public List<KupljenaKarta>? nizKupljenihKarata { get; set; }
+        public List<KupljenaKarta>? NizKupljenihKarata { get; set; }
         public List<string>? OmiljeniDogadjaji { get; set; }
 
         public List<Aktivnosti>? listaAktivnosti { get; set; }
         public int? BrojPratioca { get; set; } = 0;
         public int? BrojPracenih { get; set; } = 0;
+
+        public long BrojOcena { get; set; } = 0;
+        public long SumaOcena { get; set; } = 0;
+        public double SrednjaOcena { get; set; } = 0.0;
     }
 
     public class OrganizatorMobilniDto
@@ -68,5 +72,6 @@ namespace DTO.Korisnik
         public string? Zanimanje { get; set; }
         public string? SlikaBase64 { get; set; }
     }
+
 
 }

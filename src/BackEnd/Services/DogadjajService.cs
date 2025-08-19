@@ -28,6 +28,8 @@ namespace BackEnd.Services
 
         public async Task KreirajDogadjaj(Dogadjaj dogadjaj)
         {
+            
+
             await _dogadjaji.InsertOneAsync(dogadjaj);
 
             // Pretpostavljamo da dogadjaj.KorisnikId sadrži ID korisnika koji kreira događaj
@@ -57,6 +59,31 @@ namespace BackEnd.Services
                 await _notifikacije.InsertOneAsync(notifikacija);
             }
         }
+        public async Task<bool> AzurirajDogadjaj(Dogadjaj dogadjaj)
+        {
+            if (string.IsNullOrEmpty(dogadjaj.Id))
+                return false;
+
+            var filter = Builders<Dogadjaj>.Filter.Eq(d => d.Id, dogadjaj.Id);
+
+            var update = Builders<Dogadjaj>.Update
+                .Set(d => d.Naziv, dogadjaj.Naziv)
+                .Set(d => d.Sesije, dogadjaj.Sesije)
+                .Set(d => d.Lokacija, dogadjaj.Lokacija)
+                .Set(d => d.Opis, dogadjaj.Opis)
+                .Set(d => d.Usluge, dogadjaj.Usluge)
+                .Set(d => d.Karte, dogadjaj.Karte)
+                .Set(d => d.Slike, dogadjaj.Slike)
+                .Set(d => d.Mapa, dogadjaj.Mapa)
+                .Set(d => d.TvojeUsluge, dogadjaj.TvojeUsluge)
+                .Set(d => d.Kategorija, dogadjaj.Kategorija)
+                .Set(d=>d.PodDogadjaji, dogadjaj.PodDogadjaji);
+
+            var result = await _dogadjaji.UpdateOneAsync(filter, update);
+
+            return result.ModifiedCount > 0;
+        }
+
 
 
         public async Task<(List<DogadjajPreview> Dogadjaji, bool HasNextPage)> VratiDogadjajeFiltrirano(DogadjajFilter filter)
@@ -114,7 +141,8 @@ namespace BackEnd.Services
                     Lokacija = d.Lokacija,
                     Slika = d.Slike != null && d.Slike.Count > 0 ? d.Slike[0] : null,
                     Karta = d.Karte != null && d.Karte.Count > 0 ? d.Karte[0] : null,
-                    Sesija = d.Sesije?.FirstOrDefault()
+                    Sesija = d.Sesije?.FirstOrDefault(),
+                    IdKorisnika = d.KorisnikId
                 })
                 .Take(filter.VelicinaStrane)
                 .ToList();

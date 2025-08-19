@@ -9,6 +9,12 @@ import { useLocation } from 'react-router-dom';
 
 
 function Dogadjaji() {
+  const [korisnik, setKorisnik] = useState({
+      id: "",
+      username: "",
+      email: "",
+      slika: null,
+    });
   const location = useLocation();
   const [prikaziSveKategorije, setPrikaziSveKategorije] = useState(false);
   const [dogadjaji, setDogadjaji] = useState([]);
@@ -94,9 +100,9 @@ function Dogadjaji() {
         datumDo.setHours(23, 59, 59, 999);
         break;
     }
+    
       const fetchFiltered = async () => {
         try {
-          console.log(kategorijeFilter);
           const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
             method: "POST",
             headers: { "Content-Type": "application/json",
@@ -129,6 +135,26 @@ function Dogadjaji() {
 
   }, [searchTerm,cenaFilter,datumFilter,kategorijeFilter,strana]);
 
+  useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    fetch("http://localhost:5167/api/DajKorisnikaParcijalno", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        setKorisnik({
+          id: data.id,
+          username: data.username,
+          email: data.email,
+          slika: data.slika,
+        });
+      })
+      .catch((err) => {
+        console.error("Greška prilikom dohvatanja korisnika:", err);
+      });
+  }, []);
   return (
     <div className="app-root">
       <HederLogovan />
@@ -236,7 +262,9 @@ function Dogadjaji() {
                 const imageBase64 = dogadjaj.slika
                   ? `data:image/jpeg;base64,${dogadjaj.slika}`
                   : undefined;
-
+                {console.log(korisnik.id)
+                  console.log(dogadjaj.idKorisnika)
+                }
                 return (
                   <EventCard
                     key={i}
@@ -248,7 +276,7 @@ function Dogadjaji() {
                     datumDetalj={datumDetalj}
                     cena={cena}
                     image={imageBase64}
-                    onClickFun={()=>navigate(`/dogadjaj/${dogadjaj.id}`)}
+                    onClickFun={korisnik.id == dogadjaj.idKorisnika ? ()=>navigate(`/dogadjaj-uredjivanje/${dogadjaj.id}`) : ()=>navigate(`/dogadjaj/${dogadjaj.id}`)}
                   />
                 );
               })}

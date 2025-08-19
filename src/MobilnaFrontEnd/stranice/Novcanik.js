@@ -5,8 +5,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from "@react-navigation/native";
-
-const API_URL = "http://192.168.1.3:5167";
+import { api, API_URL } from '../config'; // Import API URL from config
 
 export default function NovcanikScreen() {
   const navigation = useNavigation();

@@ -1,28 +1,27 @@
-import React, { useEffect, useState, useRef } from 'react';
+// StranicaDogadjaj.js
+import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import {
   View, Text, Image, StyleSheet, ScrollView, TouchableOpacity,
-  FlatList, TextInput, Dimensions, SafeAreaView
+  FlatList, Dimensions, SafeAreaView, Modal, Animated, Easing
 } from 'react-native';
 import MapView, { Marker, Polygon, PROVIDER_GOOGLE } from 'react-native-maps';
 import { Ionicons } from '@expo/vector-icons';
-import { useRoute } from '@react-navigation/native';
+import { useRoute, useFocusEffect, useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_URL } from '../config';
 
 const { width } = Dimensions.get('window');
-const SR_MESECI = [
-  'januar', 'februar', 'mart', 'april', 'maj', 'jun',
-  'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar'
-];
-function formatDatumLat(dt) {
+
+// ---------- Helpers ----------
+const pad2 = (n) => String(n).padStart(2,'0');
+const formatDatumLat = (dt) => {
   if (!dt) return '';
   const d = new Date(dt);
-  return `${d.getDate()}. ${SR_MESECI[d.getMonth()]} ${d.getFullYear()}.`;
-}
-function formatVreme(vreme) {
-  if (!vreme) return '';
-  if (vreme.length > 5) return vreme.substring(0, 5);
-  return vreme;
-}
+  return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
+};
+const formatVreme = (v) => (!v ? '' : (String(v).length > 5 ? String(v).substring(0, 5) : String(v)));
+const formatRSD = (n) => `${(Number(n) || 0).toLocaleString('sr-RS')} RSD`;
+
 function sesijePeriod(sesije) {
   if (!sesije?.length) return '';
   const datumi = sesije.map((s) => new Date(s.datumPocetka));
@@ -40,48 +39,559 @@ function brojDana(sesije) {
 }
 const minCenaKarta = (karte) => {
   if (!karte?.length) return null;
-  let min = Math.min(...karte.map((k) => +k.cena || 0));
-  return min;
+  return Math.min(...karte.map((k) => +k.cena || 0));
 };
 function toLatLng(point) {
   if (Array.isArray(point) && point.length === 2) {
     return { latitude: point[0], longitude: point[1] };
   }
   return {
-    latitude: point.latitude ?? point.Latitude ?? 0,
-    longitude: point.longitude ?? point.Longitude ?? 0,
+    latitude: point?.latitude ?? point?.Latitude ?? 0,
+    longitude: point?.longitude ?? point?.Longitude ?? 0,
   };
 }
-const API_URL = "http://192.168.1.3:5167";
+const normId = (v) => String(v ?? '').trim();
+const extractId = (x) => {
+  if (x == null) return '';
+  if (typeof x !== 'object') return x;
+  return (x.id ?? x.Id ?? x.korisnikId ?? x.userId ?? x.korisnikID ?? Object.values(x)[0]?.id ?? Object.keys(x)[0] ?? '');
+};
+const parseJsonSafe = async (res) => {
+  try {
+    const txt = await res.text();
+    if (!txt) return null;
+    return JSON.parse(txt);
+  } catch {
+    return null;
+  }
+};
 
-export default function StranicaDogadjaj({ navigation }) {
+// Normalize YYYY-MM-DD key from "pocetanDatum" that can be "YYYY-MM-DD" or "YYYY-MM-DDTHH:mm:ss" or "DD.MM.YYYY"
+const dayKeyFromString = (s) => {
+  if (!s) return '';
+  const t = String(s);
+  if (t.includes('-')) return t.slice(0, 10);               // 2025-08-01 or 2025-08-01T..
+  if (t.includes('.')) {                                    // 01.08.2025
+    const [dd, mm, yyyy] = t.split('.').map(x => x.trim()).filter(Boolean);
+    if (yyyy && mm && dd) return `${yyyy}-${pad2(+mm)}-${pad2(+dd)}`;
+  }
+  return t;
+};
+const timeToSortVal = (hhmm) => {
+  if (!hhmm) return 999999;
+  const [h, m] = hhmm.split(':').map(x => parseInt(x, 10));
+  if (isNaN(h)) return 999999;
+  return h * 60 + (isNaN(m) ? 0 : m);
+};
+
+// ---------- Jedan modal koji menja state (preview → potvrda) ----------
+const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
+
+function TicketModal({
+  visible,
+  mode,
+  karta,
+  slikaDogadjaja,
+  qty,
+  setQty,
+  ukupno,
+  setMode,
+  onClose,
+  onPotvrdi,
+  busy,
+  rezultat,
+}) {
+  const scale = useRef(new Animated.Value(0.94)).current;
+  const fade  = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (visible) {
+      Animated.parallel([
+        Animated.timing(scale, { toValue: 1, duration: 160, useNativeDriver: true, easing: Easing.out(Easing.cubic) }),
+        Animated.timing(fade,  { toValue: 1, duration: 160, useNativeDriver: true }),
+      ]).start();
+    } else {
+      scale.setValue(0.94);
+      fade.setValue(0);
+    }
+  }, [visible]);
+
+  if (!visible || !karta) return null;
+
+  const sesije = karta.sveSesije || [];
+  const datumi = sesije.map(s => new Date(s?.datumPocetka)).filter(d => !isNaN(d));
+  const minD = datumi.length ? new Date(Math.min(...datumi)) : null;
+  const maxD = datumi.length ? new Date(Math.max(...datumi)) : null;
+
+  const dec = () => setQty(Math.max(1, Number(qty) - 1));
+  const inc = () => {
+    let next = Number(qty) + 1;
+    if (karta?.dostupneKarte != null) next = Math.min(next, karta.dostupneKarte);
+    if (!Number.isFinite(next) || next < 1) next = 1;
+    setQty(next);
+  };
+
+  const imageSource = slikaDogadjaja
+    ? (String(slikaDogadjaja).startsWith('data:')
+        ? { uri: slikaDogadjaja }
+        : { uri: slikaDogadjaja })
+    : null;
+
+  return (
+    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+      <View style={modalStyles.overlay}>
+        <Animated.View style={[modalStyles.box, { opacity: fade, transform: [{ scale }] }]}>
+
+          {/* Header */}
+          <View style={modalStyles.header}>
+            <View style={modalStyles.badge}>
+              <Ionicons name="ticket-outline" size={20} color="#3B5CC6" />
+            </View>
+            <TouchableOpacity onPress={onClose} style={modalStyles.close}>
+              <Ionicons name="close" size={22} color="#5b6b94" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Slika */}
+          {imageSource ? (
+            <Image source={imageSource} style={modalStyles.hero} resizeMode="cover" />
+          ) : null}
+
+          {/* Info */}
+          <Text style={modalStyles.title}>{karta.naziv}</Text>
+          {karta.tip ? <Text style={modalStyles.subtitle}>{karta.tip}</Text> : null}
+          <View style={modalStyles.row}>
+            <Ionicons name="pricetag-outline" size={18} color="#7BA7D7" />
+            <Text style={modalStyles.price}>{formatRSD(karta.cena)}</Text>
+            {karta?.dostupneKarte != null && (
+              <Text style={modalStyles.stock}>• Dostupno: {karta.dostupneKarte}</Text>
+            )}
+          </View>
+          {minD && (
+            <View style={[modalStyles.row, { marginTop: 6 }]}>
+              <Ionicons name="calendar-outline" size={18} color="#7BA7D7" />
+              {minD.getTime() === maxD.getTime() ? (
+                <Text style={modalStyles.dimText}>
+                  {formatDatumLat(minD)} • Start {formatVreme(sesije?.[0]?.vremePocetka)}
+                </Text>
+              ) : (
+                <Text style={modalStyles.dimText}>
+                  Važi: {formatDatumLat(minD)} – {formatDatumLat(maxD)} • Start {formatVreme(sesije?.[0]?.vremePocetka)}
+                </Text>
+              )}
+            </View>
+          )}
+
+          {/* PREVIEW */}
+          {mode === 'preview' && (
+            <>
+              <View style={{ marginTop: 14 }}>
+                <Text style={modalStyles.qtyLabel}>Količina</Text>
+                <View style={modalStyles.qtyPill}>
+                  <TouchableOpacity onPress={dec} style={[modalStyles.qtyBtn, modalStyles.qtyBtnLeft]}>
+                    <Ionicons name="remove" size={18} color="#3E5186" />
+                  </TouchableOpacity>
+
+                  <View style={modalStyles.qtyCenter}>
+                    <Text style={modalStyles.qtyValue}>{qty}</Text>
+                  </View>
+
+                  <TouchableOpacity onPress={inc} style={[modalStyles.qtyBtn, modalStyles.qtyBtnRight]}>
+                    <Ionicons name="add" size={18} color="#3E5186" />
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              <View style={[modalStyles.row, { justifyContent: 'space-between', marginTop: 12 }]}>
+                <Text style={modalStyles.totalLbl}>Ukupno</Text>
+                <Text style={modalStyles.totalVal}>{formatRSD(ukupno)}</Text>
+              </View>
+
+              <View style={modalStyles.actions}>
+                <TouchableOpacity onPress={onClose} style={modalStyles.secondaryBtn}>
+                  <Text style={modalStyles.secondaryTxt}>Zatvori</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setMode('confirm')} style={modalStyles.primaryBtn}>
+                  <Ionicons name="cash-outline" size={18} color="#fff" />
+                  <Text style={modalStyles.primaryTxt}>Kupi</Text>
+                </TouchableOpacity>
+              </View>
+            </>
+          )}
+
+          {/* CONFIRM */}
+          {mode === 'confirm' && (
+            <>
+              <View style={{ marginTop: 12 }}>
+                <View style={modalStyles.lineItem}>
+                  <Text style={modalStyles.label}>Količina</Text>
+                  <Text style={modalStyles.value}>{qty}</Text>
+                </View>
+                <View style={[modalStyles.lineItem, { marginTop: 6 }]}>
+                  <Text style={modalStyles.totalLbl}>Ukupno za naplatu</Text>
+                  <Text style={modalStyles.totalVal}>{formatRSD(ukupno)}</Text>
+                </View>
+              </View>
+
+              <View style={modalStyles.actions}>
+                <TouchableOpacity
+                  onPress={() => (busy ? null : setMode('preview'))}
+                  style={modalStyles.secondaryBtn}
+                >
+                  <Text style={modalStyles.secondaryTxt}>Nazad</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={onPotvrdi}
+                  style={[modalStyles.primaryBtn, busy && { opacity: 0.7 }]}
+                  disabled={busy}
+                >
+                  {busy
+                    ? <Text style={modalStyles.primaryTxt}>Obrada…</Text>
+                    : <Text style={modalStyles.primaryTxt}>Potvrdi</Text>}
+                </TouchableOpacity>
+              </View>
+            </>
+          )}
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}
+
+const modalStyles = StyleSheet.create({
+  overlay: { flex: 1, backgroundColor: 'rgba(44,60,92,0.25)', alignItems: 'center', justifyContent: 'center' },
+  box: { width: '88%', backgroundColor: '#fff', borderRadius: 18, padding: 16, elevation: 10 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  badge: { backgroundColor: '#E9F0FF', width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  close: { padding: 8, marginRight: -4 },
+  hero: { width: '100%', height: 140, borderRadius: 12, marginTop: 12, marginBottom: 10, backgroundColor: '#eef3ff' },
+  title: { fontSize: 18, fontWeight: 'bold', color: '#22324D' },
+  subtitle: { marginTop: 2, fontSize: 14, color: '#6b7aa7' },
+  row: { flexDirection: 'row', alignItems: 'center', marginTop: 6 },
+  price: { marginLeft: 8, color: '#4A628A', fontWeight: 'bold', fontSize: 16 },
+  stock: { marginLeft: 8, color: '#6b7aa7' },
+  dimText: { marginLeft: 8, color: '#516089', fontSize: 14 },
+
+  qtyLabel: { color: '#556395', fontWeight: '700', marginBottom: 6, marginLeft: 2 },
+  qtyPill: {
+    flexDirection: 'row',
+    alignSelf: 'flex-start',
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#d0d6ec',
+    backgroundColor: '#f6f8ff',
+    overflow: 'hidden',
+  },
+  qtyBtn: {
+    width: 44, height: 40, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: '#eaf0ff',
+  },
+  qtyBtnLeft: { borderTopLeftRadius: 999, borderBottomLeftRadius: 999 },
+  qtyBtnRight: { borderTopRightRadius: 999, borderBottomRightRadius: 999 },
+  qtyCenter: { minWidth: 56, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center' },
+  qtyValue: { fontSize: 18, fontWeight: '800', color: '#22324D' },
+
+  totalLbl: { color: '#6b7aa7', fontWeight: '700' },
+  totalVal: { color: '#22324D', fontWeight: '900', fontSize: 18 },
+
+  lineItem: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
+  label: { color: '#6b7aa7' },
+  value: { color: '#22324D', fontWeight: '600' },
+
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 14, gap: 10 },
+  secondaryBtn: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 10, backgroundColor: '#eef3ff' },
+  secondaryTxt: { color: '#3B5CC6', fontWeight: '700' },
+  primaryBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 18, borderRadius: 10, backgroundColor: '#4A628A' },
+  primaryTxt: { color: '#fff', fontWeight: '800' },
+});
+
+// ---------- Icon-only Follow dugme ----------
+function IconFollowButton({ isFollowing, onFollow, onUnfollow, busy }) {
+  const press = useRef(new Animated.Value(1)).current;
+  const stateProg  = useRef(new Animated.Value(isFollowing ? 1 : 0)).current;
+  const ring = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(stateProg, {
+      toValue: isFollowing ? 1 : 0,
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+
+    ring.setValue(0);
+    Animated.timing(ring, {
+      toValue: 1,
+      duration: 420,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: true,
+    }).start();
+  }, [isFollowing]);
+
+  const onPressIn  = () => Animated.spring(press, { toValue: 0.95, useNativeDriver: true, friction: 6 }).start();
+  const onPressOut = () => Animated.spring(press, { toValue: 1,    useNativeDriver: true, friction: 6 }).start();
+  const handle     = () => (busy ? null : (isFollowing ? onUnfollow() : onFollow()));
+
+  const badgeBg   = stateProg.interpolate({ inputRange: [0, 1], outputRange: ['#3B82F6', '#E53E3E'] });
+  const plusOp    = stateProg.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
+  const minusOp   = stateProg.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
+
+  const ringScale = ring.interpolate({ inputRange: [0, 1], outputRange: [0, 1.8] });
+  const ringOp    = ring.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0] });
+
+  const ringBorderColor = isFollowing ? '#E53E3E' : '#3B82F6';
+
+  return (
+    <Animated.View style={{ transform: [{ scale: press }], width: 44, height: 44 }}>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.followRing,
+          {
+            borderColor: ringBorderColor,
+            opacity: ringOp,
+            transform: [{ scale: ringScale }],
+          },
+        ]}
+      />
+      <AnimatedTouchable
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        onPress={handle}
+        activeOpacity={0.9}
+        disabled={busy}
+        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+        style={styles.followIconBtn}
+      >
+        <Ionicons name="person-outline" size={20} color="#3B5CC6" />
+        <Animated.View style={[styles.followBadge, { backgroundColor: badgeBg }]}>
+          <Animated.View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', opacity: plusOp }]}>
+            <Ionicons name="add" size={12} color="#fff" />
+          </Animated.View>
+          <Animated.View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', opacity: minusOp }]}>
+            <Ionicons name="remove" size={12} color="#fff" />
+          </Animated.View>
+        </Animated.View>
+      </AnimatedTouchable>
+    </Animated.View>
+  );
+}
+
+/* ----------------- AGENDA MODAL ----------------- */
+function AgendaModal({ visible, onClose, podDogadjaji }) {
+  // Extract & memoize sessions
+  const allRows = useMemo(() => {
+    const pods = Array.isArray(podDogadjaji) ? podDogadjaji : [];
+    const out = [];
+    pods.forEach((p, idx) => {
+      const sesije = Array.isArray(p?.Sesije) ? p.Sesije : (Array.isArray(p?.sesije) ? p.sesije : []);
+      sesije.forEach((s, jdx) => {
+        const dateKey = dayKeyFromString(s?.pocetanDatum);
+        const timeStart = formatVreme(s?.pocetnoVreme);
+        const timeEnd   = formatVreme(s?.krajnjeVreme);
+        const name = p?.Naziv || p?.naziv || `Poddogađaj ${idx+1}`;
+        const imgRaw = p?.Slika || p?.slika || null;
+        const image = imgRaw
+          ? (String(imgRaw).startsWith('data:')
+              ? { uri: imgRaw }
+              : { uri: `data:image/jpeg;base64,${imgRaw}` })
+          : null;
+        out.push({
+          key: `${idx}_${jdx}_${dateKey}_${timeStart}`,
+          name,
+          image,
+          dateKey,
+          dateLabel: dateKey ? formatDatumLat(dateKey) : '',
+          timeStart,
+          timeEnd,
+          timeSort: timeToSortVal(timeStart),
+        });
+      });
+    });
+    return out;
+  }, [podDogadjaji]);
+
+  const uniqueDays = useMemo(() => {
+    const set = new Set();
+    allRows.forEach(r => r.dateKey && set.add(r.dateKey));
+    return Array.from(set).sort();
+  }, [allRows]);
+
+  const [selectedDay, setSelectedDay] = useState('');
+  useEffect(() => {
+    // Reset on open/close
+    if (!visible) setSelectedDay('');
+  }, [visible]);
+
+  const filtered = useMemo(() => {
+    const rows = selectedDay ? allRows.filter(r => r.dateKey === selectedDay) : [...allRows];
+    // Sort: ako je izabran dan -> po vremenu; inače po datumu pa vremenu
+    rows.sort((a, b) => {
+      if (!selectedDay) {
+        if (a.dateKey < b.dateKey) return -1;
+        if (a.dateKey > b.dateKey) return 1;
+      }
+      return a.timeSort - b.timeSort;
+    });
+    return rows;
+  }, [allRows, selectedDay]);
+
+  if (!visible) return null;
+
+  return (
+    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+      <View style={agendaStyles.overlay}>
+        <View style={agendaStyles.sheet}>
+          {/* Header */}
+          <View style={agendaStyles.header}>
+            <View style={agendaStyles.hLeft}>
+              <View style={agendaStyles.hBadge}><Ionicons name="list-outline" size={18} color="#3B5CC6" /></View>
+              <Text style={agendaStyles.hTitle}>Agenda</Text>
+            </View>
+            <TouchableOpacity onPress={onClose} style={agendaStyles.hClose}>
+              <Ionicons name="close" size={22} color="#5b6b94" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Date filter chips */}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
+            <TouchableOpacity
+              onPress={() => setSelectedDay('')}
+              style={[agendaStyles.chip, selectedDay === '' && agendaStyles.chipActive]}
+              activeOpacity={0.85}
+            >
+              <Text style={[agendaStyles.chipTxt, selectedDay === '' && agendaStyles.chipTxtActive]}>Svi dani</Text>
+            </TouchableOpacity>
+            {uniqueDays.map(dk => (
+              <TouchableOpacity
+                key={dk}
+                onPress={() => setSelectedDay(dk)}
+                style={[agendaStyles.chip, selectedDay === dk && agendaStyles.chipActive]}
+                activeOpacity={0.85}
+              >
+                <Text style={[agendaStyles.chipTxt, selectedDay === dk && agendaStyles.chipTxtActive]}>{formatDatumLat(dk)}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+
+          {/* List */}
+          <ScrollView style={{ marginTop: 10 }} contentContainerStyle={{ paddingBottom: 10 }}>
+            {filtered.length === 0 ? (
+              <Text style={agendaStyles.empty}>Nema poddogađaja za izabrani dan.</Text>
+            ) : (
+              filtered.map((row, idx) => (
+                <View key={row.key || idx} style={agendaStyles.item}>
+                  <View style={agendaStyles.itemLeft}>
+                    {row.image
+                      ? <Image source={row.image} style={agendaStyles.itemImg} />
+                      : <View style={[agendaStyles.itemImg, { backgroundColor: '#eef2ff', alignItems:'center', justifyContent:'center' }]}>
+                          <Ionicons name="image-outline" size={20} color="#9fb0de" />
+                        </View>
+                    }
+                  </View>
+                  <View style={agendaStyles.itemBody}>
+                    <Text style={agendaStyles.itemTitle} numberOfLines={2}>{row.name}</Text>
+                    <View style={{ flexDirection:'row', alignItems:'center', marginTop: 2 }}>
+                      <Ionicons name="time-outline" size={14} color="#7BA7D7" />
+                      <Text style={agendaStyles.itemTime}>
+                        {row.timeStart || '?'}{row.timeEnd ? ` - ${row.timeEnd}` : ''}
+                        {!selectedDay && row.dateLabel ? `   •   ${row.dateLabel}` : ''}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              ))
+            )}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+// ---------- Glavna stranica ----------
+export default function StranicaDogadjaj() {
   const route = useRoute();
+  const navigation = useNavigation();
   const id = route.params?.id;
+
   const [dogadjaj, setDogadjaj] = useState(null);
   const [org, setOrg] = useState(null);
+  const [me, setMe] = useState(null);
+
   const [loading, setLoading] = useState(true);
-  const [kolicine, setKolicine] = useState({});
-  const [popupKarta, setPopupKarta] = useState(null);
-  const [dodato, setDodato] = useState({});
-  const [popupCheck, setPopupCheck] = useState(false);
+
   const galerijaRef = useRef();
   const [slikaIdx, setSlikaIdx] = useState(0);
   const [mapType, setMapType] = useState('standard');
+  const [omiljen, setOmiljen] = useState(false);
 
-  // Galerija auto-scroll
-  useEffect(() => {
-    if (!dogadjaj?.slike?.length) return;
-    const timer = setInterval(() => {
-      setSlikaIdx(idx => {
-        let next = idx + 1;
-        if (next >= dogadjaj.slike.length) next = 0;
-        galerijaRef.current?.scrollToIndex({ index: next, animated: true });
-        return next;
-      });
-    }, 3400);
-    return () => clearInterval(timer);
-  }, [dogadjaj?.slike]);
+  // Follow state za organizatora
+  const [praceniIds, setPraceniIds] = useState([]);
+  const [busyFollowOrg, setBusyFollowOrg] = useState(false);
 
+  // Modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState('preview');
+  const [modalKarta, setModalKarta] = useState(null);
+  const [qty, _setQty] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [rezultat, setRezultat] = useState(null);
+
+  // AGENDA modal
+  const [agendaOpen, setAgendaOpen] = useState(false);
+
+  const setQtyClamped = (val) => {
+    let v = Number(val);
+    if (!Number.isFinite(v)) v = 1;
+    v = Math.floor(v);
+    if (v < 1) v = 1;
+    if (modalKarta?.dostupneKarte != null) v = Math.min(v, modalKarta.dostupneKarte);
+    _setQty(v);
+  };
+
+  const setModeSafe = (m) => setModalMode(m === 'confirm' ? 'confirm' : 'preview');
+
+  // Omiljeni (fetch)
+  useFocusEffect(
+    useCallback(() => {
+      const fetchOmiljen = async () => {
+        try {
+          const token = await AsyncStorage.getItem('jwt_token');
+          if (!token || !id) return;
+          const res = await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const ids = await res.json();
+          setOmiljen(ids.includes(id));
+        } catch {}
+      };
+      fetchOmiljen();
+    }, [id])
+  );
+
+  // toggle omiljenih
+  const handleToggleOmiljeni = useCallback(async () => {
+    try {
+      const token = await AsyncStorage.getItem('jwt_token');
+      if (!token || !id) return;
+      if (!omiljen) {
+        await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/Dodaj?dogadjajId=${id}`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setOmiljen(true);
+      } else {
+        await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/UkloniOmiljeni?dogadjajId=${id}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setOmiljen(false);
+      }
+    } catch {}
+  }, [id, omiljen]);
+
+  // Učitavanje dogadjaja, organizatora i "me"
   useEffect(() => {
     if (!id) return;
     (async () => {
@@ -92,6 +602,12 @@ export default function StranicaDogadjaj({ navigation }) {
         setDogadjaj(data);
 
         const token = await AsyncStorage.getItem('jwt_token');
+
+        const meRes = await fetch(`${API_URL}/api/DajKorisnika`, {
+          headers: { Authorization: "Bearer " + token }
+        }).catch(() => null);
+        if (meRes?.ok) setMe(await parseJsonSafe(meRes));
+
         const orgRes = await fetch(`${API_URL}/api/DajKorisnika/po-id/${data.korisnikId}`, {
           headers: { Authorization: "Bearer " + token }
         });
@@ -106,46 +622,166 @@ export default function StranicaDogadjaj({ navigation }) {
     })();
   }, [id]);
 
-  const handleKolicina = (id, v) => {
-    let val = v.replace(/[^0-9]/g, '');
-    setKolicine({ ...kolicine, [id]: val });
+  // Povuci listu zapraćenih (za follow dugme)
+  const refreshPraceni = useCallback(async () => {
+    try {
+      const token = await AsyncStorage.getItem('jwt_token');
+      if (!token) return;
+      const pRes = await fetch(`${API_URL}/api/PracenjeKorisnikaKontroler/ListaZapracenih`, {
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => null);
+      if (!pRes?.ok) { setPraceniIds([]); return; }
+      const raw = await pRes.json().catch(() => []);
+      const ids = Array.isArray(raw) ? raw.map((x) => normId(extractId(x))) : [];
+      setPraceniIds(ids.filter(Boolean));
+    } catch {}
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshPraceni();
+    }, [refreshPraceni, org?.id, dogadjaj?.korisnikId])
+  );
+
+  const idOrg = normId(org?.id ?? org?.Id ?? dogadjaj?.korisnikId);
+  const isMeOrg = normId(me?.id) === idOrg;
+  const pratiOrg = idOrg ? praceniIds.includes(idOrg) : false;
+
+  const handleFollowOrg = useCallback(async () => {
+    if (busyFollowOrg || !idOrg) return;
+    try {
+      setBusyFollowOrg(true);
+      const token = await AsyncStorage.getItem('jwt_token');
+      await fetch(`${API_URL}/api/PracenjeKorisnikaKontroler/Zaprati?korisnikZaZapracivanjeId=${idOrg}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      }).then(r => r.text());
+      await refreshPraceni();
+    } catch {} finally {
+      setBusyFollowOrg(false);
+    }
+  }, [busyFollowOrg, idOrg, refreshPraceni]);
+
+  const handleUnfollowOrg = useCallback(async () => {
+    if (busyFollowOrg || !idOrg) return;
+    try {
+      setBusyFollowOrg(true);
+      const token = await AsyncStorage.getItem('jwt_token');
+      await fetch(`${API_URL}/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${idOrg}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      }).then(r => r.text());
+      await refreshPraceni();
+    } catch {} finally {
+      setBusyFollowOrg(false);
+    }
+  }, [busyFollowOrg, idOrg, refreshPraceni]);
+
+  // Auto-scroll galerije
+  useEffect(() => {
+    if (!dogadjaj?.slike?.length) return;
+    const timer = setInterval(() => {
+      setSlikaIdx(idx => {
+        let next = idx + 1;
+        if (next >= dogadjaj.slike.length) next = 0;
+        galerijaRef.current?.scrollToIndex({ index: next, animated: true });
+        return next;
+      });
+    }, 3400);
+    return () => clearInterval(timer);
+  }, [dogadjaj?.slike]);
+
+  // Otvaranje modala: klik na kartu → preview
+  const openPreview = (karta) => {
+    const sveSesije = karta.sesije?.length ? karta.sesije : dogadjaj.sesije;
+    const card = { ...karta, sveSesije };
+    setModalKarta(card);
+    setQtyClamped(1);
+    setRezultat(null);
+    setModalMode('preview');
+    setModalOpen(true);
   };
 
-  const openPopup = (karta) => {
-    setPopupKarta(karta);
-    setPopupCheck(false);
+  // Zatvori modal
+  const closeModal = () => {
+    if (busy) return;
+    setModalOpen(false);
+    setModalKarta(null);
+    setRezultat(null);
+    setModalMode('preview');
   };
 
-  const closePopup = () => {
-    setPopupKarta(null);
-    setPopupCheck(false);
-  };
+  // Potvrdi kupovinu (API)
+  const potvrdiKupovinu = async () => {
+    if (!modalKarta) return;
+    try {
+      setBusy(true);
+      setRezultat(null);
 
-  const dodajUKasu = async (karta) => {
-    const kolicina = parseInt(kolicine[karta.naziv]) || 1;
-    if (kolicina < 1) return;
-    const rezervisana = {
-      idDogadjaja: id,
-      nazivDogadjaja: dogadjaj.naziv,
-      lokacijaDogadjaja: dogadjaj.lokacija,
-      karta: karta,
-      kolicina: kolicina,
-      slika: dogadjaj.slike?.[0] || "",
-    };
-    const token = await AsyncStorage.getItem('jwt_token');
-    await fetch(`${API_URL}/api/DodajKasu`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify(rezervisana),
-    });
-    setDodato((d) => ({ ...d, [karta.naziv]: true }));
-    setPopupCheck(true);
-    setTimeout(() => {
-      setPopupKarta(null);
-      setPopupCheck(false);
-      setDodato((d) => ({ ...d, [karta.naziv]: false }));
-      setKolicine((prev) => ({ ...prev, [karta.naziv]: "" }));
-    }, 1000);
+      const token = await AsyncStorage.getItem('jwt_token');
+      if (!token) { setBusy(false); setRezultat('greska'); return; }
+
+      const sesijeZaKupovinu = modalKarta.sveSesije?.length ? modalKarta.sesije : dogadjaj.sesije;
+      const datumOdrzavanja = (sesijeZaKupovinu || []).map((s) => s.datumPocetka);
+      const vremeOdrzavanja = (sesijeZaKupovinu || []).map((s) => `${s.vremePocetka} - ${s.vremeKraja}`);
+
+      let kolicina = qty;
+      if (modalKarta.dostupneKarte != null) {
+        kolicina = Math.min(kolicina, modalKarta.dostupneKarte);
+      }
+      const ukupnaCena = (Number(modalKarta.cena) || 0) * kolicina;
+
+      const payload = {
+        ukupnoPara: ukupnaCena,
+        karta: {
+          idDogadjaja: id,
+          nazivKarte: modalKarta.naziv,
+          lokacijadogadjaja: dogadjaj.lokacija,
+          nazivDogadjaja: dogadjaj.naziv,
+          SlikaDogadjaja: dogadjaj.slike?.[0] || "",
+          datumOdrzavanja,
+          vremeOdrzavanja,
+        },
+        kolicina,
+        dostupno: modalKarta.dostupneKarte
+      };
+
+      const res = await fetch(`${API_URL}/api/KupiKarte`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      const poruka = (data?.poruka || '').toString();
+
+      if (res.ok && !poruka.startsWith('Greška:')) {
+        setRezultat('ok');
+
+        if (Array.isArray(dogadjaj?.karte)) {
+          const azurirane = dogadjaj.karte.map(k =>
+            k.naziv === modalKarta.naziv
+              ? { ...k, dostupneKarte: Math.max(0, (k.dostupneKarte || 0) - kolicina) }
+              : k
+          );
+          setDogadjaj(prev => ({ ...prev, karte: azurirane }));
+        }
+
+        setTimeout(() => {
+          setBusy(false);
+          closeModal();
+        }, 900);
+      } else {
+        const nedovoljno =
+          poruka.toLowerCase().includes('nedovoljno') ||
+          poruka.toLowerCase().includes('nema dovoljno') ||
+          poruka.toLowerCase().includes('sredstava');
+        setRezultat(nedovoljno ? 'nedovoljno' : 'greska');
+        setBusy(false);
+      }
+    } catch {
+      setBusy(false);
+      setRezultat('greska');
+    }
   };
 
   if (loading || !dogadjaj)
@@ -155,33 +791,28 @@ export default function StranicaDogadjaj({ navigation }) {
       </SafeAreaView>
     );
 
-  // Galerija priprema
   const slike = dogadjaj.slike?.length
     ? dogadjaj.slike.map((s) =>
-      typeof s === 'string' && s.startsWith('data:')
-        ? { uri: s }
-        : { uri: `data:image/jpeg;base64,${s.$binary?.base64 || s}` }
-    )
+        typeof s === 'string' && s.startsWith('data:')
+          ? { uri: s }
+          : { uri: `data:image/jpeg;base64,${s.$binary?.base64 || s}` }
+      )
     : [{ uri: 'https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=cover&w=900&q=80' }];
 
-  // Mapa priprema
   const mapa = dogadjaj.mapa || {};
   const pinovi = mapa.pinovi || mapa.Pinovi || [];
   const zone = mapa.zone || mapa.Zone || [];
   const tipovi = mapa.tipovi || mapa.Tipovi || [];
   let centar = mapa.centar || mapa.Centar;
   if (!centar) {
-    if (pinovi.length > 0) {
-      centar = pinovi[0].Pozicija || pinovi[0].pozicija;
-    } else {
-      centar = [44.0128, 20.9110];
-    }
+    centar = pinovi.length > 0 ? (pinovi[0].Pozicija || pinovi[0].pozicija) : [44.0128, 20.9110];
   }
-  const initialRegion = {
-    ...toLatLng(centar),
-    latitudeDelta: 0.021,
-    longitudeDelta: 0.021,
-  };
+  const initialRegion = { ...toLatLng(centar), latitudeDelta: 0.021, longitudeDelta: 0.021 };
+
+  const ukupno = (Number(modalKarta?.cena) || 0) * (Number(qty) || 1);
+
+  // Poddogađaji (prisustvo)
+  const podDogadjaji = dogadjaj.podDogadjaji || dogadjaj.PodDogadjaji || dogadjaj.poddogadjaji || [];
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -196,53 +827,53 @@ export default function StranicaDogadjaj({ navigation }) {
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             style={styles.galerija}
-            onMomentumScrollEnd={(ev) =>
-              setSlikaIdx(Math.round(ev.nativeEvent.contentOffset.x / width))
-            }
-            renderItem={({ item }) => (
-              <Image source={item} style={styles.heroImage} resizeMode="cover" />
-            )}
+            onMomentumScrollEnd={(ev) => setSlikaIdx(Math.round(ev.nativeEvent.contentOffset.x / width))}
+            renderItem={({ item }) => (<Image source={item} style={styles.heroImage} resizeMode="cover" />)}
           />
-          {/* Dots za slike */}
           <View style={styles.dotsWrap}>
-            {slike.map((_, i) => (
-              <View key={i} style={[styles.dot, slikaIdx === i && styles.dotActive]} />
-            ))}
+            {slike.map((_, i) => (<View key={i} style={[styles.dot, slikaIdx === i && styles.dotActive]} />))}
           </View>
         </View>
 
         {/* Info */}
         <View style={styles.infoCard}>
-          <Text style={styles.title}>
-            {dogadjaj.naziv}
-            <Text style={styles.trajanje}>  • {brojDana(dogadjaj.sesije)} {brojDana(dogadjaj.sesije) === 1 ? "dan" : "dana"}</Text>
-          </Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={styles.title}>
+              {dogadjaj.naziv}
+              <Text style={styles.trajanje}>  • {brojDana(dogadjaj.sesije)} {brojDana(dogadjaj.sesije) === 1 ? "dan" : "dana"}</Text>
+            </Text>
+            <TouchableOpacity onPress={handleToggleOmiljeni} style={{ padding: 6 }}>
+              <Ionicons name={omiljen ? "star" : "star-outline"} size={26} color={omiljen ? "#FFD93A" : "#A0AEC0"} />
+            </TouchableOpacity>
+          </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 6 }}>
-            {dogadjaj.kategorija?.map((k, i) => (
-              <Text key={i} style={styles.kat}>{k}</Text>
-            ))}
+            {dogadjaj.kategorija?.map((k, i) => (<Text key={i} style={styles.kat}>{k}</Text>))}
           </View>
-          <View style={styles.infoRow}>
-            <Ionicons name="location-sharp" size={16} color="#7BA7D7" />
-            <Text style={styles.infoText}>{dogadjaj.lokacija}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Ionicons name="calendar" size={16} color="#7BA7D7" />
-            <Text style={styles.infoText}>{sesijePeriod(dogadjaj.sesije)}</Text>
-          </View>
+          <View style={styles.infoRow}><Ionicons name="location-sharp" size={16} color="#7BA7D7" /><Text style={styles.infoText}>{dogadjaj.lokacija}</Text></View>
+          <View style={styles.infoRow}><Ionicons name="calendar" size={16} color="#7BA7D7" /><Text style={styles.infoText}>{sesijePeriod(dogadjaj.sesije)}</Text></View>
         </View>
 
         {/* Opis */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Opis događaja</Text>
-          <View style={styles.sectionBox}>
-            <Text style={styles.paragraph}>{dogadjaj.opis || 'Nema opisa.'}</Text>
-          </View>
+          <View style={styles.sectionBox}><Text style={styles.paragraph}>{dogadjaj.opis || 'Nema opisa.'}</Text></View>
         </View>
 
-        {/* Termini */}
+        {/* Termini + Agenda dugme */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Termini</Text>
+          <View style={{ flexDirection:'row', alignItems:'center', justifyContent:'space-between' }}>
+            <Text style={styles.sectionTitle}>Termini</Text>
+            {!!podDogadjaji?.length && (
+              <TouchableOpacity
+                onPress={() => setAgendaOpen(true)}
+                style={styles.agendaBtn}
+                activeOpacity={0.85}
+              >
+                <Ionicons name="list-outline" size={18} color="#486BA2" />
+                <Text style={styles.agendaBtnTxt}>Agenda</Text>
+              </TouchableOpacity>
+            )}
+          </View>
           <View style={styles.sectionBox}>
             {dogadjaj.sesije?.length ? (
               <View style={styles.sesijeBlock}>
@@ -250,14 +881,12 @@ export default function StranicaDogadjaj({ navigation }) {
                   <View key={i} style={styles.sesijaRow}>
                     <Ionicons name="time-outline" size={16} color="#9eb3dc" />
                     <Text style={styles.sesijaText}>
-                      {`${formatDatumLat(s.datumPocetka)} :  ${formatVreme(s.vremePocetka)} | ${formatDatumLat(s.datumKraja)} : ${formatVreme(s.vremeKraja)}`}
+                      {`${formatDatumLat(s.datumPocetka)} : ${formatVreme(s.vremePocetka)} | ${formatDatumLat(s.datumKraja)} : ${formatVreme(s.vremeKraja)}`}
                     </Text>
                   </View>
                 ))}
               </View>
-            ) : (
-              <Text style={styles.sesijaRow}>Nema sesija.</Text>
-            )}
+            ) : <Text style={styles.sesijaRow}>Nema sesija.</Text>}
           </View>
         </View>
 
@@ -276,14 +905,7 @@ export default function StranicaDogadjaj({ navigation }) {
             <Text style={styles.paragraph}>Nema mape za ovaj događaj.</Text>
           ) : (
             <View style={{ width: '100%', height: 220, borderRadius: 15, overflow: 'hidden', marginTop: 10, backgroundColor: "#dfe5f3" }}>
-              <MapView
-                style={{ flex: 1 }}
-                provider={PROVIDER_GOOGLE}
-                initialRegion={initialRegion}
-                mapType={mapType}
-                minZoomLevel={6}
-                maxZoomLevel={19}
-              >
+              <MapView style={{ flex: 1 }} provider={PROVIDER_GOOGLE} initialRegion={initialRegion} mapType={mapType} minZoomLevel={6} maxZoomLevel={19}>
                 {zone.map((zona, i) => (
                   <Polygon
                     key={zona.Id || zona.id || i}
@@ -294,20 +916,12 @@ export default function StranicaDogadjaj({ navigation }) {
                   />
                 ))}
                 {pinovi.map((pin, i) => {
-                  const tip = tipovi.find((t) =>
-                    (t.Id || t.id) === (pin.TipId || pin.tipId)) || {};
+                  const tip = tipovi.find((t) => (t.Id || t.id) === (pin.TipId || pin.tipId)) || {};
                   const emoji = tip.Emoji || tip.emoji || '📍';
-                  let poz = pin.Pozicija || pin.pozicija;
-                  poz = toLatLng(poz);
-                  if (!poz || poz.latitude === undefined || poz.longitude === undefined)
-                    return null;
+                  let poz = toLatLng(pin.Pozicija || pin.pozicija);
+                  if (!poz || poz.latitude === undefined || poz.longitude === undefined) return null;
                   return (
-                    <Marker
-                      key={pin.Id || pin.id || i}
-                      coordinate={poz}
-                      title={tip.Naziv || tip.naziv || 'Pin'}
-                      description={pin.Opis || pin.opis}
-                    >
+                    <Marker key={pin.Id || pin.id || i} coordinate={poz} title={tip.Naziv || tip.naziv || 'Pin'} description={pin.Opis || pin.opis}>
                       <Text style={{ fontSize: 16 }}>{emoji}</Text>
                     </Marker>
                   );
@@ -320,22 +934,15 @@ export default function StranicaDogadjaj({ navigation }) {
             {tipovi.length > 0 && (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
                 <Text style={styles.legendaTitle}>PINOVI: </Text>
-                {tipovi.map((t, i) => (
-                  <Text key={i} style={styles.legendaPin}>
-                    <Text style={styles.legendaEmoji}>{t.Emoji || t.emoji}</Text> {t.Naziv || t.naziv}{" "}
-                  </Text>
-                ))}
+                {tipovi.map((t, i) => (<Text key={i} style={styles.legendaPin}><Text style={styles.legendaEmoji}>{t.Emoji || t.emoji}</Text> {t.Naziv || t.naziv} </Text>))}
               </View>
             )}
             {zone.length > 0 && (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 3 }}>
-                <Text style={styles.legendaTitle}>ZONE: </Text>
                 {zone.map((z, i) => (
                   <View key={i} style={{ flexDirection: 'row', alignItems: 'center', marginRight: 10 }}>
                     <View style={[styles.zoneColor, { backgroundColor: z.Boja || z.boja }]} />
-                    <Text style={{ fontSize: 15, color: '#374968' }}>
-                      {z.Opis || z.opis}
-                    </Text>
+                    <Text style={{ fontSize: 15, color: '#374968' }}>{z.Opis || z.opis}</Text>
                   </View>
                 ))}
               </View>
@@ -348,15 +955,15 @@ export default function StranicaDogadjaj({ navigation }) {
           <Text style={styles.sectionTitle}>Karte</Text>
           <View style={styles.sectionBox}>
             {(!dogadjaj.karte || minCenaKarta(dogadjaj.karte) === 0) ? (
-              <Text style={styles.paragraph}>
-                Ovaj događaj je <Text style={{ fontWeight: 'bold' }}>besplatan</Text>.
-              </Text>
+              <Text style={styles.paragraph}>Ovaj događaj je <Text style={{ fontWeight: 'bold' }}>besplatan</Text>.</Text>
             ) : (
               dogadjaj.karte.map((karta, i) => {
-                let sveSesije = karta.sesije?.length ? karta.sesije : dogadjaj.sesije;
+                const sveSesije = karta.sesije?.length ? karta.sesije : dogadjaj.sesije;
                 const datumi = sveSesije.map(s => new Date(s.datumPocetka));
                 const minDatum = new Date(Math.min(...datumi));
                 const maxDatum = new Date(Math.max(...datumi));
+                const soldOut = karta.dostupneKarte != null && karta.dostupneKarte <= 0;
+
                 return (
                   <View key={i} style={styles.kartaCardBeautiful}>
                     <View style={{ flex: 1 }}>
@@ -365,30 +972,24 @@ export default function StranicaDogadjaj({ navigation }) {
                       <Text style={styles.kartaCenaBeautiful}>{karta.cena} RSD</Text>
                       {minDatum.getTime() === maxDatum.getTime() ? (
                         <>
-                          <Text style={styles.kartaDatumBeautiful}>
-                            {formatDatumLat(minDatum)}
-                          </Text>
-                          <Text style={styles.kartaDatumBeautiful}>
-                            Start: {formatVreme(sveSesije[0]?.vremePocetka)}
-                          </Text>
+                          <Text style={styles.kartaDatumBeautiful}>{formatDatumLat(minDatum)}</Text>
+                          <Text style={styles.kartaDatumBeautiful}>Start: {formatVreme(sveSesije[0]?.vremePocetka)}</Text>
                         </>
                       ) : (
                         <>
-                          <Text style={styles.kartaDatumBeautiful}>
-                            Važi: {formatDatumLat(minDatum)} – {formatDatumLat(maxDatum)}
-                          </Text>
-                          <Text style={styles.kartaDatumBeautiful}>
-                            Start: {formatVreme(sveSesije[0]?.vremePocetka)}
-                          </Text>
+                          <Text style={styles.kartaDatumBeautiful}>Važi: {formatDatumLat(minDatum)} – {formatDatumLat(maxDatum)}</Text>
+                          <Text style={styles.kartaDatumBeautiful}>Start: {formatVreme(sveSesije[0]?.vremePocetka)}</Text>
                         </>
                       )}
+                      {karta.dostupneKarte != null ? <Text style={[styles.kartaDatumBeautiful, { marginTop: 4 }]}>Dostupno: {karta.dostupneKarte}</Text> : null}
                     </View>
+
                     <TouchableOpacity
-                      onPress={() => openPopup({ ...karta, sveSesije })}
-                      style={styles.kartaIconBtn}
+                      onPress={() => (soldOut ? null : openPreview(karta))}
+                      style={[styles.kartaIconBtn, soldOut && { opacity: 0.5 }]}
                       activeOpacity={0.7}
                     >
-                      <Ionicons name="add-circle-outline" size={28} color="#4A628A" />
+                      <Ionicons name="cash-outline" size={26} color="#4A628A" />
                     </TouchableOpacity>
                   </View>
                 );
@@ -403,200 +1004,118 @@ export default function StranicaDogadjaj({ navigation }) {
           <View style={styles.sectionBox}>
             {org ? (
               <View style={styles.orgCard}>
-                <Image
-                  source={
-                    org.slikaBase64
-                      ? { uri: `data:image/jpeg;base64,${org.slikaBase64}` }
-                      : { uri: "https://ui-avatars.com/api/?name=" + encodeURIComponent(org.ime || org.username || "Korisnik") }
-                  }
-                  style={styles.orgImg}
-                />
-                <View style={styles.orgInfo}>
-                  <Text style={styles.orgIme}>{org.ime} {org.prezime}</Text>
-                  <Text style={styles.orgUsername}>@{org.username}</Text>
-                  <Text style={styles.orgZanimanje}>{org.zanimanje}</Text>
-                  {org.omeni ? <Text style={styles.orgOmeni}>{org.omeni}</Text> : null}
-                  <Text style={styles.orgEmail}>{org.email}</Text>
-                </View>
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() => {
+                    const idOrg = normId(org?.id ?? org?.Id ?? dogadjaj?.korisnikId);
+                    if (idOrg) navigation.navigate('ProfilJavni', { id: String(idOrg) });
+                  }}
+                  style={styles.orgTapArea}
+                >
+                  <Image
+                    source={
+                      org.slikaBase64
+                        ? { uri: `data:image/jpeg;base64,${org.slikaBase64}` }
+                        : { uri: "https://ui-avatars.com/api/?name=" + encodeURIComponent(org.ime || org.username || "Korisnik") }
+                    }
+                    style={styles.orgImg}
+                  />
+                  <View style={styles.orgInfo}>
+                    <Text style={styles.orgIme}>{org.ime} {org.prezime}</Text>
+                    <Text style={styles.orgUsername}>@{org.username}</Text>
+                    <Text style={styles.orgZanimanje}>{org.zanimanje}</Text>
+                    {org.omeni ? <Text style={styles.orgOmeni} numberOfLines={2}>{org.omeni}</Text> : null}
+                    <Text style={styles.orgEmail}>{org.email}</Text>
+                  </View>
+                </TouchableOpacity>
+
+                {!isMeOrg && (
+                  <IconFollowButton
+                    isFollowing={pratiOrg}
+                    onFollow={handleFollowOrg}
+                    onUnfollow={handleUnfollowOrg}
+                    busy={busyFollowOrg}
+                  />
+                )}
               </View>
-            ) : (
-              <Text style={styles.orgBlank}>Organizator nije pronađen ili nemate pristup.</Text>
-            )}
+            ) : <Text style={styles.orgBlank}>Organizator nije pronađen ili nemate pristup.</Text>}
           </View>
         </View>
       </ScrollView>
 
-      {/* MODAL */}
-      {popupKarta && (
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalBox}>
-            <TouchableOpacity style={styles.modalClose} onPress={closePopup}>
-              <Ionicons name="close" size={24} color="#566795" />
-            </TouchableOpacity>
-            <Text style={{ fontWeight: 'bold', fontSize: 18, color: '#22324D', marginBottom: 10 }}>
-              Dodaj kartu u kasu
-            </Text>
-            <Text style={{ color: '#4A628A', fontSize: 16, marginBottom: 7 }}>{popupKarta.naziv}</Text>
-            <Text style={{ color: '#7BA7D7', fontSize: 14, marginBottom: 2 }}>{popupKarta.tip}</Text>
-            <Text style={{ color: '#49558a', fontSize: 14, marginBottom: 4 }}>
-              Cena: <Text style={{ fontWeight: 'bold' }}>{popupKarta.cena} RSD</Text>
-            </Text>
-            {popupKarta.sveSesije && popupKarta.sveSesije.length > 0 && (
-              (() => {
-                const datumi = popupKarta.sveSesije.map(s => new Date(s.datumPocetka));
-                const minDatum = new Date(Math.min(...datumi));
-                const maxDatum = new Date(Math.max(...datumi));
-                if (minDatum.getTime() === maxDatum.getTime()) {
-                  return (
-                    <>
-                      <Text style={styles.kartaDatumBeautiful}>
-                        {formatDatumLat(minDatum)}
-                      </Text>
-                      <Text style={styles.kartaDatumBeautiful}>
-                        Start: {formatVreme(popupKarta.sveSesije[0]?.vremePocetka)}
-                      </Text>
-                    </>
-                  );
-                } else {
-                  return (
-                    <>
-                      <Text style={styles.kartaDatumBeautiful}>
-                        Važi: {formatDatumLat(minDatum)} – {formatDatumLat(maxDatum)}
-                      </Text>
-                      <Text style={styles.kartaDatumBeautiful}>
-                        Start: {formatVreme(popupKarta.sveSesije[0]?.vremePocetka)}
-                      </Text>
-                    </>
-                  );
-                }
-              })()
-            )}
-            <TextInput
-              style={styles.modalInput}
-              placeholder="Količina"
-              keyboardType="numeric"
-              value={kolicine[popupKarta.naziv] ?? ""}
-              onChangeText={v => handleKolicina(popupKarta.naziv, v)}
-              inputMode="numeric"
-            />
-            <TouchableOpacity
-              style={[styles.modalBtn, popupCheck && { backgroundColor: '#38C172' }]}
-              onPress={() => dodajUKasu(popupKarta)}
-              disabled={popupCheck}
-            >
-              {popupCheck ? (
-                <Ionicons name="checkmark-circle" size={23} color="#fff" />
-              ) : (
-                <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16 }}>
-                  Dodaj
-                </Text>
-              )}
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}
+      {/* KUPI KARTE modal */}
+      <TicketModal
+        visible={modalOpen}
+        mode={modalMode}
+        karta={modalKarta}
+        slikaDogadjaja={
+          dogadjaj.slike?.[0]
+            ? (typeof dogadjaj.slike[0] === 'string' && dogadjaj.slike[0].startsWith('data:')
+                ? dogadjaj.slike[0]
+                : `data:image/jpeg;base64,${dogadjaj.slike[0].$binary?.base64 || dogadjaj.slike[0]}`)
+            : null
+        }
+        qty={qty}
+        setQty={setQtyClamped}
+        ukupno={ukupno}
+        setMode={setModeSafe}
+        onClose={closeModal}
+        onPotvrdi={potvrdiKupovinu}
+        busy={busy}
+        rezultat={rezultat}
+      />
+
+      {/* AGENDA modal */}
+      <AgendaModal
+        visible={agendaOpen}
+        onClose={() => setAgendaOpen(false)}
+        podDogadjaji={podDogadjaji}
+      />
     </SafeAreaView>
   );
 }
 
+// ---------- Styles ----------
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F8FAFF' },
-  galerija: { width: '100%', height: 260, borderBottomLeftRadius: 18, borderBottomRightRadius: 18, backgroundColor: "#fff" },
+  galerija: { width: '100%', height: 260 },
   heroImage: { width, height: 260 },
   dotsWrap: { flexDirection: 'row', justifyContent: 'center', marginTop: -18, marginBottom: 8 },
   dot: { width: 8, height: 8, borderRadius: 4, margin: 3, backgroundColor: '#e5e7eb' },
   dotActive: { backgroundColor: '#4A628A' },
-  infoCard: { backgroundColor: '#fff', padding: 18, marginHorizontal: 16, borderRadius: 17, marginTop: -35, shadowColor: '#B0B6C8', shadowOpacity: 0.13, shadowOffset: { width: 0, height: 4 }, shadowRadius: 12, elevation: 4, marginBottom: 7 },
+
+  infoCard: { backgroundColor: '#fff', padding: 18, marginHorizontal: 16, borderRadius: 17, marginTop: -35, elevation: 4 },
   title: { fontSize: 23, fontWeight: 'bold', color: '#22324D', marginBottom: 3 },
   trajanje: { fontSize: 14, color: '#7BA7D7', fontWeight: '700' },
   kat: { fontSize: 14, color: '#566795', backgroundColor: '#EEF3FF', borderRadius: 7, paddingHorizontal: 9, paddingVertical: 2, marginRight: 4, marginTop: 2 },
   infoRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
   infoText: { marginLeft: 9, color: '#45517a', fontSize: 16 },
+
   section: { paddingHorizontal: 18, marginTop: 21 },
   sectionTitle: { fontSize: 17, fontWeight: 'bold', marginBottom: 6, color: '#4A628A' },
   sectionBox: { backgroundColor: '#fff', borderRadius: 11, padding: 12, elevation: 2, marginBottom: 6 },
   paragraph: { color: '#4c546d', lineHeight: 20, fontSize: 15 },
+
   sesijeBlock: { marginTop: 2 },
   sesijaRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 5 },
   sesijaText: { color: '#49558a', fontSize: 15, marginLeft: 8 },
+
   legenda: { marginTop: 9, marginLeft: 2 },
   legendaTitle: { fontWeight: 'bold', color: '#22324D' },
   legendaPin: { fontSize: 15, marginRight: 8 },
   legendaEmoji: { fontSize: 16 },
   zoneColor: { width: 16, height: 16, borderRadius: 4, marginRight: 3, borderWidth: 1, borderColor: '#e5e7eb', marginBottom: 1 },
-  kartaCardBeautiful: {
-    backgroundColor: '#EEF3FF',
-    borderRadius: 12,
-    padding: 16,
-    marginVertical: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    elevation: 2,
-    shadowColor: '#B0B6C8',
-    shadowOpacity: 0.13,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 8,
-    borderWidth: 1,
-    borderColor: "#e0e7ff",
-  },
-  kartaNazivBeautiful: {
-    color: '#22324D',
-    fontWeight: 'bold',
-    fontSize: 17,
-    marginBottom: 2,
-  },
-  kartaTipBeautiful: {
-    color: '#7BA7D7',
-    fontWeight: '500',
-    fontSize: 14,
-    marginBottom: 2,
-    marginTop: 2,
-  },
-  kartaCenaBeautiful: {
-    color: '#4A628A',
-    fontWeight: 'bold',
-    fontSize: 17,
-    marginTop: 2,
-  },
-  kartaDatumBeautiful: {
-    color: '#49558a',
-    fontSize: 13,
-    marginTop: 1,
-  },
-  kartaBuyRowBeautiful: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 15,
-    minWidth: 88,
-    flexDirection: 'column',
-  },
-  kartaKolicinaBeautiful: {
-    borderRadius: 7,
-    borderWidth: 1,
-    borderColor: '#dee2ef',
-    width: 55,
-    fontSize: 16,
-    padding: 5,
-    marginBottom: 7,
-    textAlign: 'center',
-    backgroundColor: '#f7f8fd'
-  },
-  kartaDodajBeautiful: {
-    backgroundColor: '#4A628A',
-    borderRadius: 7,
-    paddingVertical: 9,
-    paddingHorizontal: 18,
-    fontSize: 16,
-    fontWeight: '600'
-  },
-  kartaIconBtn: {
-    padding: 7,
-    borderRadius: 100,
-    backgroundColor: '#eaf0ff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  orgCard: { backgroundColor: '#f7faff', borderRadius: 12, flexDirection: 'row', gap: 13, alignItems: 'center', padding: 12, marginTop: 4 },
+
+  kartaCardBeautiful: { backgroundColor: '#EEF3FF', borderRadius: 12, padding: 16, marginVertical: 8, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: "#e0e7ff" },
+  kartaNazivBeautiful: { color: '#22324D', fontWeight: 'bold', fontSize: 17, marginBottom: 2 },
+  kartaTipBeautiful: { color: '#7BA7D7', fontWeight: '500', fontSize: 14, marginBottom: 2 },
+  kartaCenaBeautiful: { color: '#4A628A', fontWeight: 'bold', fontSize: 17, marginTop: 2 },
+  kartaDatumBeautiful: { color: '#49558a', fontSize: 13, marginTop: 1 },
+  kartaIconBtn: { padding: 9, borderRadius: 100, backgroundColor: '#eaf0ff', alignItems: 'center', justifyContent: 'center' },
+
+  // Organizator
+  orgCard: { backgroundColor: '#f7faff', borderRadius: 12, alignItems: 'center', padding: 12, marginTop: 4, flexDirection: 'row', justifyContent: 'space-between' },
+  orgTapArea: { flexDirection: 'row', alignItems: 'center', gap: 13, flex: 1, paddingRight: 12 },
   orgImg: { width: 64, height: 64, borderRadius: 33, backgroundColor: '#f4f7ff' },
   orgInfo: { flex: 1, minWidth: 50 },
   orgIme: { fontWeight: 'bold', color: '#22324D', fontSize: 16 },
@@ -604,47 +1123,74 @@ const styles = StyleSheet.create({
   orgZanimanje: { color: '#445', fontSize: 14, marginBottom: 2 },
   orgOmeni: { color: '#445', fontSize: 14, marginTop: 2 },
   orgEmail: { color: '#324060', fontSize: 13, marginTop: 4 },
-  orgBlank: { color: '#a66', fontSize: 15, marginTop: 8 },
-  modalOverlay: {
-    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: 'rgba(44,60,92,0.18)',
-    alignItems: 'center', justifyContent: 'center', zIndex: 15
-  },
-  modalBox: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 27,
-    width: '86%',
-    elevation: 9,
-    shadowColor: '#445',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.13,
-    shadowRadius: 14,
-    alignItems: 'center',
-    position: 'relative',
-  },
-  modalInput: {
-    borderRadius: 8,
+  orgBlank: { color: '#445070', fontSize: 15 },
+
+  // Follow icon-only
+  followIconBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#EEF3FF',
     borderWidth: 1,
-    borderColor: '#d0d6ec',
-    width: 95,
-    fontSize: 18,
-    padding: 8,
-    marginBottom: 17,
-    textAlign: 'center',
-    backgroundColor: '#f6f7fa'
-  },
-  modalBtn: {
-    backgroundColor: '#4A628A',
-    borderRadius: 7,
-    paddingVertical: 12,
-    paddingHorizontal: 33,
-    fontSize: 17,
-    fontWeight: '700',
+    borderColor: '#d8e3ff',
     alignItems: 'center',
-    marginTop: 7
+    justifyContent: 'center',
+    alignSelf: 'center',
+    overflow: 'visible',
   },
-  modalClose: {
-    position: 'absolute', right: 15, top: 12, zIndex: 2, padding: 7
+  followBadge: {
+    position: 'absolute',
+    right: 4,
+    bottom: 4,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.2,
+    borderColor: '#fff',
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
   },
+  followRing: {
+    position: 'absolute',
+    left: 0, top: 0,
+    width: 44, height: 44, borderRadius: 22,
+    borderWidth: 2,
+  },
+
+  // Agenda button
+  agendaBtn: { flexDirection:'row', alignItems:'center', backgroundColor:'#E9F0FF', borderRadius:9, paddingHorizontal:11, paddingVertical:6 },
+  agendaBtnTxt: { marginLeft: 6, color:'#486BA2', fontWeight:'bold', fontSize:15 },
+
+  // ostalo
+  safe2: { flex: 1, backgroundColor: '#F8FAFF' },
+});
+
+/* Agenda modal styles */
+const agendaStyles = StyleSheet.create({
+  overlay: { flex:1, backgroundColor:'rgba(0,0,0,0.25)', alignItems:'center', justifyContent:'center' },
+  sheet: { width:'92%', maxHeight:'80%', backgroundColor:'#fff', borderRadius:16, padding:14, elevation:12 },
+  header: { flexDirection:'row', alignItems:'center', justifyContent:'space-between' },
+  hLeft: { flexDirection:'row', alignItems:'center' },
+  hBadge: { width:32, height:32, borderRadius:10, backgroundColor:'#E9F0FF', alignItems:'center', justifyContent:'center', marginRight:8 },
+  hTitle: { fontSize:18, fontWeight:'bold', color:'#22324D' },
+  hClose: { padding:8 },
+
+  chip: { backgroundColor:'#EDF4FF', borderWidth:1, borderColor:'#D7E6FF', paddingHorizontal:12, paddingVertical:7, borderRadius:10, marginRight:8 },
+  chipActive: { backgroundColor:'#EAF1FF', borderColor:'#CFE0FF' },
+  chipTxt: { color:'#4A628A', fontWeight:'800', fontSize:13 },
+  chipTxtActive: { color:'#3B5CC6' },
+
+  empty: { textAlign:'center', color:'#6c7aa7', marginTop:16 },
+
+  item: { flexDirection:'row', alignItems:'center', paddingVertical:8, borderBottomWidth:1, borderBottomColor:'#F0F3FA' },
+  itemLeft: { marginRight:10 },
+  itemImg: { width:56, height:56, borderRadius:8, backgroundColor:'#f1f5ff' },
+  itemBody: { flex:1 },
+  itemTitle: { color:'#22324D', fontWeight:'800', fontSize:15.5 },
+  itemTime: { color:'#53608f', marginLeft:6, fontSize:13.5 },
 });

@@ -11,7 +11,7 @@ function StatCard({ label, value }) {
     );
 }
 const JavniProfil = ({idkorisnika}) => {
-
+  const [prati,setPrati] = useState();
   const [refresh, setRefresh] = useState(false);
   const [korisnik,setKorisnik]= useState();
   const [ja,setJa]= useState();
@@ -57,13 +57,14 @@ const JavniProfil = ({idkorisnika}) => {
                 }
     }).then((res) => res.json())
       .then((data) => {
-        console.log(data);
+        console.log("aaaaa",data);
         setSviPraceni(data);
+        console.log("uvau",sviPraceni);
       })
       .catch((err) => {
         console.error("Greška prilikom dohvatanja korisnika:", err);
       });
-        
+       
         
   },[idkorisnika, refresh])
 
@@ -105,7 +106,14 @@ const JavniProfil = ({idkorisnika}) => {
    const datum = korisnik
                     ? new Date(korisnik.datumRodjenja).toLocaleDateString()
                     : "";
-const prati = sviPraceni?.includes(idkorisnika);
+useEffect(() => {
+  
+  console.log(sviPraceni);
+  if (sviPraceni) {
+
+    setPrati(sviPraceni.some(k =>k.id === idkorisnika));
+  }
+}, [sviPraceni, idkorisnika]);
 if (!korisnik) {
   return <div style={{ textAlign: "center", marginTop: "5vh" }}>Učitavanje...</div>;
 }

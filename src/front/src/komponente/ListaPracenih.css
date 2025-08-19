@@ -98,6 +98,13 @@
 
 
 
+.profilna-slika {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%; /* pravi krug */
+  object-fit: cover;  /* iseče da uvek lepo popuni krug */
+}
+
 .ime-pracenog-korisnika {
   font-size: 1rem;
   font-weight: 500;
@@ -126,4 +133,10 @@
   color: #999999;
   font-style: italic;
   padding: 1rem;
+}
+.mlakii{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap:2vh;
 }

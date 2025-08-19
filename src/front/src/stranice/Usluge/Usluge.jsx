@@ -1,11 +1,10 @@
-import HederLogovan from "../../komponente/HederLogovan"
+import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
 import Strelica from "./strelica.png";
 import "./Usluge.css";
 import React, { useState, useEffect } from "react";
 import Traka from "../../komponente/TrakaUsluge";
 import { useStep } from './StepContext';
-import NextButton from '../../komponente/Dugme';
 import { useNavigate } from "react-router-dom";
 import IzborKategorijaPopup from "../KreirajDogadjaj/IzborKategorijaPopup";
 
@@ -47,97 +46,79 @@ const kategorije = {
   ],
   "Drugo": []
 };
-const gradovi = [ "Beograd",
-  "Novi Sad",
-  "Niš",
-  "Kragujevac",
-  "Subotica",
-  "Zrenjanin",
-  "Pančevo",
-  "Čačak",
-  "Novi Pazar",
-  "Kraljevo",
-  "Smederevo",
-  "Leskovac",
-  "Užice",
-  "Valjevo",
-  "Vranje",
-  "Šabac",
-  "Požarevac",
-  "Sombor",
-  "Pirot",
-  "Zaječar",
-  "Drugo"
+
+const gradovi = [
+  "Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Zrenjanin",
+  "Pančevo", "Čačak", "Novi Pazar", "Kraljevo", "Smederevo", "Leskovac",
+  "Užice", "Valjevo", "Vranje", "Šabac", "Požarevac", "Sombor",
+  "Pirot", "Zaječar", "Drugo"
 ];
 
 function Usluge() {
   const { currentStep, uslugaPodaci, setUslugaPodaci } = useStep();
   const navigate = useNavigate();
-  const [datum, setDatum] = useState("");
-  const [vremePocetno, setVremePocetno] = useState("");
-  const [vremeKrajnje, setVremeKrajnje] = useState("");
   const [izabraneKategorije, setIzabraneKategorije] = useState(uslugaPodaci.Kategorije || []);
   const [popupOtvoren, setPopupOtvoren] = useState(false);
 
+  // Dodatna stanja za greške
+  const [nazivError, setNazivError] = useState("");
+  const [kategorijaError, setKategorijaError] = useState("");
+  const [lokacijaError, setLokacijaError] = useState("");
+  const [opisError, setOpisError] = useState("");
 
   useEffect(() => {
     if (izabraneKategorije.length > 0) {
       setUslugaPodaci(prev => ({ ...prev, Kategorije: izabraneKategorije }));
     }
-  }, [izabraneKategorije]);
-
-
-  const toggleKategorija = (kategorija) => {
-  setIzabraneKategorije(prev =>
-    prev.includes(kategorija)
-      ? prev.filter(k => k !== kategorija)
-      : [...prev, kategorija]
-  );
-};
-
-  const removeKategorija = (kategorija) => {
-    setIzabraneKategorije(prev => prev.filter(k => k !== kategorija));
-  };
+  }, [izabraneKategorije, setUslugaPodaci]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setUslugaPodaci(prev => ({ ...prev, [name]: value }));
+    
+    // Clear the error message when the user starts typing
+    if (name === "naziv") setNazivError("");
+    if (name === "lokacija") setLokacijaError("");
+    if (name === "opis") setOpisError("");
   };
 
-  const handleAddSesija = () => {
-    if (datum && vremePocetno && vremeKrajnje) {
-      const novaSesija = {
-        datum,
-        vremePocetno,
-        vremeKrajnje
-      };
-       setUslugaPodaci(prev => ({
-        ...prev,
-        nizSesija: [...(prev.nizSesija || []), novaSesija]
-      }));
-      setDatum("");
-      setVremePocetno("");
-      setVremeKrajnje("");
+  const handleNext = (e) => {
+    e.preventDefault();
+    let isValid = true;
+    
+    // Resetovanje grešaka
+    setNazivError("");
+    setKategorijaError("");
+    setLokacijaError("");
+    setOpisError("");
+
+    // Validacija Naziva
+    if (!uslugaPodaci.naziv || uslugaPodaci.naziv.trim() === "") {
+      setNazivError("Naziv usluge je obavezno polje.");
+      isValid = false;
     }
-  };
 
-  const handleRemoveSesija = (index) => {
-   setUslugaPodaci(prev => ({
-            ...prev,
-            nizSesija: prev.nizSesija.filter((_, i) => i !== index)
-        }));
-  };
-
-  const validate = () => {
-    const { naziv, lokacija } = uslugaPodaci;
-    if (!naziv || !lokacija || uslugaPodaci.nizSesija.length === 0) {
-      alert("Molimo popunite sva obavezna polja označena zvezdicom i dodajte makar jednu sesiju.");
-      return false;
+    // Validacija Kategorija
+    if (izabraneKategorije.length === 0) {
+      setKategorijaError("Morate izabrati barem jednu kategoriju.");
+      isValid = false;
     }
-    setUslugaPodaci(prev=>({
-      ...prev,Kategorije: izabraneKategorije
-    }));
-    return true;
+
+    // Validacija Lokacije
+    if (!uslugaPodaci.lokacija || uslugaPodaci.lokacija === "") {
+      setLokacijaError("Lokacija je obavezno polje.");
+      isValid = false;
+    }
+
+    // Validacija Opisa
+    if (!uslugaPodaci.opis || uslugaPodaci.opis.trim() === "") {
+      setOpisError("Opis usluge je obavezno polje.");
+      isValid = false;
+    }
+
+    if (isValid) {
+      navigate('/cene-usluge');
+    }
   };
 
   useEffect(() => {
@@ -158,14 +139,12 @@ function Usluge() {
     }
   }, [currentStep]);
 
-  const isValid = datum && vremePocetno && vremeKrajnje;
-
   return (
     <>
       <HederLogovan />
       <div id="gornji-deo">
         <div id="kreiraj-dogadjaj">
-          <img src={Strelica} id="strelica" onClick={() => navigate(-1)} />
+          <img src={Strelica} id="strelica" onClick={() => navigate(-1)} alt="Strelica za nazad" />
           <p id="tekst-dogadjaj">Kreiraj svoju uslugu</p>
         </div>
         <Traka />
@@ -174,101 +153,76 @@ function Usluge() {
       <div id="forma-usluge">
         <h2 className="sekcija-naslov">Opis usluge</h2>
         <div className="forma-red">
-          <label className="label-levo">Naziv Usluge <span className="zvezdica">*</span></label>
+          <label className="label-levo">Naziv Usluge <span className="zvezdica-usluga">*</span></label>
           <input
             className="input-siroki"
             type="text"
             name="naziv"
-            placeholder="Unesite naziv vašeg događaja"
+            placeholder="Unesite naziv vaše usluge"
             value={uslugaPodaci.naziv}
             onChange={handleChange}
           />
+          {nazivError && (
+            <div className="error-message">{nazivError}</div>
+          )}
         </div>
 
-          <div className="forma-red">
-          <label className="label-levo">Kategorije <span className="zvezdica">*</span></label>
+        <div className="forma-red">
+          <label className="label-levo">Kategorije <span className="zvezdica-usluga">*</span></label>
           <input
             className="input-siroki"
             type="text"
             readOnly
             value={izabraneKategorije.join(", ")}
             placeholder="Izaberite kategorije"
-            onClick={() => setPopupOtvoren(true)}
+            onClick={() => {
+              setPopupOtvoren(true);
+              setKategorijaError("");
+            }}
           />
-        </div>
-        
-    
-
-        <h2 className="sekcija-naslov">Datum i vreme</h2>
-        <div className="forma-red">
-          <label className="label-levo">Sesije <span className="zvezdica">*</span></label>
-
-          <div className="flex-datum-vreme">
-            <div className="mini-blok">
-              <label>Početan datum <span className="zvezdica">*</span></label>
-              <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} />
-            </div>
-            <div className="mini-blok">
-              <label>Početno vreme <span className="zvezdica">*</span></label>
-              <input type="time" value={vremePocetno} onChange={(e) => setVremePocetno(e.target.value)} />
-            </div>
-            <div className="mini-blok">
-              <label>Završno vreme <span className="zvezdica">*</span></label>
-              <input type="time" value={vremeKrajnje} onChange={(e) => setVremeKrajnje(e.target.value)} />
-            </div>
-            <button
-              className="btn-add"
-              aria-label="Dodaj sesiju"
-              onClick={handleAddSesija}
-              disabled={!isValid}
-            >
-              +
-            </button>
-          </div>
-        </div>
-
-         {uslugaPodaci.nizSesija.length > 0 && (
-            <div className="prikaz-cena-usluge">
-              {uslugaPodaci.nizSesija.map((d, i) => (
-                <p key={i} onClick={() => handleRemoveSesija(i)}>
-                  {d.datum} / {d.vremePocetno} / {d.vremeKrajnje}
-                </p>
-              ))}
-            </div>
+          {kategorijaError && (
+            <div className="error-message">{kategorijaError}</div>
           )}
+        </div>
 
         <h2 className="sekcija-naslov">Lokacija</h2>
         <div className="forma-red">
-          <label className="label-levo">Gde se nalazi vaša usluga <span className="zvezdica">*</span></label>
-         
+          <label className="label-levo">Gde se nalazi vaša usluga <span className="zvezdica-usluga">*</span></label>
           <select
             className="input-siroki"
             name="lokacija"
             value={uslugaPodaci.lokacija}
             onChange={handleChange}
           >
-            <option value="" disabled>Izaberite lokaciju</option> 
-           { gradovi.map((grad) =>(
-            <option value={grad}>{grad}</option>
+            <option value="" disabled>Izaberite lokaciju</option>
+            {gradovi.map((grad) => (
+              <option value={grad} key={grad}>{grad}</option>
             ))}
           </select>
-
+          {lokacijaError && (
+            <div className="error-message">{lokacijaError}</div>
+          )}
         </div>
 
         <h2 className="sekcija-naslov">Dodatne Informacije</h2>
         <div className="forma-red">
-          <label className="label-levo">Opis Usluge</label>
+          <label className="label-levo">Opis Usluge <span className="zvezdica-usluga">*</span></label>
           <textarea
             className="textarea-siroka"
-            placeholder="Ovde ostavljamo detaljan opis događaja"
+            placeholder="Ovde ostavljamo detaljan opis usluge"
             name="opis"
             value={uslugaPodaci.opis}
             onChange={handleChange}
           ></textarea>
+          {opisError && (
+            <div className="error-message">{opisError}</div>
+          )}
         </div>
 
         <div id="dugme-nastavi">
-          <NextButton onValidate={validate} nextPage={'/cene-usluge'} />
+          <button onClick={handleNext} className="NextButton">
+            Sačuvaj i nastavi
+          </button>
         </div>
       </div>
       <IzborKategorijaPopup
@@ -277,7 +231,12 @@ function Usluge() {
         kategorije={kategorije}
         izabrane={izabraneKategorije}
         setIzabrane={setIzabraneKategorije}
-        onSacuvaj={() => setPopupOtvoren(false)}
+        onSacuvaj={() => {
+          setPopupOtvoren(false);
+          if (izabraneKategorije.length > 0) {
+            setKategorijaError("");
+          }
+        }}
       />
       <Footer />
     </>

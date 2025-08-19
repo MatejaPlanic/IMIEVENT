@@ -605,36 +605,39 @@ namespace RadSaBazom
             var updateDogadjaj = Builders<Dogadjaj>.Update.Set(d => d.Karte, dogadjaj.Karte);
             await kolekcijaDogadjaj.UpdateOneAsync(filterDogadjaj, updateDogadjaj);
 
-    
             var kupljeneKarte = new List<KupljenaKarta>();
             for (int i = 0; i < kolicina; i++)
             {
+                var novaKartaId = ObjectId.GenerateNewId().ToString();
+
                 var novaKarta = new KupljenaKarta
                 {
-                    id = ObjectId.GenerateNewId().ToString(),
-                    idDogadjaja = karta.idDogadjaja,
-                    lokacijaDogadjaja = karta.lokacijaDogadjaja,
-                    nazivKarte = karta.nazivKarte,
+                    id = novaKartaId,
+                    idDogadjaja = karta?.idDogadjaja,
+                    lokacijaDogadjaja = karta?.lokacijaDogadjaja,
+                    nazivKarte = karta?.nazivKarte,
                     narudzbenica = ObjectId.GenerateNewId().ToString(),
                     username = user,
-                    SlikaDogadjaja = karta.SlikaDogadjaja,
-                    nazivDogadjaja = karta.nazivDogadjaja,
+                    SlikaDogadjaja = karta?.SlikaDogadjaja,
+                    nazivDogadjaja = karta?.nazivDogadjaja,
                     sesije = karta?.sesije?.Select(s => new SkeniranoDogadjajSesija
                     {
-                        datumPocetka = s.datumPocetka,
-                        datumKraja = s.datumKraja,
-                        vremePocetka = s.vremePocetka,
-                        vremeKraja = s.vremeKraja,
+                        datumPocetka = s?.datumPocetka,
+                        datumKraja = s?.datumKraja,
+                        vremePocetka = s?.vremePocetka,
+                        vremeKraja = s?.vremeKraja,
                         skenirano = false
-                    })
-    .ToList(),
-                    qrCode = GenerisanjeQrKoda.GenerateQrCode($"https://moja-aplikacija.com/api/validate/{karta.idDogadjaja}/{Guid.NewGuid()}"),
-
+                    }).ToList(),
+                    qrCode = GenerisanjeQrKoda.GenerateQrCode(
+                        $"https://5167/api/karte/validate/{novaKartaId}"
+                    ),
                 };
+
                 kupljeneKarte.Add(novaKarta);
             }
 
-            
+
+
             var updateKorisnik = Builders<Korisnik>.Update.PushEach(k => k.NizKupljenihKarata, kupljeneKarte);
             await kolekcijaKorisnika.UpdateOneAsync(filterKorisnik, updateKorisnik);
 

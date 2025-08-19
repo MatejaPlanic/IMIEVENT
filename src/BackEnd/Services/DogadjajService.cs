@@ -100,14 +100,13 @@ namespace BackEnd.Services
             if (!string.IsNullOrEmpty(filter.DatumOd) && !string.IsNullOrEmpty(filter.DatumDo))
             {
                 var sesijaFilter = Builders<DogadjajSesija>.Filter.And(
-                     Builders<DogadjajSesija>.Filter.Gte(s => s.datumPocetka, filter.DatumOd),
-                     Builders<DogadjajSesija>.Filter.Lte(s => s.datumPocetka, filter.DatumDo)
-                 );
-
+                    Builders<DogadjajSesija>.Filter.Gte(s => s.datumPocetka, filter.DatumOd),
+                    Builders<DogadjajSesija>.Filter.Lte(s => s.datumPocetka, filter.DatumDo)
+                );
                 filters.Add(builder.ElemMatch(d => d.Sesije, sesijaFilter));
             }
 
-            if(!string.IsNullOrEmpty(filter.korisnikId))
+            if (!string.IsNullOrEmpty(filter.korisnikId))
                 filters.Add(builder.Eq(d => d.KorisnikId, filter.korisnikId));
 
             if (filter.Interesovanja != null && filter.Interesovanja.Any())
@@ -125,9 +124,44 @@ namespace BackEnd.Services
 
             var combinedFilter = filters.Any() ? builder.And(filters) : builder.Empty;
 
+            
+            var sortBuilder = Builders<Dogadjaj>.Sort;
+            SortDefinition<Dogadjaj> sortDefinition = null;
+
+            if (!string.IsNullOrEmpty(filter.SortiranjePo))
+            {
+                switch (filter.SortiranjePo.ToLower())
+                {
+                    case "datum":
+                      
+                        sortDefinition = sortBuilder.Ascending(d => d.Sesije.First().datumPocetka);
+                        break;
+                    case "cena":
+                        
+                        sortDefinition = sortBuilder.Ascending(d => d.Karte.First().cena);
+                        break;
+                    default:
+                        
+                        sortDefinition = sortBuilder.Descending(d => d.Naziv);
+                        break;
+                }
+            }
+            else
+            {
+                
+                sortDefinition = sortBuilder.Descending(d => d.Naziv);
+            }
+
             int skip = (filter.Strana - 1) * filter.VelicinaStrane;
 
-            var dogadjajiPlusJedan = await _dogadjaji.Find(combinedFilter)
+            var findOperation = _dogadjaji.Find(combinedFilter);
+
+            if (sortDefinition != null)
+            {
+                findOperation = findOperation.Sort(sortDefinition);
+            }
+
+            var dogadjajiPlusJedan = await findOperation
                 .Skip(skip)
                 .Limit(filter.VelicinaStrane + 1)
                 .ToListAsync();

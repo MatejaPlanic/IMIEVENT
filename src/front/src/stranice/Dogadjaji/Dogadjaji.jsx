@@ -18,7 +18,7 @@ function Dogadjaji() {
   const location = useLocation();
   const [prikaziSveKategorije, setPrikaziSveKategorije] = useState(false);
   const [dogadjaji, setDogadjaji] = useState([]);
-
+  const [lokacija, setLokacija] = useState("");
   const gradovi = [
   "Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Zrenjanin",
   "Pančevo", "Čačak", "Novi Pazar", "Kraljevo", "Smederevo", "Leskovac",
@@ -71,7 +71,7 @@ function Dogadjaji() {
 
   useEffect(() => {
   setStrana(1);
-}, [searchTerm, cenaFilter, datumFilter, kategorijeFilter, sortiranje]);
+}, [searchTerm, cenaFilter, datumFilter, kategorijeFilter, sortiranje,lokacija]);
 
   const velicinaStrane = 15;
   const [loading, setLoading] = useState(false);
@@ -123,7 +123,9 @@ function Dogadjaji() {
               datumDo: datumDo ? datumDo.toISOString() : null, 
               interesovanja: kategorijeFilter,
               strana: strana,
-              velicinaStrane: velicinaStrane
+              velicinaStrane: velicinaStrane,
+              sortiranjepo:sortiranje,
+              lokacija:lokacija,
             }),
           });
 
@@ -143,7 +145,7 @@ function Dogadjaji() {
           fetchFiltered();
 
           console.log("SORTIRANJEEE: "+sortiranje)
-  }, [searchTerm,cenaFilter,datumFilter,kategorijeFilter,strana,sortiranje]);
+  }, [searchTerm,cenaFilter,datumFilter,kategorijeFilter,strana,sortiranje,lokacija]);
 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
@@ -170,7 +172,7 @@ function Dogadjaji() {
       <HederLogovan />
       <div className="sadrzaj">
         <div id="search-bar">
-          <SearchBar onChangeSearch={setSearchTerm} />
+          <SearchBar onChangeSearch={setSearchTerm} onLocationChange={setLokacija} />
         </div>
 
         <div className="dogadjaji-layout">
@@ -246,7 +248,6 @@ function Dogadjaji() {
                 <option value="">Izaberi</option>
                 <option value="cena">Cena</option>
                 <option value="datum">Datum</option>
-                <option value="naziv">Naziv</option>
               </select>
             </div>
 

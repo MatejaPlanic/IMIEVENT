@@ -10,7 +10,20 @@
   padding: 4rem;
   font-size: 1.8rem;
   font-weight: bold;
- 
+
+}
+.register-container .register-left .logo-section {
+  align-items: center;
+  
+  cursor: pointer;
+  gap:1rem
+
+}
+
+.register-container .register-left .logo-section img {
+  height: 5rem; /* Adjust this value to set the size of your logo */
+  width: auto;
+  margin-bottom: 10vh;
 }
 
 .register-container .register-right {

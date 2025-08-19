@@ -3,7 +3,7 @@ import { useRef,useState, useEffect
 import { faCheck,faTimes,faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import "./Registracija.css"
-
+import logo from "./strelica.png";
 import config from '../../config';
 import {useNavigate } from 'react-router-dom';
 
@@ -126,21 +126,19 @@ const navigate = useNavigate();
 
   return (
     <>
-    
     <div className="register-container">
       <div className="register-left">
-      <h2>Otkrijte najnovije događaje</h2><br/>
-      <p>Kreirajte nalog za dnevne preporuke!</p>
-    </div>
+  <span className="logo-section" onClick={()=>navigate(-1)}>
+    <img src={logo} alt="Event logo"/>
+
+  </span>
+  <h2>Otkrijte najnovije događaje</h2>
+  <p>Kreirajte nalog za dnevne preporuke!</p>
+</div>
     
       <div className="register-right">
-      <button className="google-btn">
-        <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google logo" />
-        Kreiraj pomoću Google
-      </button>
-
       <div className="separator">
-        <hr /> <span>ILI</span> <hr />
+        <hr /> <span><h1>Kreirajte nalog</h1></span> <hr />
       </div>
 
       <form onSubmit={handleSubmit} className="register-form">

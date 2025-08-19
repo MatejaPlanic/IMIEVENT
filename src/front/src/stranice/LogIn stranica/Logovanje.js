@@ -4,7 +4,7 @@ import { faCheck,faTimes,faInfoCircle } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import "./Logovanje.css"
 
-import logo from './LOGOIMIEVENT2.png';
+import logo from './strelica.png';
 import gugl from './IkonicaGugl.webp'
 import config from "../../config";
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -85,19 +85,20 @@ import { Navigate, useNavigate } from 'react-router-dom';
   return (
     <>
     <div className="register-container">
-      <div className="register-left">
-      <h2>Otkrijte najnovije događaje</h2><br/>
-      <p>Ulogujte se za dnevne preporuke!</p>
-    </div>
+       <div className="register-left">
+        <span className="logo-section" onClick={()=>navigate(-1)}>
+          <img src={logo} alt="Event logo"/>
+      
+        </span>
+        <h2>Otkrijte najnovije događaje</h2>
+        <p>Svi aktuelni događaji na jednom mestu!</p>
+      </div>
     
       <div className="register-right">
-      <button className="google-btn">
-        <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google logo" />
-        Uloguj se pomoću Google
-      </button>
+      
 
       <div className="separator">
-        <hr /> <span>ILI</span> <hr />
+        <hr /> <span><h1>Ulogujte se</h1></span> <hr />
       </div>
 
       <form className="register-form" onSubmit={ulogujKorisnika}>

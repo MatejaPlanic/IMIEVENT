@@ -2,6 +2,7 @@
 using DTO.Korisnik;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver;
 using System.Security.Claims;
 
@@ -32,13 +33,29 @@ namespace BackEnd.Kontroleri
             if (korisnik == null)
                 return NotFound("Korisnik nije pronađen.");
 
-            if (!BCrypt.Net.BCrypt.Verify(dto.StaraLozinka, korisnik.Sifra))
+            if (!string.IsNullOrEmpty(dto.StaraLozinka) && !BCrypt.Net.BCrypt.Verify(dto.StaraLozinka, korisnik.Sifra))
                 return BadRequest("Stara lozinka nije tačna.");
+
+            if ((!string.IsNullOrEmpty(dto.NovaLozinka) && !string.IsNullOrEmpty(dto.PonovljenaLozinka)) && dto.NovaLozinka != dto.PonovljenaLozinka)
+            {
+                return BadRequest("Nova lozinka i ponovljena lozinka se ne podudaraju.");
+            }
+
+            if (!string.IsNullOrEmpty(dto.NoviUsername) && korisnik.Username != dto.NoviUsername)
+            {
+                var korisnikSaIstimUsername = await _korisnici.Find(k => k.Username == dto.NoviUsername).FirstOrDefaultAsync();
+                if (korisnikSaIstimUsername != null)
+                {
+                    return BadRequest("Korisničko ime je već zauzeto.");
+                }
+
+                korisnik.Username = dto.NoviUsername;
+            }
 
             korisnik.Sifra = BCrypt.Net.BCrypt.HashPassword(dto.NovaLozinka);
             await _korisnici.ReplaceOneAsync(k => k.Id == korisnik.Id, korisnik);
 
-            return Ok("Lozinka uspešno promenjena.");
+            return Ok("Podaci uspešno promenjeni.");
         }
     }
 }

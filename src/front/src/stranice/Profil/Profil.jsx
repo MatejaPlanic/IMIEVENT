@@ -42,7 +42,47 @@ export default function Profil() {
     const [interesovanja, setInteresovanja] = useState([]);
     const [poruka, setPoruka] = useState("");
     const [loading, setLoading] = useState(true);
+    const [credentials, setCredentials] = useState({
+        username: '',
+        staraLozinka: '',
+        novaLozinka: '',
+        ponovljenaLozinka: ''
+    });
+    const handleChangeCredentials = (e) => {
+        const { name, value } = e.target;
+        setCredentials(c => ({
+            ...c,
+            [name]: value
+        }));
+    };
+     const handleSaveCredentials = async () => {
+        setPoruka("");
+        try {
+            const res = await fetch(`${API_URL}/api/PromenaLozinkeKontroler`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+                },
+                body: JSON.stringify({
+                    StaraLozinka: credentials.staraLozinka,
+                    NovaLozinka: credentials.novaLozinka,
+                    PonovljenaLozinka: credentials.ponovljenaLozinka,
+                    NoviUsername: credentials.username,
+                }),
+            });
 
+            if (res.ok) {
+                const message = await res.text();
+                setPoruka(message || "Lozinka i korisničko ime uspešno promenjeni.");
+            } else {
+                const error = await res.text();
+                throw new Error(error || "Greška prilikom promene kredencijala.");
+            }
+        } catch (e) {
+            setPoruka(e.message);
+        }
+    };
     useEffect(() => {
     async function fetchProfil() {
         try {
@@ -77,7 +117,7 @@ export default function Profil() {
                 profilnaSlikaBase64: null,
             }));
 
-           
+            setCredentials(c => ({...c, username: k.username || ''}));
             const intRes = await fetch(`${API_URL}/api/VratiInteresovanje`, {
                 headers: {
                     Authorization: `Bearer ${sessionStorage.getItem("token")}`
@@ -126,6 +166,18 @@ export default function Profil() {
             [name]: value,
         }));
     };
+
+    useEffect(() => {
+        if (poruka) {
+            
+            const timer = setTimeout(() => {
+                setPoruka("");
+            }, 3000); 
+
+    
+            return () => clearTimeout(timer);
+        }
+    }, [poruka]);
 
     const handleSave = async () => {
         setPoruka("");
@@ -323,15 +375,46 @@ export default function Profil() {
                             <div className="profil-form-col">
                             <div className="profil-form-group">
                                 <label className="profil-label">Username</label>
-                                <input className="profil-input" placeholder="Novi username" />
+                                <input 
+                                    className="profil-input" 
+                                    placeholder="Novi username" 
+                                    name="username"
+                                    value={credentials.username}
+                                    onChange={handleChangeCredentials}
+                                />
                             </div>
                             <div className="profil-form-group">
                                 <label className="profil-label">Stara lozinka</label>
-                                <input type="password" className="profil-input" placeholder="Unesite staru lozinku" />
+                                 <input 
+                                    type="password" 
+                                    className="profil-input" 
+                                    placeholder="Unesite staru lozinku" 
+                                    name="staraLozinka"
+                                    value={credentials.staraLozinka}
+                                    onChange={handleChangeCredentials}
+                                />
                             </div>
                             <div className="profil-form-group">
                                 <label className="profil-label">Nova lozinka</label>
-                                <input type="password" className="profil-input" placeholder="Unesite novu lozinku" />
+                                <input 
+                                    type="password" 
+                                    className="profil-input" 
+                                    placeholder="Unesite novu lozinku" 
+                                    name="novaLozinka"
+                                    value={credentials.novaLozinka}
+                                    onChange={handleChangeCredentials}
+                                />
+                            </div>
+                            <div className="profil-form-group">
+                                <label className="profil-label">Potvrdi novu lozinku</label>
+                                <input 
+                                    type="password" 
+                                    className="profil-input" 
+                                    placeholder="Potvrdite novu lozinku" 
+                                    name="ponovljenaLozinka"
+                                    value={credentials.ponovljenaLozinka}
+                                    onChange={handleChangeCredentials}
+                                />
                             </div>
                             </div>
                         </div>
@@ -371,7 +454,7 @@ export default function Profil() {
 
                 <button className="profil-save-btn" onClick={() => {
                     if (showCredentialsForm) {
-                    
+                        handleSaveCredentials();
                         setShowCredentialsForm(false); 
                     } else {
                         handleSave(); 

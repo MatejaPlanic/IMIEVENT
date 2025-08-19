@@ -562,30 +562,104 @@ label {
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.6);
+  background-color: rgba(0, 0, 0, 0.5); /* Polu-transparentna crna pozadina */
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
+  z-index: 1000; /* Osigurava da je popup iznad svega */
+  backdrop-filter: blur(4px); /* Blago zamućenje pozadine, moderan efekat */
+  animation: fadeIn 0.2s ease-out;
 }
 
+/* Sadržaj popupa (beli prozor) */
 .popup-content {
   background: #fff;
-  padding: 2rem;
-  border-radius: 8px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  padding: 30px 40px;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15); /* Jača senka */
+  text-align: center;
+  max-width: 400px;
   width: 90%;
-  max-width: 600px;
-  max-height: 80vh;
-  overflow-y: auto;
-  position: relative;
+  animation: scaleUp 0.2s cubic-bezier(0.2, 0.5, 0.6, 1.2); /* Animacija skakanja */
 }
 
+/* Naslov popupa */
+.popup-content h3 {
+  font-size: 1.6rem;
+  color: #333;
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+/* Opis */
+.popup-content p {
+  font-size: 1.1rem;
+  color: #666;
+  margin-bottom: 24px;
+}
+
+/* Kontejner za dugmad */
+.confirm-btn-container {
+  display: flex;
+  justify-content: center; /* Centriranje dugmadi */
+  gap: 16px; /* Razmak između dugmadi */
+}
+
+/* Osnovni stilovi za dugmad */
+.confirm-btn {
+  padding: 12px 28px;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.1s ease, background-color 0.2s ease;
+}
+
+/* Stil za "Da" dugme */
+.confirm-btn-yes {
+  background-color: #d13a3a; /* Crvena boja za "ukloni" akciju */
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(209, 58, 58, 0.3);
+}
+
+.confirm-btn-yes:hover {
+  background-color: #b82d2d;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(209, 58, 58, 0.4);
+}
+
+/* Stil za "Ne" dugme */
+.confirm-btn-no {
+  background-color: #e0e4f1;
+  color: #5d6383;
+}
+
+.confirm-btn-no:hover {
+  background-color: #d2d6f3;
+  transform: translateY(-1px);
+}
 .popup-content h3 {
   margin-top: 0;
   color: #333;
 }
+/* Animacija za pojavljivanje pozadine */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 
+/* Animacija za pojavljivanje sadržaja */
+@keyframes scaleUp {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
 .popup-section {
   margin-top: 1rem;
 }
@@ -789,4 +863,43 @@ label {
     transform: scale(1);
     opacity: 1;
   }
+}
+.dugmici-akcije {
+  display: flex;
+  justify-content: flex-end; /* dugmad idu desno */
+  gap: 12px; /* razmak između njih */
+  margin-top: 20px;
+}
+
+.dugme {
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  border: none;
+}
+
+.potvrdi-dugme {
+  background-color: #4a628a;
+  color: white;
+}
+
+.potvrdi-dugme:disabled {
+  background-color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.potvrdi-dugme:not(:disabled):hover {
+  background-color: #3b5174;
+}
+
+.otkazi-dugme {
+  background-color: #e5e7eb;
+  color: #374151;
+}
+
+.otkazi-dugme:hover {
+  background-color: #d1d5db;
 }

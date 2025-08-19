@@ -7,6 +7,7 @@ import Footer from "../../komponente/Footer";
 import UslugaKartica from "../../komponente/UslugaKartica";
 import { v4 as uuidv4 } from 'uuid';
 import { useNavigate } from "react-router-dom";
+import IzborKategorijaPopup from "../KreirajDogadjaj/IzborKategorijaPopup";
 const FiCalendar = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>;
 const FiClock = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-clock"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
 const FiTrash2 = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-trash-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>;
@@ -330,6 +331,14 @@ function handleAddPodDogadjaj() {
   "Pančevo", "Čačak", "Novi Pazar", "Kraljevo", "Smederevo", "Leskovac",
   "Užice", "Valjevo", "Vranje", "Šabac", "Požarevac", "Sombor",
   "Pirot", "Zaječar", "Drugo"];
+  const kategorijeOpcije = {
+  'Muzika': ['Koncerti', 'Festivali', 'Klubovi', 'Klasika'],
+  'Sport i rekreacija': ['Utakmice', 'Turniri', 'Trke', 'Planinarenje'],
+  'Edukacija i karijera': ['Konferencije', 'Radionice', 'Seminari', 'Umrežavanje'],
+  'Umetnost i kultura': ['Pozorište', 'Izložbe', 'Film', 'Balet'],
+  'Zabava i noćni život': ['Žurke', 'Kvizovi', 'Karaoke', 'Standup'],
+  'Drugo':[]
+};
   const sveKategorije = [
     "Fotografisanje",
     "Dizajn",
@@ -502,32 +511,40 @@ const handleAddSesijaKarti = (karteIdx) => {
 
 
 const handleTogglePaket = (uslugaId, paketId) => {
-  if (!dogadjaj || !dogadjaj.usluge) return;
+  if (!dogadjaj || !dogadjaj?.usluge) return;
 
-  // nađi uslugu direktno po id-ju
-  const usluga = dogadjaj.usluge.find(u => u.idZaDogadjaj === uslugaId);
+  // nađi uslugu po id-ju
+  const usluga = dogadjaj?.usluge?.find(u => u.idZaDogadjaj === uslugaId);
   if (!usluga) return;
 
-  // toggle logika:
-  const postoji = usluga.izabraniPaket.some(p => p.id === paketId);
+  // proveri da li je već selektovan
+  const postoji = usluga?.izabraniPaket.some(p => p.id === paketId);
+
   if (postoji) {
-    // ako postoji → izbaci ga
-    usluga.izabraniPaket = usluga.izabraniPaket.filter(p => p.id !== paketId);
+    // izbaci ga
+    usluga.izabraniPaket = usluga?.izabraniPaket?.filter(p => p.id !== paketId);
   } else {
-    // ako ne postoji → dodaj ga nazad (ako imaš izvor paketa)
-    const paketZaDodavanje = selectedService?.izabraniPaket.find(p => p.id === paketId);
+    // nađi paket u listi svih paketa za tu uslugu
+    const paketZaDodavanje = usluga?.paketi?.find(p => p.id === paketId);
     if (paketZaDodavanje) {
       usluga.izabraniPaket = [...usluga.izabraniPaket, paketZaDodavanje];
     }
   }
-  
-  // osveži popup detalj ako je otvoren
+
+  // osveži selectedService ako treba
   if (selectedService && selectedService.idZaDogadjaj === uslugaId) {
     setSelectedService({ ...usluga });
   }
-  console.log(postoji);
-  console.log("Direktno ažuriran dogadjaj.usluge:", dogadjaj.usluge);
+
+  // napravi novi dogadjaj objekat da triggeruje rerender
+  setDogadjaj({
+    ...dogadjaj,
+    usluge: dogadjaj?.usluge.map(u =>
+      u.idZaDogadjaj === uslugaId ? { ...usluga } : u
+    ),
+  });
 };
+
   // Handler za uklanjanje sesije za POSTOJEĆU kartu
   const handleRemoveSesijaKarte = (kartaIndex, sesijaIndex) => {
     const updatedKarte = [...dogadjaj.karte];
@@ -602,8 +619,22 @@ const handleTogglePaket = (uslugaId, paketId) => {
     setKartaUpdateErrors(prev => ({ ...prev, [kartaIndex]: "" })); // Očisti grešku ako je ažuriranje uspešno
     // Primer: fetch(`/api/updateKarta/${currentKarta.id}`, { method: 'PUT', body: JSON.stringify(currentKarta) });
   };
-
-
+const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorija || []);
+  const [privremeneKategorije, setPrivremeneKategorije] = useState(dogadjaj?.kategorija || []);
+  const [popupOtvoren, setPopupOtvoren] = useState(false);
+  {console.log(privremeneKategorije,":Privremene")}
+  function otvoriKategorijePopup() {
+    setPrivremeneKategorije(izabraneKategorije);
+    setPopupOtvoren(true);
+  }
+  function sacuvajKategorije() {
+    setIzabraneKategorije(privremeneKategorije);
+    updateField();
+    setPopupOtvoren(false);
+  }
+  function updateField() {
+    dogadjaj.kategorija=privremeneKategorije;
+  }
   useEffect(() => {
     if (!id) return;
     const ac = new AbortController();
@@ -620,8 +651,9 @@ const handleTogglePaket = (uslugaId, paketId) => {
         const data = await res.json();
         if (!mounted) return;
         (data?.karte && data?.karte?.length > 0 && (data?.karte?.length == 1 && data?.karte[0]?.naziv !=null ? true: false)) ? setNemaKarata(false) : setNemaKarata(true);
-    
-        setPodDogadjaji(data.podDogadjaji);
+        setPrivremeneKategorije(data?.kategorija);
+        setPodDogadjaji(data?.podDogadjaji);
+        setIzabraneKategorije(data?.kategorija);
         setDogadjaj(data);
         setLoading(false);
         // Prilagodite proveru da li ima karata - proverite da li je niz praza
@@ -783,6 +815,20 @@ const handleTogglePaket = (uslugaId, paketId) => {
                 ></textarea>
                 
               </div>
+              <div className="form-group">
+                    <label htmlFor="opis">
+                  Kategorije <span className="zvezdica">*</span>
+                </label>
+                    <input
+                      type="text"
+                      readOnly
+                      value={dogadjaj?.kategorija || []}
+                      onClick={otvoriKategorijePopup}
+                      placeholder="Izaberite kategoriju"
+                      required
+                      style={{ cursor: "pointer", background: "#f6f6fa" }}
+                    />
+                  </div>
 
               <div className="form-group">
                 <label htmlFor="lokacija">
@@ -1599,15 +1645,16 @@ const handleTogglePaket = (uslugaId, paketId) => {
   );
 })}
   </div>
-<button
-  className="modal-zatvori-btn"
-  onClick={() => handleAddResurs(usluga, izabraniPaketi)}
-  disabled={izabraniPaket?.length === 0}
->
-  Potvrdi
-</button>
-    <button
-    className="modal-zatvori-btn"
+<div className="modal-actions">
+  <button
+    className="modal-btn confirm"
+    onClick={() => handleAddResurs(usluga, izabraniPaketi)}
+    disabled={izabraniPaketi?.length === 0}
+  >
+    Potvrdi
+  </button>
+  <button
+    className="modal-btn cancel"
     onClick={() => {
       setIzabraniPaketi([]);
       setModalResurs(null);
@@ -1616,6 +1663,7 @@ const handleTogglePaket = (uslugaId, paketId) => {
   >
     Nazad
   </button>
+</div>
 </>
 
 
@@ -1799,6 +1847,14 @@ const handleTogglePaket = (uslugaId, paketId) => {
   </div>
 )}
       </div>
+      <IzborKategorijaPopup
+                otvoren={popupOtvoren}
+                onZatvori={() => setPopupOtvoren(false)}
+                kategorije={kategorijeOpcije}
+                izabrane={privremeneKategorije}
+                setIzabrane={setPrivremeneKategorije}
+                onSacuvaj={sacuvajKategorije}
+              />
       <Footer />
     </>
   );

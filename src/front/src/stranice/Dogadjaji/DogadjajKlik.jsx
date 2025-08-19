@@ -63,7 +63,17 @@ export default function DogadjajKlik() {
   const [activeTab, setActiveTab] = useState(0);
   const [dogadjaj, setDogadjaj] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [selectedImage, setSelectedImage] = useState(null); 
+  const [showModal, setShowModal] = useState(false);
+  const openImageModal = (imageSrc) => {
+    setSelectedImage(imageSrc);
+    setShowModal(true);
+  };
 
+  const closeImageModal = () => {
+    setSelectedImage(null);
+    setShowModal(false);
+  };
   useEffect(() => {
     if (!id) return;
     const ac = new AbortController();
@@ -157,11 +167,18 @@ export default function DogadjajKlik() {
             />
           )}
           
-          {activeTab === 3 && <TabGalerija slike={dogadjaj.slike} />}
+          {activeTab === 3 && <TabGalerija slike={dogadjaj.slike} openImageModal={openImageModal}/>}
           {activeTab === 4 && <TabResursi resursi={dogadjaj.usluge} tvojeUsluge={dogadjaj.tvojeUsluge} podeventovi={dogadjaj.podDogadjaji} />}
           {activeTab === 5 && <TabOrganizator kreatorId={dogadjaj.korisnikId} />}
         </div>
       </div>
+      {showModal && (
+        <div className="modal-bg" onClick={closeImageModal}>
+          <div className="modal-content-image" onClick={(e) => e.stopPropagation()}>
+            <img src={selectedImage} alt="Uvećana slika" className="modal-image" />
+          </div>
+        </div>
+      )}
       <Footer />
     </>
   );
@@ -545,21 +562,22 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
   );
 }
 
-function TabGalerija({ slike }) {
-  if (!slike || slike.length === 0)
-    return <div className="galerija-blank">Nema slika za prikaz.</div>;
-  return (
-    <div className="galerija-grid">
-      {slike.map((slika, i) => (
-        <img
-          key={i}
-          src={`data:image/jpeg;base64,${slika}`}
-          alt={`Slika ${i + 1}`}
-          className="galerija-img"
-        />
-      ))}
-    </div>
-  );
+function TabGalerija({ slike, openImageModal }) {
+  if (!slike || slike.length === 0)
+    return <div className="galerija-blank">Nema slika za prikaz.</div>;
+  return (
+    <div className="galerija-grid">
+      {slike.map((slika, i) => (
+        <img
+          key={i}
+          src={`data:image/jpeg;base64,${slika}`}
+          alt={`Slika ${i + 1}`}
+          className="galerija-img"
+          onClick={() => openImageModal(`data:image/jpeg;base64,${slika}`)} 
+        />
+      ))}
+    </div>
+  );
 }
 
 function TabResursi({ resursi, tvojeUsluge,podeventovi }) {

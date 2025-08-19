@@ -26,8 +26,8 @@ function SearchBar({onChangeSearch}) {
         
         <div className="location">
         <img src={lokacija} style={{ width: '20px', height: '25px', marginRight: '20px'  }} />
-           Kragujevac 
-        <img src={strelica} style={{ width: '20px', height: '15px', marginLeft: '10px'  }} />
+           <span id="Kragujevac">Kragujevac</span> 
+        <img id="strelica-searchbar" src={strelica} style={{ width: '20px', height: '15px', marginLeft: '10px'  }} />
         </div>
       </div>
     </div>

@@ -43,6 +43,37 @@ const CARD_WIDTH = 260;
 const DRAWER_WIDTH = Math.round(SCREEN_WIDTH * 0.8);
 const EDGE_SIZE = 24;
 
+/** ✅ Helper: robustno izvlači sliku (URL, base64, Mongo $binary, različiti key-evi) */
+const getImgSource = (d) => {
+  const fallback = require('../assets/default.png');
+
+  const slike = d?.slike ?? d?.Slike ?? d?.images ?? d?.Images;
+  const single = d?.slika ?? d?.Slika ?? d?.cover ?? d?.Cover;
+
+  const first = Array.isArray(slike) ? slike[0] : single;
+  if (!first) return fallback;
+
+  // { $binary: { base64: "..." } }
+  if (first?.$binary?.base64) {
+    return { uri: `data:image/jpeg;base64,${first.$binary.base64}` };
+  }
+
+  // { base64: "..." } ili { data: "..." }
+  if (first?.base64)  return { uri: `data:image/jpeg;base64,${first.base64}` };
+  if (first?.data)    return { uri: `data:image/jpeg;base64,${first.data}` };
+
+  // String (URL ili base64)
+  if (typeof first === 'string') {
+    const s = first.trim();
+    if (/^https?:\/\//i.test(s)) return { uri: s };                 // URL
+    if (/^data:image\//i.test(s)) return { uri: s };                 // data URL
+    const cleaned = s.replace(/\s/g, '');                             // čisti base64
+    return { uri: `data:image/jpeg;base64,${cleaned}` };
+  }
+
+  return fallback;
+};
+
 /** Collapsible bez bounce-a pri zatvaranju (bez glitcheva) */
 const Collapsible = ({ expanded, children, containerStyle }) => {
   const [measuredHeight, setMeasuredHeight] = useState(0);
@@ -389,9 +420,9 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
   };
   const formatDateRange = (sesije) => {
     if (!sesije || sesije.length === 0) return 'Datum nije poznat';
-    if (sesije.length === 1) return new Date(sesije[0].datumPocetka).toLocaleDateString('sr-RS');
-    const sorted = sesije.slice().sort((a, b) => new Date(a.datumPocetka) - new Date(b.datumPocetka));
-    return `${new Date(sorted[0].datumPocetka).toLocaleDateString('sr-RS')} - ${new Date(sorted[sorted.length - 1].datumPocetka).toLocaleDateString('sr-RS')}`;
+    if (sesije.length === 1) return new Date(sesije[0].datumPocetka || sesije[0].datum).toLocaleDateString('sr-RS');
+    const sorted = sesije.slice().sort((a, b) => new Date(a.datumPocetka || a.datum) - new Date(b.datumPocetka || b.datum));
+    return `${new Date(sorted[0].datumPocetka || sorted[0].datum).toLocaleDateString('sr-RS')} - ${new Date(sorted[sorted.length - 1].datumPocetka || sorted[sorted.length - 1].datum).toLocaleDateString('sr-RS')}`;
   };
   const formatMinCena = (karte) => {
     if (karte && karte.length) {
@@ -585,14 +616,12 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
                 contentContainerStyle={{ paddingRight: 18, alignItems: 'center' }}
               >
                 {lista.map((d, idx) => {
-                  const base64Image = d.slike?.[0]
-                    ? { uri: `data:image/jpeg;base64,${d.slike[0].$binary?.base64 || d.slike[0]}` }
-                    : require('../assets/default.jpg');
+                  const imgSource = getImgSource(d);
 
                   return (
                     <View key={d.id || idx} style={{ width: CARD_WIDTH, marginRight: 14 }}>
                       <KarticaPocetna
-                        backgroundImage={base64Image}
+                        backgroundImage={imgSource}
                         title={d.naziv}
                         location={d.lokacija}
                         dateRange={formatDateRange(d.sesije || (d.sesija ? [d.sesija] : []))}

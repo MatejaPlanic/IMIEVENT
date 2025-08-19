@@ -318,7 +318,7 @@ export default function KalendarMobilni({ navigation }) {
                 const base64Image =
                   dogadjaj.slika
                     ? { uri: `data:image/jpeg;base64,${dogadjaj.slika}` }
-                    : require('../assets/default.jpg');
+                    : require('../assets/default.png');
                 const price = getMinimalPrice(dogadjaj);
                 const dateRange = formatDatumLat(izabraniDan);
                 return (

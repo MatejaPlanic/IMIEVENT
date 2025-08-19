@@ -59,6 +59,7 @@ function minCenaKarta(karte) {
 
 export default function DogadjajKlik() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState(0);
   const [dogadjaj, setDogadjaj] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -138,6 +139,7 @@ export default function DogadjajKlik() {
   return (
     <>
       <HederLogovan />
+     
       <div className="main-1200">
         <div className="dogadjajklik-tabovi-bar">
           {TABOVI.map((tab, i) => (
@@ -181,16 +183,51 @@ export default function DogadjajKlik() {
     </>
   );
 }
-
+  
 function TabOdogadjaju({ dogadjaj }) {
+  const navigate=useNavigate();
+  const [korisnik, setKorisnik] = useState({
+      id: "",
+      username: "",
+      email: "",
+      slika: null,
+    });
+useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    fetch("http://localhost:5167/api/DajKorisnikaParcijalno", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        setKorisnik({
+          id: data.id,
+          username: data.username,
+          email: data.email,
+          slika: data.slika,
+        });
+      })
+      .catch((err) => {
+        console.error("Greška prilikom dohvatanja korisnika:", err);
+      });
+  }, []);
   const glavnaSlika = dogadjaj.slike?.length
     ? `data:image/jpeg;base64,${dogadjaj.slike[0]}`
     : "https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=cover&w=900&q=80";
   return (
     <section className="dogadjajtab-maininfo">
       <div className="dogadjajtab-mainimg-wrap">
-        <img className="dogadjajtab-mainimg" src={glavnaSlika} alt="Slika događaja" />
-      </div>
+  <img className="dogadjajtab-mainimg" src={glavnaSlika} alt="Slika događaja" />
+  {korisnik.id === dogadjaj.korisnikId && (
+    <div className="dogadjajtab-organizer-actions">
+      <button onClick={() => navigate(`/dogadjaj-uredjivanje/${dogadjaj.id}`)}>
+        Pogledaj kao organizator
+      </button>
+    </div>
+  )}
+</div>
+      
       <div className="dogadjajtab-mainblock">
         <div className="dogadjajtab-titleline">
           {dogadjaj.kategorija?.map((kategorija, i) => (

@@ -81,6 +81,7 @@
 .dogadjajtab-mainimg-wrap {
   flex: 0 0 420px;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   border-radius: 28px;
   overflow: hidden;
@@ -213,7 +214,41 @@
   user-select: none;
   flex-wrap: wrap;
 }
+/* Container for the organizer button */
+.dogadjajtab-organizer-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px 0; /* Adds some spacing above and below the button */
+  background-color: #f8f9fa; /* A subtle background to make the section stand out */
+  border-top: 1px solid #e9ecef; /* A light separator line */
+}
 
+/* The button itself */
+.dogadjajtab-organizer-actions button {
+  padding: 12px 24px;
+  background-color: #2a4d85; /* Matches the event category color for consistency */
+  color: #fff;
+  border: none;
+  border-radius: 24px; /* Rounded corners for a modern look */
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  box-shadow: 0 4px 12px rgba(42, 77, 133, 0.25);
+}
+
+.dogadjajtab-organizer-actions button:hover {
+  background-color: #1e3a63; /* A darker shade on hover */
+  transform: translateY(-2px); /* A slight lift effect */
+  box-shadow: 0 6px 16px rgba(42, 77, 133, 0.35);
+}
+
+.dogadjajtab-organizer-actions button:active {
+  background-color: #1a3052;
+  transform: translateY(0);
+  box-shadow: 0 4px 12px rgba(42, 77, 133, 0.25);
+}
 /* MAPA */
 .dogadjajtab-mapa-bigwrap {
   margin: 38px 0 12px 0;

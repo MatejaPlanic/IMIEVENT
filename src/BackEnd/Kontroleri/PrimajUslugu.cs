@@ -5,6 +5,8 @@ using RadSaBazom;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using BackEnd.DTO;
+using MongoDB.Bson;
 
 namespace BackEnd.Kontroleri
 {
@@ -26,7 +28,14 @@ namespace BackEnd.Kontroleri
                 return Unauthorized();
 
             usluga.KorisnikId = userId;
-
+            if (usluga.nizCena != null)
+            {
+                foreach (var cena in usluga.nizCena)
+                {
+                    cena.id = ObjectId.GenerateNewId().ToString();
+                   
+                }
+            }
             if (usluga.SlikeBase64 != null && usluga.SlikeBase64.Count > 0)
             {
                 usluga.Slike = new List<byte[]>();

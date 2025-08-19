@@ -15,6 +15,7 @@ namespace DTO.Usluga {
 
     public class Cena
     {
+        public string? id { get; set; }
         public string? nazivUsluge { get; set; }
         public float? cenaUsluge { get; set; }
         public string? nacinNaplacivanja { get; set; }
@@ -24,6 +25,7 @@ namespace DTO.Usluga {
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         public string? id { get; set; }
+        public string? IdZaDogadjaj { get; set; }
         public string? KorisnikId { get; set; }
         public string? naziv { get; set; }
         public Sesija[]? nizSesija { get; set; }

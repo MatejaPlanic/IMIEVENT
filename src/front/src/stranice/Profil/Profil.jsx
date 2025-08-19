@@ -3,6 +3,7 @@ import HederLogovan from "../../komponente/HederLogovan";
 import Logo from "../../komponente/logo.png";
 import Footer from "../../komponente/Footer";
 import ListaPracenih from "../../komponente/ListaPracenih";
+import ListaPratilaca from "../../komponente/ListaPratilaca";
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Profil.css";
@@ -20,6 +21,8 @@ function StatCard({ label, value, onClick }) {
 
 export default function Profil() {
     const [openPraceni, setOpenPraceni] = useState(false);
+    const [openPratioci, setOpenPratioci] = useState(false);
+
     const fileInputRef = useRef(null);
     const navigate = useNavigate();
 
@@ -168,6 +171,24 @@ export default function Profil() {
     }
     }
 
+    async function fetchPratioci() {
+    try {
+        const res = await fetch(`${API_URL}/api/PracenjeKorisnikaKontroler/ListaPratilaca`, {
+        headers: {
+            Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        }
+        });
+        if (!res.ok) throw new Error("Neuspešan zahtev");
+        return await res.json();
+    } catch (error) {
+        console.error("Greška prilikom fetchovanja pratilaca:", error);
+        return [];
+    }
+    }
+
+
+
+
     return (
         <div className="profil-app-root">
             <HederLogovan />
@@ -294,7 +315,15 @@ export default function Profil() {
                         setProfil={setProfil}
                     />
                     <StatCard label="Broj kreiranih resursa" value={profil.brojKreiranihResursa} />
+                    <div onClick={() => setOpenPratioci(true)}>
                     <StatCard label="Broj pratioca" value={profil.BrojPratioca} />
+                    </div>
+                    <ListaPratilaca
+                        open={openPratioci}
+                        onClose={() => setOpenPratioci(false)}
+                        fetchPratioci={fetchPratioci}
+                        fetchZapraceni={fetchPraceni} // koristi fetchPraceni da proveri ko je vec zapracen
+                    />
                 </div>
                 
 

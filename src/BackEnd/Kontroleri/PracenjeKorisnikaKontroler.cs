@@ -66,13 +66,13 @@ namespace BackEnd.Kontroleri
             {
                 var n = new Notifikacija
                 {
-                    Id          = null,
-                    IdPrimaoca  = korisnikZaZapracivanjeId, // prima onaj KOJI JE ZAPRAĆEN
-                    IdKreatora  = korisnik.Id,              // onaj KO je zapratio
+                    Id = null,
+                    IdPrimaoca = korisnikZaZapracivanjeId, // prima onaj KOJI JE ZAPRAĆEN
+                    IdKreatora = korisnik.Id,              // onaj KO je zapratio
                     IdDogadjaja = null,
-                    Sadrzaj     = "Novi pratilac",
-                    Datum       = DateTime.UtcNow,
-                    Procitano   = false
+                    Sadrzaj = "Novi pratilac",
+                    Datum = DateTime.UtcNow,
+                    Procitano = false
                 };
 
                 await _notifikacije.InsertOneAsync(n);
@@ -80,13 +80,13 @@ namespace BackEnd.Kontroleri
                 await _hub.Clients.Group($"user:{n.IdPrimaoca}")
                     .SendAsync("notificationReceived", new
                     {
-                        id          = n.Id,
-                        sadrzaj     = n.Sadrzaj,
-                        idPrimaoca  = n.IdPrimaoca,
-                        idKreatora  = n.IdKreatora,
+                        id = n.Id,
+                        sadrzaj = n.Sadrzaj,
+                        idPrimaoca = n.IdPrimaoca,
+                        idKreatora = n.IdKreatora,
                         idDogadjaja = n.IdDogadjaja,
-                        datum       = n.Datum,
-                        procitano   = n.Procitano
+                        datum = n.Datum,
+                        procitano = n.Procitano
                     });
 
                 var unread = await _notifikacije.CountDocumentsAsync(x => x.IdPrimaoca == n.IdPrimaoca && !x.Procitano);
@@ -155,5 +155,35 @@ namespace BackEnd.Kontroleri
 
             return Ok(lista);
         }
+        
+        [HttpGet("ListaPratilaca")]
+        public IActionResult VratiPratioce()
+        {
+            var username = User.FindFirst(ClaimTypes.Name)?.Value;
+            if (string.IsNullOrEmpty(username))
+                return Unauthorized();
+
+            var korisnik = KonekcijaiRadSaBazom.DajKorisnika(username);
+            if (korisnik == null)
+                return NotFound("Korisnik nije pronađen.");
+
+            var lista = new List<object>();
+            if (korisnik.Pratioci != null)
+            {
+                foreach (var id in korisnik.Pratioci)
+                {
+                    var k = KonekcijaiRadSaBazom.VratiPrekoIdKorisnik(id);
+                    if (k != null)
+                    {
+                        lista.Add(new { id = k.Id, username = k.Username });
+                    }
+                }
+            }
+
+            return Ok(lista);
+        }
+
+
+
     }
 }

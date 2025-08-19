@@ -6,7 +6,7 @@ import ListaPracenih from "../../komponente/ListaPracenih";
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Profil.css";
-
+import ListaPratilaca from "../../komponente/ListaPratioca";
 const API_URL = "http://localhost:5167";
 
 function StatCard({ label, value, onClick }) {
@@ -20,6 +20,7 @@ function StatCard({ label, value, onClick }) {
 
 export default function Profil() {
     const [openPraceni, setOpenPraceni] = useState(false);
+    const [openPratioci, setOpenPratioci] = useState(false);
     const fileInputRef = useRef(null);
     const navigate = useNavigate();
 
@@ -167,6 +168,22 @@ export default function Profil() {
         return [];
     }
     }
+    async function fetchPratioci() {
+    try {
+        const res = await fetch(`${API_URL}/api/PracenjeKorisnikaKontroler/ListaPratilaca`, {
+        headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        }
+    });
+        if (!res.ok) throw new Error("Neuspešan zahtev");
+        const data = await res.json();
+   
+        return data; 
+    } catch (error) {
+        console.error("Greška prilikom fetchovanja zapraćenih:", error);
+        return [];
+    }
+    }
 
     return (
         <div className="profil-app-root">
@@ -283,7 +300,9 @@ export default function Profil() {
                 </div>
 
                 <div className="profil-stats-row">
+                    <div onClick={() => navigate('/vasi-dogadjaji')}>
                     <StatCard label="Broj kreiranih događaja" value={profil.brojKreiranihDogadjaja} />
+                    </div>
                     <div onClick={() => setOpenPraceni(true)}>
                     <StatCard label="Broj zapraćenih korisnika" value={profil.BrojPracenih} />
                     </div>
@@ -293,8 +312,19 @@ export default function Profil() {
                         fetchPraceni={fetchPraceni}
                         setProfil={setProfil}
                     />
-                    <StatCard label="Broj kreiranih resursa" value={profil.brojKreiranihResursa} />
-                    <StatCard label="Broj pratioca" value={profil.BrojPratioca} />
+                    <div onClick={() => setOpenPratioci(true)}>
+                         <StatCard label="Broj pratioca" value={profil.BrojPratioca} />
+                    
+                    </div>
+                    <ListaPratilaca
+                        open={openPratioci}
+                        onClose={() => setOpenPratioci(false)}
+                        fetchPratioca={fetchPratioci}
+                        setProfil={setProfil}
+                    />
+                    <div onClick={() => navigate('/vasi-dogadjaji')}>
+                   <StatCard label="Broj kreiranih resursa" value={profil.brojKreiranihResursa} />
+                   </div>
                 </div>
                 
 

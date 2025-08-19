@@ -1,0 +1,142 @@
+/* Stilovi za pozadinu (overlay) */
+.preklapanje-zapraceni-korisnici {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+/* Stilovi za glavni modalni prozor */
+.modal-lista-pracenja {
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  width: 100%;
+  max-width: 450px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  animation: modal-fade-in 0.3s ease-out;
+}
+
+/* Animacija za pojavljivanje modala */
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Zaglavlje modala */
+.modal-zaglavlje-lista-pracenja {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e0e0e0;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+}
+
+.modal-zaglavlje-lista-pracenja h2 {
+  font-size: 1.5rem;
+  color: #333333;
+  margin: 0;
+}
+
+/* Dugme za zatvaranje */
+.modal-dugme-zatvori {
+  background: none;
+  border: none;
+  font-size: 2rem;
+  color: #888888;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  padding: 0;
+  line-height: 1;
+}
+
+.modal-dugme-zatvori:hover {
+  color: #333333;
+}
+
+/* Stilovi za listu korisnika */
+.lista-pracenih-korisnika {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+/* Pojedinačna stavka korisnika */
+.stavka-pracenog-korisnika {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  border: 1px solid #e9e9e9;
+  transition: background-color 0.3s;
+  cursor: pointer;
+}
+.stavka-pracenog-korisnika:hover {
+  background-color: #e9e9e9;
+}
+
+
+
+.profilna-slika {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%; /* pravi krug */
+  object-fit: cover;  /* iseče da uvek lepo popuni krug */
+}
+
+.ime-pracenog-korisnika {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #555555;
+}
+
+/* Dugme za "Otprati" */
+.dugme-otprati-korisnika {
+  background-color: #ff4d4f;
+  color: #ffffff;
+  border: none;
+  border-radius: 20px;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.dugme-otprati-korisnika:hover {
+  background-color: #e63c3e;
+}
+
+/* Stil za poruku "Ne pratite nikoga." */
+.nema-pracenih-korisnika {
+  text-align: center;
+  color: #999999;
+  font-style: italic;
+  padding: 1rem;
+}
+.mlakii{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap:2vh;
+}

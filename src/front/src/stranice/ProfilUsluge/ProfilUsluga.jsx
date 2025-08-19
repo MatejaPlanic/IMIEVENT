@@ -4,6 +4,8 @@ import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
+import koncert from "./concert.jpg"
+import nalog from "./nalog.png"
 export default function ProfilUsluge() {
   const { id } = useParams();
   const [usluga, setUsluga] = useState();
@@ -51,7 +53,7 @@ export default function ProfilUsluge() {
           <div className="Usluga">
             <div className="Slikaklasa">
               <img
-                src={usluga?.slike?.[0] ? `data:image/jpeg;base64,${usluga.slike[0]}` : ""}
+                src={usluga?.slike?.[0] ? `data:image/jpeg;base64,${usluga.slike[0]}` :koncert}
                 alt="Glavna slika"
                 className="Slika"
               />
@@ -73,8 +75,8 @@ export default function ProfilUsluge() {
                 <img
                   src={
                     usluga?.slike?.[i]
-                      ? `data:image/jpeg;base64,${usluga.slike[i]}`
-                      : `data:image/jpeg;base64,${usluga?.slike?.[usluga?.slike?.length - 1] || ""}`
+                      ? `data:image/jpeg;base64,${usluga.slike[0]}`
+                      : koncert
                   }
                   alt="Cena slika"
                   className="slika"
@@ -92,7 +94,7 @@ export default function ProfilUsluge() {
             <div className="BoxLevaStrana">
               <div id="slika">
                 <img
-                  src={korisnik?.slika ? `data:image/jpeg;base64,${korisnik.slika}` : ""}
+                  src={korisnik?.slika ? `data:image/jpeg;base64,${korisnik.slika}` : nalog}
                   alt="Profil korisnika"
                   className="aa"
                   onClick={()=>navigate(`/profilJavni/${korisnik.id}`)}
@@ -119,7 +121,7 @@ export default function ProfilUsluge() {
               <div className="slike">
                 <div className="VelikaSlika">
                   <img
-                    src={usluga?.slike?.[0] ? `data:image/jpeg;base64,${usluga.slike[0]}` : ""}
+                    src={usluga?.slike?.[0] ? `data:image/jpeg;base64,${usluga.slike[0]}` : koncert}
                     alt="Galerija velika"
                     className="VelikaSlika1"
                   />
@@ -131,7 +133,7 @@ export default function ProfilUsluge() {
                       src={
                         usluga?.slike?.[i]
                           ? `data:image/jpeg;base64,${usluga.slike[i]}`
-                          : `data:image/jpeg;base64,${usluga?.slike?.[usluga.slike.length - 1] || ""}`
+                          : `data:image/jpeg;base64,${usluga?.slike?.[usluga.slike.length - 1] || koncert}`
                       }
                       alt={`Galerija ${i}`}
                       className="malaslika"

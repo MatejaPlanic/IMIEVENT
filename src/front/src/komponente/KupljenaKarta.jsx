@@ -13,7 +13,6 @@ const KupljenaKarta = ({
   nazivDogadjaja,
   sesije,
   qrCode,
-  
 }) => {
   const [zoomData, setZoomData] = useState(null);
   const [flipped, setFlipped] = useState(false);
@@ -37,7 +36,7 @@ const KupljenaKarta = ({
   const CardContent = () => (
     <div className="event-pass">
       <div className="event-pass-image">
-        <img src={slika !== "" ? slika : kartaSlika} alt={nazivDogadjaja} />
+        <img src={SlikaDogadjaja !== "" ? SlikaDogadjaja : kartaSlika} alt={nazivDogadjaja} />
       </div>
       <div className="event-pass-info">
         <h2 className="event-pass-title">EVENT PASS</h2>
@@ -48,23 +47,23 @@ const KupljenaKarta = ({
           </div>
           <div>
             <p className="label">Location</p>
-            <p className="value">{lokacija}</p>
+            <p className="value">{lokacijaDogadjaja}</p>
           </div>
           <div>
             <p className="label">Start Date</p>
-            <p className="value">{0}</p>
+            <p className="value">{sesije[0]?.datumPocetka}</p>
           </div>
           <div>
             <p className="label">End Date</p>
-            <p className="value">{0}</p>
+            <p className="value">{sesije[0]?.datumKraja}</p>
           </div>
           <div>
             <p className="label">Name</p>
-            <p className="value">{imeKupca}</p>
+            <p className="value">{nazivKarte}</p>
           </div>
           <div>
             <p className="label">Order #</p>
-            <p className="value">{narudzbenicaId}</p>
+            <p className="value">{narudzbenica}</p>
           </div>
         </div>
       </div>
@@ -79,7 +78,11 @@ const KupljenaKarta = ({
       <p>Skenirajte kod na ulazu</p>
     </div>
     <div className="back-right">
-      <QRCodeSVG value={`Order ID: ${narudzbenicaId}`} size={200} />
+      {qrCode ? (
+        <img src={qrCode} alt="QR Karta" style={{ width: "200px" }} />
+      ) : (
+        <p>Učitavanje...</p>
+      )}
     </div>
     </div>
     <div className="back-bottom">

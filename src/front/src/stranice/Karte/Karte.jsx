@@ -36,18 +36,18 @@ fetch(`http://localhost:5167/api/VratiKarte/Kupljene`,{
         <div className="karte">
          { [...sveKarte].reverse().map((karta,i) =>(
           <KupljenaKarta
-            key={i}
-            nazivDogadjaja={karta.nazivDogadjaja}
-            brojNarudzbenice={karta.id}
-            imeKupca={karta.username}
-            lokacija={karta.lokacijaDogadjaja}
-            datum={karta.datumOdrzavanja}
-
-           slika={
-  karta.slikaDogadjaja && karta.slikaDogadjaja !== ""
+            id={karta.id}
+            idDogadjaja={karta.idDogadjaja}
+            lokacijaDogadjaja={karta.lokacijaDogadjaja}
+            nazivKarte={karta.nazivKarte}
+            narudzbenica={karta.narudzbenica}
+            SlikaDogadjaja={karta.slikaDogadjaja && karta.slikaDogadjaja !== ""
     ? `data:image/jpeg;base64,${karta.slikaDogadjaja}`
-    : ""
-}
+    : ""}
+            nazivDogadjaja={karta.nazivDogadjaja}
+            sesije={karta.sesije}
+            qrCode={karta.qrCode
+            }
           />
         ))}
           

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import "./ListaPracenih.css";
 
 const API_URL = "http://localhost:5167";
 
 export default function ListaPracenih({ open, onClose, fetchPraceni, setProfil }) {
+  const navigate = useNavigate();
   const [users, setUsers] = useState([]);
 
   useEffect(() => {
@@ -43,26 +45,27 @@ export default function ListaPracenih({ open, onClose, fetchPraceni, setProfil }
 
 
   return (
-    <div className="overlay">
-      <div className="modal">
-        <div className="modal-header">
-          <h2>Korisnici koje pratite</h2>
-          <button className="close-btn" onClick={onClose}>×</button>
-        </div>
-
-        <div className="user-list">
-          {users.length > 0 ? (
-            users.map(user => (
-              <div key={user.id} className="user-item">
-                <span className="user-name">{user.username}</span>
-                <button className="unfollow-btn" onClick={() => handleUnfollow(user.id)}>Otprati</button>
-              </div>
-            ))
-          ) : (
-            <p className="no-users">Ne pratite nikoga.</p>
-          )}
-        </div>
-      </div>
+    <div className="preklapanje-zapraceni-korisnici">
+  <div className="modal-lista-pracenja">
+    <div className="modal-zaglavlje-lista-pracenja">
+      <h2>Korisnici koje pratite</h2>
+      <button className="modal-dugme-zatvori" onClick={onClose}>×</button>
     </div>
+
+    <div className="lista-pracenih-korisnika">
+      {users.length > 0 ? (
+        users.map(user => (
+          <div key={user.id} className="stavka-pracenog-korisnika" onClick={() =>navigate(`/profilJavni/${user.id}`)}>
+            <span className="ime-pracenog-korisnika">{user.username}</span>
+            <button className="dugme-otprati-korisnika" onClick={(e) => {e.stopPropagation()
+              handleUnfollow(user.id)}}>Otprati</button>
+          </div>
+        ))
+      ) : (
+        <p className="nema-pracenih-korisnika">Ne pratite nikoga.</p>
+      )}
+    </div>
+  </div>
+</div>
   );
 }

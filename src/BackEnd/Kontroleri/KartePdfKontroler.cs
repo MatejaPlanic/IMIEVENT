@@ -10,11 +10,13 @@ using MongoDB.Driver;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BackEnd.Kontroleri
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class KupljenaKartaPdfKontroler : ControllerBase
     {
         private readonly IMongoCollection<KupljenaKarta> _kupljene;

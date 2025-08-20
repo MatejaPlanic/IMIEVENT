@@ -23,6 +23,7 @@
   margin-top: 30px;
   padding: 20px 0px;
   border-radius: 20px;
+  min-height: 220px;
 }
 
 .Aktivizam .event-card{
@@ -47,4 +48,16 @@
 #pocetna{
   display: flex;
   flex-direction: column;
+}
+.no-results {
+  width: 100%;
+  min-height: 120px;
+  display: grid;
+  place-items: center;
+  color: #cbd5e1;            /* svetlo siva na tamnoj pozadini */
+  border: 1px dashed rgba(255,255,255,0.2);
+  border-radius: 12px;
+  background: rgba(255,255,255,0.04);
+  font-weight: 600;
+  letter-spacing: 0.2px;
 }

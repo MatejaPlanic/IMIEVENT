@@ -34,6 +34,9 @@ namespace DTO.Korisnik
         public string? Id { get; set; }
         [BsonRepresentation(BsonType.ObjectId)]
         public string? IdNovcanik { get; set; }
+        public Guid Guid { get; set; } = Guid.NewGuid();
+        public bool? Verifikovan { get; set; }
+        public string? VerifikacioniToken { get; set; }
         public string? Username { get; set; }
         public string? Sifra { get; set; }
         public string? Email { get; set; }

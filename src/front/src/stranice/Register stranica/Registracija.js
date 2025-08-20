@@ -119,8 +119,7 @@ const navigate = useNavigate();
   };
   
   const postavi = async ()=>{
-    await sessionStorage.setItem("ulogovan", "true");
-    navigate("/pocetna");
+    navigate("/");
   }
 
 

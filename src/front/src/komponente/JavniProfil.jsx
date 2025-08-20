@@ -1,6 +1,10 @@
 import React, { useEffect,useState } from "react";
 import "./JavniProfil.css";
 import profil from './profil.png'
+import React, { useState } from "react";
+import PopupLista from "../komponente/PopupLista";
+
+
 
 function StatCard({ label, value }) {
     return (
@@ -16,6 +20,8 @@ const JavniProfil = ({idkorisnika}) => {
   const [korisnik,setKorisnik]= useState();
   const [ja,setJa]= useState();
   const [sviPraceni,setSviPraceni]=useState();
+  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState("dogadjaji");
   console.log(idkorisnika)
   useEffect(()=>{
     fetch(`http://localhost:5167/api/DajKorisnika`,{

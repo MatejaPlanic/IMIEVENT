@@ -875,7 +875,7 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
             },
             body: JSON.stringify({
               Tip: "Pregled",
-              Aktivnost: `Pogledali ste detalje događaja: ${data.naziv}`,
+              Aktinovst: `Pogledali ste detalje događaja: ${data.naziv}`,
               datum: todayString(),
             }),
           }).catch(() => {});
@@ -955,8 +955,23 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
     }
 
     const data = await response.json();
-    console.log("✅ Uspešno poslato:", data);
+    
     alert(data.poruka); // možeš staviti toast umesto alert
+    const token = sessionStorage.getItem("token");
+        if (token) {
+          fetch("http://localhost:5167/api/Aktivnost", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({
+              Tip: "Izmena",
+              Aktinovst: `Izmenili ste dogadjaj: ${dogadjaj.naziv}`,
+              datum: todayString(),
+            }),
+          }).catch(() => {});
+        }
     return data;
   } catch (error) {
     console.error("❌ Došlo je do greške:", error);

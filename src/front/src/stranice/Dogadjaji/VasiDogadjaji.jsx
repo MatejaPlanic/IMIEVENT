@@ -19,7 +19,7 @@ import planinarenje from '../PocetnaStrana/slike/tara.jpg';
 import { FaRegCalendarPlus } from "react-icons/fa6";
 import UslugaKartica from "../../komponente/UslugaKartica";
 import Footer from "../../komponente/Footer";
-
+import { FaUserPlus, FaUserMinus,FaPencilAlt  } from 'react-icons/fa';
 const categoryMap = {
     "Kultura": ["Koncerti", "Predstave", "Izložbe", "Filmske projekcije", "Festival"],
     "Edukacija": ["Radionice", "Konferencije", "Predavanja", "Kursevi", "Meetupi"],
@@ -159,6 +159,15 @@ const VasiDogadjaji = () => {
                     break;
                   case "Kreiranje Usluga":
                     ikona = <FaRegCalendarPlus className="ikona" />;
+                    break;
+                  case "Pracenja":
+                    ikona = <FaUserPlus className="ikona"/>
+                    break;
+                  case "Otpracenja":
+                    ikona = <FaUserMinus className="ikona"/>
+                    break;
+                  case "Izmena":
+                    ikona = <FaPencilAlt className="ikona"/>
                     break;
                   default:
                     ikona = null;
@@ -549,7 +558,7 @@ const VasiDogadjaji = () => {
 
        {showAktivnostiPopup && (
         <div className="popup-backdrop" onClick={() => setShowAktivnostiPopup(false)}>
-          <div className="popup-content" onClick={(e) => e.stopPropagation()}>
+          <div className="popup-content-aktivnosti " onClick={(e) => e.stopPropagation()}>
             <h2>Aktivnosti po datumu</h2>
             <div className="lista-sa-navigacijomm">
               <p onClick={idiLevoAktivnosti}>‹</p>

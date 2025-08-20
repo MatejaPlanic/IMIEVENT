@@ -1,3 +1,4 @@
+// src/stranice/KreirajDogadjaj/MapaDogadjaja.jsx
 import React, { useState, useRef, useEffect } from "react";
 import {
   MapContainer,
@@ -24,7 +25,7 @@ const EMOJI_OPTIONS = [
   "🧑‍⚕️","🛟","🆘","❓","ℹ️","🧭","🚌","🚕","🚖","🚗","🚧","🔰","⭐","🔑","🛂","🎟️",
 ];
 
-// fix za marker ikonu (react + leaflet)
+// Leaflet marker ikone (CDN)
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
@@ -32,7 +33,115 @@ L.Icon.Default.mergeOptions({
   shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
 });
 
-// SEARCH CONTROL
+/* ----------------- POMOĆNE ----------------- */
+const randZonaBoja = () => ZONE_COLORS[Math.floor(Math.random() * ZONE_COLORS.length)];
+
+function stopDom(e) {
+  if (!e) return;
+  e.preventDefault?.();
+  e.stopPropagation?.();
+  if (e.nativeEvent) {
+    L.DomEvent.stopPropagation(e.nativeEvent);
+    L.DomEvent.preventDefault(e.nativeEvent);
+  }
+}
+
+// Normalizacija ulazne mape
+function normalizeMap(mapa) {
+  const val = (obj, keys, def) => {
+    for (const k of keys) if (obj && obj[k] != null) return obj[k];
+    return def;
+  };
+
+  if (!mapa) {
+    return {
+      centar: [44.8125, 20.4612],
+      zoom: 16,
+      zones: [],
+      pins: [],
+      pinTypes: [],
+    };
+  }
+
+  const rawZones = val(mapa, ["zones", "zone", "Zone", "Zones"], []) || [];
+  const rawPins = val(mapa, ["pins", "pinovi", "Pinovi", "Pins"], []) || [];
+  const rawTypes = val(mapa, ["pinTypes", "tipovi", "Tipovi"], []) || [];
+  const centar = val(mapa, ["centar", "Centar"], [44.8125, 20.4612]);
+  const zoom = Number(val(mapa, ["zoom", "Zoom"], 16));
+
+  const zones = rawZones.map((z) => ({
+    id: z.id ?? z.Id ?? String(Date.now() + Math.random()),
+    opis: z.opis ?? z.Opis ?? "",
+    boja: z.boja ?? z.Boja ?? randZonaBoja(),
+    tacke: z.tacke ?? z.Tacke ?? [],
+    type: z.type ?? z.Type ?? (z.center || z.Center ? "circle" : "polygon"),
+    center: z.center ?? z.Center,
+    radius: z.radius ?? z.Radius,
+  }));
+
+  const pins = rawPins.map((p) => ({
+    id: p.id ?? p.Id ?? String(Date.now() + Math.random()),
+    opis: p.opis ?? p.Opis ?? "",
+    tipId: p.tipId ?? p.TipId ?? "",
+    pozicija: p.pozicija ?? p.Pozicija ?? [0, 0],
+    zoneId: p.zoneId ?? p.ZoneId ?? "",
+  }));
+
+  const pinTypes = rawTypes.map((t) => ({
+    id: t.id ?? t.Id ?? String(Date.now() + Math.random()),
+    naziv: t.naziv ?? t.Naziv ?? "",
+    emoji: t.emoji ?? t.Emoji ?? "📍",
+    boja: t.boja ?? t.Boja ?? "#333",
+  }));
+
+  return { centar, zoom, zones, pins, pinTypes };
+}
+
+// payload ka serveru
+function toServerPayload({ zones, pins, pinTypes, centar, zoom }) {
+  const Zone = zones.map((z) => {
+    if (z.type === "circle") {
+      return {
+        Id: z.id,
+        Opis: z.opis,
+        Boja: z.boja,
+        Center: z.center,
+        Radius: z.radius,
+        Tacke: null,
+      };
+    }
+    return {
+      Id: z.id,
+      Opis: z.opis,
+      Boja: z.boja,
+      Tacke: z.tacke,
+      Center: null,
+      Radius: null,
+    };
+  });
+
+  const Pinovi = pins.map((p) => ({
+    Id: p.id,
+    Opis: p.opis,
+    TipId: p.tipId,
+    Pozicija: p.pozicija,
+    ZoneId: p.zoneId ?? "",
+  }));
+
+  const Tipovi = pinTypes.map((t) => ({
+    Id: t.id,
+    Naziv: t.naziv,
+    Emoji: t.emoji,
+    Boja: t.boja,
+  }));
+
+  return {
+    zones, pins, pinTypes, centar, zoom,
+    Zone, Pinovi, Tipovi, Centar: centar, Zoom: zoom,
+  };
+}
+
+/* ----------------- SEARCH KONTROLA ----------------- */
 function SearchControlComponent({ setCurrentCenter, setCurrentZoom }) {
   const map = useMap();
   useEffect(() => {
@@ -49,6 +158,12 @@ function SearchControlComponent({ setCurrentCenter, setCurrentZoom }) {
       searchLabel: "Pretraži mesto...",
     });
     map.addControl(searchControl);
+
+    if (searchControl._container) {
+      L.DomEvent.disableClickPropagation(searchControl._container);
+      L.DomEvent.disableScrollPropagation(searchControl._container);
+    }
+
     const onLoc = (e) => {
       setCurrentCenter([e.location.y, e.location.x]);
       setCurrentZoom(map.getZoom());
@@ -62,7 +177,7 @@ function SearchControlComponent({ setCurrentCenter, setCurrentZoom }) {
   return null;
 }
 
-// MODAL
+/* ----------------- MODAL ----------------- */
 function Modal({ title, children, onClose, onSave, onlyClose }) {
   return (
     <div style={{
@@ -139,51 +254,10 @@ function EmojiPickerModal({ onClose, onPick, options = EMOJI_OPTIONS }) {
     </div>
   );
 }
-function EditableZones({ zones, setZones, setPendingZone, setPendingZoneModal }) {
-  const map = useMap();
-  const zoneLayersRef = useRef([]);
 
-  useEffect(() => {
-    zoneLayersRef.current.forEach((layer) => map.removeLayer(layer));
-    zoneLayersRef.current = [];
-    zones.forEach((zone) => {
-      let layer;
-      if (zone.type === "polygon" || zone.type === "rectangle") {
-        layer = L.polygon(zone.tacke, {
-          color: zone.boja,
-          fillColor: zone.boja,
-          fillOpacity: 0.17,
-          pmIgnore: true,
-          interactive: true,
-        }).addTo(map);
-      } else if (zone.type === "circle") {
-        layer = L.circle(zone.center, {
-          color: zone.boja,
-          fillColor: zone.boja,
-          fillOpacity: 0.17,
-          radius: zone.radius,
-          pmIgnore: true,
-          interactive: true,
-        }).addTo(map);
-      } else if (zone.type === "polyline") {
-        layer = L.polyline(zone.tacke, {
-          color: zone.boja,
-          pmIgnore: true,
-          interactive: true,
-        }).addTo(map);
-      }
-      if (!layer) return;
-      layer.bindPopup(`<b>${zone.opis}</b>`);
-      layer.on("pm:remove", () => {
-        setZones((zs) => zs.filter((z) => z.id !== zone.id));
-      });
-      zoneLayersRef.current.push(layer);
-    });
-    return () => {
-      zoneLayersRef.current.forEach((layer) => map.removeLayer(layer));
-      zoneLayersRef.current = [];
-    };
-  }, [zones, setZones, map]);
+/* ----------------- LEAFLET.PM DRAW ----------------- */
+function EditableZones({ setPendingZone, setPendingZoneModal }) {
+  const map = useMap();
 
   useEffect(() => {
     map.pm.addControls({
@@ -195,28 +269,23 @@ function EditableZones({ zones, setZones, setPendingZone, setPendingZoneModal })
       editMode: false,
       dragMode: false,
       cutPolygon: false,
-      removalMode: true,
+      removalMode: false,
     });
 
     const onCreate = (e) => {
       let pendingZone = null;
-      if (e.shape === "Polygon") {
+      if (e.shape === "Polygon" || e.shape === "Rectangle") {
         const tacke = e.layer.getLatLngs()[0].map((ll) => [ll.lat, ll.lng]);
-        pendingZone = { id: Date.now().toString() + Math.random(), type: "polygon", tacke, opis: "", boja: randZonaBoja() };
-      } else if (e.shape === "Rectangle") {
-        const tacke = e.layer.getLatLngs()[0].map((ll) => [ll.lat, ll.lng]);
-        pendingZone = { id: Date.now().toString() + Math.random(), type: "rectangle", tacke, opis: "", boja: randZonaBoja() };
+        pendingZone = { id: Date.now().toString() + Math.random(), type: e.shape === "Polygon" ? "polygon" : "rectangle", tacke, opis: "", boja: randZonaBoja() };
       } else if (e.shape === "Circle") {
         const center = [e.layer.getLatLng().lat, e.layer.getLatLng().lng];
         pendingZone = { id: Date.now().toString() + Math.random(), type: "circle", center, radius: e.layer.getRadius(), opis: "", boja: randZonaBoja() };
-      } else if (e.shape === "Line") {
-        const tacke = e.layer.getLatLngs().map((ll) => [ll.lat, ll.lng]);
-        pendingZone = { id: Date.now().toString() + Math.random(), type: "polyline", tacke, opis: "", boja: randZonaBoja() };
       }
       if (pendingZone) {
         setPendingZone(pendingZone);
         setPendingZoneModal(true);
       }
+      // ukloni radni sloj posle kreiranja
       map.removeLayer(e.layer);
     };
 
@@ -229,37 +298,20 @@ function EditableZones({ zones, setZones, setPendingZone, setPendingZoneModal })
 
   return null;
 }
-const randZonaBoja = () => ZONE_COLORS[Math.floor(Math.random() * ZONE_COLORS.length)];
-function stopDom(e) {
-  if (!e) return;
-  e.preventDefault?.();
-  e.stopPropagation?.();
-  if (e.nativeEvent) {
-    L.DomEvent.stopPropagation(e.nativeEvent);
-    L.DomEvent.preventDefault(e.nativeEvent);
-  }
-}
 
-// ===== MAIN =====
+/* ----------------- MAIN ----------------- */
 export default function MapaDogadjaja({ mapa, onSave }) {
-  const {
-    initialCenter,
-    initialZoom,
-    centar = [44.8125, 20.4612],
-    zoom = 16,
-    zones: initialZones = [],
-    pins: initialPins = [],
-    pinTypes: initialPinTypes = [],
-  } = mapa || {};
+  const normalized = normalizeMap(mapa);
 
-  const [currentCenter, setCurrentCenter] = useState(initialCenter || centar || [44.8125, 20.4612]);
-  const [currentZoom, setCurrentZoom] = useState(initialZoom || zoom || 16);
-  const [zones, setZones] = useState(initialZones);
-  const [pins, setPins] = useState(initialPins);
-  const [pinTypes, setPinTypes] = useState(initialPinTypes);
+  const [currentCenter, setCurrentCenter] = useState(normalized.centar);
+  const [currentZoom, setCurrentZoom] = useState(normalized.zoom);
+  const [zones, setZones] = useState(normalized.zones);
+  const [pins, setPins] = useState(normalized.pins);
+  const [pinTypes, setPinTypes] = useState(normalized.pinTypes);
 
   const [showPinModal, setShowPinModal] = useState(false);
   const [pinModalValue, setPinModalValue] = useState({ id: null, pozicija: null, opis: "", tipId: "" });
+
   const [showTypeModal, setShowTypeModal] = useState(false);
   const [typeModalValue, setTypeModalValue] = useState({ id: null, naziv: "", emoji: EMOJI_OPTIONS[0], boja: "#333" });
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -271,43 +323,112 @@ export default function MapaDogadjaja({ mapa, onSave }) {
 
   const [showHelp, setShowHelp] = useState(false);
 
-  const [isDrawing, setIsDrawing] = useState(false);
-  const recentPmCreateBlockUntilRef = useRef(0);
+  const mapRef = useRef(null);
 
-  const mapRef = useRef();
+  // 🔐 Držimo state da li je aktivno crtanje (Leaflet.PM)
+  const isDrawingRef = useRef(false);
 
+  // ako se prop `mapa` promeni async → ponovo upiši u state
   useEffect(() => {
+    const n = normalizeMap(mapa);
+    setZones(n.zones);
+    setPins(n.pins);
+    setPinTypes(n.pinTypes);
+
+    if (n.centar && Array.isArray(n.centar) && n.centar.length === 2) {
+      setCurrentCenter(n.centar);
+      setCurrentZoom(n.zoom || 16);
+      if (mapRef.current) {
+        mapRef.current.setView(n.centar, n.zoom || 16);
+      }
+    } else {
+      setTimeout(() => fitToContent(n.zones, n.pins), 0);
+    }
+  }, [mapa]);
+
+  const fitToContent = (zs = zones, ps = pins) => {
+    if (!mapRef.current) return;
     const map = mapRef.current;
-    if (!map || !map.pm) return;
+    const bounds = L.latLngBounds([]);
 
-    const onStart = () => setIsDrawing(true);
-    const onEnd = () => setIsDrawing(false);
-    const onToggle = (e) => setIsDrawing(!!e.enabled);
-    const onCreateJust = () => { recentPmCreateBlockUntilRef.current = performance.now() + 350; };
+    zs.forEach((z) => {
+      if (z.type === "circle" && z.center) {
+        bounds.extend(L.latLng(z.center[0], z.center[1]));
+      } else if (z.tacke?.length) {
+        z.tacke.forEach((t) => bounds.extend(L.latLng(t[0], t[1])));
+      }
+    });
+    ps.forEach((p) => {
+      if (p.pozicija?.length === 2) bounds.extend(L.latLng(p.pozicija[0], p.pozicija[1]));
+    });
 
-    map.on("pm:drawstart", onStart);
-    map.on("pm:drawend", onEnd);
-    map.on("pm:globaldrawmodetoggled", onToggle);
-    map.on("pm:globalremovalmodetoggled", onToggle);
-    map.on("pm:globaleditmodetoggled", onToggle);
-    map.on("pm:create", onCreateJust); // debounce click posle crtanja
+    if (bounds.isValid()) {
+      map.fitBounds(bounds.pad(0.2));
+      const c = map.getCenter();
+      setCurrentCenter([c.lat, c.lng]);
+      setCurrentZoom(map.getZoom());
+    }
+  };
 
-    return () => {
-      map.off("pm:drawstart", onStart);
-      map.off("pm:drawend", onEnd);
-      map.off("pm:globaldrawmodetoggled", onToggle);
-      map.off("pm:globalremovalmodetoggled", onToggle);
-      map.off("pm:globaleditmodetoggled", onToggle);
-      map.off("pm:create", onCreateJust);
-    };
-  }, []);
+  // ⛔ Blokiraj klik dok se crta (Leaflet.PM)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
+    const onDrawStart = () => {
+      isDrawingRef.current = true;
+      map.getContainer().style.cursor = "crosshair";
+    };
+    const onDrawEnd = () => {
+      isDrawingRef.current = false;
+      map.getContainer().style.cursor = "";
+    };
+
+    map.on("pm:drawstart", onDrawStart);
+    map.on("pm:drawend", onDrawEnd);
+    map.on("pm:create", onDrawEnd);
+    map.on("pm:globaldrawmodetoggled", (e) => {
+      isDrawingRef.current = !!e.enabled;
+    });
+
+    return () => {
+      map.off("pm:drawstart", onDrawStart);
+      map.off("pm:drawend", onDrawEnd);
+      map.off("pm:create", onDrawEnd);
+      map.off("pm:globaldrawmodetoggled");
+    };
+  }, []);
+
+  // Klik na mapu -> dodaj pin (osim ako je crtanje uključeno)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const isAnyPmMode = () =>
+      (map.pm?.globalDrawModeEnabled?.() ?? false) ||
+      (map.pm?.globalEditModeEnabled?.() ?? false) ||
+      (map.pm?.globalRemovalModeEnabled?.() ?? false) ||
+      isDrawingRef.current;
+
     const onClick = (e) => {
-      if (performance.now() < recentPmCreateBlockUntilRef.current) return; // blok posle crtanja
-      if (!pinTypes.length) { openTypeModal(); return; }
+      // blokada tokom crtanja / uređivanja
+      if (isAnyPmMode()) return;
+
+      // dodatna blokada ako klik dolazi sa PM markera/toolbar-a
+      const src = e?.originalEvent?.target;
+      if (
+        src?.closest?.(".leaflet-pm-toolbar") ||
+        src?.classList?.contains("leaflet-pm-icon") ||
+        src?.classList?.contains("leaflet-pm-marker") ||
+        src?.classList?.contains("leaflet-interactive") // dok se dodaje vertex
+      ) {
+        return;
+      }
+
+      if (!pinTypes.length) {
+        openTypeModal();
+        return;
+      }
       setPinModalValue({
         id: null,
         pozicija: [e.latlng.lat, e.latlng.lng],
@@ -317,45 +438,11 @@ export default function MapaDogadjaja({ mapa, onSave }) {
       setShowPinModal(true);
     };
 
-    if (!isDrawing) {
-      map.on("click", onClick);
-    }
+    map.on("click", onClick);
     return () => {
       map.off("click", onClick);
     };
-  }, [isDrawing, pinTypes]);
-
-  const savePin = () => {
-    if (!pinModalValue.opis.trim() || !pinModalValue.pozicija || !pinModalValue.tipId) return;
-    if (pinModalValue.id) {
-      setPins(
-        pins.map((p) =>
-          p.id === pinModalValue.id
-            ? { ...p, opis: pinModalValue.opis, tipId: pinModalValue.tipId, pozicija: pinModalValue.pozicija }
-            : p
-        )
-      );
-    } else {
-      setPins([
-        ...pins,
-        {
-          id: Date.now().toString() + Math.random(),
-          pozicija: pinModalValue.pozicija,
-          opis: pinModalValue.opis,
-          tipId: pinModalValue.tipId,
-        },
-      ]);
-    }
-    setShowPinModal(false);
-    setPinModalValue({ id: null, pozicija: null, opis: "", tipId: "" });
-  };
-
-  const deletePin = (id, e) => {
-    stopDom(e);
-    setPins(pins.filter((p) => p.id !== id));
-    const map = mapRef.current;
-    if (map) map.closePopup();
-  };
+  }, [pinTypes]);
 
   const openTypeModal = (t = null) => {
     setShowTypeModal(true);
@@ -382,6 +469,35 @@ export default function MapaDogadjaja({ mapa, onSave }) {
     setPins(pins.filter((p) => p.tipId !== id));
   };
 
+  const savePin = () => {
+    if (!pinModalValue.pozicija || !pinModalValue.tipId) return;
+    const opis = (pinModalValue.opis || "").trim();
+
+    if (pinModalValue.id) {
+      setPins(pins.map((p) => (p.id === pinModalValue.id ? { ...p, opis, tipId: pinModalValue.tipId, pozicija: pinModalValue.pozicija } : p)));
+    } else {
+      setPins([
+        ...pins,
+        {
+          id: Date.now().toString() + Math.random(),
+          pozicija: pinModalValue.pozicija,
+          opis,
+          tipId: pinModalValue.tipId,
+          zoneId: "",
+        },
+      ]);
+    }
+    setShowPinModal(false);
+    setPinModalValue({ id: null, pozicija: null, opis: "", tipId: "" });
+  };
+
+  const deletePin = (id, e) => {
+    stopDom(e);
+    setPins(pins.filter((p) => p.id !== id));
+    const map = mapRef.current;
+    if (map) map.closePopup();
+  };
+
   const handleSaveMap = () => {
     let realCenter = currentCenter;
     let realZoom = currentZoom;
@@ -390,39 +506,40 @@ export default function MapaDogadjaja({ mapa, onSave }) {
       realCenter = [c.lat, c.lng];
       realZoom = mapRef.current.getZoom();
     }
-    const mapaZaCuvanje = {
+    const payload = toServerPayload({
       zones,
       pins,
       pinTypes,
       centar: realCenter,
       zoom: realZoom,
-    };
-    if (onSave) onSave(mapaZaCuvanje);
+    });
+    if (onSave) onSave(payload);
   };
 
   return (
-    <div style={{ width: "100%", maxWidth: 950, margin: "0 auto", marginTop: 28 }}>
+    <div style={{ width: "100%", maxWidth: 980, margin: "0 auto", marginTop: 24 }}>
+      {/* GORNJI PANEL */}
       <div style={{
-        background: "#f8fafd", borderRadius: 24, marginBottom: 22, padding: "28px 32px 18px 32px",
-        boxShadow: "0 2px 32px #a9b8e22f", display: "flex", flexWrap: "wrap", gap: 50
+        background: "#f8fafd", borderRadius: 20, marginBottom: 18, padding: "20px 22px",
+        boxShadow: "0 2px 28px #a9b8e22f", display: "flex", flexWrap: "wrap", gap: 40
       }}>
         {/* LEGENDA ZONE */}
         <div>
-          <div style={{ fontWeight: 700, fontSize: 19, color: "#4662a7", marginBottom: 10, letterSpacing: 0.1 }}>
+          <div style={{ fontWeight: 800, fontSize: 16, color: "#4662a7", marginBottom: 8, letterSpacing: 0.08 }}>
             Zone
           </div>
           {zones.length === 0 && <div style={{ color: "#888" }}>Nema zona</div>}
           {zones.map((z) => (
-            <div key={z.id} style={{ display: "flex", alignItems: "center", gap: 13, marginBottom: 6 }}>
+            <div key={z.id} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
               <span style={{
-                width: 23, height: 23, borderRadius: "50%", background: z.boja,
-                border: "2.2px solid #dee3f3", display: "inline-block"
+                width: 18, height: 18, borderRadius: "50%", background: z.boja,
+                border: "2px solid #dee3f3", display: "inline-block"
               }} />
-              <span style={{ color: z.boja, fontWeight: 600, fontSize: 16 }}>{z.opis}</span>
+              <span style={{ color: z.boja, fontWeight: 600, fontSize: 14 }}>{z.opis || "Zona"}</span>
               <button
                 onClick={() => setZones(zones.filter((zz) => zz.id !== z.id))}
                 title="Obriši zonu"
-                style={{ marginLeft: 8, background: "none", border: "none", color: "#F55656", fontWeight: 700, fontSize: 19, cursor: "pointer" }}>
+                style={{ marginLeft: 6, background: "none", border: "none", color: "#F55656", fontWeight: 800, fontSize: 16, cursor: "pointer" }}>
                 ✖
               </button>
             </div>
@@ -431,22 +548,22 @@ export default function MapaDogadjaja({ mapa, onSave }) {
 
         {/* LEGENDA TIPOVI PINOVA */}
         <div>
-          <div style={{ fontWeight: 700, fontSize: 19, color: "#4662a7", marginBottom: 10, letterSpacing: 0.1 }}>
+          <div style={{ fontWeight: 800, fontSize: 16, color: "#4662a7", marginBottom: 8, letterSpacing: 0.08 }}>
             Tipovi pinova
           </div>
-          {pinTypes.length === 0 && <div style={{ color: "#888" }}>Nema pinova</div>}
+          {pinTypes.length === 0 && <div style={{ color: "#888" }}>Nema definisanih tipova</div>}
           {pinTypes.map((t) => (
             <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-              <span style={{ fontSize: 22, marginRight: 3, color: t.boja, filter: "drop-shadow(0 1px 2px #0001)" }}>
+              <span style={{ fontSize: 20, marginRight: 2, color: t.boja, filter: "drop-shadow(0 1px 2px #0001)" }}>
                 {t.emoji}
               </span>
-              <span style={{ color: t.boja, fontWeight: 700, fontSize: 15, marginRight: 6 }}>
+              <span style={{ color: t.boja, fontWeight: 700, fontSize: 13, marginRight: 4 }}>
                 {t.naziv}
               </span>
               <button
                 onClick={() => deleteType(t.id)}
-                title="Obriši tip pina"
-                style={{ background: "none", border: "none", color: "#F55656", fontWeight: 700, fontSize: 19, marginLeft: 6, cursor: "pointer" }}>
+                title="Obriši tip"
+                style={{ background: "none", border: "none", color: "#F55656", fontWeight: 800, fontSize: 16, marginLeft: 4, cursor: "pointer" }}>
                 ✖
               </button>
             </div>
@@ -454,26 +571,26 @@ export default function MapaDogadjaja({ mapa, onSave }) {
         </div>
 
         {/* AKCIJE */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 14, marginLeft: "auto" }}>
+        <div style={{ display: "flex", gap: 10, marginLeft: "auto", alignItems: "center", flexWrap: "wrap" }}>
           <button
             onClick={() => openTypeModal()}
             style={{
-              background: "#FFC15E", color: "#222", fontWeight: 700, border: "none",
-              borderRadius: 11, padding: "13px 29px", boxShadow: "0 2px 12px #ffc15e23", fontSize: 17, cursor: "pointer"
+              background: "#FFC15E", color: "#222", fontWeight: 800, border: "none",
+              borderRadius: 10, padding: "10px 18px", boxShadow: "0 2px 12px #ffc15e23", fontSize: 14, cursor: "pointer"
             }}>
             + Tip pina
           </button>
           <button
             onClick={handleSaveMap}
             style={{
-              background: "#28B463", color: "#fff", fontWeight: 700, border: "none",
-              borderRadius: 11, padding: "13px 29px", boxShadow: "0 2px 12px #28B46322", fontSize: 17, cursor: "pointer"
+              background: "#28B463", color: "#fff", fontWeight: 800, border: "none",
+              borderRadius: 10, padding: "10px 18px", boxShadow: "0 2px 12px #28B46322", fontSize: 14, cursor: "pointer"
             }}>
             💾 Sačuvaj mapu
           </button>
           <button
             onClick={() => setShowHelp(true)}
-            style={{ background: "#e3e8f6", color: "#4662a7", fontWeight: 600, border: "none", borderRadius: 11, padding: "13px 29px", fontSize: 16, cursor: "pointer" }}>
+            style={{ background: "#e3e8f6", color: "#4662a7", fontWeight: 700, border: "none", borderRadius: 10, padding: "10px 18px", fontSize: 13, cursor: "pointer" }}>
             ❔ Pomoć
           </button>
         </div>
@@ -481,8 +598,8 @@ export default function MapaDogadjaja({ mapa, onSave }) {
 
       {/* MAPA */}
       <div style={{
-        width: "100%", borderRadius: 28, overflow: "hidden",
-        boxShadow: "0 3px 36px #aaa3", marginBottom: 38, height: 650
+        width: "100%", borderRadius: 22, overflow: "hidden",
+        boxShadow: "0 3px 28px #aaa3", marginBottom: 28, height: 600
       }}>
         <MapContainer
           center={currentCenter}
@@ -496,6 +613,9 @@ export default function MapaDogadjaja({ mapa, onSave }) {
               setCurrentCenter([c.lat, c.lng]);
               setCurrentZoom(map.getZoom());
             });
+            if (!mapa?.centar && !mapa?.Centar && (zones.length || pins.length)) {
+              setTimeout(() => fitToContent(), 0);
+            }
           }}
         >
           <TileLayer
@@ -506,41 +626,37 @@ export default function MapaDogadjaja({ mapa, onSave }) {
           <SearchControlComponent setCurrentCenter={setCurrentCenter} setCurrentZoom={setCurrentZoom} />
 
           <EditableZones
-            zones={zones}
-            setZones={setZones}
             setPendingZone={setPendingZone}
             setPendingZoneModal={setPendingZoneModal}
           />
 
-          {/* render zona */}
+          {/* ZONE (non-interactive da klik prođe do mape) */}
           {zones.map((zone) => {
             if (zone.type === "polygon" || zone.type === "rectangle")
               return (
                 <Polygon
                   key={zone.id}
                   positions={zone.tacke}
-                  color={zone.boja}
-                  fillColor={zone.boja}
-                  fillOpacity={0.13}
+                  pathOptions={{ color: zone.boja, fillColor: zone.boja, fillOpacity: 0.13 }}
+                  interactive={false}
                 />
               );
-            if (zone.type === "circle")
+            if (zone.type === "circle" && zone.center)
               return (
                 <Circle
                   key={zone.id}
                   center={zone.center}
                   radius={zone.radius}
-                  color={zone.boja}
-                  fillColor={zone.boja}
-                  fillOpacity={0.13}
+                  pathOptions={{ color: zone.boja, fillColor: zone.boja, fillOpacity: 0.13 }}
+                  interactive={false}
                 />
               );
             if (zone.type === "polyline")
-              return <Polyline key={zone.id} positions={zone.tacke} color={zone.boja} />;
+              return <Polyline key={zone.id} positions={zone.tacke} pathOptions={{ color: zone.boja }} interactive={false} />;
             return null;
           })}
 
-          {/* render pinova */}
+          {/* PINOVI */}
           {pins.map((pin) => {
             const tip = pinTypes.find((t) => t.id === pin.tipId);
             if (!tip) return null;
@@ -566,7 +682,7 @@ export default function MapaDogadjaja({ mapa, onSave }) {
                       </button>
                       <button
                         style={{ background: "#F55656", color: "#fff", border: "none", borderRadius: 6, padding: "6px 14px", fontWeight: 600, cursor: "pointer" }}
-                        onClick={(e) => { stopDom(e); setPins(pins.filter(p => p.id !== pin.id)); }}>
+                        onClick={(e) => deletePin(pin.id, e)}>
                         Obriši
                       </button>
                     </div>
@@ -716,12 +832,11 @@ export default function MapaDogadjaja({ mapa, onSave }) {
 
       {showHelp && (
         <Modal title="Pomoć - Kako se koristi mapa?" onlyClose onClose={() => setShowHelp(false)}>
-          <div style={{ maxWidth: 460, fontSize: 17, color: "#333", lineHeight: 1.7 }}>
+          <div style={{ maxWidth: 460, fontSize: 16, color: "#333", lineHeight: 1.65 }}>
             <b>Zone:</b> Uključi alat (poligon/pravougaonik/krug), nacrtaj zonu i imenuj je.<br /><br />
-            <b>Pinovi:</b> Kada završiš crtanje, klikni bilo gde na mapu da dodaš pin.
-            U koliko želiš da dodaš pinove u zonu, učini to nakon kreiranja iste.<br /><br />
-            <b>Brisanje:</b> Zone brišeš alatkom “X” ili iz legende. Pin brišeš iz popup-a na markeru.<br /><br />
-            <b>Sačuvaj mapu:</b> Klik na “Sačuvaj mapu”.
+            <b>Pinovi:</b> Klik na mapu otvara dodavanje pina. Dok je uključeno crtanje, klik ne dodaje pin.<br /><br />
+            <b>Brisanje:</b> Zone brišeš iz legende (✖). Pin brišeš iz popup-a na markeru.<br /><br />
+            <b>Sačuvaj mapu:</b> Ostavi mapu u položaju kako želiš da bude prikazana i klikni “Sačuvaj mapu”.
           </div>
         </Modal>
       )}

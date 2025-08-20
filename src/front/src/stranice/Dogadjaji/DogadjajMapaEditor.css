@@ -1,0 +1,207 @@
+/* ===== DogadjajMapaEditor.css (scoped: dme-) ===== */
+
+:root {
+  --dme-primary: var(--primary-color, #007bff);
+  --dme-primary-hover: #0069d9;
+  --dme-border: #e2e7f3;
+  --dme-text: #2f3b57;
+  --dme-muted: #6b778c;
+  --dme-card-border: #edf1fb;
+  --dme-card-shadow: 0 8px 28px rgba(38,56,118,.06);
+  --dme-danger: #dc3545;
+  --dme-danger-bg: #fff3f4;
+  --dme-danger-border: #ffd7db;
+  --dme-bg: #ffffff;
+}
+
+/* Wrap */
+.dme-wrap {
+  padding: 18px 0 28px;
+}
+
+/* Topbar */
+.dme-topbar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.dme-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--dme-text);
+  text-align: center;
+}
+
+/* Actions (desno) */
+.dme-actions,
+.dme-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* Buttons */
+.dme-btn {
+  appearance: none;
+  border: 1px solid var(--dme-border);
+  background: #fff;
+  color: var(--dme-text);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .05s ease, box-shadow .15s ease, background .15s ease, color .15s ease, border-color .15s ease;
+  box-shadow: 0 1px 2px rgba(20,20,40,.05);
+  outline: none;
+}
+
+.dme-btn:hover { box-shadow: 0 2px 10px rgba(20,20,40,.07); }
+.dme-btn:active { transform: translateY(1px); }
+.dme-btn:disabled { opacity: .65; cursor: not-allowed; }
+
+/* Variants */
+.dme-btn.primary {
+  background: var(--dme-primary);
+  color: #fff;
+  border-color: transparent;
+}
+.dme-btn.primary:hover { background: var(--dme-primary-hover); }
+
+.dme-btn.secondary,
+.dme-btn.ghost {
+  background: #f7f9fc;
+  border-color: #edf1fb;
+  color: #445281;
+}
+.dme-btn.secondary:hover,
+.dme-btn.ghost:hover {
+  background: #eef3ff;
+}
+
+/* Card */
+.dme-card {
+  background: var(--dme-bg);
+  border: 1px solid var(--dme-card-border);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: var(--dme-card-shadow);
+}
+
+/* Alert */
+.dme-alert {
+  background: var(--dme-danger-bg);
+  color: #9b1c26;
+  border: 1px solid var(--dme-danger-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+/* Empty state */
+.dme-empty {
+  color: var(--dme-muted);
+  padding: 18px;
+  text-align: center;
+}
+
+/* Footer actions row inside cards (if any) */
+.dme-footer-actions {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+/* Status badge (desno u topbaru) */
+.dme-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #e7ecfb;
+  background: #f7f9ff;
+  color: #32406b;
+}
+
+.dme-badge.idle {
+  background: #e9f7ef;
+  border-color: #d4efdf;
+  color: #1e724b;
+}
+.dme-badge.idle::before {
+  content: "";
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #28a745;
+  display: inline-block;
+}
+
+/* “Saving” anim badge */
+.dme-badge.saving {
+  background: #eef3ff;
+  border-color: #dde6ff;
+  color: #2f4ea2;
+}
+.dme-badge.saving::before {
+  content: "";
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--dme-primary);
+  display: inline-block;
+  animation: dme-pulse 1s ease-in-out infinite;
+}
+
+@keyframes dme-pulse {
+  0%   { transform: scale(1);     opacity: 1;   }
+  50%  { transform: scale(1.5);   opacity: .6; }
+  100% { transform: scale(1);     opacity: 1;   }
+}
+
+/* Skeleton loader */
+.dme-skeleton {
+  height: 420px;
+  width: 100%;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #eef2fb 25%, #f5f7fd 37%, #eef2fb 63%);
+  background-size: 400% 100%;
+  animation: dme-shine 1.2s ease-in-out infinite;
+  margin-bottom: 12px;
+}
+.dme-skeleton.small {
+  height: 18px;
+  width: 30%;
+  border-radius: 8px;
+}
+
+@keyframes dme-shine {
+  0% { background-position: 0% 0; }
+  100% { background-position: -135% 0; }
+}
+
+/* Helpers */
+.dme-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dme-spacer { flex: 1; }
+.dme-divider {
+  height: 1px;
+  background: #eef2fb;
+  margin: 10px 0;
+  border-radius: 1px;
+}
+
+/* Responsive */
+@media (max-width: 880px) {
+  .dme-topbar { grid-template-columns: 1fr; gap: 8px; }
+  .dme-title { text-align: left; }
+  .dme-actions, .dme-topbar-actions { justify-content: flex-start; flex-wrap: wrap; }
+}

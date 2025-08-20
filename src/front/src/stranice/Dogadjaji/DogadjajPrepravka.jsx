@@ -912,6 +912,12 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
                     </option>
                   ))}
                 </select>
+                <button
+                  className="btn sivo"
+                  onClick={() => navigate(`/dogadjaj/${dogadjaj.id}/mapa`)}
+                >
+                  🗺️ Izmeni mapu
+                </button>
               </div>
             </div>
 

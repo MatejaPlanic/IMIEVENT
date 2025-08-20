@@ -468,8 +468,73 @@ function handleAddPodDogadjaj() {
         fetchFiltered();
         UzmiUsluguIKorisnika();
     }, [modalResurs]);
-  
-    
+    const [dostupnaVremenaPocetakKarte, setDostupnaVremenaPocetakKarte] = useState([]);
+    const [dostupnaVremenaKrajKarte, setDostupnaVremenaKrajKarte] = useState([]);
+    useEffect(() => {
+    const generisiVremena = (startSati, startMinuti, endSati, endMinuti) => {
+        let vremena = [];
+        let currentTime = new Date();
+        currentTime.setHours(startSati, startMinuti, 0, 0);
+
+        const endTime = new Date();
+        endTime.setHours(endSati, endMinuti, 0, 0);
+
+        if (startSati > endSati || (startSati === endSati && startMinuti > endMinuti)) {
+            return [];
+        }
+
+        while (currentTime <= endTime) {
+            vremena.push(currentTime.toLocaleTimeString('sr-RS', { hour: '2-digit', minute: '2-digit' }));
+            currentTime.setMinutes(currentTime.getMinutes() + 15);
+        }
+        return vremena;
+    };
+
+    const getSesijaZaDatum = (datum) => {
+        return dogadjaj?.sesije?.find(s => {
+            const pocetak = new Date(s.datumPocetka);
+            const kraj = new Date(s.datumKraja);
+            const izabrani = new Date(datum);
+            return izabrani >= pocetak && izabrani <= kraj;
+        });
+    };
+
+    // Logika za pod-događaj (novaSesijapod)
+    if (novaSesijapod.pocetanDatum) {
+        let sesijaPocetka = getSesijaZaDatum(novaSesijapod.pocetanDatum);
+        let startVremePocetak = "00:00";
+        if (sesijaPocetka) {
+            startVremePocetak = sesijaPocetka.vremePocetka.substring(0, 5);
+        }
+        const [startSati, startMinuti] = startVremePocetak.split(':').map(Number);
+        setDostupnaVremenaPocetak(generisiVremena(startSati, startMinuti, 23, 59));
+    } else {
+        setDostupnaVremenaPocetak([]);
+    }
+
+    if (novaSesijapod.krajnjiDatum && novaSesijapod.pocetnoVreme) {
+        let sesijaKraja = getSesijaZaDatum(novaSesijapod.krajnjiDatum);
+        let startVremeKraj = "00:00";
+        let endVremeKraj = "23:59";
+        
+        if (novaSesijapod.pocetanDatum === novaSesijapod.krajnjiDatum) {
+            startVremeKraj = novaSesijapod.pocetnoVreme;
+            if (sesijaKraja) {
+                endVremeKraj = sesijaKraja.vremeKraja.substring(0, 5);
+            }
+        } else {
+            if (sesijaKraja) {
+                endVremeKraj = sesijaKraja.vremeKraja.substring(0, 5);
+            }
+        }
+
+        const [startSati, startMinuti] = startVremeKraj?.split(':').map(Number);
+        const [endSati, endMinuti] = endVremeKraj?.split(':').map(Number);
+        setDostupnaVremenaKraj(generisiVremena(startSati, startMinuti, endSati, endMinuti));
+    } else {
+        setDostupnaVremenaKraj([]);
+    }
+}, [novaSesijapod?.pocetanDatum, novaSesijapod?.krajnjiDatum, novaSesijapod?.pocetnoVreme, dogadjaj?.sesije]);
     
     useEffect(()=>{
     fetchFiltered();
@@ -497,7 +562,13 @@ function handleAddPodDogadjaj() {
     updatedKarte[kartaIndex].dostupneKarte = Number(value);
     setDogadjaj((prev) => ({ ...prev, karte: updatedKarte }));
   };
+  const minDateString2 = () => {
+    return dogadjaj?.sesije?.length > 0 ? new Date(dogadjaj.sesije[0].datumPocetka).toISOString().substring(0, 10) : "";
+};
 
+const maxDateString2 = () => {
+    return dogadjaj?.sesije?.length > 0 ? new Date(dogadjaj.sesije[dogadjaj.sesije.length - 1].datumKraja).toISOString().substring(0, 10) : "";
+};
   // Handler za dodavanje NOVE karte
   const handleAddNewKarta = () => {
     // Validacija pre dodavanja nove karte
@@ -528,15 +599,55 @@ function handleAddPodDogadjaj() {
   const minDateString = () => todayString();
   const [noveSesijeKarata, setNoveSesijeKarata] = useState({});
 
-  // Handler za promenu sesije za POSTOJEĆU kartu
- const handleNovaSesijaChange = (karteIdx, field, value) => {
-  setNoveSesijePoKarti(prev => ({
-    ...prev,
-    [karteIdx]: {
-      ...prev[karteIdx],
-      [field]: value
+const [sesijaErrorkarte, setSesijaErrorkarte] = useState("");
+const handleNovaSesijaChange = (index, name, value) => {
+    // Provera da li je noveSesijePoKarti niz; ako nije, kreiraj prazan niz
+    const currentSesije = Array.isArray(noveSesijePoKarti) ? noveSesijePoKarti : [];
+    
+    // Kreiraj kopiju niza za ažuriranje stanja
+    const updatedSesije = [...currentSesije];
+
+    // Ako element na datom indeksu ne postoji, kreiraj ga kao prazan objekat
+    if (!updatedSesije[index]) {
+        updatedSesije[index] = {};
     }
-  }));
+
+    // Ažuriraj sesiju
+    updatedSesije[index] = { ...updatedSesije[index], [name]: value };
+
+    // Resetuj greške
+    setSesijaErrorkarte("");
+
+    // Logika validacije
+    const pocetanDatum = updatedSesije[index].datumPocetka;
+    const krajnjiDatum = updatedSesije[index].datumKraja;
+    const pocetnoVreme = updatedSesije[index].vremePocetka;
+    const krajnjeVreme = updatedSesije[index].vremeKraja;
+
+    if (name === "datumPocetka") {
+        updatedSesije[index].datumKraja = "";
+        updatedSesije[index].vremePocetka = "";
+        updatedSesije[index].vremeKraja = "";
+    } else if (name === "datumKraja") {
+        if (pocetanDatum && krajnjiDatum && new Date(krajnjiDatum) < new Date(pocetanDatum)) {
+            setSesijaErrorkarte("Krajnji datum ne može biti pre početnog datuma.");
+            return;
+        }
+    }
+
+    // Provera da li sesija traje najmanje 60 minuta
+    if (pocetanDatum && krajnjiDatum && pocetnoVreme && krajnjeVreme) {
+        const start = new Date(`${pocetanDatum}T${pocetnoVreme}`);
+        const end = new Date(`${krajnjiDatum}T${krajnjeVreme}`);
+        const razlikaUMinutima = (end.getTime() - start.getTime()) / (1000 * 60);
+        
+        if (razlikaUMinutima < 60) {
+            setSesijaErrorkarte("Sesija mora trajati najmanje 60 minuta.");
+            return;
+        }
+    }
+    
+    setNoveSesijePoKarti(updatedSesije);
 };
 
 const handleAddSesijaKarti = (karteIdx) => {
@@ -637,9 +748,43 @@ const handleTogglePaket = (uslugaId, paketId) => {
   };
 
   // Handleri za inpute sesije za NOVU kartu
-  const handleNewKartaNovaSesijaChange = (field, value) => {
-    setNovaKartaNovaSesija(prev => ({ ...prev, [field]: value }));
-  };
+ const handleNewKartaNovaSesijaChange = (name, value) => {
+    setNovaKartaNovaSesija(prev => {
+        const updatedSesija = { ...prev, [name]: value };
+
+        // Resetuj greške
+        setKartaError(""); 
+
+        // Logika validacije preuzeta iz handleNovaSesijaChange
+        const pocetanDatum = updatedSesija.datumPocetka;
+        const krajnjiDatum = updatedSesija.datumKraja;
+        const pocetnoVreme = updatedSesija.vremePocetka;
+        const krajnjeVreme = updatedSesija.vremeKraja;
+
+        if (name === "datumPocetka") {
+            updatedSesija.datumKraja = "";
+            updatedSesija.vremePocetka = "";
+            updatedSesija.vremeKraja = "";
+        } else if (name === "datumKraja") {
+            if (pocetanDatum && krajnjiDatum && new Date(krajnjiDatum) < new Date(pocetanDatum)) {
+                setKartaError("Krajnji datum ne može biti pre početnog datuma.");
+                return updatedSesija;
+            }
+        }
+
+        if (pocetanDatum && krajnjiDatum && pocetnoVreme && krajnjeVreme) {
+            const start = new Date(`${pocetanDatum}T${pocetnoVreme}`);
+            const end = new Date(`${krajnjiDatum}T${krajnjeVreme}`);
+            const razlikaUMinutima = (end.getTime() - start.getTime()) / (1000 * 60);
+            if (razlikaUMinutima < 60) {
+                setKartaError("Sesija mora trajati najmanje 60 minuta.");
+                return updatedSesija;
+            }
+        }
+
+        return updatedSesija;
+    });
+};
   // Handler za dodavanje sesije za NOVU kartu
   const handleAddNewKartaSesija = () => {
     const { datumPocetka, vremePocetka, datumKraja, vremeKraja } = novaKartaNovaSesija;
@@ -730,7 +875,7 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
             },
             body: JSON.stringify({
               Tip: "Pregled",
-              Aktivnost: `Pogledali ste detalje događaja: ${data.naziv}`,
+              Aktinovst: `Pogledali ste detalje događaja: ${data.naziv}`,
               datum: todayString(),
             }),
           }).catch(() => {});
@@ -810,8 +955,23 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
     }
 
     const data = await response.json();
-    console.log("✅ Uspešno poslato:", data);
+    
     alert(data.poruka); // možeš staviti toast umesto alert
+    const token = sessionStorage.getItem("token");
+        if (token) {
+          fetch("http://localhost:5167/api/Aktivnost", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({
+              Tip: "Izmena",
+              Aktinovst: `Izmenili ste dogadjaj: ${dogadjaj.naziv}`,
+              datum: todayString(),
+            }),
+          }).catch(() => {});
+        }
     return data;
   } catch (error) {
     console.error("❌ Došlo je do greške:", error);
@@ -1132,30 +1292,37 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
                         )}
 
                         <div className="karte-sale-row">
-  <input
+<input
     className="karte-sale-input"
     type="date"
     value={noveSesijePoKarti[i]?.datumPocetka || ""}
     onChange={(e) => handleNovaSesijaChange(i, "datumPocetka", e.target.value)}
-  />
-  <input
+    min={minDateString2()}
+    max={maxDateString2()}
+/>
+<input
     className="karte-sale-input"
     type="time"
     value={noveSesijePoKarti[i]?.vremePocetka || ""}
     onChange={(e) => handleNovaSesijaChange(i, "vremePocetka", e.target.value)}
-  />
-  <input
+    disabled={!noveSesijePoKarti[i]?.datumPocetka}
+/>
+<input
     className="karte-sale-input"
     type="date"
     value={noveSesijePoKarti[i]?.datumKraja || ""}
     onChange={(e) => handleNovaSesijaChange(i, "datumKraja", e.target.value)}
-  />
-  <input
+    min={noveSesijePoKarti[i]?.datumPocetka || ""}
+    max={maxDateString2()}
+    disabled={!noveSesijePoKarti[i]?.datumPocetka}
+/>
+<input
     className="karte-sale-input"
     type="time"
     value={noveSesijePoKarti[i]?.vremeKraja || ""}
     onChange={(e) => handleNovaSesijaChange(i, "vremeKraja", e.target.value)}
-  />
+    disabled={!noveSesijePoKarti[i]?.datumKraja || !noveSesijePoKarti[i]?.vremePocetka}
+/>
   <button
     type="button"
     className="karte-sale-add-btn"
@@ -1164,7 +1331,9 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
   >
     <FiPlusCircle size={22} />
   </button>
+
 </div>
+{sesijaErrorkarte && <p className="error-message">{sesijaErrorkarte}</p>}
                         {kartaUpdateErrors[i] && <div className="karta-error">{kartaUpdateErrors[i]}</div>}
                       </div>
 
@@ -1283,33 +1452,41 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
                       )}
 
                       <div className="karte-sale-row">
-                        <input
-                          className="karte-sale-input"
-                          type="date"
-                          value={novaKartaNovaSesija.datumPocetka}
-                          min={minDateString()}
-                          onChange={(e) => handleNewKartaNovaSesijaChange("datumPocetka", e.target.value)}
-                        />
-                        {console.log(dogadjaj)}
-                        <input
-                          className="karte-sale-input"
-                          type="time"
-                          value={novaKartaNovaSesija.vremePocetka}
-                          onChange={(e) => handleNewKartaNovaSesijaChange("vremePocetka", e.target.value)}
-                        />
-                        <input
-                          className="karte-sale-input"
-                          type="date"
-                          value={novaKartaNovaSesija.datumKraja}
-                          min={novaKartaNovaSesija.datumPocetka || minDateString()}
-                          onChange={(e) => handleNewKartaNovaSesijaChange("datumKraja", e.target.value)}
-                        />
-                        <input
-                          className="karte-sale-input"
-                          type="time"
-                          value={novaKartaNovaSesija.vremeKraja}
-                          onChange={(e) => handleNewKartaNovaSesijaChange("vremeKraja", e.target.value)}
-                        />
+                       <input
+                        type="date"
+                        name="datumPocetka"
+                        value={novaKartaNovaSesija.datumPocetka || ''}
+                        onChange={(e) => handleNewKartaNovaSesijaChange(e.target.name, e.target.value)}
+                        min={minDateString2()}
+                        max={maxDateString2()}
+                      />
+
+                      <input
+                        type="time"
+                        name="vremePocetka"
+                        value={novaKartaNovaSesija.vremePocetka || ''}
+                        onChange={(e) => handleNewKartaNovaSesijaChange(e.target.name, e.target.value)}
+                      />
+
+                      <input
+                        type="date"
+                        name="datumKraja"
+                        value={novaKartaNovaSesija.datumKraja || ''}
+                        onChange={(e) => handleNewKartaNovaSesijaChange(e.target.name, e.target.value)}
+                         min={novaKartaNovaSesija.datumPocetka || ''}
+                        max={maxDateString2()}
+                      />
+
+                      
+                     
+
+                      
+                      <input
+                        type="time"
+                        name="vremeKraja"
+                        value={novaKartaNovaSesija.vremeKraja || ''}
+                        onChange={(e) => handleNewKartaNovaSesijaChange(e.target.name, e.target.value)}
+                      />
                         <button
                           type="button"
                           className="karte-sale-add-btn"

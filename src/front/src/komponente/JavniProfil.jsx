@@ -67,7 +67,10 @@ const JavniProfil = ({idkorisnika}) => {
        
         
   },[idkorisnika, refresh])
-
+function todayString() {
+  const d = new Date();
+  return d.toISOString().split("T")[0];
+}
   function dodaj(){
     fetch(`http://localhost:5167/api/PracenjeKorisnikaKontroler/Zaprati?korisnikZaZapracivanjeId=${idkorisnika}`,{
 
@@ -77,7 +80,21 @@ const JavniProfil = ({idkorisnika}) => {
                 }
     }).then((res) => res.text())
       .then((data) => {
-        console.log(data);
+        const token = sessionStorage.getItem("token");
+        if (token) {
+          fetch("http://localhost:5167/api/Aktivnost", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({
+              Tip: "Pracenja",
+              Aktinovst: `Zapratili ste korisnika: ${korisnik.username}`,
+              datum: todayString(),
+            }),
+          }).catch(() => {});
+        }
         setRefresh(prev => !prev);
       })
       .catch((err) => {
@@ -94,7 +111,21 @@ const JavniProfil = ({idkorisnika}) => {
                 }
     }).then((res) => res.text())
       .then((data) => {
-        console.log(data);
+        const token = sessionStorage.getItem("token");
+        if (token) {
+          fetch("http://localhost:5167/api/Aktivnost", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({
+              Tip: "Otpracenja",
+              Aktinovst: `Otpratili ste korisnika: ${korisnik.username}`,
+              datum: todayString(),
+            }),
+          }).catch(() => {});
+        }
         setRefresh(prev => !prev);
       })
       .catch((err) => {

@@ -17,13 +17,12 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {api, API_URL} from '../config';
-// ❗ Fiks: nema dinamičkog require-a, time izbegavamo "Requiring unknown module 'undefined'"
-// Ako dodaš QR biblioteku, samo odkomentariši sledeća 2 reda i koristi <QRCodeSvg /> umesto fallback-a:
-//
-// import QRCodeSvg from 'react-native-qrcode-svg';
+import { api, API_URL } from '../config';
 
-// Paleta iz tvoje app
+import * as FileSystem from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
+import { encode as btoa } from 'base-64';
+
 const C = {
   bg: '#F8FAFF',
   card: '#fff',
@@ -37,64 +36,170 @@ const C = {
   soft: '#EFF2F8',
 };
 
-// Default slika (remote placeholder da ne koristimo require() nad asset-om)
+const PDF_ROUTE = `${API_URL}/api/KupljenaKartaPdfKontroler`;
+
 const DEFAULT_IMG = {
   uri: 'https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=900&q=60',
 };
 
-// ---------- Helperi ----------
+/* ---------------- Helpers ---------------- */
+
 const pad2 = (n) => String(n).padStart(2, '0');
+
+// robustan parse: YYYY-MM-DD, ISO, i DD.MM.YYYY
 const parseDateSafe = (s) => {
-  if (!s) return null;
+  if (!s || typeof s !== 'string') return null;
   try {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(s + 'T00:00:00');
-    return new Date(s);
+    const t = s.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return new Date(`${t}T00:00:00`);
+    if (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(t)) {
+      const [dd, mm, yyyy] = t.split('.');
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    }
+    // ISO ili nešto što Date ume da proguta:
+    const d = new Date(t);
+    return isNaN(d.getTime()) ? null : d;
   } catch {
     return null;
   }
 };
-const fmtDDMMYYYY = (d) => (d ? `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}` : '');
+
+const fmtDDMMYYYY = (d) =>
+  d ? `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}` : '';
+
 const getDateRange = (list = []) => {
   const dates = (list || []).map(parseDateSafe).filter(Boolean);
   if (!dates.length) return { label: 'N/A', key: '0000-00-00' };
   dates.sort((a, b) => a - b);
   const min = dates[0];
   const max = dates[dates.length - 1];
-  const label = min.getTime() === max.getTime()
-    ? fmtDDMMYYYY(min)
-    : `${fmtDDMMYYYY(min)} – ${fmtDDMMYYYY(max)}`;
-  const key = `${min.getFullYear()}-${pad2(min.getMonth() + 1)}-${pad2(min.getDate())}`;
+  const label =
+    min.getTime() === max.getTime()
+      ? fmtDDMMYYYY(min)
+      : `${fmtDDMMYYYY(min)} – ${fmtDDMMYYYY(max)}`;
+  const key = `${min.getFullYear()}-${pad2(min.getMonth() + 1)}-${pad2(
+    min.getDate()
+  )}`;
   return { label, key, firstDate: min };
 };
 
+// detektuj base64 sliku i sredi data URL
+const toImageDataUri = (val, fallbackMime = 'image/jpeg') => {
+  if (!val) return null;
+  if (typeof val === 'string') {
+    if (val.startsWith('data:image/')) return val;
+    // gruba provera da li liči na base64
+    if (/^[A-Za-z0-9+/=\s]+$/.test(val) && val.length > 100) {
+      return `data:${fallbackMime};base64,${val.replace(/\s/g, '')}`;
+    }
+    return null;
+  }
+  // podrži Mongo JSON sa {$binary:{base64:...}}
+  if (val?.$binary?.base64) {
+    return `data:${fallbackMime};base64,${String(val.$binary.base64)}`;
+  }
+  return null;
+};
+
+const uniqueBy = (arr, keyFn) => {
+  const set = new Set();
+  const out = [];
+  for (const it of arr) {
+    const k = keyFn(it);
+    if (!set.has(k)) {
+      set.add(k);
+      out.push(it);
+    }
+  }
+  return out;
+};
+
+/* ---------------- Normalizacija jedne karte ---------------- */
+
 const normalizeTicket = (raw) => {
   if (!raw) return null;
+
+  // polja iz različitih formata
   const datumOdrzavanja = raw.datumOdrzavanja || raw.DatumOdrzavanja || [];
   const vremeOdrzavanja = raw.vremeOdrzavanja || raw.VremeOdrzavanja || [];
-  const { label: dateLabel, key: groupKey, firstDate } = getDateRange(datumOdrzavanja);
+  const sesije = raw.sesije || raw.Sesije || null;
 
-  let img = null;
-  const b = raw.SlikaDogadjaja || raw.slikaDogadjaja;
-  if (b && typeof b === 'string') {
-    img = { uri: `data:image/jpeg;base64,${b}` };
+  // naslovni datumi
+  let dateLabel = 'N/A';
+  let groupKey = '0000-00-00';
+  let timeRangeLabel = '';
+
+  if (Array.isArray(datumOdrzavanja) && datumOdrzavanja.length) {
+    const r = getDateRange(datumOdrzavanja);
+    dateLabel = r.label;
+    groupKey = r.key;
+    if (Array.isArray(vremeOdrzavanja) && vremeOdrzavanja.length) {
+      const times = vremeOdrzavanja.filter(Boolean).map(String);
+      timeRangeLabel = times.join('  •  ');
+    }
+  } else if (Array.isArray(sesije) && sesije.length) {
+    // izvuci iz sesije
+    const s0 = sesije[0] || {};
+    const sk = sesije[sesije.length - 1] || {};
+    const dStart = parseDateSafe(s0.datumPocetka);
+    const dEnd = parseDateSafe(sk.datumKraja);
+    if (dStart && dEnd) {
+      dateLabel =
+        dStart.getTime() === dEnd.getTime()
+          ? fmtDDMMYYYY(dStart)
+          : `${fmtDDMMYYYY(dStart)} – ${fmtDDMMYYYY(dEnd)}`;
+      groupKey = `${dStart.getFullYear()}-${pad2(dStart.getMonth() + 1)}-${pad2(
+        dStart.getDate()
+      )}`;
+    } else if (dStart) {
+      dateLabel = fmtDDMMYYYY(dStart);
+      groupKey = `${dStart.getFullYear()}-${pad2(dStart.getMonth() + 1)}-${pad2(
+        dStart.getDate()
+      )}`;
+    }
+    const tStart = (s0.vremePocetka || '').trim();
+    const tEnd = (sk.vremeKraja || '').trim();
+    if (tStart && tEnd && tStart !== tEnd) timeRangeLabel = `${tStart} – ${tEnd}`;
+    else if (tStart) timeRangeLabel = tStart;
   }
 
+  // slika dogadjaja (base64 string ili data URL)
+  let img = null;
+  const picAny = raw.SlikaDogadjaja ?? raw.slikaDogadjaja ?? raw.Poster ?? raw.poster;
+  const imgDataUri = toImageDataUri(picAny, 'image/jpeg');
+  if (imgDataUri) img = { uri: imgDataUri };
+
+  // QR data URL
+  const qrCode =
+    raw.qrCode || raw.QrCode || raw.QRCode || ''; // očekujemo "data:image/png;base64,..."
+
+  // ID-ovi
+  const dbId = raw.id || raw.Id || raw._id || '';
+  const narudzbenica = raw.narudzbenica || raw.Narudzbenica || '';
+
+  // UI ključ
+  const uiId = dbId || narudzbenica || '';
+
   return {
-    id: raw.id || raw._id || raw.Id || raw.narudzbenica || '',
+    id: uiId,
+    dbId,
     nazivDogadjaja: raw.nazivDogadjaja || raw.NazivDogadjaja || 'Događaj',
     nazivKarte: raw.nazivKarte || raw.NazivKarte || 'Karta',
     lokacija: raw.lokacijaDogadjaja || raw.LokacijaDogadjaja || '',
     datumi: Array.isArray(datumOdrzavanja) ? datumOdrzavanja : [],
     vremena: Array.isArray(vremeOdrzavanja) ? vremeOdrzavanja : [],
     dateRangeLabel: dateLabel,
+    timeRangeLabel,
     groupKey,
-    firstDate,
-    narudzbenica: raw.narudzbenica || raw.Narudzbenica || raw.id || '',
+    narudzbenica,
     username: raw.username || raw.Username || '',
     slika: img,
-    qrValue: (raw.narudzbenica || raw.id || '').toString(),
+    qrCode, // <--- sad imamo direktno prikazivi QR (data URL)
+    qrValue: (narudzbenica || dbId || '').toString(),
   };
 };
+
+/* ---------------- Grupisanje ---------------- */
 
 const groupByDateAsc = (tickets) => {
   const map = new Map();
@@ -113,20 +218,48 @@ const groupByDateAsc = (tickets) => {
   }));
 };
 
-const uniqueBy = (arr, keyFn) => {
-  const set = new Set();
-  const out = [];
-  for (const it of arr) {
-    const k = keyFn(it);
-    if (!set.has(k)) {
-      set.add(k);
-      out.push(it);
-    }
-  }
-  return out;
+/* ---------------- PDF preview helper ---------------- */
+
+const arrayBufferToBase64 = (buffer) => {
+  let binary = '';
+  const bytes = new Uint8Array(buffer);
+  const len = bytes.byteLength;
+  for (let i = 0; i < len; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
 };
 
-// ------------ Ekran -------------
+const buildPreviewPayload = (t) => {
+  const startDate =
+    t.datumi && t.datumi.length ? t.datumi[0] : '';
+  const endDate =
+    t.datumi && t.datumi.length ? t.datumi[t.datumi.length - 1] : '';
+  const startTime =
+    t.vremena && t.vremena.length ? t.vremena[0] : (t.timeRangeLabel?.split(' – ')[0] || '');
+  const endTime =
+    t.vremena && t.vremena.length > 1 ? t.vremena[t.vremena.length - 1] : (t.timeRangeLabel?.split(' – ')[1] || '');
+
+  return {
+    id: t.dbId || '',
+    nazivDogadjaja: t.nazivDogadjaja || '',
+    lokacijaDogadjaja: t.lokacija || '',
+    nazivKarte: t.nazivKarte || '',
+    username: t.username || '',
+    narudzbenica: t.narudzbenica || '',
+    idDogadjaja: '',
+    qrCode: t.qrCode || '', // <--- VAŽNO: šaljemo QR da i /preview ima QR
+    sesije: [
+      {
+        datumPocetka: startDate || '',
+        vremePocetka: startTime || '',
+        datumKraja: endDate || '',
+        vremeKraja: endTime || '',
+      },
+    ],
+  };
+};
+
+/* ---------------- Ekran ---------------- */
+
 export default function MojeKarte({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [allTickets, setAllTickets] = useState([]);
@@ -137,6 +270,9 @@ export default function MojeKarte({ navigation }) {
   const [filterOpen, setFilterOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState('ALL');
   const [eventQuery, setEventQuery] = useState('');
+
+  const [savingPdf, setSavingPdf] = useState(false);
+  const [isSharing, setIsSharing] = useState(false); // <-- novo
 
   useEffect(() => {
     let mounted = true;
@@ -186,6 +322,161 @@ export default function MojeKarte({ navigation }) {
 
   const grouped = useMemo(() => groupByDateAsc(filteredTickets), [filteredTickets]);
 
+  const saveTicketPdf = async (ticket) => {
+    if (!ticket) return;
+
+    const key =
+      (ticket.dbId && String(ticket.dbId).trim()) ||
+      (ticket.narudzbenica && String(ticket.narudzbenica).trim()) ||
+      '';
+
+    const token = await AsyncStorage.getItem('jwt_token');
+    const fileKey = key || 'preview';
+    const fileUri = `${FileSystem.documentDirectory}karta_${fileKey}.pdf`;
+
+    try {
+      setSavingPdf(true);
+
+      if (key) {
+        const url = `${PDF_ROUTE}/stampaj/${encodeURIComponent(key)}`;
+        const res = await FileSystem.downloadAsync(url, fileUri, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (res.status === 200) {
+          const canShare = await Sharing.isAvailableAsync();
+          if (canShare) {
+            await Sharing.shareAsync(res.uri, {
+              UTI: 'com.adobe.pdf',
+              mimeType: 'application/pdf',
+              dialogTitle: `karta_${fileKey}.pdf`,
+            });
+          } else {
+            Alert.alert('Sačuvano', `PDF je sačuvan:\n${res.uri}`);
+          }
+          return;
+        }
+
+        // nije 200 – pokušaj da pročitaš poruku, osim 404
+        const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+        if (r.status !== 404) {
+          const txt = await r.text();
+          throw new Error(txt || `Greška ${r.status}`);
+        }
+        // 404 -> padamo na preview
+      }
+
+      // === FALLBACK NA POST /preview ===
+      const payload = buildPreviewPayload(ticket);
+      const r2 = await fetch(`${PDF_ROUTE}/preview`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!r2.ok) {
+        const txt = await r2.text();
+        throw new Error(txt || `Greška ${r2.status}`);
+      }
+
+      const ab = await r2.arrayBuffer();
+      const base64 = arrayBufferToBase64(ab);
+      await FileSystem.writeAsStringAsync(fileUri, base64, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+
+      const canShare2 = await Sharing.isAvailableAsync();
+      if (canShare2) {
+        await Sharing.shareAsync(fileUri, {
+          UTI: 'com.adobe.pdf',
+          mimeType: 'application/pdf',
+          dialogTitle: `karta_${fileKey}.pdf`,
+        });
+      } else {
+        Alert.alert('Sačuvano', `PDF je sačuvan:\n${fileUri}`);
+      }
+    } catch (e) {
+      Alert.alert('Greška', e?.message || 'Neuspešno preuzimanje PDF-a.');
+    } finally {
+      setSavingPdf(false);
+    }
+  };
+
+  // 🔗 Novo: direktni SHARE kroz ikonicu
+  const shareTicketPdf = async (ticket) => {
+    if (!ticket) return;
+
+    const key =
+      (ticket.dbId && String(ticket.dbId).trim()) ||
+      (ticket.narudzbenica && String(ticket.narudzbenica).trim()) ||
+      '';
+
+    const token = await AsyncStorage.getItem('jwt_token');
+    const fileKey = key || 'preview';
+    const fileUri = `${FileSystem.cacheDirectory}karta_${fileKey}.pdf`;
+
+    try {
+      setIsSharing(true);
+
+      // Pre svega pokušaj /preview (radi bez baze)
+      let wrote = false;
+      try {
+        const payload = buildPreviewPayload(ticket);
+        const res = await fetch(`${PDF_ROUTE}/preview`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const ab = await res.arrayBuffer();
+        const base64 = arrayBufferToBase64(ab);
+        await FileSystem.writeAsStringAsync(fileUri, base64, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+        wrote = true;
+      } catch (_) {
+        // Fallback na stampaj/{value} ako imamo key
+        if (key) {
+          const url = `${PDF_ROUTE}/stampaj/${encodeURIComponent(key)}`;
+          const d = await FileSystem.downloadAsync(url, fileUri, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (d.status !== 200) {
+            throw new Error(`Greška HTTP ${d.status}`);
+          }
+          wrote = true;
+        }
+      }
+
+      if (!wrote) throw new Error('Nije moguće pripremiti PDF za deljenje.');
+
+      const canShare = await Sharing.isAvailableAsync();
+      if (!canShare) {
+        Alert.alert(
+          'Deljenje nije dostupno',
+          'Pokušajte da sačuvate PDF pa ga podelite iz menadžera fajlova.'
+        );
+        return;
+      }
+
+      await Sharing.shareAsync(fileUri, {
+        UTI: 'com.adobe.pdf',
+        mimeType: 'application/pdf',
+        dialogTitle: `Podeli kartu`,
+      });
+    } catch (e) {
+      Alert.alert('Greška', e?.message || 'Neuspešno deljenje.');
+    } finally {
+      setIsSharing(false);
+    }
+  };
+
   const renderTicket = ({ item }) => (
     <TouchableOpacity
       style={styles.card}
@@ -195,10 +486,7 @@ export default function MojeKarte({ navigation }) {
         setShowQR(false);
       }}
     >
-      <Image
-        source={item.slika ? item.slika : DEFAULT_IMG}
-        style={styles.cardImg}
-      />
+      <Image source={item.slika ? item.slika : DEFAULT_IMG} style={styles.cardImg} />
       <View style={{ flex: 1, marginLeft: 12 }}>
         <Text style={styles.cardTitle} numberOfLines={1}>
           {item.nazivKarte}
@@ -213,6 +501,25 @@ export default function MojeKarte({ navigation }) {
             {item.dateRangeLabel}
           </Text>
         </View>
+
+        {!!item.timeRangeLabel && (
+          <View style={styles.row}>
+            <Icon name="time-outline" size={15} color={C.sky} style={{ marginRight: 6 }} />
+            <Text style={styles.cardMeta} numberOfLines={1}>
+              {item.timeRangeLabel}
+            </Text>
+          </View>
+        )}
+
+        {!item.timeRangeLabel && item.vremena?.length > 0 && (
+          <View style={styles.row}>
+            <Icon name="time-outline" size={15} color={C.sky} style={{ marginRight: 6 }} />
+            <Text style={styles.cardMeta} numberOfLines={1}>
+              {item.vremena.join('  •  ')}
+            </Text>
+          </View>
+        )}
+
         <View style={styles.row}>
           <Icon name="location-sharp" size={15} color={C.primary} style={{ marginRight: 6 }} />
           <Text style={styles.cardMeta} numberOfLines={1}>
@@ -249,9 +556,7 @@ export default function MojeKarte({ navigation }) {
       {/* LISTA GRUPISANO PO DATUMU */}
       {grouped.length === 0 ? (
         <View style={{ padding: 18 }}>
-          <Text style={{ color: '#777', textAlign: 'center' }}>
-            Nema karata za prikaz.
-          </Text>
+          <Text style={{ color: '#777', textAlign: 'center' }}>Nema karata za prikaz.</Text>
         </View>
       ) : (
         <FlatList
@@ -314,16 +619,15 @@ export default function MojeKarte({ navigation }) {
                     <TouchableOpacity
                       key={ev.id}
                       onPress={() => setSelectedEvent(ev.id)}
-                      style={[
-                        styles.eventRow,
-                        active && { backgroundColor: C.chip, borderColor: C.primary },
-                      ]}
+                      style={[styles.eventRow, active && { backgroundColor: C.chip, borderColor: C.primary }]}
                       activeOpacity={0.8}
                     >
                       <View style={[styles.radio, active && styles.radioActive]}>
                         {active && <View style={styles.radioDot} />}
                       </View>
-                      <Text style={[styles.eventName, active && { color: C.primary, fontWeight: '700' }]}>{ev.name}</Text>
+                      <Text style={[styles.eventName, active && { color: C.primary, fontWeight: '700' }]}>
+                        {ev.name}
+                      </Text>
                     </TouchableOpacity>
                   );
                 })}
@@ -339,11 +643,7 @@ export default function MojeKarte({ navigation }) {
               >
                 <Text style={[styles.actionGhostText]}>Reset</Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setFilterOpen(false)}
-                style={styles.actionPrimary}
-                activeOpacity={0.85}
-              >
+              <TouchableOpacity onPress={() => setFilterOpen(false)} style={styles.actionPrimary} activeOpacity={0.85}>
                 <Text style={styles.actionPrimaryText}>Primeni</Text>
               </TouchableOpacity>
             </View>
@@ -352,31 +652,18 @@ export default function MojeKarte({ navigation }) {
       </Modal>
 
       {/* MODAL DETALJI KARTE */}
-      <Modal
-        visible={!!modalTicket}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setModalTicket(null)}
-      >
+      <Modal visible={!!modalTicket} transparent animationType="fade" onRequestClose={() => setModalTicket(null)}>
         <View style={styles.modalOverlay}>
           <View style={styles.ticketBox}>
-            {/* TOP BAR – X više ne preklapa sliku */}
             <View style={styles.modalTopBar}>
-              <TouchableOpacity
-                onPress={() => setModalTicket(null)}
-                style={styles.modalCloseBtn}
-                activeOpacity={0.8}
-              >
+              <TouchableOpacity onPress={() => setModalTicket(null)} style={styles.modalCloseBtn} activeOpacity={0.8}>
                 <Icon name="close" size={20} color={C.primary} />
               </TouchableOpacity>
             </View>
 
             {modalTicket && (
               <>
-                <Image
-                  source={modalTicket.slika ? modalTicket.slika : DEFAULT_IMG}
-                  style={styles.modalImg}
-                />
+                <Image source={modalTicket.slika ? modalTicket.slika : DEFAULT_IMG} style={styles.modalImg} />
                 <Text style={styles.modalEvent}>{modalTicket.nazivDogadjaja}</Text>
                 <View style={styles.kartaChip}>
                   <Icon name="ticket-outline" size={14} color={C.primary} />
@@ -388,62 +675,91 @@ export default function MojeKarte({ navigation }) {
                     <Icon name="calendar" size={16} color={C.sky} style={{ marginRight: 6 }} />
                     <Text style={styles.detailText}>{modalTicket.dateRangeLabel}</Text>
                   </View>
-                  {modalTicket.vremena?.length > 0 && (
+
+                  {!!modalTicket.timeRangeLabel && (
                     <View style={styles.detailRow}>
                       <Icon name="time-outline" size={16} color={C.sky} style={{ marginRight: 6 }} />
-                      <Text style={styles.detailText}>
-                        {modalTicket.vremena.join('  •  ')}
-                      </Text>
+                      <Text style={styles.detailText}>{modalTicket.timeRangeLabel}</Text>
                     </View>
                   )}
+
+                  {!modalTicket.timeRangeLabel && modalTicket.vremena?.length > 0 && (
+                    <View style={styles.detailRow}>
+                      <Icon name="time-outline" size={16} color={C.sky} style={{ marginRight: 6 }} />
+                      <Text style={styles.detailText}>{modalTicket.vremena.join('  •  ')}</Text>
+                    </View>
+                  )}
+
                   <View style={styles.detailRow}>
                     <Icon name="location-sharp" size={16} color={C.primary} style={{ marginRight: 6 }} />
                     <Text style={styles.detailText}>{modalTicket.lokacija || 'Lokacija nije navedena'}</Text>
                   </View>
+
                   {!!modalTicket.narudzbenica && (
-                    <View style={styles.detailRow}>
+                    <View className="row" style={styles.detailRow}>
                       <Icon name="document-text-outline" size={16} color={C.primary} style={{ marginRight: 6 }} />
                       <Text style={styles.detailText}>Narudžbenica: {modalTicket.narudzbenica}</Text>
                     </View>
                   )}
                 </View>
 
-                {/* QR i PDF dugmad */}
                 <View style={styles.modalActions}>
-                  <TouchableOpacity
-                    onPress={() => setShowQR((s) => !s)}
-                    style={styles.qrBtn}
-                    activeOpacity={0.85}
-                  >
-                    <Icon name="qr-code-outline" size={18} color="#fff" />
-                    <Text style={styles.qrBtnText}>{showQR ? 'Sakrij QR' : 'Prikaži QR'}</Text>
-                  </TouchableOpacity>
+                  <View style={styles.actionsLeft}>
+                    <TouchableOpacity
+                      onPress={() => setShowQR((s) => !s)}
+                      style={[styles.qrBtn, (savingPdf || isSharing) && { opacity: 0.7 }]}
+                      activeOpacity={0.85}
+                      disabled={savingPdf || isSharing}
+                    >
+                      <Icon name="qr-code-outline" size={18} color="#fff" />
+                      <Text style={styles.qrBtnText}>{showQR ? 'Sakrij QR' : 'Prikaži QR'}</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      onPress={() => saveTicketPdf(modalTicket)}
+                      style={[styles.pdfBtn, (savingPdf || isSharing) && { opacity: 0.7 }]}
+                      activeOpacity={0.85}
+                      disabled={savingPdf || isSharing}
+                    >
+                      {savingPdf ? (
+                        <ActivityIndicator size="small" color={C.primary} />
+                      ) : (
+                        <Icon name="download-outline" size={18} color={C.primary} />
+                      )}
+                      <Text style={styles.pdfBtnText}>{savingPdf ? 'Čuvam…' : 'Sačuvaj kao PDF'}</Text>
+                    </TouchableOpacity>
+                  </View>
 
                   <TouchableOpacity
-                    onPress={() => Alert.alert('Info', 'Sačuvaj kao PDF – u pripremi.')}
-                    style={styles.pdfBtn}
+                    onPress={() => shareTicketPdf(modalTicket)}
+                    style={[styles.shareIconBtn, isSharing && { opacity: 0.7 }]}
                     activeOpacity={0.85}
+                    disabled={isSharing || savingPdf}
+                    accessibilityRole="button"
+                    accessibilityLabel="Podeli PDF karte"
                   >
-                    <Icon name="download-outline" size={18} color={C.primary} />
-                    <Text style={styles.pdfBtnText}>Sačuvaj kao PDF</Text>
+                    {isSharing ? (
+                      <ActivityIndicator size="small" color="#fff" />
+                    ) : (
+                      <Icon name="share-social-outline" size={20} color="#fff" />
+                    )}
                   </TouchableOpacity>
                 </View>
 
-                {/* QR prikaz */}
+
                 {showQR && (
                   <View style={styles.qrWrap}>
-                    {/* Ako dodaš biblioteku, koristi ovo: */}
-                    {/* <QRCodeSvg value={modalTicket.qrValue || modalTicket.id || 'ticket'} size={180} /> */}
-                    {/* Fallback bez biblioteke: */}
-                    <View style={styles.qrFallback}>
-                      <Icon name="qr-code-outline" size={26} color={C.primary} />
-                      <Text style={{ color: C.primary, marginTop: 6, fontWeight: '700' }}>
-                        QR
-                      </Text>
-                      <Text style={{ color: C.subtext, marginTop: 2, textAlign: 'center' }}>
-                        ID: {modalTicket.qrValue || modalTicket.id || 'N/A'}
-                      </Text>
-                    </View>
+                    {modalTicket.qrCode ? (
+                      <Image source={{ uri: modalTicket.qrCode }} style={styles.qrImage} resizeMode="contain" />
+                    ) : (
+                      <View style={styles.qrFallback}>
+                        <Icon name="qr-code-outline" size={26} color={C.primary} />
+                        <Text style={{ color: C.primary, marginTop: 6, fontWeight: '700' }}>QR</Text>
+                        <Text style={{ color: C.subtext, marginTop: 2, textAlign: 'center' }}>
+                          ID: {modalTicket.qrValue || modalTicket.dbId || 'N/A'}
+                        </Text>
+                      </View>
+                    )}
                   </View>
                 )}
               </>
@@ -455,9 +771,10 @@ export default function MojeKarte({ navigation }) {
   );
 }
 
-// --------------- STYLES ---------------
+/* ---------------- Styles ---------------- */
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
+
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -525,7 +842,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', marginTop: 1 },
   cardMeta: { color: C.subtext, fontSize: 13.5 },
 
-  // Filter modal
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(28,43,70,0.18)',
@@ -533,6 +849,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 18,
   },
+
   filterBox: {
     backgroundColor: C.card,
     borderRadius: 16,
@@ -635,11 +952,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
-  // Ticket modal
   ticketBox: {
     backgroundColor: C.card,
     borderRadius: 18,
     width: '92%',
+    maxWidth: 520,           // uži i lep pop-up
     padding: 16,
     borderWidth: 1,
     borderColor: '#e6ebf5',
@@ -649,6 +966,7 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 7,
     alignItems: 'center',
+    overflow: 'hidden',      // da ništa ne viri van
   },
   modalTopBar: {
     width: '100%',
@@ -695,12 +1013,22 @@ const styles = StyleSheet.create({
     color: C.subtext,
     fontSize: 15,
   },
+
+  // NOVO: red akcija prilagođen da ništa ne viri
   modalActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    alignSelf: 'stretch',    // zauzmi celu širinu
+    justifyContent: 'space-between',
     marginTop: 14,
   },
+  // levi blok sa dva velika dugmeta (QR + PDF)
+  actionsLeft: {
+    flexDirection: 'row',
+    flex: 1,
+    marginRight: 10,
+  },
+
   qrBtn: {
     backgroundColor: C.primary,
     borderRadius: 10,
@@ -708,9 +1036,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
+    flex: 1,
+    marginRight: 10,
   },
-  qrBtnText: { color: '#fff', fontWeight: '700' },
+  qrBtnText: { color: '#fff', fontWeight: '700', marginLeft: 8 },
+
   pdfBtn: {
     backgroundColor: C.soft,
     borderRadius: 10,
@@ -718,9 +1049,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
+    flex: 1,
   },
-  pdfBtnText: { color: C.primary, fontWeight: '700' },
+  pdfBtnText: { color: C.primary, fontWeight: '700', marginLeft: 8 },
+
+  // share dugme — samo ikonica, desno
+  shareIconBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: C.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 
   qrWrap: {
     marginTop: 12,
@@ -729,6 +1071,12 @@ const styles = StyleSheet.create({
     borderColor: '#EDF1FA',
     borderRadius: 14,
     padding: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  qrImage: {
+    width: 200,
+    height: 200,
   },
   qrFallback: {
     alignItems: 'center',

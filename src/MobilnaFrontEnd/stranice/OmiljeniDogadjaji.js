@@ -58,13 +58,13 @@ const getId = (x) => x?.id || x?.Id || x?._id || x?.ID || null;
 
 const coverSrc = (item) => {
   const maybe = item?.slike?.[0] ?? item?.slika ?? null;
-  if (!maybe) return require('../assets/default.jpg');
+  if (!maybe) return require('../assets/default.png');
   if (typeof maybe === 'string') {
     if (maybe.startsWith('data:') || maybe.startsWith('http')) return { uri: maybe };
     return { uri: `data:image/jpeg;base64,${maybe}` };
   }
   const b64 = maybe?.$binary?.base64 || maybe?.base64 || null;
-  return b64 ? { uri: `data:image/jpeg;base64,${b64}` } : require('../assets/default.jpg');
+  return b64 ? { uri: `data:image/jpeg;base64,${b64}` } : require('../assets/default.png');
 };
 
 const dateRangeText = (item) => {
@@ -112,7 +112,7 @@ const SkeletonCard = () => {
 /* --------- Kartica (identična UI kao na SviDogadjaji) --------- */
 const Card = ({ item, index, onPress, favActive, onToggleFavorite }) => {
   const [ok, setOk] = useState(true);
-  const src = ok ? coverSrc(item) : require('../assets/default.jpg');
+  const src = ok ? coverSrc(item) : require('../assets/default.png');
   const datum = dateRangeText(item);
   const price = priceInfo(item);
 

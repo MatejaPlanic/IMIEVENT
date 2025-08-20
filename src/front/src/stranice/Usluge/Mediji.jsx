@@ -6,7 +6,6 @@ import "./Mediji.css";
 import React, { useRef, useState } from "react";
 import { useStep } from './StepContext';
 import { useNavigate } from "react-router-dom";
-import config from "../../config";
 import { FiX } from "react-icons/fi"; // Uvezeno za ikonu za brisanje
 
 export default function Mediji() {

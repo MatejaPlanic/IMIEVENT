@@ -88,7 +88,7 @@ function Registracija () {
 
     setPwd('');
     setMatchPwd('');
-    fetch(`http://localhost:5167/api/RegistrujKorisnika`, {
+    fetch(`${config.baseURL}/api/RegistrujKorisnika`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

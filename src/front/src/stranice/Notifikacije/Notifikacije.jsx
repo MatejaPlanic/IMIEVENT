@@ -4,9 +4,9 @@ import * as signalR from "@microsoft/signalr";
 import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
 import "./Notifikacije.css";
+import config from "../../config";
 
-const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:5167";
-const HUB_URL = `${String(API_BASE).replace(/\/$/, "")}/hubs/notifikacije`;
+const HUB_URL = `${String(config.baseURL).replace(/\/$/, "")}/hubs/notifikacije`;
 
 const getToken = () =>
   sessionStorage.getItem("token") ||
@@ -84,7 +84,7 @@ export default function Notifikacije() {
     try {
       const token = getToken();
       if (!token) return null;
-      const res = await fetch(`${API_BASE}/api/DajKorisnika/po-id/${id}`, {
+      const res = await fetch(`${config.baseURL}/api/DajKorisnika/po-id/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) return null;
@@ -134,7 +134,7 @@ export default function Notifikacije() {
         followedSetRef.current = new Set();
         return;
       }
-      const res = await fetch(`${API_BASE}/api/PracenjeKorisnikaKontroler/ListaZapracenih`, {
+      const res = await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/ListaZapracenih`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const arr = await res.json().catch(() => []);
@@ -169,7 +169,7 @@ export default function Notifikacije() {
         setLoading(false);
         return;
       }
-      const res = await fetch(`${API_BASE}/api/NotifikacijaKontroler/moje`, {
+      const res = await fetch(`${config.baseURL}/api/NotifikacijaKontroler/moje`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const raw = await res.json().catch(() => []);
@@ -189,7 +189,7 @@ export default function Notifikacije() {
       const token = getToken();
       if (!token || !id) return;
       await fetch(
-        `${API_BASE}/api/NotifikacijaKontroler/procitaj?notifikacijaId=${encodeURIComponent(id)}`,
+        `${config.baseURL}/api/NotifikacijaKontroler/procitaj?notifikacijaId=${encodeURIComponent(id)}`,
         { method: "POST", headers: { Authorization: `Bearer ${token}` } }
       );
       setItems((prev) => prev.map((x) => (x.id === id ? { ...x, procitano: true } : x)));

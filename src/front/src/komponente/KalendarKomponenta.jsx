@@ -240,7 +240,7 @@ const KalendarKomponenta = () => {
                   tip={dogadjaj.kategorija || "Tip"}
                   lokacija={dogadjaj.lokacija || "Lokacija"}
                   datumDetalj={datumDetalj}
-                  cena={dogadjaj.karta.cena || "Besplatno"}
+                  cena={dogadjaj.karta?.cena || "Besplatno"}
                   onClickFun={()=>navigate(`/dogadjaj/${dogadjaj.id}`)}
                 />
               );

@@ -20,6 +20,7 @@ import { FaRegCalendarPlus } from "react-icons/fa6";
 import UslugaKartica from "../../komponente/UslugaKartica";
 import Footer from "../../komponente/Footer";
 import { FaUserPlus, FaUserMinus,FaPencilAlt  } from 'react-icons/fa';
+import config from "../../config";
 const categoryMap = {
     "Kultura": ["Koncerti", "Predstave", "Izložbe", "Filmske projekcije", "Festival"],
     "Edukacija": ["Radionice", "Konferencije", "Predavanja", "Kursevi", "Meetupi"],
@@ -70,7 +71,7 @@ const VasiDogadjaji = () => {
         try {
           const token = sessionStorage.getItem("token");
 
-          const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
+          const res = await fetch(`${config.baseURL}/api/SaljiDogadjaje/filtrirani`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -98,7 +99,7 @@ const VasiDogadjaji = () => {
         try {
           const token = sessionStorage.getItem("token");
 
-          const res = await fetch("http://localhost:5167/api/VratiParcijalnoUsluge", {
+          const res = await fetch(`${config.baseURL}/api/VratiParcijalnoUsluge`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -131,7 +132,7 @@ const VasiDogadjaji = () => {
               try {
                 const token = sessionStorage.getItem("token");
 
-                const res = await fetch("http://localhost:5167/api/Aktivnost/Poslednje", {
+                const res = await fetch(`${config.baseURL}/api/Aktivnost/Poslednje`, {
                   method: "GET",
                   headers: {
                     "Authorization": `Bearer ${token}`,
@@ -198,7 +199,7 @@ const VasiDogadjaji = () => {
               try {
                 const token = sessionStorage.getItem("token");
 
-                const res = await fetch("http://localhost:5167/api/VratiKarte/Dogadjaji", {
+                const res = await fetch(`${config.baseURL}/api/VratiKarte/Dogadjaji`, {
                   method: "GET",
                   headers: {
                     "Authorization": `Bearer ${token}`,
@@ -312,7 +313,7 @@ const VasiDogadjaji = () => {
     try {
       
       const token = sessionStorage.getItem("token");
-      const res = await fetch("http://localhost:5167/api/Aktivnost/Datum", {
+      const res = await fetch(`${config.baseURL}/api/Aktivnost/Datum`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

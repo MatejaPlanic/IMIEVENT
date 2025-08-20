@@ -13,6 +13,7 @@ import {
 import IzborKategorijaPopup from "./IzborKategorijaPopup";
 import { useDogadjaj } from "./DogadjajContext";
 import "./KreirajDogadjaj.css";
+import config from "../../config";
 
 const gradovi = [
   "Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Zrenjanin",
@@ -125,7 +126,7 @@ export default function KreirajDogadjaj() {
     }
 
     try {
-      const response = await fetch("http://localhost:5167/api/ProveriDatum", {
+      const response = await fetch(`${config.baseURL}/api/ProveriDatum`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

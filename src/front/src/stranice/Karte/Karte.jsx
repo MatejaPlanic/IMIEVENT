@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import HederLogovan from '../../komponente/HederLogovan';
 import KupljenaKarta from '../../komponente/KupljenaKarta';
 import "./Karte.css";
+import config from '../../config';
 
 function Karte() {
 
@@ -9,7 +10,7 @@ const [sveKarte,setSveKarte] = useState([]);
 
 useEffect(()=>{
 const token = sessionStorage.getItem("token");
-fetch(`http://localhost:5167/api/VratiKarte/Kupljene`,{
+fetch(`${config.baseURL}/api/VratiKarte/Kupljene`,{
   headers: {
         Authorization: `Bearer ${token}`,
       },

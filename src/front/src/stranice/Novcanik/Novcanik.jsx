@@ -5,7 +5,7 @@ import Footer from "../../komponente/Footer";
 import "./Novcanik.css";
 import { useNavigate } from "react-router-dom";
 import DodajNovac from "./DodajNovac";
-
+import config from "../../config";
 function Novcanik() {
   const navigate = useNavigate();
   const [popupOpen, setPopupOpen] = useState(false);
@@ -20,7 +20,7 @@ function Novcanik() {
 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
-    fetch("http://localhost:5167/api/DajKorisnikaParcijalno", {
+    fetch(`${config.baseURL}/api/DajKorisnikaParcijalno`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -51,7 +51,7 @@ function Novcanik() {
       return;
     }
     fetch(
-      `http://localhost:5167/api/DodajTransakciju?korisnikId=${korisnik.id}`,
+      `${config.baseURL}/api/DodajTransakciju?korisnikId=${korisnik.id}`,
       {
         method: "POST",
         headers: {
@@ -86,7 +86,7 @@ function Novcanik() {
     if (!korisnik.id) return;
     const token = sessionStorage.getItem("token");
     fetch(
-      `http://localhost:5167/api/PosaljiSveTransakcije?IdKorisnika=${korisnik.id}`,
+      `${config.baseURL}/api/PosaljiSveTransakcije?IdKorisnika=${korisnik.id}`,
       {
         headers: {
           Authorization: `Bearer ${token}`,

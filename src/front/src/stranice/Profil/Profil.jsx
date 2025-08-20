@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 import "./Profil.css";
 import ListaPratilaca from "../../komponente/ListaPratioca";
 import { FiDollarSign, FiKey } from "react-icons/fi";
-const API_URL = "http://localhost:5167";
+import config from "../../config";
 
 
 function StatCard({ label, value, onClick }) {
@@ -58,7 +58,7 @@ export default function Profil() {
      const handleSaveCredentials = async () => {
         setPoruka("");
         try {
-            const res = await fetch(`${API_URL}/api/PromenaLozinkeKontroler`, {
+            const res = await fetch(`${config.baseURL}/api/PromenaLozinkeKontroler`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -87,7 +87,7 @@ export default function Profil() {
     async function fetchProfil() {
         try {
             // FETCH PROFIL
-            const res = await fetch(`${API_URL}/api/DajKorisnika`, {
+            const res = await fetch(`${config.baseURL}/api/DajKorisnika`, {
                 headers: {
                     Authorization: `Bearer ${sessionStorage.getItem("token")}`
                 }
@@ -118,7 +118,7 @@ export default function Profil() {
             }));
 
             setCredentials(c => ({...c, username: k.username || ''}));
-            const intRes = await fetch(`${API_URL}/api/VratiInteresovanje`, {
+            const intRes = await fetch(`${config.baseURL}/api/VratiInteresovanje`, {
                 headers: {
                     Authorization: `Bearer ${sessionStorage.getItem("token")}`
                 }
@@ -182,7 +182,7 @@ export default function Profil() {
     const handleSave = async () => {
         setPoruka("");
         try {
-            await fetch(`${API_URL}/api/UpdateKorisnika`, {
+            await fetch(`${config.baseURL}/api/UpdateKorisnika`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -208,7 +208,7 @@ export default function Profil() {
     
     async function fetchPraceni() {
     try {
-        const res = await fetch(`${API_URL}/api/PracenjeKorisnikaKontroler/ListaZapracenih`, {
+        const res = await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/ListaZapracenih`, {
         headers: {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`
         }
@@ -224,7 +224,7 @@ export default function Profil() {
     }
     async function fetchPratioci() {
     try {
-        const res = await fetch(`${API_URL}/api/PracenjeKorisnikaKontroler/ListaPratilaca`, {
+        const res = await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/ListaPratilaca`, {
         headers: {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`
         }

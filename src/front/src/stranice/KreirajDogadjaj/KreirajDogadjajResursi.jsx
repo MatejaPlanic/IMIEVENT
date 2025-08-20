@@ -7,6 +7,7 @@ import { useDogadjaj } from "./DogadjajContext";
 import "./KreirajDogadjajResursi.css";
 import UslugaKartica from "../../komponente/UslugaKartica";
 import { v4 as uuidv4 } from 'uuid';
+import config from "../../config";
 export default function KreirajDogadjajResursi() {
   const [dostupneUsluge, setDostupneUsluge] = useState([]);
   const [izabraniPaket, setIzabraniPaketi] = useState([]);
@@ -102,7 +103,7 @@ const [kolicinaUsluge, setKolicinaUsluge] = useState(1);
   const fetchFiltered = async () => {
   setImaJos(false);
   try{
-      const res = await fetch("http://localhost:5167/api/VratiParcijalnoUsluge",{
+      const res = await fetch(`${config.baseURL}/api/VratiParcijalnoUsluge`,{
         method:"POST",
         headers: {"Content-Type":"application/json"},
         body: JSON.stringify({
@@ -128,11 +129,11 @@ const [kolicinaUsluge, setKolicinaUsluge] = useState(1);
 useEffect(() => {
       const UzmiUsluguIKorisnika = async () => {
         try {
-          const resUsluga = await fetch(`http://localhost:5167/api/VratiUslugu?id=${modalResurs.id}`);
+          const resUsluga = await fetch(`${config.baseURL}/api/VratiUslugu?id=${modalResurs.id}`);
           const dataUsluga = await resUsluga.json();
           setUsluga(dataUsluga);
   
-          const resKorisnik = await fetch(`http://localhost:5167/api/VratiKorisnikaUsluga?idKorisnika=${dataUsluga.korisnikId}`);
+          const resKorisnik = await fetch(`${config.baseURL}/api/VratiKorisnikaUsluga?idKorisnika=${dataUsluga.korisnikId}`);
           const dataKorisnik = await resKorisnik.json();
           setKorisnik(dataKorisnik);
   

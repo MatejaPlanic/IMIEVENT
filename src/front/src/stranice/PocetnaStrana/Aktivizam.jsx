@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import KarticaSaDogadjajem from "./KarticaSaDogadjajem";
 import "./Aktivizam.css";
-
+import config from "../../config";
 export default function Aktivizam() {
   const navigate = useNavigate();
   // Lista svih dostupnih kategorija događaja
@@ -42,7 +42,7 @@ export default function Aktivizam() {
   // Koristi useCallback da bi se sprečilo rekreiranje funkcije pri svakom renderu
   const fetchFiltered = useCallback(async (interesovanje, setDogadjaji) => {
     try {
-      const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
+      const res = await fetch(`${config.baseURL}/api/SaljiDogadjaje/filtrirani`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -68,7 +68,7 @@ export default function Aktivizam() {
   // Funkcija za dohvatanje korisničkog profila i interesovanja
   const fetchProfil = useCallback(async () => {
     try {
-      const intRes = await fetch(`http://localhost:5167/api/VratiInteresovanje`, {
+      const intRes = await fetch(`${config.baseURL}/api/VratiInteresovanje`, {
         headers: {
           Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },

@@ -1,6 +1,7 @@
 import React, { useEffect,useState } from "react";
 import "./JavniProfil.css";
 import profil from './profil.png'
+import config from "../config";
 
 function StatCard({ label, value }) {
     return (
@@ -18,7 +19,7 @@ const JavniProfil = ({idkorisnika}) => {
   const [sviPraceni,setSviPraceni]=useState();
   console.log(idkorisnika)
   useEffect(()=>{
-    fetch(`http://localhost:5167/api/DajKorisnika`,{
+    fetch(`${config.baseURL}/api/DajKorisnika`,{
       headers: {
                     Authorization: `Bearer ${sessionStorage.getItem("token")}`
                 }
@@ -34,7 +35,7 @@ const JavniProfil = ({idkorisnika}) => {
         console.error("Greška prilikom dohvatanja korisnika:", err);
       });
 
-    const resultat = fetch(`http://localhost:5167/api/DajKorisnika/po-id/${idkorisnika}`,{
+    const resultat = fetch(`${config.baseURL}/api/DajKorisnika/po-id/${idkorisnika}`,{
       headers: {
                     Authorization: `Bearer ${sessionStorage.getItem("token")}`
                 }
@@ -51,7 +52,7 @@ const JavniProfil = ({idkorisnika}) => {
         console.error("Greška prilikom dohvatanja korisnika:", err);
       });
         console.log(korisnik);
-       fetch(`http://localhost:5167/api/PracenjeKorisnikaKontroler/ListaZapracenih`,{
+       fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/ListaZapracenih`,{
       headers: {
                     Authorization: `Bearer ${sessionStorage.getItem("token")}`
                 }
@@ -72,7 +73,7 @@ function todayString() {
   return d.toISOString().split("T")[0];
 }
   function dodaj(){
-    fetch(`http://localhost:5167/api/PracenjeKorisnikaKontroler/Zaprati?korisnikZaZapracivanjeId=${idkorisnika}`,{
+    fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Zaprati?korisnikZaZapracivanjeId=${idkorisnika}`,{
 
       headers: {
                     
@@ -82,7 +83,7 @@ function todayString() {
       .then((data) => {
         const token = sessionStorage.getItem("token");
         if (token) {
-          fetch("http://localhost:5167/api/Aktivnost", {
+          fetch(`${config.baseURL}/api/Aktivnost`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -103,7 +104,7 @@ function todayString() {
   }
 
   function izbrisi(){
-    fetch(`http://localhost:5167/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${idkorisnika}`,{
+    fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${idkorisnika}`,{
       method:"DELETE",
       headers: {
                     
@@ -113,7 +114,7 @@ function todayString() {
       .then((data) => {
         const token = sessionStorage.getItem("token");
         if (token) {
-          fetch("http://localhost:5167/api/Aktivnost", {
+          fetch(`${config.baseURL}/api/Aktivnost`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",

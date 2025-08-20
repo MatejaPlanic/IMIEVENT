@@ -6,7 +6,7 @@ import { MapContainer, TileLayer, Polygon, Marker, Popup, ZoomControl } from "re
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./DogadjajKlik.css";
-
+import config from "../../config"
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl:
@@ -81,7 +81,7 @@ export default function DogadjajKlik() {
 
     (async () => {
       try {
-        const res = await fetch(`http://localhost:5167/api/VratiDogadjajId/${id}`, {
+        const res = await fetch(`${config.baseURL}/api/VratiDogadjajId/${id}`, {
           signal: ac.signal,
         });
         const data = await res.json();
@@ -92,7 +92,7 @@ export default function DogadjajKlik() {
         // ne čekamo – ali i ovo zaštitimo od tokena koji može nestati
         const token = sessionStorage.getItem("token");
         if (token) {
-          fetch("http://localhost:5167/api/Aktivnost", {
+          fetch(`${config.baseURL}/api/Aktivnost`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -194,7 +194,7 @@ function TabOdogadjaju({ dogadjaj }) {
     });
 useEffect(() => {
     const token = sessionStorage.getItem("token");
-    fetch("http://localhost:5167/api/DajKorisnikaParcijalno", {
+    fetch(`${config.baseURL}/api/DajKorisnikaParcijalno`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -498,7 +498,7 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
       podaciZaKupovinu.dostupno = -1;
     }
 
-    fetch("http://localhost:5167/api/KupiKarte", {
+    fetch(`${config.baseURL}/api/KupiKarte`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -752,7 +752,7 @@ function TabOrganizator({ kreatorId }) {
     const ac = new AbortController();
     let mounted = true;
 
-    fetch(`http://localhost:5167/api/DajKorisnika/po-id/${kreatorId}`, {
+    fetch(`${config.baseURL}/api/DajKorisnika/po-id/${kreatorId}`, {
       headers: {
         Authorization: "Bearer " + sessionStorage.getItem("token"),
       },

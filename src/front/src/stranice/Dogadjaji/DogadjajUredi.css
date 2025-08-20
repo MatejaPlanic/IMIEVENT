@@ -988,3 +988,66 @@ label {
   text-align: center;
   margin-bottom: 1.5rem;
 }
+/* Unifikovan stil dugmadi — važi i za dugme za mape */
+.vrhPregledaDogadjaja .btn,
+.btn,
+.dme-btn,
+.mapa-dugme {
+  margin-top: 20px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  color: white;
+}
+
+/* Plavo (primarno) */
+.vrhPregledaDogadjaja .btn.plavo,
+.btn.plavo,
+.dme-btn.plavo,
+.mapa-dugme.plavo {
+  background-color: #007bff;
+}
+.vrhPregledaDogadjaja .btn.plavo:hover,
+.btn.plavo:hover,
+.dme-btn.plavo:hover,
+.mapa-dugme.plavo:hover {
+  background-color: #0069d9;
+}
+
+/* Zeleno (potvrda) */
+.vrhPregledaDogadjaja .btn.zeleno,
+.btn.zeleno,
+.dme-btn.zeleno,
+.mapa-dugme.zeleno {
+  background-color: #28a745;
+}
+.vrhPregledaDogadjaja .btn.zeleno:hover,
+.btn.zeleno:hover,
+.dme-btn.zeleno:hover,
+.mapa-dugme.zeleno:hover {
+  background-color: #218838;
+}
+
+/* Sivo (sekundarno/otkaži) */
+.btn.sivo,
+.dme-btn.sivo,
+.mapa-dugme.sivo {
+  background-color: #6c757d;
+}
+.btn.sivo:hover,
+.dme-btn.sivo:hover,
+.mapa-dugme.sivo:hover {
+  background-color: #5a6268;
+}
+
+/* Disabled */
+.btn:disabled,
+.dme-btn:disabled,
+.mapa-dugme:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}

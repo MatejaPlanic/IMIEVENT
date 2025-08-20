@@ -187,9 +187,21 @@ return (
   )}
 </div>
 <div className="profil-stats-row">
-                    <StatCard label="Broj kreiranih događaja" value={korisnik?.brojKreiranihDogadjaja} />
-                    <StatCard label="Broj kreiranih resursa" value={korisnik?.brojKreiranihResursa} />
-                </div>
+  <div onClick={() => { setMode("dogadjaji"); setOpen(true); }}>
+    <StatCard label="Broj kreiranih događaja" value={korisnik?.brojKreiranihDogadjaja} />
+  </div>
+  <div onClick={() => { setMode("usluge"); setOpen(true); }}>
+    <StatCard label="Broj kreiranih resursa" value={korisnik?.brojKreiranihResursa} />
+  </div>
+</div>
+
+<PopupLista 
+  open={open} 
+  onClose={() => setOpen(false)} 
+  korisnikId={idkorisnika} 
+  mode={mode} 
+/>
+
     </div>
     
   );

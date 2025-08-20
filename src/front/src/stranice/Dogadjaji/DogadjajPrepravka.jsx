@@ -468,8 +468,108 @@ function handleAddPodDogadjaj() {
         fetchFiltered();
         UzmiUsluguIKorisnika();
     }, [modalResurs]);
-  
-    
+    const [dostupnaVremenaPocetakKarte, setDostupnaVremenaPocetakKarte] = useState([]);
+    const [dostupnaVremenaKrajKarte, setDostupnaVremenaKrajKarte] = useState([]);
+    useEffect(() => {
+    // Pomoćna funkcija za generisanje vremena u intervalu od 15 minuta
+    const generisiVremena = (startSati, startMinuti, endSati, endMinuti) => {
+        let vremena = [];
+        let currentTime = new Date();
+        currentTime.setHours(startSati, startMinuti, 0, 0);
+
+        const endTime = new Date();
+        endTime.setHours(endSati, endMinuti, 0, 0);
+
+        // Ako je početno vreme veće od krajnjeg, vrati prazan niz
+        if (startSati > endSati || (startSati === endSati && startMinuti > endMinuti)) {
+            return [];
+        }
+
+        while (currentTime <= endTime) {
+            vremena.push(currentTime.toLocaleTimeString('sr-RS', { hour: '2-digit', minute: '2-digit' }));
+            currentTime.setMinutes(currentTime.getMinutes() + 15);
+        }
+        return vremena;
+    };
+
+    if (dogadjaj?.sesije?.length > 0) {
+        // Uzmi prvi i poslednji datum/vreme iz sesija glavnog dogadjaja
+        const pocetniDatumGlavnog = dogadjaj.sesije[0].datumPocetka;
+        const krajnjiDatumGlavnog = dogadjaj.sesije[dogadjaj.sesije.length - 1].datumKraja;
+        const pocetnoVremeGlavnog = dogadjaj.sesije[0].vremePocetka.substring(0, 5);
+        const krajnjeVremeGlavnog = dogadjaj.sesije[dogadjaj.sesije.length - 1].vremeKraja.substring(0, 5);
+
+        // --- Logika za pod-događaj (novaSesijapod) ---
+
+        let startVremePocetak = "00:00";
+        let endVremePocetak = "23:59";
+        let startVremeKraj = "00:00";
+        let endVremeKraj = "23:59";
+        
+        // Ažuriranje vremena za početni datum pod-događaja
+        if (novaSesijapod.pocetanDatum) {
+            if (novaSesijapod.pocetanDatum === pocetniDatumGlavnog) {
+                startVremePocetak = pocetnoVremeGlavnog;
+            }
+            const [startSati, startMinuti] = startVremePocetak.split(':').map(Number);
+            const [endSati, endMinuti] = endVremePocetak.split(':').map(Number);
+            setDostupnaVremenaPocetak(generisiVremena(startSati, startMinuti, endSati, endMinuti));
+        } else {
+            setDostupnaVremenaPocetak([]);
+        }
+
+        // Ažuriranje vremena za krajnji datum pod-događaja
+        if (novaSesijapod.krajnjiDatum && novaSesijapod.pocetnoVreme) {
+            // Ako je početni datum pod-događaja isti kao krajnji, početno vreme kraja je vreme početka
+            if (novaSesijapod.pocetanDatum === novaSesijapod.krajnjiDatum) {
+                startVremeKraj = novaSesijapod.pocetnoVreme;
+            }
+            // Ako je krajnji datum pod-događaja isti kao krajnji datum glavnog, ograniči krajnje vreme
+            if (novaSesijapod.krajnjiDatum === krajnjiDatumGlavnog) {
+                endVremeKraj = krajnjeVremeGlavnog;
+            }
+            const [startSati, startMinuti] = startVremeKraj.split(':').map(Number);
+            const [endSati, endMinuti] = endVremeKraj.split(':').map(Number);
+            setDostupnaVremenaKraj(generisiVremena(startSati, startMinuti, endSati, endMinuti));
+        } else {
+            setDostupnaVremenaKraj([]);
+        }
+
+        // --- Logika za novu kartu (novaKartaNovaSesija) ---
+        // Ista logika se primenjuje i na sesije karata.
+        const pocetniDatumNoveKarte = novaKartaNovaSesija.datumPocetka;
+        const krajnjiDatumNoveKarte = novaKartaNovaSesija.datumKraja;
+
+        // Ograničenje vremena za početni datum nove karte
+        if (pocetniDatumNoveKarte) {
+            let startVreme = "00:00";
+            if (pocetniDatumNoveKarte === pocetniDatumGlavnog) {
+                startVreme = pocetnoVremeGlavnog;
+            }
+            const [startSati, startMinuti] = startVreme.split(':').map(Number);
+            setDostupnaVremenaPocetakKarte(generisiVremena(startSati, startMinuti, 23, 59));
+        } else {
+            setDostupnaVremenaPocetakKarte([]);
+        }
+
+        // Ograničenje vremena za krajnji datum nove karte
+        if (krajnjiDatumNoveKarte) {
+            let startVreme = "00:00";
+            let endVreme = "23:59";
+            if (krajnjiDatumNoveKarte === pocetniDatumNoveKarte) {
+                startVreme = novaKartaNovaSesija.vremePocetka;
+            }
+            if (krajnjiDatumNoveKarte === krajnjiDatumGlavnog) {
+                endVreme = krajnjeVremeGlavnog;
+            }
+            const [startSati, startMinuti] = startVreme.split(':').map(Number);
+            const [endSati, endMinuti] = endVreme.split(':').map(Number);
+            setDostupnaVremenaKrajKarte(generisiVremena(startSati, startMinuti, endSati, endMinuti));
+        } else {
+            setDostupnaVremenaKrajKarte([]);
+        }
+    }
+}, [novaSesijapod.pocetanDatum, novaSesijapod.krajnjiDatum, novaSesijapod.pocetnoVreme, novaKartaNovaSesija.datumPocetka, novaKartaNovaSesija.datumKraja, novaKartaNovaSesija.vremePocetka, dogadjaj?.sesije]);
     
     useEffect(()=>{
     fetchFiltered();

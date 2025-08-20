@@ -95,6 +95,7 @@ builder.Services.AddAuthentication(cfg =>
 System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
 builder.Services.AddScoped<AuthHelper>();
 builder.Services.AddSingleton<DogadjajService>();
+builder.Services.AddScoped<EmailService>();
 
 
 var app = builder.Build();

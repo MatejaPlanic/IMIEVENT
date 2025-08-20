@@ -6,6 +6,7 @@ using BackEnd.DTO;
 
 namespace DTO.Kupljena
 {
+    using DTO.Usluga;
     public class SkeniranoDogadjajSesija
     {
         public string? datumPocetka { get; set; }
@@ -29,6 +30,7 @@ namespace DTO.Kupljena
         public string? nazivDogadjaja { get; set; }
         public List<SkeniranoDogadjajSesija>? sesije { get; set; }
         public string? qrCode { get; set; }
+        public List<Usluga>? rezervisaneUsluge { get; set; }
     }
 
 }

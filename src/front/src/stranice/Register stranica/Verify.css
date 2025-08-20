@@ -1,0 +1,44 @@
+/* Stilizacija kontejnera */
+.verify-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh; /* Da zauzme celu visinu vidljivog dela ekrana */
+  background-color: #f0f2f5; /* Svetlo siva pozadina */
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+/* Stilizacija poruke */
+.verify-message {
+  padding: 40px;
+  background-color: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  color: #333;
+  font-size: 2em;
+  font-weight: bold;
+  animation: fadeIn 1s ease-in-out; /* Dodaje animaciju prikaza */
+}
+
+/* Stil za uspešnu poruku */
+.verify-message:contains("Uspešno") {
+  color: #28a745; /* Zelena boja za uspeh */
+}
+
+/* Stil za poruku o grešci */
+.verify-message:contains("Greška") {
+  color: #dc3545; /* Crvena boja za grešku */
+}
+
+/* Keyframes za animaciju */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

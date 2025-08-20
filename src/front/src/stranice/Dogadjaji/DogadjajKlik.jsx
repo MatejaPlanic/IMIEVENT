@@ -447,6 +447,9 @@ function TabMapa({ mapa }) {
 
 function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, naziv }) {
   const [kolicine, setKolicine] = useState({});
+  const [prikaziPopup, setPrikaziPopup] = useState(false);
+const [selektovanaKarta, setSelektovanaKarta] = useState(null);
+const [izabraneUsluge, setIzabraneUsluge] = useState([]);
   const [dodato, setDodato] = useState({});
   if (!karte?.length || (minCenaKarta(karte) === 0 && karte.length === 1)) {
     return <div className="karte-besplatno">Ovaj događaj je <b>besplatan</b>.</div>;
@@ -480,12 +483,13 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
         lokacijadogadjaja: dogadjaj.lokacija,
         nazivDogadjaja: naziv,
         SlikaDogadjaja: dogadjaj.slike?.[0],
-        sesije:karta.sesije
+        sesije:karta.sesije,
+        rezervisaneUsluge: izabraneUsluge
       },
       kolicina,
       
     };
-
+    console.log(podaciZaKupovinu)
     if(dostupno!=null)
     {
       podaciZaKupovinu.dostupno = karta.dostupneKarte;
@@ -554,12 +558,16 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
                 className="karte-kolicina"
               />
               <button
-                onClick={() => kupiKartu(karta)}
-                className="karte-dodaj"
-                disabled={(kolicine[karta.naziv] || 0) <= 0 || (karta.dostupneKarte !== null && karta.dostupneKarte <= 0)}
-              >
-                Kupi
-              </button>
+  onClick={() => {
+    setSelektovanaKarta(karta);
+    setIzabraneUsluge([]); // resetuj čekirane usluge
+    setPrikaziPopup(true);
+  }}
+  className="karte-dodaj"
+  disabled={(kolicine[karta.naziv] || 0) <= 0 || (karta.dostupneKarte !== null && karta.dostupneKarte <= 0)}
+>
+  Kupi
+</button>
             </div>
             {karta.dostupneKarte !== null ? (
               <span className="karte-dostupno">Dostupno: {karta.dostupneKarte}</span>
@@ -569,6 +577,48 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
           </div>
         </div>
       ))}
+      {prikaziPopup && selektovanaKarta && (
+  <div className="popup-overlay">
+    <div className="popup">
+      <h3>Odaberi usluge za {selektovanaKarta.naziv}</h3>
+      
+      <div className="popup-usluge-lista">
+        {selektovanaKarta.usluge?.length > 0 ? (
+          selektovanaKarta.usluge.map((usluga, i) => (
+            <label key={i} className="usluga-item">
+              <input
+                type="checkbox"
+                checked={izabraneUsluge.includes(usluga)}
+                onChange={() => {
+                  setIzabraneUsluge((prev) =>
+                    prev.includes(usluga)
+                      ? prev.filter((u) => u !== usluga)
+                      : [...prev, usluga]
+                  );
+                }}
+              />
+              {usluga.naziv}
+            </label>
+          ))
+        ) : (
+          <p>Ova karta nema dodatnih usluga.</p>
+        )}
+      </div>
+
+      <div className="popup-dugmad">
+        <button onClick={() => setPrikaziPopup(false)}>Otkaži</button>
+        <button
+          onClick={() => {
+            kupiKartu(selektovanaKarta, izabraneUsluge);
+            setPrikaziPopup(false);
+          }}
+        >
+          Potvrdi kupovinu
+        </button>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 }

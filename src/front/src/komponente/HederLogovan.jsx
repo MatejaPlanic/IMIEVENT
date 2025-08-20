@@ -59,7 +59,6 @@ function HederLogovan(){
                     </div>
                     <div className="nalog-meni">
                     <Link to="/profil">Profil</Link>
-                    <Link to="/novcanik">Novcanik</Link>
                     <Link to="/karte">Moje karte</Link>
                     <Link to="/notifikacije">Notifikacije</Link>
                     <Link to="/interesovanja">Interesovanja</Link>

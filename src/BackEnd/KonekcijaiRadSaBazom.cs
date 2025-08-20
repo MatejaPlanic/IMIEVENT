@@ -15,6 +15,7 @@ using BackEnd.Kontroleri;
 using System.Net;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Mail;
 
 namespace RadSaBazom
 {
@@ -42,7 +43,7 @@ namespace RadSaBazom
         private static IMongoCollection<Novcanik> kolekcijaNovcanika = baza.GetCollection<Novcanik>("Novcanik");
         private static IMongoCollection<Kasa> kolekcijaKasa = baza.GetCollection<Kasa>("Kasa");
         private static IMongoCollection<DanDogadjaji> kolekcijaKalendar = baza.GetCollection<DanDogadjaji>("Kalendar");
-        public static Korisnik? RegistrujKorisnika(Korisnik korisnik)
+        public static Korisnik? RegistrujKorisnika(Korisnik? korisnik)
         {
             var filterUser = Builders<Korisnik>.Filter.Eq(k => k.Username, korisnik.Username);
             var postojeciUser = kolekcijaKorisnika.Find(filterUser).FirstOrDefault();
@@ -57,10 +58,13 @@ namespace RadSaBazom
             }
 
             korisnik.Sifra = BCrypt.Net.BCrypt.HashPassword(korisnik.Sifra);
-
+            
+     
+            korisnik.Verifikovan = false;
+            korisnik.VerifikacioniToken = Guid.NewGuid().ToString();
             kolekcijaKorisnika.InsertOne(korisnik);
             var novcanikk = KreirajNovcanik(korisnik.Id);
-            korisnik.IdNovcanik = novcanikk.Id;
+
             return korisnik;
         }
 
@@ -634,6 +638,7 @@ namespace RadSaBazom
                     qrCode = GenerisanjeQrKoda.GenerateQrCode(
                         $"localhost:5167/api/karte/validate/{novaKartaId}"
                     ),
+                    rezervisaneUsluge = karta?.rezervisaneUsluge
                 };
 
                 kupljeneKarte.Add(novaKarta);
@@ -1108,6 +1113,8 @@ namespace RadSaBazom
 
             return true;
         }
+
+   
 
 
 

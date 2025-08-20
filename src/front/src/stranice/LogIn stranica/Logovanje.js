@@ -18,7 +18,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
   const [pwd,setPwd] = useState('');
   const [validPwd,setValidPwd] = useState(false);
   const [pwdFocus,setPwdFocus] = useState(false);
-
+  
   useEffect(() => {
     const result = PWD_Reg.test(pwd);
     console.log(result);
@@ -58,10 +58,8 @@ import { Navigate, useNavigate } from 'react-router-dom';
     if (res.ok) {
       const data = await res.json();
       const token = data.token;
-
       if (token) {
         sessionStorage.setItem("token", token); 
-        
         postavi();
       } else {
         alert("Token nije dobijen.");
@@ -69,7 +67,11 @@ import { Navigate, useNavigate } from 'react-router-dom';
     } else if (res.status === 409) {
       setNijePrijavljen("Email ili lozinka je pogresna");
       
-    } else {
+    } else if (res.status === 410) {
+      setNijePrijavljen("Korisnik nije verifikovan");
+      
+    }
+    else {
       alert("Greška prilikom logovanja.");
     }
   })

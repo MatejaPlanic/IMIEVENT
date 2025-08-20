@@ -229,7 +229,6 @@ const VasiDogadjaji = () => {
         usluge: useRef(null),
         dogadjaji: useRef(null),
         kupljeni: useRef(null),
-        istrazite: useRef(null),
     };
 
     const skrolujDo = (ime) => {
@@ -241,7 +240,6 @@ const VasiDogadjaji = () => {
     usluge: <FaRegCalendarPlus />,
     dogadjaji: <MdEvent />,
     kupljeni: <FaTicketAlt />,
-    istrazite: <BiSearchAlt />
     };
 
     const elementiRef = useRef([]);
@@ -261,13 +259,7 @@ const VasiDogadjaji = () => {
     }, []);
 
 
-  const categories = [
-    { img: koncerti, label: 'Zabava' },
-    { img: javninastup, label: 'Edukacija' },
-    { img: sport, label: 'Drustveno' },
-    { img: umetnost, label: 'Kultura' },
-    { img: planinarenje, label: 'Rekreacija' },
-  ];
+
 
 
     const [aktivnaSekcija, setAktivnaSekcija] = useState("aktivnosti");
@@ -368,15 +360,15 @@ const VasiDogadjaji = () => {
       </section>
 
     <div className="horizontalni-meni">
-        {[ "dogadjaji", "usluge", "aktivnosti", "kupljeni", "istrazite"].map((ime) => (
+        {[ "dogadjaji", "usluge", "aktivnosti", "kupljeni"].map((ime) => (
           <button key={ime} onClick={() => skrolujDo(ime)} className={aktivnaSekcija === ime ? "aktivno" : "meni-dugme"}> {/*className={aktivnaSekcija === ime ? "aktivno" : ""}*/}
             <span className="ikonica">{ikonice[ime]}</span>
             <span className="tekst">
                 {ime === "aktivnosti" ? "Aktivnosti" :
                 ime === "usluge" ? "Moje usluge" :
                 ime === "dogadjaji" ? "Moji događaji" :
-                ime === "kupljeni" ? "Karte Dogadjaji" :
-                "Istražite"}
+                ime === "kupljeni" ? "Karte Dogadjaji" : "Nepoznato"
+              }
             </span>
           </button>
         ))}
@@ -541,22 +533,6 @@ const VasiDogadjaji = () => {
           <button className="dodaj-dugme" onClick={()=> navigate("/dogadjaji")}>Poseti dogadjaje</button>
         </div>
       </section>
-
-      <section ref={sekcijaRefs.istrazite} data-id="istrazite" className="sekcija">
-        <h2> Istražite</h2>
-        <section>
-        <div className="list-categories">
-            {categories.map((cat, index) => (
-            <div key={index} className="category-item" onClick={() => handleCategoryClick(cat.label)}>
-                <img src={cat.img} alt={cat.label} />
-                <div className="label">{cat.label}</div>
-            </div>
-            ))}
-        </div>
-        </section>
-        
-      </section>
-
        {showAktivnostiPopup && (
         <div className="popup-backdrop" onClick={() => setShowAktivnostiPopup(false)}>
           <div className="popup-content-aktivnosti " onClick={(e) => e.stopPropagation()}>

@@ -12,7 +12,7 @@ import {
   isSameMonth,
   isToday,
 } from "date-fns";
-import { sr } from "date-fns/locale"; 
+import srLatn from "./sr-Latn";
 import "./Kalendar.css";
 
 import EventCard from "../stranice/PocetnaStrana/KarticaSaDogadjajem";
@@ -108,8 +108,8 @@ const KalendarKomponenta = () => {
   };
 
   const generateCalendarDays = (date) => {
-    const start = startOfWeek(startOfMonth(date), { locale: sr });
-    const end = endOfWeek(endOfMonth(date), { locale: sr });
+    const start = startOfWeek(startOfMonth(date), { locale: srLatn });
+    const end = endOfWeek(endOfMonth(date), { locale: srLatn });
     const days = [];
     let day = start;
 
@@ -143,7 +143,7 @@ const KalendarKomponenta = () => {
           />
         ) : (
           <h2 id="kalendar-naslov" onClick={() => setShowDatePicker(true)}>
-            {toTitleCase(format(currentMonth, "MMMM yyyy", { locale: sr }))}
+            {toTitleCase(format(currentMonth, "MMMM yyyy", { locale: srLatn }))}
           </h2>
         )}
         <button className="mesec-dugme" onClick={handleNextMonth}>
@@ -202,7 +202,7 @@ const KalendarKomponenta = () => {
 
       {izabraniDan && sviDogadjaji[izabraniDan] && (
         <div id="dogadjaji-lista">
-          <h3>Događaji za {toTitleCase(format(new Date(izabraniDan), "d. MMMM yyyy.", { locale: sr }))}</h3>
+          <h3>Događaji za {toTitleCase(format(new Date(izabraniDan), "d. MMMM yyyy.", { locale: srLatn }))}</h3>
           <div id="dogadjaji-klik-kalendar">
             {sviDogadjaji[izabraniDan].map((dogadjaj, index) => {
               const prvaSesija = dogadjaj.sesija;

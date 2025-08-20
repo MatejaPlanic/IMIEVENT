@@ -65,6 +65,8 @@ export default function KreirajDogadjajKarte() {
     vremeKraja: "",
   });
   const [sesijaError, setSesijaError] = useState("");
+  // DODATO: Stanje za greške pri kreiranju karte
+  const [kartaError, setKartaError] = useState("");
   const [dostupnaVremenaPocetak, setDostupnaVremenaPocetak] = useState([]);
   const [dostupnaVremenaKraj, setDostupnaVremenaKraj] = useState([]);
 
@@ -134,6 +136,7 @@ export default function KreirajDogadjajKarte() {
     }
   }, [novaSesija.datumPocetka, novaSesija.datumKraja, novaSesija.vremePocetka, dogadjaj.Sesije, tipKarte, pocetniDatumGlavnog, krajnjiDatumGlavnog, prviDatumGlavnogObj, poslednjiDatumGlavnogObj]);
 
+  // Funkcije za manipulaciju kartama i sesijama
   async function handleAddSesija() {
     setSesijaError("");
     const { datumPocetka, vremePocetka, datumKraja, vremeKraja } = novaSesija;
@@ -143,6 +146,7 @@ export default function KreirajDogadjajKarte() {
       return;
     }
 
+    // Validacija da li je sesija u okviru događaja
     if (datumPocetka < pocetniDatumGlavnog || datumKraja > krajnjiDatumGlavnog) {
       setSesijaError("Sesija mora biti unutar datuma trajanja događaja.");
       return;
@@ -213,10 +217,25 @@ export default function KreirajDogadjajKarte() {
   function handleAddKarta(e) {
     e.preventDefault();
 
+    // PROVERA SVIH POLJA
+    setKartaError(""); // Resetuj grešku
+
     if (!novaKarta.naziv.trim()) {
+      setKartaError("Morate popuniti sve obavezne podatke za kartu.");
       return;
     }
-    if (!novaKarta.sesije || novaKarta.sesije.length === 0) return;
+    if (tipCene === "placena" && (!novaKarta.cena || novaKarta.cena <= 0)) {
+      setKartaError("Morate uneti cenu veću od 0 za plaćenu kartu.");
+      return;
+    }
+    if (novaKarta.tipBrojaKarata === "ograniceno" && (!novaKarta.dostupneKarte || novaKarta.dostupneKarte <= 0)) {
+      setKartaError("Morate uneti broj dostupnih karata veći od 0.");
+      return;
+    }
+    if (!novaKarta.sesije || novaKarta.sesije.length === 0) {
+      setKartaError("Morate dodati barem jednu sesiju za kartu.");
+      return;
+    }
 
     const brojKarata = novaKarta.tipBrojaKarata === "neograniceno" ? null : novaKarta.dostupneKarte;
 
@@ -337,9 +356,11 @@ export default function KreirajDogadjajKarte() {
                           name="naziv"
                           placeholder="Naziv karte (npr. Ulaz trodnevna)"
                           value={novaKarta.naziv}
-                          onChange={e => setNovaKarta(k => ({ ...k, naziv: e.target.value }))}
+                          onChange={e => {
+                            setNovaKarta(k => ({ ...k, naziv: e.target.value }));
+                            setKartaError("");
+                          }}
                           style={{ flex: 1 }}
-                          required
                         />
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           <input
@@ -349,7 +370,10 @@ export default function KreirajDogadjajKarte() {
                             name="cena"
                             placeholder="Cena"
                             value={novaKarta.cena}
-                            onChange={e => setNovaKarta(k => ({ ...k, cena: e.target.value }))}
+                            onChange={e => {
+                              setNovaKarta(k => ({ ...k, cena: e.target.value }));
+                              setKartaError("");
+                            }}
                             style={{ width: "90px" }}
                             disabled={tipCene === "besplatna"}
                           />
@@ -390,8 +414,9 @@ export default function KreirajDogadjajKarte() {
                           min={pocetniDatumGlavnog || minDateString()}
                           max={krajnjiDatumGlavnog}
                           onChange={e => {
-                            setNovaSesija(s => ({ ...s, datumPocetka: e.target.value, datumKraja: "" }))
+                            setNovaSesija(s => ({ ...s, datumPocetka: e.target.value, datumKraja: "" }));
                             setSesijaError("");
+                            setKartaError("");
                           }}
                         />
                         <select
@@ -399,8 +424,9 @@ export default function KreirajDogadjajKarte() {
                           name="vremePocetka"
                           value={novaSesija.vremePocetka}
                           onChange={e => {
-                            setNovaSesija(s => ({ ...s, vremePocetka: e.target.value }))
+                            setNovaSesija(s => ({ ...s, vremePocetka: e.target.value }));
                             setSesijaError("");
+                            setKartaError("");
                           }}
                           disabled={!novaSesija.datumPocetka}
                         >
@@ -417,8 +443,9 @@ export default function KreirajDogadjajKarte() {
                           min={novaSesija.datumPocetka || pocetniDatumGlavnog || minDateString()}
                           max={krajnjiDatumGlavnog}
                           onChange={e => {
-                            setNovaSesija(s => ({ ...s, datumKraja: e.target.value }))
+                            setNovaSesija(s => ({ ...s, datumKraja: e.target.value }));
                             setSesijaError("");
+                            setKartaError("");
                           }}
                         />
                         <select
@@ -426,8 +453,9 @@ export default function KreirajDogadjajKarte() {
                           name="vremeKraja"
                           value={novaSesija.vremeKraja}
                           onChange={e => {
-                            setNovaSesija(s => ({ ...s, vremeKraja: e.target.value }))
+                            setNovaSesija(s => ({ ...s, vremeKraja: e.target.value }));
                             setSesijaError("");
+                            setKartaError("");
                           }}
                           disabled={!novaSesija.datumKraja || !novaSesija.vremePocetka}
                         >
@@ -476,7 +504,10 @@ export default function KreirajDogadjajKarte() {
                             name="dostupneKarte"
                             placeholder={novaKarta.tipBrojaKarata === "neograniceno" ? "Neograničeno" : "Broj karata"}
                             value={novaKarta.dostupneKarte}
-                            onChange={e => setNovaKarta(k => ({ ...k, dostupneKarte: e.target.value }))}
+                            onChange={e => {
+                              setNovaKarta(k => ({ ...k, dostupneKarte: e.target.value }));
+                              setKartaError("");
+                            }}
                             style={{ width: "150px" }}
                             disabled={novaKarta.tipBrojaKarata === "neograniceno"}
                           />
@@ -521,6 +552,17 @@ export default function KreirajDogadjajKarte() {
                           Dodaj kartu
                         </button>
                       </div>
+                      {/* PRIKAZ NOVE GREŠKE ZA KARTU */}
+                      {kartaError && (
+                        <div style={{
+                          color: "#c3362d",
+                          fontSize: 15,
+                          margin: "7px 0 0 4px",
+                          fontWeight: 600
+                        }}>
+                          {kartaError}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

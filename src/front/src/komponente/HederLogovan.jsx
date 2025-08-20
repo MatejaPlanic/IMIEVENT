@@ -4,6 +4,7 @@ import "./HederLogovan.css";
 import logo from './logo.png';
 import { MdOutlineShoppingCart } from "react-icons/md";
 import { MdOutlineAccountCircle } from "react-icons/md";
+import { MdOutlineNotifications } from "react-icons/md";
 import { useNavigate, useLocation } from 'react-router-dom';
 import {useState} from "react";
 import { FaBars } from 'react-icons/fa';
@@ -41,7 +42,7 @@ function HederLogovan(){
             </div>
             
             <ul className={isOpen ? "linkovi active" : "linkovi"}>
-                <li><Link to="/vasi-dogadjaji" className='vasi-dog'>Vaši <br /> Događaji</Link></li>
+
                 <li><Link to="/kalendar">Kalendar</Link></li>
                 <li><Link to="/dogadjaji">Događaji</Link></li>
                 <li><Link to="/sve-usluge">Usluge</Link></li>
@@ -49,9 +50,13 @@ function HederLogovan(){
             </ul>
 
             <div className="desno">
+                <div className="dugmad">
+                <button onClick={()=>navigate("/vasi-dogadjaji")}>Vasi<br />Događaji</button>
                 <button onClick={funkcijaDogadjaj}>Kreiraj <br /> Događaj</button>
+                </div>
               <div className="ikonice">
                 <a href="/omiljeni-dogadjaji"><LuStar size={32} style={{marginBottom: "5px"}} />Omiljeno</a>
+                <a href="/notifikacije"><MdOutlineNotifications size={32} style={{marginBottom: "5px"}} />Notifikacije</a>
                 <div className="nalog-dropdown">
                     <div className="nalog-ikonica">
                         <a href="#"><MdOutlineAccountCircle size={32} style={{marginBottom: "5px"}} />Nalog</a>
@@ -60,7 +65,6 @@ function HederLogovan(){
                     <div className="nalog-meni">
                     <Link to="/profil">Profil</Link>
                     <Link to="/karte">Moje karte</Link>
-                    <Link to="/notifikacije">Notifikacije</Link>
                     <Link to="/interesovanja">Interesovanja</Link>
                      <div onClick={handleLogout}>
                         Odjavi se

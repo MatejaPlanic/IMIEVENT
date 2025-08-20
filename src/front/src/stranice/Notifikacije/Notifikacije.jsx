@@ -282,55 +282,56 @@ export default function Notifikacije() {
     <>
       <HederLogovan />
 
-      <div className="notifikacije-container">
-        {/* Banner kao na mobilnoj (vrh kartice) */}
-        {bannerVisible && (
-          <div className="notif-banner" onClick={hideBanner}>
-            <div className="notif-banner-icon">
-              <i className="ri-calendar-event-line" />
+      <div className="Noti_kontejner">
+        <div className="Noti_glavni_sadrzaj">
+          {bannerVisible && (
+            <div className="Noti_baner" onClick={hideBanner}>
+              <div className="Noti_baner_ikona">
+                <i className="ri-calendar-event-line" />
+              </div>
+              <div className="Noti_baner_tekst">{bannerText}</div>
             </div>
-            <div className="notif-banner-text">{bannerText}</div>
-          </div>
-        )}
-
-        <div className="title-row">
-          <h1 className="title">Vaše notifikacije</h1>
-          <div className="badge-chip" title="Nepročitane">
-            <i className="ri-mail-unread-line" />
-            <span>{unreadCount}</span>
-          </div>
-        </div>
-
-        <div className="notifikacije-list">
-          {loading ? (
-            <div className="loading-wrap">
-              <div className="spinner" />
-            </div>
-          ) : items.length === 0 ? (
-            <div className="empty-wrap">
-              <div className="empty-icon">📭</div>
-              <p className="empty-text">Nema notifikacija</p>
-            </div>
-          ) : (
-            items.map((n) => {
-              const isUnread = !n.procitano;
-              const poruka = formatMessage(n);
-              return (
-                <div
-                  key={n.id}
-                  className={`notifikacija-card ${isUnread ? "nova" : ""}`}
-                  onClick={() => onItemClick(n)}
-                  onDoubleClick={() => openLinked(n)}
-                >
-                  <div className="notifikacija-header">
-                    <p className="poruka">{poruka}</p>
-                    {isUnread && <span className="badge">Novo</span>}
-                  </div>
-                  <p className="datum">{formatDateTime(n.datum)}</p>
-                </div>
-              );
-            })
           )}
+
+          <div className="Noti_naslov_red">
+            <h1 className="Noti_naslov">Vaše notifikacije</h1>
+            <div className="Noti_oznaka_cip" title="Nepročitane">
+              <i className="ri-mail-unread-line" />
+              <span>Neprocitane notifikacija: {unreadCount}</span>
+            </div>
+          </div>
+
+          <div className="Noti_lista">
+            {loading ? (
+              <div className="Noti_učitavanje_omotač">
+                <div className="Noti_spinner" />
+              </div>
+            ) : items.length === 0 ? (
+              <div className="Noti_prazan_omotač">
+                <div className="Noti_prazna_ikona">📭</div>
+                <p className="Noti_prazan_tekst">Nema notifikacija</p>
+              </div>
+            ) : (
+              items.map((n) => {
+                const isUnread = !n.procitano;
+                const poruka = formatMessage(n);
+                return (
+                  <div
+                    key={n.id}
+                    className={`Noti_kartica ${isUnread ? "Noti_nova" : ""}`}
+                    onClick={() => onItemClick(n)}
+                    onDoubleClick={() => openLinked(n)}
+                  >
+                    <div className="Noti_kartica_zaglavlje">
+                      <p className="Noti_poruka">{poruka}</p>
+                      {isUnread && <span className="Noti_oznaka_novo">Novo</span>}
+                    </div>
+                    <p className="Noti_datum">{formatDateTime(n.datum)}</p>
+                  </div>
+                );
+              })
+            )}
+          </div>
         </div>
       </div>
 

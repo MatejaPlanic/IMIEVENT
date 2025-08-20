@@ -1671,133 +1671,124 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
 
 
          {selectedService && isServicePopupOpen && (
-  <div className="popup-overlay" onClick={() => setSelectedService(null)}>
-    <div className="popup-content" onClick={(e) => e.stopPropagation()}>
-      <h3>Detalji usluge</h3>
-      <p><strong>Naziv:</strong> {selectedService.naziv}</p>
-      <p><strong>Opis:</strong> {selectedService.opis}</p>
-      <p><strong>Lokacija:</strong> {selectedService.lokacija}</p>
+ <div className="DetaljiUnajmljeneUsluge_popup_overlay" onClick={() => setSelectedService(null)}>
+  <div className="DetaljiUnajmljeneUsluge_popup_content" onClick={(e) => e.stopPropagation()}>
+    <h3>Detalji usluge</h3>
+    <p><strong>Naziv:</strong> {selectedService.naziv}</p>
+    <p><strong>Opis:</strong> {selectedService.opis}</p>
+    <p><strong>Lokacija:</strong> {selectedService.lokacija}</p>
 
-      <div className="popup-section">
-        <h4>Paketi</h4>
-        {selectedService.izabraniPaket && selectedService.izabraniPaket.length > 0 ? (
-          selectedService.izabraniPaket.map((paket) => (
-            <div key={paket.id} className="paket-item">
-              <input
-  type="checkbox"
-  checked={true}
-  onChange={() => 
-    setConfirmPopup({
-      open: true,
-      uslugaId: selectedService.id,
-      paketIndex: paket.id,
-    })
-  }
-/>
-              <span>{paket.nazivUsluge} - {paket.cenaUsluge} ({paket.nacinNaplacivanja})</span>
-            </div>
-          ))
-        ) : (
-          <p>Nema paketa</p>
-        )}
-      </div>
+    <div className="DetaljiUnajmljeneUsluge_popup_sekcija">
+      <h4>Paketi</h4>
+      {selectedService.izabraniPaket && selectedService.izabraniPaket.length > 0 ? (
+        selectedService.izabraniPaket.map((paket) => (
+          <div key={paket.id} className="DetaljiUnajmljeneUsluge_paket_stavka">
+            <input
+              type="checkbox"
+              checked={true}
+              onChange={() => 
+                setConfirmPopup({
+                  open: true,
+                  uslugaId: selectedService.id,
+                  paketIndex: paket.id,
+                })
+              }
+            />
+            <span>{paket.nazivUsluge} - {paket.cenaUsluge} ({paket.nacinNaplacivanja})</span>
+          </div>
+        ))
+      ) : (
+        <p>Nema paketa</p>
+      )}
+    </div>
 
-      <div className="popup-buttons">
-        <button onClick={() => {setSelectedService(null)
-                                setIsServicePopupOpen(false)}
-        } className="btn-cancel">Zatvori</button>
-      </div>
+    <div className="DetaljiUnajmljeneUsluge_popup_dugmad">
+      <button 
+        onClick={() => {
+          setSelectedService(null);
+          setIsServicePopupOpen(false);
+        }} 
+        className="DetaljiUnajmljeneUsluge_btn_ponisti"
+      >
+        Zatvori
+      </button>
     </div>
   </div>
+</div>
 )}
 
 {selectedService && isServiceLokalnaPopupOpen && (
-  <div className="popup-overlay" onClick={() => setSelectedService(null)}>
-    <div className="popup-content" onClick={(e) => e.stopPropagation()}>
-      <h3>Detalji tvoje usluge</h3>
+<div className="TvojaUslugaPrikaz_popup_overlay" onClick={() => setSelectedService(null)}>
+  <div className="TvojaUslugaPrikaz_popup_content" onClick={(e) => e.stopPropagation()}>
+    <h3>Detalji tvoje usluge</h3>
 
-      {/* Naziv */}
-      <div className="popup-section">
-        <label>Naziv</label>
-        <input
-          type="text"
-          value={selectedService.naziv}
-          onChange={(e) => {
-            const noviNaziv = e.target.value;
-            setSelectedService({ ...selectedService, naziv: noviNaziv });
+    <div className="TvojaUslugaPrikaz_popup_sekcija">
+      <label>Naziv</label>
+      <input
+        type="text"
+        value={selectedService.naziv}
+        onChange={(e) => {
+          const noviNaziv = e.target.value;
+          setSelectedService({ ...selectedService, naziv: noviNaziv });
+          const usluga = dogadjaj.tvojeUsluge.find((u) => u.id === selectedService.id);
+          if (usluga) usluga.naziv = noviNaziv;
+        }}
+      />
+    </div>
 
-            // ažuriraj i dogadjaj.tvojeUsluge
-            const usluga = dogadjaj.tvojeUsluge.find(
-              (u) => u.id === selectedService.id
-            );
-            if (usluga) usluga.naziv = noviNaziv;
-          }}
-        />
-      </div>
+    <div className="TvojaUslugaPrikaz_popup_sekcija">
+      <label>Opis</label>
+      <textarea
+        value={selectedService.opis || ""}
+        onChange={(e) => {
+          const noviOpis = e.target.value;
+          setSelectedService({ ...selectedService, opis: noviOpis });
+          const usluga = dogadjaj.tvojeUsluge.find((u) => u.id === selectedService.id);
+          if (usluga) usluga.opis = noviOpis;
+        }}
+      />
+    </div>
 
-      {/* Opis */}
-      <div className="popup-section">
-        <label>Opis</label>
-        <textarea
-          value={selectedService.opis || ""}
-          onChange={(e) => {
-            const noviOpis = e.target.value;
-            setSelectedService({ ...selectedService, opis: noviOpis });
+    <div className="TvojaUslugaPrikaz_popup_sekcija">
+      <label>Količina</label>
+      <input
+        type="number"
+        value={selectedService.kolicina ?? 0}
+        onChange={(e) => {
+          const novaKolicina = Number(e.target.value);
+          setSelectedService({ ...selectedService, kolicina: novaKolicina });
+          const usluga = dogadjaj.tvojeUsluge.find((u) => u.id === selectedService.id);
+          if (usluga) usluga.kolicina = novaKolicina;
+        }}
+      />
+    </div>
 
-            const usluga = dogadjaj.tvojeUsluge.find(
-              (u) => u.id === selectedService.id
-            );
-            if (usluga) usluga.opis = noviOpis;
-          }}
-        />
-      </div>
+    <div className="TvojaUslugaPrikaz_popup_dugmad">
+      <button
+        className="TvojaUslugaPrikaz_btn_ukloni"
+        onClick={() => {
+          dogadjaj.tvojeUsluge = dogadjaj.tvojeUsluge.filter(
+            (u) => u.id !== selectedService.id
+          );
+          setSelectedService(null);
+          setIsServiceLokalnaPopupOpen(false);
+        }}
+      >
+        Ukloni uslugu
+      </button>
 
-      {/* Količina */}
-      <div className="popup-section">
-        <label>Količina</label>
-        <input
-          type="number"
-          value={selectedService.kolicina ?? 0}
-          onChange={(e) => {
-            const novaKolicina = Number(e.target.value);
-            setSelectedService({ ...selectedService, kolicina: novaKolicina });
-
-            const usluga = dogadjaj.tvojeUsluge.find(
-              (u) => u.id === selectedService.id
-            );
-            if (usluga) usluga.kolicina = novaKolicina;
-          }}
-        />
-      </div>
-
-      <div className="popup-buttons">
-        {/* Dugme za brisanje */}
-        <button
-          className="btn-delete"
-          onClick={() => {
-            dogadjaj.tvojeUsluge = dogadjaj.tvojeUsluge.filter(
-              (u) => u.id !== selectedService.id
-            );
-            setSelectedService(null);
-            setIsServiceLokalnaPopupOpen(false);
-          }}
-        >
-          Ukloni uslugu
-        </button>
-
-        {/* Dugme za zatvaranje */}
-        <button
-          onClick={() => {
-            setSelectedService(null);
-            setIsServiceLokalnaPopupOpen(false);
-          }}
-          className="btn-cancel"
-        >
-          Zatvori
-        </button>
-      </div>
+      <button
+        onClick={() => {
+          setSelectedService(null);
+          setIsServiceLokalnaPopupOpen(false);
+        }}
+        className="TvojaUslugaPrikaz_btn_zatvori"
+      >
+        Zatvori
+      </button>
     </div>
   </div>
+</div>
 )}
         {/* Popup za dodavanje usluge (Placeholder) */}
         {modalOpen && (
@@ -1931,178 +1922,175 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
           </>
         )}
         {KreirajUsluguOpen && (
-  <div className="modal-bg" onClick={() => setKreirajUsluguOpen(false)}>
-    <div className="KreirajSvojuUslugu" onClick={(e) => e.stopPropagation()}>
-      <button onClick={() => setKreirajUsluguOpen(false)}>Zatvori</button>
-      {/* sadržaj forme */}
-      <h2>Dodaj svoju uslugu</h2>
-<div className="form-polje">
-  <label>Naziv usluge:</label>
-  <input
-    type="text"
-    value={nazivUsluge != "" ? nazivUsluge : ""}
-    onChange={(e) => setNazivUsluge(e.target.value)}
-    placeholder="Unesite naziv"
-    required
-  />
-</div>
-<div className="form-polje">
-  <label>Opis:</label>
-  <textarea
-    value={opisUsluge}
-    onChange={(e) => setOpisUsluge(e.target.value)}
-    placeholder="Unesite opis"
-  />
-</div>
-<div className="form-polje">
-  <label>Količina:</label>
-  <input
-    type="number"
-    value={kolicinaUsluge}
-    onChange={(e) => setKolicinaUsluge(parseInt(e.target.value))}
-    min={1}
-    required
-  />
-</div>
-<button
-  onClick={() => {
-    if (!nazivUsluge.trim()) {
-      alert("Molimo unesite naziv usluge.");
-      return;
-    }
-
-    const novaUsluga = {
-      id: Date.now().toString(),
-      naziv: nazivUsluge.trim(),
-      opis: opisUsluge.trim(),
-      kolicina: kolicinaUsluge,
-    };
-    
-
-    handleAddTvojaUsluga(novaUsluga);
-    setNazivUsluge("");
-    setOpisUsluge("");
-    setKolicinaUsluge(1);
-    setKreirajUsluguOpen(false);
-  }}
->
-  Dodaj uslugu
-</button>
-
+  <div className="DodajSvoju_modal_bg" onClick={() => setKreirajUsluguOpen(false)}>
+  <div className="DodajSvoju_modal_sadrzaj" onClick={(e) => e.stopPropagation()}>
+    <button onClick={() => setKreirajUsluguOpen(false)}>Zatvori</button>
+    <h2>Dodaj svoju uslugu</h2>
+    <div className="DodajSvoju_form_polje">
+      <label>Naziv usluge:</label>
+      <input
+        type="text"
+        value={nazivUsluge || ""}
+        onChange={(e) => setNazivUsluge(e.target.value)}
+        placeholder="Unesite naziv"
+        required
+      />
     </div>
+    <div className="DodajSvoju_form_polje">
+      <label>Opis:</label>
+      <textarea
+        value={opisUsluge}
+        onChange={(e) => setOpisUsluge(e.target.value)}
+        placeholder="Unesite opis"
+      />
+    </div>
+    <div className="DodajSvoju_form_polje">
+      <label>Količina:</label>
+      <input
+        type="number"
+        value={kolicinaUsluge}
+        onChange={(e) => setKolicinaUsluge(parseInt(e.target.value))}
+        min={1}
+        required
+      />
+    </div>
+    <button
+      className="DodajSvoju_btn"
+      onClick={() => {
+        if (!nazivUsluge.trim()) {
+          alert("Molimo unesite naziv usluge.");
+          return;
+        }
+
+        const novaUsluga = {
+          id: Date.now().toString(),
+          naziv: nazivUsluge.trim(),
+          opis: opisUsluge.trim(),
+          kolicina: kolicinaUsluge,
+        };
+        
+        handleAddTvojaUsluga(novaUsluga);
+        setNazivUsluge("");
+        setOpisUsluge("");
+        setKolicinaUsluge(1);
+        setKreirajUsluguOpen(false);
+      }}
+    >
+      Dodaj uslugu
+    </button>
   </div>
+</div>
 )}
 {confirmPopup.open && (
-  <div className="popup-overlay" onClick={() => setConfirmPopup({ open: false, uslugaId: null, paketId: null })}>
-    <div className="popup-content" onClick={(e) => e.stopPropagation()}>
-      <h3>Da li ste sigurni?</h3>
-      <p>Želite da uklonite ovaj paket.</p>
-      <div className="confirm-btn-container">
-        <button
-          className="confirm-btn confirm-btn-yes"
-          onClick={() => {
-            handleTogglePaket(confirmPopup.uslugaId, confirmPopup.paketIndex);
-            setConfirmPopup({ open: false, uslugaId: null, paketId: null });
-          }}
-        >
-          Da
-        </button>
-        <button
-          className="confirm-btn confirm-btn-no"
-          onClick={() => setConfirmPopup({ open: false, uslugaId: null, paketId: null })}
-        >
-          Ne
-        </button>
-      </div>
+  <div className="IzbrisiResurs_popup_overlay" onClick={() => setConfirmPopup({ open: false, uslugaId: null, paketId: null })}>
+  <div className="IzbrisiResurs_popup_content" onClick={(e) => e.stopPropagation()}>
+    <h3>Da li ste sigurni?</h3>
+    <p>Želite da uklonite ovaj paket.</p>
+    <div className="IzbrisiResurs_potvrda_dugmad">
+      <button
+        className="IzbrisiResurs_dugme IzbrisiResurs_dugme_da"
+        onClick={() => {
+          handleTogglePaket(confirmPopup.uslugaId, confirmPopup.paketIndex);
+          setConfirmPopup({ open: false, uslugaId: null, paketId: null });
+        }}
+      >
+        Da
+      </button>
+      <button
+        className="IzbrisiResurs_dugme IzbrisiResurs_dugme_ne"
+        onClick={() => setConfirmPopup({ open: false, uslugaId: null, paketId: null })}
+      >
+        Ne
+      </button>
     </div>
   </div>
+</div>
 )}
 {kreirajPodDogadjajOpen && (
-        <div className="modal-bg" onClick={() => setKreirajPodDogadjajOpen(false)}>
-          <div className="KreirajSvojuUslugu" onClick={(e) => e.stopPropagation()}>
-            <h2>Kreiraj poddogađaj</h2>
-            <div className="form-polje">
-              <label>Naziv:</label>
-              <input
-                type="text"
-                value={nazivPodDogadjaja}
-                onChange={(e) => setNazivPodDogadjaja(e.target.value)}
-              />
-            </div>
-            <div className="form-polje">
-              <label>Opis:</label>
-              <textarea
-                value={opisPodDogadjaja}
-                onChange={(e) => setOpisPodDogadjaja(e.target.value)}
-              />
-            </div>
-            
-
-            <div className="sesije-sekcija">
-              <h3>Sesije poddogađaja</h3>
-              <div className="sesije-lista">
-                {sesijePodDogadjaja.map((sesija, index) => (
-                  <div key={index} className="sesija-item">
-                    {sesija.pocetanDatum} {sesija.pocetnoVreme} - {sesija.krajnjiDatum} {sesija.krajnjeVreme}
-                  </div>
-                ))}
-              </div>
-              <div className="dodaj-sesiju-forma">
-                <label>Početni datum:</label>
-                <select
-                  value={novaSesijapod.pocetanDatum}
-                  onChange={(e) => setNovaSesijapod({ ...novaSesijapod, pocetanDatum: e.target.value, pocetnoVreme: "", krajnjiDatum: "", krajnjeVreme: "" })}
-                >
-                  <option value="">Izaberi datum</option>
-                  {jedinstveniDatumi.map((datum, index) => (
-                    <option key={index} value={datum}>
-                      {datum}
-                    </option>
-                  ))}
-                </select>
-                <label>Početno vreme:</label>
-                <select
-                  value={novaSesijapod.pocetnoVreme}
-                  onChange={(e) => setNovaSesijapod({ ...novaSesijapod, pocetnoVreme: e.target.value, krajnjeVreme: "" })}
-                >
-                  <option value="">Izaberi vreme</option>
-                  {dostupnaVremenaPocetak.map((vreme) => (
-                    <option key={vreme} value={vreme}>{vreme}</option>
-                  ))}
-                </select>
-                <label>Krajnji datum:</label>
-                <select
-                  value={novaSesijapod.krajnjiDatum}
-                  onChange={(e) => setNovaSesijapod({ ...novaSesijapod, krajnjiDatum: e.target.value, krajnjeVreme: "" })}
-                >
-                  <option value="">Izaberi datum</option>
-                  {jedinstveniDatumi.filter(d => d >= novaSesijapod.pocetanDatum).map((datum, index) => (
-                    <option key={index} value={datum}>
-                      {datum}
-                    </option>
-                  ))}
-                </select>
-                <label>Krajnje vreme:</label>
-                <select
-                  value={novaSesijapod.krajnjeVreme}
-                  onChange={(e) => setNovaSesijapod({ ...novaSesijapod, krajnjeVreme: e.target.value })}
-                >
-                  <option value="">Izaberi vreme</option>
-                  {dostupnaVremenaKraj.map((vreme) => (
-                    <option key={vreme} value={vreme}>{vreme}</option>
-                  ))}
-                </select>
-                <button onClick={handleAddSesijapod}>Dodaj sesiju</button>
-              </div>
-            </div>
-
-            <div className="modal-dugmad">
-              <button onClick={handleAddPodDogadjaj}>Kreiraj poddogađaj</button>
-              <button onClick={() => setKreirajPodDogadjajOpen(false)}>Zatvori</button>
-            </div>
-
+       <div className="KreirajPodDogadjaj_modal_bg" onClick={() => setKreirajPodDogadjajOpen(false)}>
+  <div className="KreirajPodDogadjaj_modal_sadrzaj" onClick={(e) => e.stopPropagation()}>
+    <h2>Kreiraj poddogađaj</h2>
+    <div className="KreirajPodDogadjaj_form_polje">
+      <label>Naziv:</label>
+      <input
+        type="text"
+        value={nazivPodDogadjaja}
+        onChange={(e) => setNazivPodDogadjaja(e.target.value)}
+      />
     </div>
+    <div className="KreirajPodDogadjaj_form_polje">
+      <label>Opis:</label>
+      <textarea
+        value={opisPodDogadjaja}
+        onChange={(e) => setOpisPodDogadjaja(e.target.value)}
+      />
+    </div>
+    
+    <div className="KreirajPodDogadjaj_sesije_sekcija">
+      <h3>Sesije poddogađaja</h3>
+      <div className="KreirajPodDogadjaj_sesije_lista">
+        {sesijePodDogadjaja.map((sesija, index) => (
+          <div key={index} className="KreirajPodDogadjaj_sesija_stavka">
+            {sesija.pocetanDatum} {sesija.pocetnoVreme} - {sesija.krajnjiDatum} {sesija.krajnjeVreme}
+          </div>
+        ))}
+      </div>
+      <div className="KreirajPodDogadjaj_dodaj_sesiju_forma">
+        <label>Početni datum:</label>
+        <select
+          value={novaSesijapod.pocetanDatum}
+          onChange={(e) => setNovaSesijapod({ ...novaSesijapod, pocetanDatum: e.target.value, pocetnoVreme: "", krajnjiDatum: "", krajnjeVreme: "" })}
+        >
+          <option value="">Izaberi datum</option>
+          {jedinstveniDatumi.map((datum, index) => (
+            <option key={index} value={datum}>
+              {datum}
+            </option>
+          ))}
+        </select>
+        <label>Početno vreme:</label>
+        <select
+          value={novaSesijapod.pocetnoVreme}
+          onChange={(e) => setNovaSesijapod({ ...novaSesijapod, pocetnoVreme: e.target.value, krajnjeVreme: "" })}
+        >
+          <option value="">Izaberi vreme</option>
+          {dostupnaVremenaPocetak.map((vreme) => (
+            <option key={vreme} value={vreme}>{vreme}</option>
+          ))}
+        </select>
+        <label>Krajnji datum:</label>
+        <select
+          value={novaSesijapod.krajnjiDatum}
+          onChange={(e) => setNovaSesijapod({ ...novaSesijapod, krajnjiDatum: e.target.value, krajnjeVreme: "" })}
+        >
+          <option value="">Izaberi datum</option>
+          {jedinstveniDatumi.filter(d => d >= novaSesijapod.pocetanDatum).map((datum, index) => (
+            <option key={index} value={datum}>
+              {datum}
+            </option>
+          ))}
+        </select>
+        <label>Krajnje vreme:</label>
+        <select
+          value={novaSesijapod.krajnjeVreme}
+          onChange={(e) => setNovaSesijapod({ ...novaSesijapod, krajnjeVreme: e.target.value })}
+        >
+          <option value="">Izaberi vreme</option>
+          {dostupnaVremenaKraj.map((vreme) => (
+            <option key={vreme} value={vreme}>{vreme}</option>
+          ))}
+        </select>
+        <button onClick={handleAddSesijapod}>Dodaj sesiju</button>
+      </div>
+    </div>
+
+    <div className="KreirajPodDogadjaj_modal_dugmad">
+      <button onClick={handleAddPodDogadjaj}>Kreiraj poddogađaj</button>
+      <button onClick={() => setKreirajPodDogadjajOpen(false)}>Zatvori</button>
+    </div>
+
   </div>
+</div>
 )}
       </div>
       <IzborKategorijaPopup
@@ -2114,14 +2102,14 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
                 onSacuvaj={sacuvajKategorije}
               />
               {otvorenUslugePopup !== null && (
-                <div 
-  className={`popup-overlayyy ${otvorenUslugePopup !== null ? 'visible' : ''}`}
+              <div 
+  className={`DodajUsluguZaNovuKartu_popup_overlay ${otvorenUslugePopup !== null ? 'visible' : ''}`}
 >
-  <div className="popup-contenttt">
+  <div className="DodajUsluguZaNovuKartu_popup_content">
     <h3>Usluge za kartu: {dogadjaj.karte[otvorenUslugePopup].naziv}</h3>
 
     {dogadjaj.usluge?.length > 0 ? (
-      <ul>
+      <ul className="DodajUsluguZaNovuKartu_lista">
         {dogadjaj.usluge.map((usluga, ui) => {
           const karta = dogadjaj.karte[otvorenUslugePopup];
           const imaUslugu = karta.usluge?.some(u => u.id === usluga.id);
@@ -2135,14 +2123,11 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
                   onChange={(e) => {
                     let noveUsluge;
                     if (e.target.checked) {
-                      // dodaj uslugu
                       noveUsluge = [...(karta.usluge || []), usluga];
                     } else {
-                      // ukloni uslugu
                       noveUsluge = karta.usluge.filter(u => u.id !== usluga.id);
                     }
-
-                    // update stanja dogadjaja
+                    
                     setDogadjaj((prev) => {
                       const noveKarte = [...prev.karte];
                       noveKarte[otvorenUslugePopup] = {
@@ -2160,73 +2145,82 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
         })}
       </ul>
     ) : (
-      <p>Nema dostupnih usluga za događaj.</p>
+      <p className="DodajUsluguZaNovuKartu_nema_usluga">Nema dostupnih usluga za događaj.</p>
     )}
+    
+    <div className="DodajUsluguZaNovuKartu_dugmad_kontejner">
+      <button
+        className="DodajUsluguZaNovuKartu_btn_zatvori"
+        onClick={() => setOtvorenUslugePopup(null)}
+      >
+        Zatvori
+      </button>
 
-    <button
-      className="popup-close"
-      onClick={() => setOtvorenUslugePopup(null)}
-    >
-      Zatvori
-    </button>
+      <button
+        className="DodajUsluguZaNovuKartu_btn_potvrdi"
+        onClick={() => setOtvorenUslugePopup(null)}
+      >
+        Potvrdi
+      </button>
+    </div>
   </div>
 </div>
   
 )}
 {showUslugePopup && (
-  <div className="popup-overlay">
-    <div className="popup-content">
-      <h3>Dodaj usluge za kartu: {novaKarta.naziv || "Nova karta"}</h3>
+  <div className="DodajUslugeZaKartu_popup_overlay">
+  <div className="DodajUslugeZaKartu_popup_content">
+    <h3>Dodaj usluge za kartu: {novaKarta.naziv || "Nova karta"}</h3>
 
-      {dogadjaj.usluge?.length > 0 ? (
-        <ul className="usluge-list">
-          {dogadjaj.usluge.map((usluga, ui) => (
-            <li key={ui}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={selektovaneUsluge.includes(usluga)}
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      setSelektovaneUsluge((prev) => [...prev, usluga]);
-                    } else {
-                      setSelektovaneUsluge((prev) =>
-                        prev.filter((id) => id !== usluga.id)
-                      );
-                    }
-                  }}
-                />
-                {usluga.naziv} – {usluga.opis}
-              </label>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>Nema definisanih usluga za događaj.</p>
-      )}
+    {dogadjaj.usluge?.length > 0 ? (
+      <ul className="DodajUslugeZaKartu_lista_usluga">
+        {dogadjaj.usluge.map((usluga, ui) => (
+          <li key={ui}>
+            <label>
+              <input
+                type="checkbox"
+                checked={selektovaneUsluge.some(s => s.id === usluga.id)} // Ispravljena provera
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setSelektovaneUsluge((prev) => [...prev, usluga]);
+                  } else {
+                    setSelektovaneUsluge((prev) =>
+                      prev.filter((item) => item.id !== usluga.id)
+                    );
+                  }
+                }}
+              />
+              {usluga.naziv} – {usluga.opis}
+            </label>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p className="DodajUslugeZaKartu_nema_usluga">Nema definisanih usluga za događaj.</p>
+    )}
 
-      <div className="popup-actions">
-        <button
-          className="popup-close"
-          onClick={() => setShowUslugePopup(false)}
-        >
-          Izađi
-        </button>
-        <button
-          className="popup-confirm"
-          onClick={() => {
-            setNovaKarta((prev) => ({
-              ...prev,
-              usluge: selektovaneUsluge,
-            }));
-            setShowUslugePopup(false);
-          }}
-        >
-          Potvrdi
-        </button>
-      </div>
+    <div className="DodajUslugeZaKartu_dugmad_akcija">
+      <button
+        className="DodajUslugeZaKartu_btn_izadji"
+        onClick={() => setShowUslugePopup(false)}
+      >
+        Izađi
+      </button>
+      <button
+        className="DodajUslugeZaKartu_btn_potvrdi"
+        onClick={() => {
+          setNovaKarta((prev) => ({
+            ...prev,
+            usluge: selektovaneUsluge,
+          }));
+          setShowUslugePopup(false);
+        }}
+      >
+        Potvrdi
+      </button>
     </div>
   </div>
+</div>
 )}
       <Footer />
     </>

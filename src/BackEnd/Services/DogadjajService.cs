@@ -81,7 +81,7 @@ namespace BackEnd.Services
 
             var result = await _dogadjaji.UpdateOneAsync(filter, update);
 
-            return result.ModifiedCount > 0;
+            return result.ModifiedCount >= 0;
         }
 
 

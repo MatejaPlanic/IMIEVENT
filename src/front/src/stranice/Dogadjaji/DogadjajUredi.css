@@ -1051,3 +1051,1050 @@ label {
   opacity: 0.65;
   cursor: not-allowed;
 }
+/* Kontejner za pozadinu modala (prekriva ekran) */
+.KreirajPodDogadjaj_modal_bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.3s ease;
+}
+
+/* Sadržaj modala (glavni prozor) */
+.KreirajPodDogadjaj_modal_sadrzaj {
+  background-color: #ffffff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  width: 95%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  animation: popup-otvaranje 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Animacija za pojavljivanje */
+@keyframes popup-otvaranje {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Naslov modala */
+.KreirajPodDogadjaj_modal_sadrzaj h2 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+/* Polja forme */
+.KreirajPodDogadjaj_form_polje {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 15px;
+}
+
+.KreirajPodDogadjaj_form_polje label {
+  font-size: 1em;
+  color: #555;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+.KreirajPodDogadjaj_form_polje input,
+.KreirajPodDogadjaj_form_polje textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1em;
+  transition: border-color 0.2s ease;
+}
+
+.KreirajPodDogadjaj_form_polje input:focus,
+.KreirajPodDogadjaj_form_polje textarea:focus {
+  outline: none;
+  border-color: #4a628a;
+  box-shadow: 0 0 0 3px rgba(74, 98, 138, 0.2);
+}
+
+.KreirajPodDogadjaj_form_polje textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* Sekcija za sesije */
+.KreirajPodDogadjaj_sesije_sekcija {
+  margin-top: 25px;
+  border-top: 1px solid #e0e0e0;
+  padding-top: 20px;
+}
+
+.KreirajPodDogadjaj_sesije_sekcija h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #4a628a;
+  margin-bottom: 15px;
+}
+
+.KreirajPodDogadjaj_sesije_lista {
+  margin-bottom: 20px;
+  max-height: 150px;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+.KreirajPodDogadjaj_sesija_stavka {
+  background-color: #f0f2f5;
+  padding: 10px 15px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  color: #555;
+  font-size: 0.95em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-left: 4px solid #b9e5e8;
+}
+
+/* Forma za dodavanje sesije */
+.KreirajPodDogadjaj_dodaj_sesiju_forma {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  align-items: end;
+}
+
+.KreirajPodDogadjaj_dodaj_sesiju_forma label {
+  font-size: 0.9em;
+  color: #777;
+}
+
+.KreirajPodDogadjaj_dodaj_sesiju_forma select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1em;
+  background-color: white;
+  transition: border-color 0.2s ease;
+}
+
+.KreirajPodDogadjaj_dodaj_sesiju_forma select:focus {
+  outline: none;
+  border-color: #4a628a;
+  box-shadow: 0 0 0 3px rgba(74, 98, 138, 0.2);
+}
+
+.KreirajPodDogadjaj_dodaj_sesiju_forma button {
+  grid-column: 1 / -1; /* Dugme da zauzme celu širinu */
+  background-color: #b9e5e8;
+  color: #4a628a;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 1em;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.KreirajPodDogadjaj_dodaj_sesiju_forma button:hover {
+  background-color: #a4d2d4;
+}
+
+/* Dugmad na dnu modala */
+.KreirajPodDogadjaj_modal_dugmad {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.KreirajPodDogadjaj_modal_dugmad button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.KreirajPodDogadjaj_modal_dugmad button:first-child {
+  background-color: #4a628a;
+  color: white;
+}
+
+.KreirajPodDogadjaj_modal_dugmad button:first-child:hover {
+  background-color: #3a4a61;
+  transform: translateY(-1px);
+}
+
+.KreirajPodDogadjaj_modal_dugmad button:last-child {
+  background-color: #f0f0f0;
+  color: #666;
+}
+
+.KreirajPodDogadjaj_modal_dugmad button:last-child:hover {
+  background-color: #e0e0e0;
+  transform: translateY(-1px);
+}
+
+/* Prilagođavanje na manjim ekranima */
+@media (max-width: 500px) {
+  .KreirajPodDogadjaj_modal_sadrzaj {
+    padding: 20px;
+  }
+
+  .KreirajPodDogadjaj_modal_sadrzaj h2 {
+    font-size: 1.5rem;
+  }
+
+  .KreirajPodDogadjaj_dodaj_sesiju_forma {
+    grid-template-columns: 1fr;
+  }
+}
+/* IZBRISI RESURS: Pozadina modala (prekriva ekran) */
+.IzbrisiResurs_popup_overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.3s ease;
+}
+
+/* IZBRISI RESURS: Sadržaj modala */
+.IzbrisiResurs_popup_content {
+  background-color: #ffffff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+  width: 90%;
+  max-width: 400px;
+  text-align: center;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  animation: popup-otvaranje 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Animacija za pojavljivanje */
+@keyframes popup-otvaranje {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* IZBRISI RESURS: Naslov */
+.IzbrisiResurs_popup_content h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #d32f2f; /* Crvena boja za upozorenje */
+  margin-bottom: 15px;
+}
+
+/* IZBRISI RESURS: Tekst poruke */
+.IzbrisiResurs_popup_content p {
+  font-size: 1em;
+  color: #555;
+  line-height: 1.5;
+  margin-bottom: 25px;
+}
+
+/* IZBRISI RESURS: Kontejner za dugmad */
+.IzbrisiResurs_potvrda_dugmad {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+/* IZBRISI RESURS: Stil za sva dugmad */
+.IzbrisiResurs_dugme {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 6px;
+  font-size: 1em;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+/* IZBRISI RESURS: Stil za dugme "Da" (pozitivna akcija) */
+.IzbrisiResurs_dugme_da {
+  background-color: #d32f2f;
+  color: white;
+}
+
+.IzbrisiResurs_dugme_da:hover {
+  background-color: #b71c1c;
+  transform: translateY(-1px);
+}
+
+/* IZBRISI RESURS: Stil za dugme "Ne" (negativna akcija) */
+.IzbrisiResurs_dugme_ne {
+  background-color: #e0e0e0;
+  color: #555;
+}
+
+.IzbrisiResurs_dugme_ne:hover {
+  background-color: #c9c9c9;
+  transform: translateY(-1px);
+}
+/* DODAJ SVOJU USLUGU: Pozadina modala (prekriva ekran) */
+.DodajSvoju_modal_bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.3s ease;
+}
+
+/* DODAJ SVOJU USLUGU: Sadržaj modala */
+.DodajSvoju_modal_sadrzaj {
+  background-color: #ffffff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  width: 95%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  animation: popup-otvaranje 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Animacija za pojavljivanje */
+@keyframes popup-otvaranje {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* DODAJ SVOJU USLUGU: Dugme za zatvaranje (gornji desni ugao) */
+.DodajSvoju_modal_sadrzaj > button:first-child {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #888;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  padding: 5px;
+}
+
+.DodajSvoju_modal_sadrzaj > button:first-child:hover {
+  color: #333;
+}
+
+/* DODAJ SVOJU USLUGU: Naslov forme */
+.DodajSvoju_modal_sadrzaj h2 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+/* DODAJ SVOJU USLUGU: Polje forme */
+.DodajSvoju_form_polje {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.DodajSvoju_form_polje label {
+  font-size: 1em;
+  color: #555;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.DodajSvoju_form_polje input,
+.DodajSvoju_form_polje textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1em;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.DodajSvoju_form_polje input:focus,
+.DodajSvoju_form_polje textarea:focus {
+  outline: none;
+  border-color: #4a628a;
+  box-shadow: 0 0 0 3px rgba(74, 98, 138, 0.2);
+}
+
+.DodajSvoju_form_polje textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+/* DODAJ SVOJU USLUGU: Glavno dugme za dodavanje */
+.DodajSvoju_btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 8px;
+  background-color: #4a628a;
+  color: white;
+  font-size: 1.1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.DodajSvoju_btn:hover {
+  background-color: #3a4a61;
+  transform: translateY(-2px);
+}
+
+.DodajSvoju_btn:disabled {
+  background-color: #a0a0a0;
+  cursor: not-allowed;
+  transform: none;
+}
+/* TVOJA USLUGA PRIKAZ: Pozadina modala (prekriva ekran) */
+.TvojaUslugaPrikaz_popup_overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.3s ease;
+}
+
+/* TVOJA USLUGA PRIKAZ: Sadržaj modala */
+.TvojaUslugaPrikaz_popup_content {
+  background-color: #ffffff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  width: 95%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  animation: popup-otvaranje 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Animacija za pojavljivanje */
+@keyframes popup-otvaranje {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* TVOJA USLUGA PRIKAZ: Naslov */
+.TvojaUslugaPrikaz_popup_content h3 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 25px;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 15px;
+  text-align: center;
+}
+
+/* TVOJA USLUGA PRIKAZ: Sekcija forme */
+.TvojaUslugaPrikaz_popup_sekcija {
+  margin-bottom: 20px;
+}
+
+.TvojaUslugaPrikaz_popup_sekcija label {
+  display: block;
+  font-size: 1em;
+  color: #555;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.TvojaUslugaPrikaz_popup_sekcija input,
+.TvojaUslugaPrikaz_popup_sekcija textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1em;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.TvojaUslugaPrikaz_popup_sekcija input:focus,
+.TvojaUslugaPrikaz_popup_sekcija textarea:focus {
+  outline: none;
+  border-color: #4a628a;
+  box-shadow: 0 0 0 3px rgba(74, 98, 138, 0.2);
+}
+
+.TvojaUslugaPrikaz_popup_sekcija textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+/* TVOJA USLUGA PRIKAZ: Kontejner za dugmad */
+.TvojaUslugaPrikaz_popup_dugmad {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 30px;
+  flex-wrap: wrap; /* Omogućava prelamanje na manjim ekranima */
+}
+
+/* TVOJA USLUGA PRIKAZ: Stil za dugme za brisanje */
+.TvojaUslugaPrikaz_btn_ukloni {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  background-color: #d32f2f;
+  color: white;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.TvojaUslugaPrikaz_btn_ukloni:hover {
+  background-color: #b71c1c;
+  transform: translateY(-2px);
+}
+
+/* TVOJA USLUGA PRIKAZ: Stil za dugme za zatvaranje/poništenje */
+.TvojaUslugaPrikaz_btn_zatvori {
+  padding: 12px 20px;
+  border: 2px solid #ccc;
+  border-radius: 8px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  background-color: transparent;
+  color: #555;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+}
+
+.TvojaUslugaPrikaz_btn_zatvori:hover {
+  background-color: #f0f0f0;
+  color: #333;
+  transform: translateY(-2px);
+}
+
+/* Media Query za prilagođavanje na manjim ekranima */
+@media (max-width: 600px) {
+  .TvojaUslugaPrikaz_popup_content {
+    padding: 20px;
+  }
+  .TvojaUslugaPrikaz_popup_dugmad {
+    flex-direction: column;
+    gap: 15px;
+  }
+  .TvojaUslugaPrikaz_btn_ukloni,
+  .TvojaUslugaPrikaz_btn_zatvori {
+    width: 100%;
+  }
+}
+
+/* DODAJ USLUGE ZA KARTU: Pozadina modala (prekriva ekran) */
+.DodajUslugeZaKartu_popup_overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.3s ease;
+}
+
+/* DODAJ USLUGE ZA KARTU: Sadržaj modala */
+.DodajUslugeZaKartu_popup_content {
+  background-color: #ffffff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  width: 95%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  animation: popup-otvaranje 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Animacija za pojavljivanje */
+@keyframes popup-otvaranje {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* DODAJ USLUGE ZA KARTU: Naslov */
+.DodajUslugeZaKartu_popup_content h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20px;
+  text-align: center;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 10px;
+}
+
+/* DODAJ USLUGE ZA KARTU: Lista usluga */
+.DodajUslugeZaKartu_lista_usluga {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 400px; /* Ograničena visina za skrolovanje */
+  overflow-y: auto;
+}
+
+.DodajUslugeZaKartu_lista_usluga li {
+  padding: 12px 15px;
+  border-bottom: 1px solid #eee;
+  transition: background-color 0.2s ease;
+}
+
+.DodajUslugeZaKartu_lista_usluga li:last-child {
+  border-bottom: none;
+}
+
+.DodajUslugeZaKartu_lista_usluga li:hover {
+  background-color: #f9f9f9;
+}
+
+.DodajUslugeZaKartu_lista_usluga label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 1em;
+  color: #555;
+}
+
+.DodajUslugeZaKartu_lista_usluga input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin-right: 15px;
+  cursor: pointer;
+}
+
+/* DODAJ USLUGE ZA KARTU: Poruka kada nema usluga */
+.DodajUslugeZaKartu_nema_usluga {
+  text-align: center;
+  color: #888;
+  font-style: italic;
+  padding: 20px 0;
+}
+
+/* DODAJ USLUGE ZA KARTU: Dugmad za akciju */
+.DodajUslugeZaKartu_dugmad_akcija {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+  border-top: 1px solid #e0e0e0;
+  padding-top: 20px;
+}
+
+/* DODAJ USLUGE ZA KARTU: Stil za dugme "Izađi" */
+.DodajUslugeZaKartu_btn_izadji {
+  padding: 12px 25px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  background-color: #f0f0f0;
+  color: #666;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.DodajUslugeZaKartu_btn_izadji:hover {
+  background-color: #e0e0e0;
+  transform: translateY(-2px);
+}
+
+/* DODAJ USLUGE ZA KARTU: Stil za dugme "Potvrdi" */
+.DodajUslugeZaKartu_btn_potvrdi {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  background-color: #4a628a;
+  color: white;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.DodajUslugeZaKartu_btn_potvrdi:hover {
+  background-color: #3a4a61;
+  transform: translateY(-2px);
+}
+
+/* DODAJ USLUGU ZA NOVU KARTU: Pozadina modala (prekriva ekran) */
+.DodajUsluguZaNovuKartu_popup_overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.DodajUsluguZaNovuKartu_popup_overlay.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* DODAJ USLUGU ZA NOVU KARTU: Sadržaj modala */
+.DodajUsluguZaNovuKartu_popup_content {
+  background-color: #ffffff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  width: 95%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  animation: popup-otvaranje 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Animacija za pojavljivanje */
+@keyframes popup-otvaranje {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* DODAJ USLUGU ZA NOVU KARTU: Naslov */
+.DodajUsluguZaNovuKartu_popup_content h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20px;
+  text-align: center;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 10px;
+}
+
+/* DODAJ USLUGU ZA NOVU KARTU: Lista usluga */
+.DodajUsluguZaNovuKartu_lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.DodajUsluguZaNovuKartu_lista li {
+  padding: 12px 15px;
+  border-bottom: 1px solid #eee;
+  transition: background-color 0.2s ease;
+}
+
+.DodajUsluguZaNovuKartu_lista li:last-child {
+  border-bottom: none;
+}
+
+.DodajUsluguZaNovuKartu_lista li:hover {
+  background-color: #f9f9f9;
+}
+
+.DodajUsluguZaNovuKartu_lista label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 1em;
+  color: #555;
+}
+
+.DodajUsluguZaNovuKartu_lista input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin-right: 15px;
+  cursor: pointer;
+}
+
+/* DODAJ USLUGU ZA NOVU KARTU: Poruka kada nema usluga */
+.DodajUsluguZaNovuKartu_nema_usluga {
+  text-align: center;
+  color: #888;
+  font-style: italic;
+  padding: 20px 0;
+}
+
+/* DODAJ USLUGU ZA NOVU KARTU: Dugmad */
+.DodajUsluguZaNovuKartu_dugmad_kontejner {
+  display: flex;
+  justify-content: flex-end; /* Dugmad na desnoj strani */
+  gap: 15px;
+  margin-top: 25px;
+  border-top: 1px solid #e0e0e0;
+  padding-top: 20px;
+}
+
+/* DODAJ USLUGU ZA NOVU KARTU: Dugme za zatvaranje */
+.DodajUsluguZaNovuKartu_btn_zatvori {
+  padding: 12px 25px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  background-color: #f0f0f0;
+  color: #666;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.DodajUsluguZaNovuKartu_btn_zatvori:hover {
+  background-color: #e0e0e0;
+  transform: translateY(-2px);
+}
+
+/* DODAJ USLUGU ZA NOVU KARTU: Dugme za potvrdu */
+.DodajUsluguZaNovuKartu_btn_potvrdi {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  background-color: #4a628a;
+  color: white;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.DodajUsluguZaNovuKartu_btn_potvrdi:hover {
+  background-color: #3a4a61;
+  transform: translateY(-2px);
+}
+/* DETALJI UNAJMLJENE USLUGE: Pozadina modala (prekriva ekran) */
+.DetaljiUnajmljeneUsluge_popup_overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  transition: opacity 0.3s ease;
+}
+
+/* DETALJI UNAJMLJENE USLUGE: Sadržaj modala */
+.DetaljiUnajmljeneUsluge_popup_content {
+  background-color: #ffffff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  width: 90%;
+  max-width: 500px;
+  max-height: 80vh;
+  overflow-y: auto;
+  position: relative;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  animation: popup-otvaranje 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Animacija za pojavljivanje */
+@keyframes popup-otvaranje {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* DETALJI UNAJMLJENE USLUGE: Naslov i detalji usluge */
+.DetaljiUnajmljeneUsluge_popup_content h3 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 10px;
+}
+
+.DetaljiUnajmljeneUsluge_popup_content p {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+.DetaljiUnajmljeneUsluge_popup_content strong {
+  color: #222;
+  font-weight: 700;
+}
+
+/* DETALJI UNAJMLJENE USLUGE: Sekcija za pakete */
+.DetaljiUnajmljeneUsluge_popup_sekcija {
+  margin-top: 25px;
+  border-top: 1px solid #e0e0e0;
+  padding-top: 20px;
+}
+
+.DetaljiUnajmljeneUsluge_popup_sekcija h4 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #4a628a;
+  margin-bottom: 15px;
+}
+
+/* DETALJI UNAJMLJENE USLUGE: Pojedinačni paket */
+.DetaljiUnajmljeneUsluge_paket_stavka {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 15px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  transition: background-color 0.2s ease;
+}
+
+.DetaljiUnajmljeneUsluge_paket_stavka:hover {
+  background-color: #f1f1f1;
+}
+
+/* Checkbox stil */
+.DetaljiUnajmljeneUsluge_paket_stavka input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #4a628a;
+  border-radius: 4px;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.DetaljiUnajmljeneUsluge_paket_stavka input[type="checkbox"]:checked {
+  background-color: #4a628a;
+  border-color: #4a628a;
+}
+
+.DetaljiUnajmljeneUsluge_paket_stavka input[type="checkbox"]:checked::after {
+  content: '\2713'; /* Unicode za kvačicu */
+  font-size: 16px;
+  color: white;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.DetaljiUnajmljeneUsluge_paket_stavka span {
+  font-size: 1rem;
+  color: #333;
+}
+
+/* DETALJI UNAJMLJENE USLUGE: Dugmad za akcije */
+.DetaljiUnajmljeneUsluge_popup_dugmad {
+  margin-top: 30px;
+  text-align: right;
+}
+
+.DetaljiUnajmljeneUsluge_btn_ponisti {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 6px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  background-color: #f0f0f0;
+  color: #666;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.DetaljiUnajmljeneUsluge_btn_ponisti:hover {
+  background-color: #e0e0e0;
+  transform: translateY(-1px);
+}
+
+/* Media Query za prilagođavanje na manjim ekranima */
+@media (max-width: 600px) {
+  .DetaljiUnajmljeneUsluge_popup_content {
+    padding: 20px;
+  }
+  .DetaljiUnajmljeneUsluge_popup_content h3 {
+    font-size: 1.5rem;
+  }
+}

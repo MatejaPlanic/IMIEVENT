@@ -1,39 +1,45 @@
-
-*{
-    padding: 0;
-    margin: 0;
-    box-sizing: border-box;
+/* GLOBALNI STILOVI */
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
 }
 
-a{
-    text-decoration: none;
-    color: white;
+body {
+  font-family: Arial, sans-serif;
 }
 
-header{
-    background-color: #4A628A;
-    color: white;
-    padding: 1rem 0;
+a {
+  text-decoration: none;
+  color: white;
 }
 
-.containeri{
-    max-width: 1440px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 0 1rem;
+/* HEADER I NAVIGACIJA */
+header {
+  background-color: #4a628a;
+  color: white;
+  padding: 1rem 0;
 }
 
-.containeri nav{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.containeri {
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 1rem;
 }
 
-.containeri nav .logo{
-    font-size: 1.2rem;
-    cursor: pointer;
-    display: flex;
-    flex-direction: row;
+.containeri nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* LOGO SEKCIJA */
+.containeri .logo {
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
 }
 
 .containeri .logo img {
@@ -42,89 +48,71 @@ header{
   margin-right: 10px;
 }
 
-.containeri button {
-  background-color: #FFC107;
-  color: white;
-  border: none;
-  padding: 10px 20px; 
-  border-radius: 8px;
-  margin-right: 20px;
-  cursor: pointer;
-  transition: background-color 0.3s ease-in-out; 
-}
-.containeri button:hover {
-  background-color: #e7af06; 
-}
-
-
 .containeri .logo h2 {
   font-weight: bold;
   font-size: 20px;
-  color: #B9E5E8;
-
+  color: #b9e5e8;
 }
 
-.containeri .linkovi{
-    display: flex;
-    list-style: none;
-    justify-content: center;
-    align-items: center;
-}
-
-.containeri .likovi li{
-    margin: 0 0.5rem;
-}
-
-.containeri ul li a{
-    font-size: 1.3rem;
-    padding: 0.7rem 1rem;
-    display: flex;
-    border-radius: 10px;
-      transition: color 0.3s ease-in-out; 
-}
-
-.containeri ul li a:hover{
- 
-   color: #e7d84f;
-}
-
-.containeri ul li:first-child{
-    margin-right: 50px;
-}
-
-
-.containeri ul li:first-child a{
-  background-color: #FFC107;
-  font-size: 13px;
-  text-align: center;
-  padding: 0.7rem 1.2rem;
-  transition: background-color 0.3s ease-in-out; 
-}
-
-.containeri ul li:first-child a:hover{
-  background-color: #e7af06; 
-}
-
-.containeri .desno{
+/* LEVI LINKOVI (GLAVNI NAV) */
+.containeri .linkovi {
   display: flex;
-  justify-content: space-between;
+  list-style: none;
+  justify-content: center;
   align-items: center;
-  margin-left: 15px; 
+  margin: 0;
+  padding: 0;
 }
 
-.containeri .icon{
-    font-size: 1.5rem;
-    cursor: pointer;
-    display: none;
-    margin-left: 10px;
+.containeri .linkovi li {
+  margin: 0 0.5rem;
 }
 
+.containeri .linkovi li a {
+  font-size: 1.3rem;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  transition: color 0.3s ease-in-out;
+}
 
-.containeri .ikonice{
+.containeri .linkovi li a:hover {
+  color: #e7d84f;
+}
+
+/* DESNA SEKCIJA (DUGMAD, IKONE) */
+.containeri .desno {
   display: flex;
-  gap: 40px;
+  align-items: center;
+  gap: 15px; /* Koristimo gap za razmak između elemenata */
+}
 
-} 
+/* DUGMAD (LOGIN, REGISTER) */
+.desno .dugmad {
+  display: flex;
+  gap: 20px;
+  padding-right: 10vh;
+}
+
+.containeri button {
+  background-color: #ffc107;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease-in-out;
+}
+
+.containeri button:hover {
+  background-color: #e7af06;
+}
+
+/* SEKCIJA SA IKONAMA I NALOGOM */
+.containeri .ikonice {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
 
 .containeri .ikonice a {
   text-align: center;
@@ -133,62 +121,16 @@ header{
   align-items: center;
   font-size: 14px;
   text-decoration: none;
-    transition:color 0.3s ease-in-out; 
+  transition: color 0.3s ease-in-out;
 }
 
 .containeri .ikonice a:hover {
-color: #e7af06;
+  color: #e7af06;
 }
 
-
-@media (max-width: 1024px){
-    .containeri .icon{
-        display: block;
-    }
-
-    .containeri .linkovi{
-        flex-direction: column;
-        justify-content: space-evenly;
-        background-color: #4A628A;
-        position: absolute;
-        width: 350px;
-        height: 400px;
-        top: -800px;
-        right: 0;
-        z-index: 10;
-        text-align: center;
-    }
-
-   
-
-    .containeri .linkovi li:hover a{
-       color: #FFC107;
-    }
-
-    .containeri ul li:first-child a{
-      color: white; 
-      font-size: 15px;
-      text-align: center;
-      margin-right: 0;
-      font-size: 20px;
-    }
-
-    .containeri ul li:first-child{
-      margin-right: 0;
-    }
-    
-
-    .linkovi.active{
-        top: 80px;
-    }
-}
-
-
-
-
+/* DROPDOWN ZA NALOG */
 .nalog-dropdown {
   position: relative;
-  display: inline-block;
 }
 
 .nalog-ikonica {
@@ -197,47 +139,134 @@ color: #e7af06;
   gap: 5px;
   color: white;
   cursor: pointer;
-  margin-right: 0px;
-  padding: 0;
 }
 
 /* Dropdown meni - skriven po default-u */
+.nalog-dropdown {
+    position: relative;
+    /* Dodatni stil ako je potrebno */
+}
+
+/* Stil za sakriveni meni */
+/* Vaš postojeći CSS za header, dugmad, itd. */
+
+/* GLAVNI STIL ZA DROPDOWN MENI */
 .nalog-meni {
-  display: none;
-  position: absolute;
-  right: 0;
-  top: 100%;
-  background-color: white;
-  border-radius: 6px;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
-  padding: 10px 0;
-  z-index: 1000;
-  min-width: 160px;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    /* Inicijalno stanje za sakriveni meni */
+    transform: translateX(-50%) translateY(0px); /* Početna pozicija */
+    background-color: white;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 0;
+    min-width: 150px;
+    z-index: 99;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    /* Postavljamo tranzicije za sve animirane svojstva */
+    transition: 
+        opacity 0.3s ease-out, 
+        transform 0.3s ease-out,
+        visibility 0.3s ease-out; /* Dodajemo tranziciju i za visibility */
 }
 
-/* Hover efekat - prikazuje meni */
-.nalog-dropdown:hover .nalog-meni {
-  display: block;
+/* Stanje kada je meni VIDLJIV */
+.nalog-meni.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    /* Finalna pozicija kada je otvoren - spuštanje */
+    transform: translateX(-50%) translateY(10px); 
 }
 
-.nalog-meni a,.nalog-meni div {
-  display: block;
-  padding: 8px 16px;
-  color: black;
-  text-decoration: none;
-  font-size: 14px;
-  text-align: center;
+/* Stil za linkove unutar menija */
+.nalog-meni a {
+    color: #333;
+    padding: 10px 20px;
+    text-decoration: none;
+    font-size: 0.9em;
+    font-weight: 500;
+    transition: background-color 0.2s;
 }
 
-.nalog-meni a:hover,.nalog-meni div:hover {
-  background-color: #f0f0f0;
-  cursor: pointer;
+.nalog-meni a:hover {
+    background-color: #f0f0f0;
 }
-
+.nalog-ikonica a:hover {
+  color: #333; /* ili neka druga boja */
+}
 .strelica {
   transition: transform 0.3s ease;
 }
 
 .nalog-dropdown:hover .strelica {
   transform: rotate(180deg);
+}
+
+/* IKONICA ZA HAMBURGER MENI (MOBILE) */
+.containeri .icon {
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: none; /* Sakrijemo je po defaultu na desktopu */
+}
+
+/* RESPONSIVNI DIZAJN (ISPOD 1024px) */
+@media (max-width: 1024px) {
+  .containeri .icon {
+    display: block; /* Prikaži hamburger ikonu */
+  }
+
+  .containeri .linkovi {
+    /* Stilovi za skrivanje/prikaz menija */
+    flex-direction: column;
+    justify-content: flex-start; /* Bolje poravnanje za kolone */
+    background-color: #4a628a;
+    position: absolute;
+    width: 350px;
+    height: 100vh; /* Da se prostire do kraja ekrana */
+    top: 80px; /* Pomeri ispod hedera */
+    right: -350px; /* Sakrij sa desne strane */
+    z-index: 10;
+    transition: right 0.3s ease-in-out; /* Dodato za glatku animaciju */
+    text-align: left;
+    padding-top: 20px;
+  }
+
+  .containeri .linkovi.active {
+    right: 0; /* Prikazuje meni sa desne strane */
+  }
+
+  .containeri .linkovi li {
+    width: 100%;
+    margin: 10px 0;
+  }
+  
+  .containeri .linkovi li a {
+    font-size: 1.2rem;
+    padding: 15px;
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+  
+  /* Sakrivamo dugmad i ikone na mobilnom */
+  .desno .dugmad,
+  .ikonice {
+    display: none;
+  }
+  
+  /* Prikaz ikonica unutar mobilnog menija */
+  .containeri .linkovi.active .ikonice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-left: 15px;
+    margin-top: 20px;
+    gap: 15px;
+  }
 }

@@ -3,7 +3,7 @@ import "./ListaPracenih.css";
 
 const API_URL = "http://localhost:5167";
 
-export default function ListaPratilaca({ open, onClose, fetchPratioci, fetchZapraceni }) {
+export default function ListaPratilaca({ open, onClose, fetchPratioci, fetchZapraceni, setProfil }) {
   const [users, setUsers] = useState([]);
   const [loadingId, setLoadingId] = useState(null);
 
@@ -64,6 +64,14 @@ export default function ListaPratilaca({ open, onClose, fetchPratioci, fetchZapr
           u.id === userId ? { ...u, isFollowed: !isFollowed } : u
         )
       );
+      if (setProfil) {
+        setProfil(prev => ({
+          ...prev,
+          BrojPracenih: isFollowed
+            ? Math.max((prev.BrojPracenih || 0) - 1, 0) // otpratio => -1
+            : (prev.BrojPracenih || 0) + 1              // zapratio => +1
+        }));
+      }
     } catch (err) {
       console.error("Greška pri praćenju/otpraćivanju:", err);
     } finally {

@@ -4,7 +4,7 @@ import Logo from "../../komponente/logo.png";
 import Footer from "../../komponente/Footer";
 import ListaPracenih from "../../komponente/ListaPracenih";
 import ListaPratilaca from "../../komponente/ListaPratilaca";
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Profil.css";
 
@@ -43,64 +43,65 @@ export default function Profil() {
     const [poruka, setPoruka] = useState("");
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-    async function fetchProfil() {
-        try {
-            // FETCH PROFIL
-            const res = await fetch(`${API_URL}/api/DajKorisnika`, {
-                headers: {
-                    Authorization: `Bearer ${sessionStorage.getItem("token")}`
-                }
-            });
-            console.log(sessionStorage.getItem("token"));
-            if (!res.ok) throw new Error("Neuspešan zahtev za korisnika.");
-
-            const tekst = await res.text();
-            if (!tekst) throw new Error("Prazan odgovor za korisnika.");
-
-            const k = JSON.parse(tekst);
-            console.log(k);
-            setProfil((p) => ({
-                ...p,
-                ime: k.ime || "",
-                prezime: k.prezime || "",
-                datumRodjenja: k.datumRodjenja || "",
-                zanimanje: k.zanimanje || "",
-                oMeni: k.omeni || "",
-                brojKreiranihDogadjaja: k.brojKreiranihDogadjaja || 0,
-                BrojPracenih: k.brojPracenih || 0,
-                brojKreiranihResursa: k.brojKreiranihResursa || 0,
-                BrojPratioca: k.brojPratioca || 0,
-                profilnaSlika: k.slikaBase64
-                    ? `data:image/jpeg;base64,${k.slikaBase64}`
-                    : Logo,
-                profilnaSlikaBase64: null,
-            }));
-
-           
-            const intRes = await fetch(`${API_URL}/api/VratiInteresovanje`, {
-                headers: {
-                    Authorization: `Bearer ${sessionStorage.getItem("token")}`
-                }
-            });
-
-            const intText = await intRes.text();
-            if (intText) {
-                const intData = JSON.parse(intText);
-                setInteresovanja(intData || []);
-            } else {
-                setInteresovanja([]); 
-            }
-
-        } catch (err) {
-            console.log(err);
-            setPoruka("Greška prilikom učitavanja profila! (Uloguj se ponovo)");
-        } finally {
-            setLoading(false);
+    
+    const fetchProfil = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/DajKorisnika`, {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
         }
+      });
+      console.log(sessionStorage.getItem("token"));
+      if (!res.ok) throw new Error("Neuspešan zahtev za korisnika.");
+
+      const tekst = await res.text();
+      if (!tekst) throw new Error("Prazan odgovor za korisnika.");
+
+      const k = JSON.parse(tekst);
+      console.log(k);
+      setProfil((p) => ({
+        ...p,
+        ime: k.ime || "",
+        prezime: k.prezime || "",
+        datumRodjenja: k.datumRodjenja || "",
+        zanimanje: k.zanimanje || "",
+        oMeni: k.omeni || "",
+        brojKreiranihDogadjaja: k.brojKreiranihDogadjaja || 0,
+        BrojPracenih: k.brojPracenih || 0,
+        brojKreiranihResursa: k.brojKreiranihResursa || 0,
+        BrojPratioca: k.brojPratioca || 0,
+        profilnaSlika: k.slikaBase64
+          ? `data:image/jpeg;base64,${k.slikaBase64}`
+          : Logo,
+        profilnaSlikaBase64: null,
+      }));
+
+      const intRes = await fetch(`${API_URL}/api/VratiInteresovanje`, {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        }
+      });
+
+      const intText = await intRes.text();
+      if (intText) {
+        const intData = JSON.parse(intText);
+        setInteresovanja(intData || []);
+      } else {
+        setInteresovanja([]);
+      }
+
+    } catch (err) {
+      console.log(err);
+      setPoruka("Greška prilikom učitavanja profila! (Uloguj se ponovo)");
+    } finally {
+      setLoading(false);
     }
+  }, []);
+
+
+  useEffect(() => {
     fetchProfil();
-}, []);
+  }, [fetchProfil]);
 
 
     const handleImageClick = () => fileInputRef.current.click();
@@ -322,7 +323,8 @@ export default function Profil() {
                         open={openPratioci}
                         onClose={() => setOpenPratioci(false)}
                         fetchPratioci={fetchPratioci}
-                        fetchZapraceni={fetchPraceni} // koristi fetchPraceni da proveri ko je vec zapracen
+                        fetchZapraceni={fetchPraceni} 
+                        setProfil={setProfil}
                     />
                 </div>
                 

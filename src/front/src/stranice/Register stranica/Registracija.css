@@ -162,3 +162,54 @@
 .ok{
   display: none;
 }
+/* Stil za pozadinu pop-up prozora */
+.ppopup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* Stil za sam pop-up prozor */
+.ppopup-content {
+  background: #fff;
+  padding: 30px 40px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  max-width: 400px;
+  position: relative;
+  font-family: Arial, sans-serif;
+  animation: modal-fadein 0.3s ease-out;
+}
+
+/* Animacija za pojavljivanje pop-up prozora */
+@keyframes modal-fadein {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* Stil za naslov u pop-up prozoru */
+.ppopup-content h2 {
+  color: #28a745; /* Zelena boja za uspeh */
+  font-size: 1.5em;
+  margin-bottom: 15px;
+}
+
+/* Stil za tekst u pop-up prozoru */
+.ppopup-content p {
+  color: #555;
+  line-height: 1.6;
+}
+

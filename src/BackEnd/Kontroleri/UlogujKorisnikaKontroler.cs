@@ -30,6 +30,10 @@ namespace Kontroleri
                 return StatusCode(409, "Korisnik ne postoji");
 
             }
+            if(pomocna.Verifikovan == false)
+            {
+                return StatusCode(410, "Korisnik nije verifikovan");
+            }
 
             string token = _authHelper.GenerateJWTToken(pomocna);
 

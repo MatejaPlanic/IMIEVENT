@@ -272,6 +272,7 @@ export default function MojeKarte({ navigation }) {
   const [eventQuery, setEventQuery] = useState('');
 
   const [savingPdf, setSavingPdf] = useState(false);
+  const [isSharing, setIsSharing] = useState(false); // <-- novo
 
   useEffect(() => {
     let mounted = true;
@@ -401,6 +402,78 @@ export default function MojeKarte({ navigation }) {
       Alert.alert('Greška', e?.message || 'Neuspešno preuzimanje PDF-a.');
     } finally {
       setSavingPdf(false);
+    }
+  };
+
+  // 🔗 Novo: direktni SHARE kroz ikonicu
+  const shareTicketPdf = async (ticket) => {
+    if (!ticket) return;
+
+    const key =
+      (ticket.dbId && String(ticket.dbId).trim()) ||
+      (ticket.narudzbenica && String(ticket.narudzbenica).trim()) ||
+      '';
+
+    const token = await AsyncStorage.getItem('jwt_token');
+    const fileKey = key || 'preview';
+    const fileUri = `${FileSystem.cacheDirectory}karta_${fileKey}.pdf`;
+
+    try {
+      setIsSharing(true);
+
+      // Pre svega pokušaj /preview (radi bez baze)
+      let wrote = false;
+      try {
+        const payload = buildPreviewPayload(ticket);
+        const res = await fetch(`${PDF_ROUTE}/preview`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const ab = await res.arrayBuffer();
+        const base64 = arrayBufferToBase64(ab);
+        await FileSystem.writeAsStringAsync(fileUri, base64, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+        wrote = true;
+      } catch (_) {
+        // Fallback na stampaj/{value} ako imamo key
+        if (key) {
+          const url = `${PDF_ROUTE}/stampaj/${encodeURIComponent(key)}`;
+          const d = await FileSystem.downloadAsync(url, fileUri, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (d.status !== 200) {
+            throw new Error(`Greška HTTP ${d.status}`);
+          }
+          wrote = true;
+        }
+      }
+
+      if (!wrote) throw new Error('Nije moguće pripremiti PDF za deljenje.');
+
+      const canShare = await Sharing.isAvailableAsync();
+      if (!canShare) {
+        Alert.alert(
+          'Deljenje nije dostupno',
+          'Pokušajte da sačuvate PDF pa ga podelite iz menadžera fajlova.'
+        );
+        return;
+      }
+
+      await Sharing.shareAsync(fileUri, {
+        UTI: 'com.adobe.pdf',
+        mimeType: 'application/pdf',
+        dialogTitle: `Podeli kartu`,
+      });
+    } catch (e) {
+      Alert.alert('Greška', e?.message || 'Neuspešno deljenje.');
+    } finally {
+      setIsSharing(false);
     }
   };
 
@@ -631,25 +704,48 @@ export default function MojeKarte({ navigation }) {
                 </View>
 
                 <View style={styles.modalActions}>
-                  <TouchableOpacity onPress={() => setShowQR((s) => !s)} style={styles.qrBtn} activeOpacity={0.85}>
-                    <Icon name="qr-code-outline" size={18} color="#fff" />
-                    <Text style={styles.qrBtnText}>{showQR ? 'Sakrij QR' : 'Prikaži QR'}</Text>
-                  </TouchableOpacity>
+                  <View style={styles.actionsLeft}>
+                    <TouchableOpacity
+                      onPress={() => setShowQR((s) => !s)}
+                      style={[styles.qrBtn, (savingPdf || isSharing) && { opacity: 0.7 }]}
+                      activeOpacity={0.85}
+                      disabled={savingPdf || isSharing}
+                    >
+                      <Icon name="qr-code-outline" size={18} color="#fff" />
+                      <Text style={styles.qrBtnText}>{showQR ? 'Sakrij QR' : 'Prikaži QR'}</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      onPress={() => saveTicketPdf(modalTicket)}
+                      style={[styles.pdfBtn, (savingPdf || isSharing) && { opacity: 0.7 }]}
+                      activeOpacity={0.85}
+                      disabled={savingPdf || isSharing}
+                    >
+                      {savingPdf ? (
+                        <ActivityIndicator size="small" color={C.primary} />
+                      ) : (
+                        <Icon name="download-outline" size={18} color={C.primary} />
+                      )}
+                      <Text style={styles.pdfBtnText}>{savingPdf ? 'Čuvam…' : 'Sačuvaj kao PDF'}</Text>
+                    </TouchableOpacity>
+                  </View>
 
                   <TouchableOpacity
-                    onPress={() => saveTicketPdf(modalTicket)}
-                    style={[styles.pdfBtn, savingPdf && { opacity: 0.7 }]}
+                    onPress={() => shareTicketPdf(modalTicket)}
+                    style={[styles.shareIconBtn, isSharing && { opacity: 0.7 }]}
                     activeOpacity={0.85}
-                    disabled={savingPdf}
+                    disabled={isSharing || savingPdf}
+                    accessibilityRole="button"
+                    accessibilityLabel="Podeli PDF karte"
                   >
-                    {savingPdf ? (
-                      <ActivityIndicator size="small" color={C.primary} />
+                    {isSharing ? (
+                      <ActivityIndicator size="small" color="#fff" />
                     ) : (
-                      <Icon name="download-outline" size={18} color={C.primary} />
+                      <Icon name="share-social-outline" size={20} color="#fff" />
                     )}
-                    <Text style={styles.pdfBtnText}>{savingPdf ? 'Čuvam…' : 'Sačuvaj kao PDF'}</Text>
                   </TouchableOpacity>
                 </View>
+
 
                 {showQR && (
                   <View style={styles.qrWrap}>
@@ -676,9 +772,9 @@ export default function MojeKarte({ navigation }) {
 }
 
 /* ---------------- Styles ---------------- */
-
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
+
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -753,6 +849,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 18,
   },
+
   filterBox: {
     backgroundColor: C.card,
     borderRadius: 16,
@@ -859,6 +956,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.card,
     borderRadius: 18,
     width: '92%',
+    maxWidth: 520,           // uži i lep pop-up
     padding: 16,
     borderWidth: 1,
     borderColor: '#e6ebf5',
@@ -868,6 +966,7 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 7,
     alignItems: 'center',
+    overflow: 'hidden',      // da ništa ne viri van
   },
   modalTopBar: {
     width: '100%',
@@ -914,12 +1013,22 @@ const styles = StyleSheet.create({
     color: C.subtext,
     fontSize: 15,
   },
+
+  // NOVO: red akcija prilagođen da ništa ne viri
   modalActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    alignSelf: 'stretch',    // zauzmi celu širinu
+    justifyContent: 'space-between',
     marginTop: 14,
   },
+  // levi blok sa dva velika dugmeta (QR + PDF)
+  actionsLeft: {
+    flexDirection: 'row',
+    flex: 1,
+    marginRight: 10,
+  },
+
   qrBtn: {
     backgroundColor: C.primary,
     borderRadius: 10,
@@ -927,9 +1036,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
+    flex: 1,
+    marginRight: 10,
   },
-  qrBtnText: { color: '#fff', fontWeight: '700' },
+  qrBtnText: { color: '#fff', fontWeight: '700', marginLeft: 8 },
+
   pdfBtn: {
     backgroundColor: C.soft,
     borderRadius: 10,
@@ -937,9 +1049,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
+    flex: 1,
   },
-  pdfBtnText: { color: C.primary, fontWeight: '700' },
+  pdfBtnText: { color: C.primary, fontWeight: '700', marginLeft: 8 },
+
+  // share dugme — samo ikonica, desno
+  shareIconBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: C.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 
   qrWrap: {
     marginTop: 12,

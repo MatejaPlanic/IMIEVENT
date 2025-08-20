@@ -249,3 +249,6 @@ flex-direction: column;
   justify-content: center;
   align-items: center;
 }
+.email-status { margin-top: 10px; font-size: 13.5px; min-height: 18px; }
+.email-status.success { color: #166534; }
+.email-status.error { color: #B91C1C; }

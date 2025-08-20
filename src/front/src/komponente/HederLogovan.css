@@ -142,41 +142,64 @@ header {
 }
 
 /* Dropdown meni - skriven po default-u */
+.nalog-dropdown {
+    position: relative;
+    /* Dodatni stil ako je potrebno */
+}
+
+/* Stil za sakriveni meni */
+/* Vaš postojeći CSS za header, dugmad, itd. */
+
+/* GLAVNI STIL ZA DROPDOWN MENI */
 .nalog-meni {
-  display: none;
-  position: absolute;
-  right: 0;
-  top: 100%;
-  background-color: white;
-  border-radius: 6px;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
-  padding: 10px 0;
-  z-index: 1000;
-  min-width: 160px;
-  margin-top: 5px;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    /* Inicijalno stanje za sakriveni meni */
+    transform: translateX(-50%) translateY(0px); /* Početna pozicija */
+    background-color: white;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 0;
+    min-width: 150px;
+    z-index: 99;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    /* Postavljamo tranzicije za sve animirane svojstva */
+    transition: 
+        opacity 0.3s ease-out, 
+        transform 0.3s ease-out,
+        visibility 0.3s ease-out; /* Dodajemo tranziciju i za visibility */
 }
 
-/* Hover efekat - prikazuje meni */
-.nalog-dropdown:hover .nalog-meni {
-  display: block;
+/* Stanje kada je meni VIDLJIV */
+.nalog-meni.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    /* Finalna pozicija kada je otvoren - spuštanje */
+    transform: translateX(-50%) translateY(10px); 
 }
 
-.nalog-meni a,
-.nalog-meni div {
-  display: block;
-  padding: 8px 16px;
-  color: black;
-  text-decoration: none;
-  font-size: 14px;
-  text-align: left;
+/* Stil za linkove unutar menija */
+.nalog-meni a {
+    color: #333;
+    padding: 10px 20px;
+    text-decoration: none;
+    font-size: 0.9em;
+    font-weight: 500;
+    transition: background-color 0.2s;
 }
 
-.nalog-meni a:hover,
-.nalog-meni div:hover {
-  background-color: #f0f0f0;
-  cursor: pointer;
+.nalog-meni a:hover {
+    background-color: #f0f0f0;
 }
-
+.nalog-ikonica a:hover {
+  color: #333; /* ili neka druga boja */
+}
 .strelica {
   transition: transform 0.3s ease;
 }

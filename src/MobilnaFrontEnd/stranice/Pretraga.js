@@ -95,7 +95,7 @@ export default function SearchScreen({ navigation }) {
   const renderDogadjaj = ({ item }) => {
     const imageSource = item?.slike?.[0]
       ? { uri: `data:image/jpeg;base64,${item.slike[0].$binary?.base64 || item.slike[0]}` }
-      : require('../assets/default.jpg');
+      : require('../assets/default.png');
 
     const datumTekst = rangeOdDo(item.sesije);
     const price = minCena(item.karte);

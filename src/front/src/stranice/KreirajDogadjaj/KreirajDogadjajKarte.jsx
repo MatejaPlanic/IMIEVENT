@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { useDogadjaj } from "./DogadjajContext";
 import "./KreirajDogadjajKarte.css";
 import KreiranaKarta from "../../komponente/KreiranaKarta";
+import ServicesPopup from "./ServicesPopup"; // New component for the popup
 
 function pad(n) {
   return n < 10 ? '0' + n : n;
@@ -40,7 +41,7 @@ const generisiVremena = (startSati, startMinuti, endSati, endMinuti) => {
 export default function KreirajDogadjajKarte() {
   const { dogadjaj, updateField } = useDogadjaj();
   const navigate = useNavigate();
-
+  const [uslugaPopup, setUslugaPopup] = useState(false);
   const [tipCene, setTipCene] = useState("placena");
   const [tipKarte, setTipKarte] = useState(
     dogadjaj.Karte && dogadjaj.Karte.length > 0 && dogadjaj.Karte[0].besplatna
@@ -54,6 +55,7 @@ export default function KreirajDogadjajKarte() {
     dostupneKarte: "",
     tipBrojaKarata: "ograniceno",
     sesije: [],
+    usluge: [], // New state for services associated with the new ticket
   });
 
   const [novaSesija, setNovaSesija] = useState({
@@ -68,7 +70,6 @@ export default function KreirajDogadjajKarte() {
   const [dostupnaVremenaPocetak, setDostupnaVremenaPocetak] = useState([]);
   const [dostupnaVremenaKraj, setDostupnaVremenaKraj] = useState([]);
 
-  // Logika za određivanje opsega datuma i vremena
   const {
     pocetniDatumGlavnog,
     krajnjiDatumGlavnog,
@@ -246,10 +247,11 @@ export default function KreirajDogadjajKarte() {
         besplatna: tipCene === "besplatna",
         dostupneKarte: brojKarata,
         sesije: novaKarta.sesije,
+        usluge: novaKarta.usluge, 
       },
     ]);
 
-    setNovaKarta({ naziv: "", cena: "", dostupneKarte: "", tipBrojaKarata: "ograniceno", sesije: [] });
+    setNovaKarta({ naziv: "", cena: "", dostupneKarte: "", tipBrojaKarata: "ograniceno", sesije: [], usluge: [] });
     setTipCene("placena");
     setNovaSesija({ datumPocetka: "", datumKraja: "", vremePocetka: "", vremeKraja: "" });
   }
@@ -266,6 +268,21 @@ export default function KreirajDogadjajKarte() {
     }
     navigate("/kreiraj-dogadjaj-mediji");
   }
+  
+  // Handlers for the Services Popup
+  const handleOpenServicesPopup = () => {
+    setUslugaPopup(true);
+  };
+
+  const handleCloseServicesPopup = () => {
+    setUslugaPopup(false);
+  };
+
+  const handleSaveServices = (selectedServices) => {
+    setNovaKarta(k => ({ ...k, usluge: selectedServices }));
+    handleCloseServicesPopup();
+  };
+
 
   return (
     <div className="karte-page">
@@ -447,7 +464,6 @@ export default function KreirajDogadjajKarte() {
                             <option key={vreme} value={vreme}>{vreme}</option>
                           ))}
                         </select>
-
                         <button
                           type="button"
                           className="karte-sale-add"
@@ -502,9 +518,7 @@ export default function KreirajDogadjajKarte() {
                                 name="tipBrojaKarata"
                                 value="ograniceno"
                                 checked={novaKarta.tipBrojaKarata === "ograniceno"}
-                                onChange={() =>
-                                  setNovaKarta(k => ({ ...k, tipBrojaKarata: "ograniceno" }))
-                                }
+                                onChange={() => setNovaKarta(k => ({ ...k, tipBrojaKarata: "ograniceno" }))}
                               />
                               Ograničeno
                             </label>
@@ -514,14 +528,21 @@ export default function KreirajDogadjajKarte() {
                                 name="tipBrojaKarata"
                                 value="neograniceno"
                                 checked={novaKarta.tipBrojaKarata === "neograniceno"}
-                                onChange={() =>
-                                  setNovaKarta(k => ({ ...k, tipBrojaKarata: "neograniceno", dostupneKarte: "" }))
-                                }
+                                onChange={() => setNovaKarta(k => ({ ...k, tipBrojaKarata: "neograniceno", dostupneKarte: "" }))}
                               />
                               Neograničeno
                             </label>
                           </div>
                         </div>
+                        <button
+                          type="button"
+                          title="Dodaj usluge"
+                          onClick={handleOpenServicesPopup}
+                          className="karte-sale-add"
+                        >
+                          <FiPlusCircle size={20} style={{ marginRight: 5 }} />
+                          Dodaj usluge
+                        </button>
                         <button
                           type="submit"
                           className="karte-sale-add"
@@ -557,6 +578,7 @@ export default function KreirajDogadjajKarte() {
                             naziv={k.naziv}
                             cena={k.cena}
                             sesije={k.sesije}
+                            usluge={k.usluge} // Passing the services to the display component
                           />
                           <button
                             type="button"
@@ -591,6 +613,15 @@ export default function KreirajDogadjajKarte() {
           </div>
         </div>
       </div>
+
+      {uslugaPopup && (
+        <ServicesPopup
+          usluge={dogadjaj.Usluge}
+          onClose={handleCloseServicesPopup}
+          onSave={handleSaveServices}
+          initialSelectedServices={novaKarta.usluge} // OVDE PROSLEĐUJEMO POČETNO STANJE
+        />
+      )}
       <Footer />
     </div>
   );

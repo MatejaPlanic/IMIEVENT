@@ -39,6 +39,9 @@ export default function DogadjajUredi() {
   const [loading, setLoading] = useState(true);
   const [noveSesijePoKarti, setNoveSesijePoKarti] = useState({});
   const [kreirajPodDogadjajOpen, setKreirajPodDogadjajOpen] = useState(false);
+  const [showUslugePopup, setShowUslugePopup] = useState(false);
+const [selektovaneUsluge, setSelektovaneUsluge] = useState([]);
+  const [otvorenUslugePopup, setOtvorenUslugePopup] = useState(null);
     const [nazivPodDogadjaja, setNazivPodDogadjaja] = useState("");
     const [opisPodDogadjaja, setOpisPodDogadjaja] = useState("");
     const [slikaPodDogadjaja, setSlikaPodDogadjaja] = useState(null);
@@ -59,6 +62,58 @@ export default function DogadjajUredi() {
     }
     return datumi;
   });
+  const syncKarteSaUslugama = () => {
+  setDogadjaj((prev) => {
+    const noveKarte = prev?.karte?.map((karta) => {
+      if (!karta.usluge) return karta;
+
+      const noveUsluge = karta.usluge
+        .map((usluga) => {
+          const uslugaDogadjaja = prev.usluge.find(u => u.id === usluga.id);
+          if (!uslugaDogadjaja) return null;
+
+          const validniPaketi = usluga.izabraniPaket.filter(paket =>
+            uslugaDogadjaja.izabraniPaket.some(dp => dp.id === paket.id)
+          );
+
+          if (validniPaketi.length === 0) return null;
+
+          return { ...usluga, izabraniPaket: validniPaketi };
+        })
+        .filter(Boolean);
+
+      return { ...karta, usluge: noveUsluge };
+    });
+
+    return { ...prev, karte: noveKarte };
+  });
+
+  // isto uradi i za novaKarta
+  setNovaKarta((prev) => {
+    if (!prev?.usluge) return prev;
+
+    const noveUsluge = prev.usluge
+      .map((usluga) => {
+        const uslugaDogadjaja = dogadjaj.usluge.find(u => u.id === usluga.id);
+        if (!uslugaDogadjaja) return null;
+
+        const validniPaketi = usluga.izabraniPaket.filter(paket =>
+          uslugaDogadjaja.izabraniPaket.some(dp => dp.id === paket.id)
+        );
+
+        if (validniPaketi.length === 0) return null;
+
+        return { ...usluga, izabraniPaket: validniPaketi };
+      })
+      .filter(Boolean);
+
+    return { ...prev, usluge: noveUsluge };
+  });
+};
+
+useEffect(() => {
+  syncKarteSaUslugama();
+}, [dogadjaj?.usluge]);
 useEffect(() => {
   const generisiVremena = (startSati, startMinuti, endSati, endMinuti) => {
     
@@ -514,8 +569,10 @@ const handleTogglePaket = (uslugaId, paketId) => {
   if (!dogadjaj || !dogadjaj.usluge) return;
 
   // nađi uslugu direktno po id-ju
-  const usluga = dogadjaj.usluge.find(u => u.id === uslugaId);
-  if (!usluga) return;
+  const uslugaIndex = dogadjaj.usluge.findIndex(u => u.id === uslugaId);
+  if (uslugaIndex === -1) return;
+
+  const usluga = dogadjaj.usluge[uslugaIndex];
 
   // toggle logika:
   const postoji = usluga.izabraniPaket.some(p => p.id === paketId);
@@ -529,14 +586,27 @@ const handleTogglePaket = (uslugaId, paketId) => {
       usluga.izabraniPaket = [...usluga.izabraniPaket, paketZaDodavanje];
     }
   }
-  
+
+  // ❗ ako nema više paketa u toj usluzi → obriši uslugu iz dogadjaj.usluge
+  if (usluga.izabraniPaket.length === 0) {
+    const noveUsluge = dogadjaj.usluge.filter(u => u.id !== uslugaId);
+    setDogadjaj(prev => ({ ...prev, usluge: noveUsluge }));
+  } else {
+    // update konkretne usluge u nizu
+    const noveUsluge = [...dogadjaj.usluge];
+    noveUsluge[uslugaIndex] = { ...usluga };
+    setDogadjaj(prev => ({ ...prev, usluge: noveUsluge }));
+  }
+
   // osveži popup detalj ako je otvoren
   if (selectedService && selectedService.id === uslugaId) {
     setSelectedService({ ...usluga });
   }
+
   console.log(postoji);
   console.log("Direktno ažuriran dogadjaj.usluge:", dogadjaj.usluge);
 };
+
   // Handler za uklanjanje sesije za POSTOJEĆU kartu
   const handleRemoveSesijaKarte = (kartaIndex, sesijaIndex) => {
     const updatedKarte = [...dogadjaj.karte];
@@ -1125,9 +1195,14 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
                             </label>
                           </div>
                         </div>
-                        <button type="button" className="karte-add-btn" onClick={() => handleUpdateExistingKarta(i)} title="Ažuriraj kartu">
-                          <FiPlusCircle size={20} /> Ažuriraj kartu
-                        </button>
+                        <button
+  type="button"
+  className="karte-add-btn"
+  onClick={() => setOtvorenUslugePopup(i)}
+  title="Prikaži usluge"
+>
+  <FiTag size={20} /> Usluge
+</button>
                         <button
       type="button"
       className="karte-delete-btn"
@@ -1273,6 +1348,14 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
                           </label>
                         </div>
                       </div>
+                      <button
+  type="button"
+  className="karte-add-btn"
+  onClick={() => setShowUslugePopup(true)}
+  title="Dodaj usluge karti"
+>
+  <FiTag size={20} /> Dodaj usluge
+</button>
                       <button type="button" className="karte-add-btn" onClick={handleAddNewKarta} title="Dodaj novu kartu">
                         <FiPlusCircle size={20} /> Dodaj kartu
                       </button>
@@ -1846,6 +1929,121 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
                 setIzabrane={setPrivremeneKategorije}
                 onSacuvaj={sacuvajKategorije}
               />
+              {otvorenUslugePopup !== null && (
+                <div 
+  className={`popup-overlayyy ${otvorenUslugePopup !== null ? 'visible' : ''}`}
+>
+  <div className="popup-contenttt">
+    <h3>Usluge za kartu: {dogadjaj.karte[otvorenUslugePopup].naziv}</h3>
+
+    {dogadjaj.usluge?.length > 0 ? (
+      <ul>
+        {dogadjaj.usluge.map((usluga, ui) => {
+          const karta = dogadjaj.karte[otvorenUslugePopup];
+          const imaUslugu = karta.usluge?.some(u => u.id === usluga.id);
+
+          return (
+            <li key={ui}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={imaUslugu}
+                  onChange={(e) => {
+                    let noveUsluge;
+                    if (e.target.checked) {
+                      // dodaj uslugu
+                      noveUsluge = [...(karta.usluge || []), usluga];
+                    } else {
+                      // ukloni uslugu
+                      noveUsluge = karta.usluge.filter(u => u.id !== usluga.id);
+                    }
+
+                    // update stanja dogadjaja
+                    setDogadjaj((prev) => {
+                      const noveKarte = [...prev.karte];
+                      noveKarte[otvorenUslugePopup] = {
+                        ...noveKarte[otvorenUslugePopup],
+                        usluge: noveUsluge
+                      };
+                      return { ...prev, karte: noveKarte };
+                    });
+                  }}
+                />
+                {usluga.naziv} – {usluga.opis}
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <p>Nema dostupnih usluga za događaj.</p>
+    )}
+
+    <button
+      className="popup-close"
+      onClick={() => setOtvorenUslugePopup(null)}
+    >
+      Zatvori
+    </button>
+  </div>
+</div>
+  
+)}
+{showUslugePopup && (
+  <div className="popup-overlay">
+    <div className="popup-content">
+      <h3>Dodaj usluge za kartu: {novaKarta.naziv || "Nova karta"}</h3>
+
+      {dogadjaj.usluge?.length > 0 ? (
+        <ul className="usluge-list">
+          {dogadjaj.usluge.map((usluga, ui) => (
+            <li key={ui}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={selektovaneUsluge.includes(usluga)}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setSelektovaneUsluge((prev) => [...prev, usluga]);
+                    } else {
+                      setSelektovaneUsluge((prev) =>
+                        prev.filter((id) => id !== usluga.id)
+                      );
+                    }
+                  }}
+                />
+                {usluga.naziv} – {usluga.opis}
+              </label>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>Nema definisanih usluga za događaj.</p>
+      )}
+
+      <div className="popup-actions">
+        <button
+          className="popup-close"
+          onClick={() => setShowUslugePopup(false)}
+        >
+          Izađi
+        </button>
+        <button
+          className="popup-confirm"
+          onClick={() => {
+            setNovaKarta((prev) => ({
+              ...prev,
+              usluge: selektovaneUsluge,
+            }));
+            setShowUslugePopup(false);
+          }}
+        >
+          Potvrdi
+        </button>
+      </div>
+    </div>
+  </div>
+)}
       <Footer />
     </>
   );

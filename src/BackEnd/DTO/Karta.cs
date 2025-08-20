@@ -2,9 +2,10 @@ using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using BackEnd.DTO;
-
 namespace DTO.Karta
 {
+    using DTO.Usluga;
+
     public class Karta
     {
         public string? id { get; set; }
@@ -13,7 +14,7 @@ namespace DTO.Karta
         public bool besplatna { get; set; }
         public List<DogadjajSesija>? sesije { get; set; }
         public int? dostupneKarte { get; set; }
-
+        public List<Usluga>? usluge { get; set; }
         
     }
 }

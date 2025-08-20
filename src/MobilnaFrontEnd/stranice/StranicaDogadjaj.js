@@ -84,6 +84,14 @@ const timeToSortVal = (hhmm) => {
   return h * 60 + (isNaN(m) ? 0 : m);
 };
 
+// >>> NEW: helper da pošaljemo čist base64 backendu
+const toBase64ForApi = (x) => {
+  if (!x) return null;
+  if (typeof x === 'string') return x.startsWith('data:') ? x.split(',')[1] : x;
+  if (x?.$binary?.base64) return x.$binary.base64;
+  return null;
+};
+
 // ---------- Jedan modal koji menja state (preview → potvrda) ----------
 const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
 
@@ -710,7 +718,7 @@ export default function StranicaDogadjaj() {
     setModalMode('preview');
   };
 
-  // Potvrdi kupovinu (API)
+  // Potvrdi kupovinu (API)  >>> FIXED
   const potvrdiKupovinu = async () => {
     if (!modalKarta) return;
     try {
@@ -720,9 +728,20 @@ export default function StranicaDogadjaj() {
       const token = await AsyncStorage.getItem('jwt_token');
       if (!token) { setBusy(false); setRezultat('greska'); return; }
 
-      const sesijeZaKupovinu = modalKarta.sveSesije?.length ? modalKarta.sesije : dogadjaj.sesije;
-      const datumOdrzavanja = (sesijeZaKupovinu || []).map((s) => s.datumPocetka);
-      const vremeOdrzavanja = (sesijeZaKupovinu || []).map((s) => `${s.vremePocetka} - ${s.vremeKraja}`);
+      // KORISTI SVESESIJE!
+      const sesijeZaKupovinu =
+        (modalKarta?.sveSesije?.length ? modalKarta.sveSesije
+        : (modalKarta?.sesije?.length ? modalKarta.sesije
+        : (dogadjaj?.sesije || [])));
+
+      // Priprema po DTO SkeniranoDogadjajSesija
+      const sesijePayload = (sesijeZaKupovinu || []).map(s => ({
+        datumPocetka: s?.datumPocetka ?? s?.pocetanDatum ?? s?.datum ?? null,
+        datumKraja:   s?.datumKraja   ?? s?.krajnjiDatum ?? s?.datum ?? null,
+        vremePocetka: s?.vremePocetka ?? s?.pocetnoVreme ?? s?.vreme ?? null,
+        vremeKraja:   s?.vremeKraja   ?? s?.krajnjeVreme ?? null,
+        skenirano: false,
+      })).filter(x => x.datumPocetka || x.vremePocetka);
 
       let kolicina = qty;
       if (modalKarta.dostupneKarte != null) {
@@ -730,19 +749,20 @@ export default function StranicaDogadjaj() {
       }
       const ukupnaCena = (Number(modalKarta.cena) || 0) * kolicina;
 
+      const slikaApi = toBase64ForApi(dogadjaj?.slike?.[0]);
+
       const payload = {
         ukupnoPara: ukupnaCena,
         karta: {
-          idDogadjaja: id,
-          nazivKarte: modalKarta.naziv,
-          lokacijadogadjaja: dogadjaj.lokacija,
-          nazivDogadjaja: dogadjaj.naziv,
-          SlikaDogadjaja: dogadjaj.slike?.[0] || "",
-          datumOdrzavanja,
-          vremeOdrzavanja,
+          idDogadjaja: String(id),
+          lokacijaDogadjaja: dogadjaj?.lokacija ?? "",
+          nazivKarte: modalKarta?.naziv ?? "",
+          nazivDogadjaja: dogadjaj?.naziv ?? "",
+          SlikaDogadjaja: slikaApi,     // byte[] kao čist base64
+          sesije: sesijePayload         // << KLJUČNO
         },
         kolicina,
-        dostupno: modalKarta.dostupneKarte
+        dostupno: modalKarta?.dostupneKarte
       };
 
       const res = await fetch(`${API_URL}/api/KupiKarte`, {
@@ -754,7 +774,7 @@ export default function StranicaDogadjaj() {
       const data = await res.json().catch(() => ({}));
       const poruka = (data?.poruka || '').toString();
 
-      if (res.ok && !poruka.startsWith('Greška:')) {
+      if (res.ok && !poruka.toLowerCase().startsWith('greška') && !poruka.toLowerCase().startsWith('greška:')) {
         setRezultat('ok');
 
         if (Array.isArray(dogadjaj?.karte)) {

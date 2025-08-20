@@ -6,7 +6,7 @@ import EventCard from "../PocetnaStrana/KarticaSaDogadjajem"
 import {useState,useEffect} from "react";
 import {useNavigate } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
-
+import config from '../../config';
 
 function Dogadjaji() {
   const [korisnik, setKorisnik] = useState({
@@ -109,7 +109,7 @@ function Dogadjaji() {
     
       const fetchFiltered = async () => {
         try {
-          const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
+          const res = await fetch(`${config.baseURL}/api/SaljiDogadjaje/filtrirani`, {
             method: "POST",
             headers: { "Content-Type": "application/json",
             },
@@ -146,7 +146,7 @@ function Dogadjaji() {
 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
-    fetch("http://localhost:5167/api/DajKorisnikaParcijalno", {
+    fetch(`${config.baseURL}/api/DajKorisnikaParcijalno`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },

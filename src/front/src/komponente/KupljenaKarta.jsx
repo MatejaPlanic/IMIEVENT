@@ -1,8 +1,7 @@
 import React, { useState, useRef } from 'react';
 import './KupljenaKarta.css';
 import kartaSlika from './arsenal.jpg';
-
-const API_BASE = process.env.REACT_APP_API_BASE || 'http://localhost:5167';
+import config from '../config';
 
 const KupljenaKarta = ({
   id,
@@ -97,7 +96,7 @@ const KupljenaKarta = ({
       // 1) PREVIEW (radi bez baze)
       try {
         const payload = buildPreviewPayload();
-        const res = await fetch(`${API_BASE}/api/KupljenaKartaPdfKontroler/preview`, {
+        const res = await fetch(`${config.baseURL}/api/KupljenaKartaPdfKontroler/preview`, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -115,7 +114,7 @@ const KupljenaKarta = ({
       // 2) Opcioni fallback (ako baš želiš kroz bazu)
       if (!narudzbenica) throw new Error('Nema narudžbenice za stampaj/{value}.');
       const res2 = await fetch(
-        `${API_BASE}/api/KupljenaKartaPdfKontroler/stampaj/${encodeURIComponent(narudzbenica)}`,
+        `${config.baseURL}/api/KupljenaKartaPdfKontroler/stampaj/${encodeURIComponent(narudzbenica)}`,
         { method: 'GET', headers: { 'Authorization': `Bearer ${token}` } }
       );
       if (!res2.ok) {
@@ -140,7 +139,7 @@ const KupljenaKarta = ({
 
     try {
       const payload = buildPreviewPayload();
-      const res = await fetch(`${API_BASE}/api/KupljenaKartaPdfKontroler/posalji-sebi-preview`, {
+      const res = await fetch(`${config.baseURL}/api/KupljenaKartaPdfKontroler/posalji-sebi-preview`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

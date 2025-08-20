@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import KarticaSaDogadjajem from "./KarticaSaDogadjajem";
 import "./Aktivizam.css";
-
+import config from "../../config";
 export default function Aktivizam() {
   const navigate = useNavigate();
 
@@ -38,7 +38,7 @@ export default function Aktivizam() {
 
   const fetchFiltered = useCallback(async (interesovanje, setDogadjaji) => {
     try {
-      const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
+      const res = await fetch(`${config.baseURL}/api/SaljiDogadjaje/filtrirani`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -64,8 +64,10 @@ export default function Aktivizam() {
 
   const fetchProfil = useCallback(async () => {
     try {
-      const intRes = await fetch(`http://localhost:5167/api/VratiInteresovanje`, {
-        headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` },
+      const intRes = await fetch(`${config.baseURL}/api/VratiInteresovanje`, {
+        headers: {
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        },
       });
 
       const intText = await intRes.text();

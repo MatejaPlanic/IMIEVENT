@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "./Verify.css"; // Uključujemo CSS fajl
-
+import config from "../../config";
 export default function Verify() {
   const { token } = useParams();
   const [msg, setMsg] = useState("Verifikacija u toku...");
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch(`http://localhost:5167/api/RegistrujKorisnika/verify/${token}`)
+    fetch(`${config.baseURL}/api/RegistrujKorisnika/verify/${token}`)
       .then((res) => {
         // Uvek čitamo odgovor kao tekst (string), jer API vraća string poruku
         return res.text();

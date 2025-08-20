@@ -42,7 +42,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
       console.log("greska");
       return;
     }
-      fetch(`http://localhost:5167/api/UlogujKorisnika`, {
+      fetch(`${config.baseURL}/api/UlogujKorisnika`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./ListaPracenih.css";
 import profil from "./profil.png"
-const API_URL = "http://localhost:5167";
+import config from "../config";
 
 export default function ListaPratilaca({ open, onClose, fetchPratioca, setProfil }) {
   const navigate = useNavigate();

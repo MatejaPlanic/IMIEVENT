@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./JavniProfil.css";
-import profil from "./profil.png";
-import PopupLista from "../komponente/PopupLista";
+import profil from './profil.png'
+import config from "../config";
 
 
 function StatCard({ label, value, onClick }) {
@@ -15,15 +15,15 @@ function StatCard({ label, value, onClick }) {
 
 const JavniProfil = ({ idkorisnika }) => {
   const [refresh, setRefresh] = useState(false);
-  const [korisnik, setKorisnik] = useState();
-  const [ja, setJa] = useState();
-  const [sviPraceni, setSviPraceni] = useState();
-
-  
-  const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState("dogadjaji");
-
-  console.log(idkorisnika);
+  const [korisnik,setKorisnik]= useState();
+  const [ja,setJa]= useState();
+  const [sviPraceni,setSviPraceni]=useState();
+  console.log(idkorisnika)
+  useEffect(()=>{
+    fetch(`${config.baseURL}/api/DajKorisnika`,{
+      headers: {
+                    Authorization: `Bearer ${sessionStorage.getItem("token")}`
+                }
 
   useEffect(() => {
     fetch(`http://localhost:5167/api/DajKorisnika`, {
@@ -40,7 +40,7 @@ const JavniProfil = ({ idkorisnika }) => {
         console.error("Greška prilikom dohvatanja korisnika:", err);
       });
 
-    fetch(`http://localhost:5167/api/DajKorisnika/po-id/${idkorisnika}`, {
+    const resultat = fetch(`${config.baseURL}/api/DajKorisnika/po-id/${idkorisnika}`,{
       headers: {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
@@ -54,8 +54,8 @@ const JavniProfil = ({ idkorisnika }) => {
       .catch((err) => {
         console.error("Greška prilikom dohvatanja korisnika:", err);
       });
-
-    fetch(`http://localhost:5167/api/PracenjeKorisnikaKontroler/ListaZapracenih`, {
+        console.log(korisnik);
+       fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/ListaZapracenih`,{
       headers: {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
@@ -68,7 +68,15 @@ const JavniProfil = ({ idkorisnika }) => {
       .catch((err) => {
         console.error("Greška prilikom dohvatanja korisnika:", err);
       });
-  }, [idkorisnika, refresh]);
+       
+        
+  },[idkorisnika, refresh])
+function todayString() {
+  const d = new Date();
+  return d.toISOString().split("T")[0];
+}
+  function dodaj(){
+    fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Zaprati?korisnikZaZapracivanjeId=${idkorisnika}`,{
 
   function dodaj() {
     fetch(
@@ -81,28 +89,53 @@ const JavniProfil = ({ idkorisnika }) => {
     )
       .then((res) => res.text())
       .then((data) => {
-        console.log(data);
-        setRefresh((prev) => !prev);
+        const token = sessionStorage.getItem("token");
+        if (token) {
+          fetch(`${config.baseURL}/api/Aktivnost`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({
+              Tip: "Pracenja",
+              Aktinovst: `Zapratili ste korisnika: ${korisnik.username}`,
+              datum: todayString(),
+            }),
+          }).catch(() => {});
+        }
+        setRefresh(prev => !prev);
       })
       .catch((err) => {
         console.error("Greška prilikom dohvatanja korisnika:", err);
       });
   }
 
-  function izbrisi() {
-    fetch(
-      `http://localhost:5167/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${idkorisnika}`,
-      {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-        },
-      }
-    )
-      .then((res) => res.text())
+  function izbrisi(){
+    fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${idkorisnika}`,{
+      method:"DELETE",
+      headers: {
+                    
+                    Authorization: `Bearer ${sessionStorage.getItem("token")}`
+                }
+    }).then((res) => res.text())
       .then((data) => {
-        console.log(data);
-        setRefresh((prev) => !prev);
+        const token = sessionStorage.getItem("token");
+        if (token) {
+          fetch(`${config.baseURL}/api/Aktivnost`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({
+              Tip: "Otpracenja",
+              Aktinovst: `Otpratili ste korisnika: ${korisnik.username}`,
+              datum: todayString(),
+            }),
+          }).catch(() => {});
+        }
+        setRefresh(prev => !prev);
       })
       .catch((err) => {
         console.error("Greška prilikom skidanja korisnika:", err);

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./ListaPracenih.css";
 import profil from "./profil.png"
-const API_URL = "http://localhost:5167";
+import config from "../config";
 
 export default function ListaPracenih({ open, onClose, fetchPraceni, setProfil }) {
   const navigate = useNavigate();
@@ -24,7 +24,7 @@ export default function ListaPracenih({ open, onClose, fetchPraceni, setProfil }
 
   async function handleUnfollow(userId) {
   try {
-    const res = await fetch(`${API_URL}/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${userId}`, {
+    const res = await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${userId}`, {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${sessionStorage.getItem("token")}`

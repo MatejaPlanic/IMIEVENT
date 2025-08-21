@@ -63,15 +63,15 @@ function AppRoutes() {
       <Route path='/sve-usluge' element={<PrivatnaRuta><UslugeStranica/></PrivatnaRuta>}/>
       <Route path='/dogadjaj/:id' element={<PrivatnaRuta><DogadjajKlik/></PrivatnaRuta>}/>
       <Route path='/vasi-dogadjaji' element={<PrivatnaRuta><VasiDogadjaji/></PrivatnaRuta>}/>
-      <Route path="/omiljeni-dogadjaji" element={<PrivatnaRuta><OmiljeniDogadjaji/></PrivatnaRuta>}/>
+      <Route path="/omiljeni-dogadjaji" element={<OmiljeniDogadjaji/>}/>
       <Route path='/kreiraj-mapu' element={<PrivatnaRuta><DogadjajProvider><KreirajMapu/></DogadjajProvider></PrivatnaRuta>}/>
       <Route path='/profilJavni/:id' element={<PrivatnaRuta><ProfilJavni></ProfilJavni></PrivatnaRuta>}></Route>
-      <Route path="/notifikacije" element={<PrivatnaRuta><Notifikacije/></PrivatnaRuta>}/>
+      <Route path="/notifikacije" element={<Notifikacije/>}/>
       <Route path="/validate/success" element={<Validacija />} />
-        <Route path="/validate/error" element={<LosaValidacija />} />
+      <Route path="/validate/error" element={<LosaValidacija />} />
       <Route path='/dogadjaj-uredjivanje/:id' element={<PrivatnaRuta><DogadjajUredi></DogadjajUredi></PrivatnaRuta>}/>
       <Route path='/dogadjaj/:id/mapa' element={<PrivatnaRuta><DogadjajMapaEditor /></PrivatnaRuta>}/>
-      <Route path='verify/:token' element={<Verify></Verify>}/>
+      <Route path='/verify/:token' element={<Verify></Verify>}/>
    </Routes>
   );
 }

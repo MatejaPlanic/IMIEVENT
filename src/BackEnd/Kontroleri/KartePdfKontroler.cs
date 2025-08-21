@@ -38,7 +38,7 @@ namespace BackEnd.Kontroleri
         {
             _config = config;
 
-            var mongoConn = _config.GetConnectionString("Mongo") ?? "mongodb://localhost:27017";
+            var mongoConn = _config.GetConnectionString("Mongo") ?? "mongodb://imievent:imievent@softeng.pmf.kg.ac.rs:27017/imievent?authSource=admin";
             var mongoDb   = _config["MongoDatabase"] ?? "Organizacija";
 
             var client = new MongoClient(mongoConn);

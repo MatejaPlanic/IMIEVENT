@@ -636,7 +636,7 @@ namespace RadSaBazom
                         skenirano = false
                     }).ToList(),
                     qrCode = GenerisanjeQrKoda.GenerateQrCode(
-                        $"localhost:5167/api/karte/validate/{novaKartaId}"
+                        $"http://softeng.pmf.kg.ac.rs:11031/api/karte/validate/{novaKartaId}"
                     ),
                     rezervisaneUsluge = karta?.rezervisaneUsluge
                 };

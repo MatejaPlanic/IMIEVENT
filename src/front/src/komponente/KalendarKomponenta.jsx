@@ -14,7 +14,7 @@ import {
 } from "date-fns";
 import srLatn from "./sr-Latn";
 import "./Kalendar.css";
-
+import config from "../config";
 import EventCard from "../stranice/PocetnaStrana/KarticaSaDogadjajem";
 
 const KalendarKomponenta = () => {
@@ -65,7 +65,7 @@ const KalendarKomponenta = () => {
         headers["Authorization"] = `Bearer ${token}`;
     }
 
-    fetch("http://localhost:5167/api/DodajDatume/Mesec", {
+    fetch(`${config.baseURL}/api/DodajDatume/Mesec`, {
       method: "POST",
       headers: headers, 
       body: JSON.stringify({ godina, mesec, isPratimChecked }),

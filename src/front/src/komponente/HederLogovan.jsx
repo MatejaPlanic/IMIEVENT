@@ -67,7 +67,7 @@ function HederLogovan(){
             <div className="desno">
                 <div className="dugmad">
                 <button onClick={()=>navigate("/vasi-dogadjaji")}>Vasi<br />Događaji</button>
-                <button onClick={funkcijaDogadjaj}>Kreiraj <br /> Događaj</button>
+                <button onClick={funkcijaDogadjaj}>Kreiraj <br /> Resurs</button>
                 </div>
               <div className="ikonice">
                 <a href="/omiljeni-dogadjaji"><LuStar size={32} style={{marginBottom: "5px"}} />Omiljeno</a>

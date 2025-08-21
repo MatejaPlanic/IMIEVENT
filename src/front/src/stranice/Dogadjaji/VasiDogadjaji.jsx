@@ -61,7 +61,27 @@ const VasiDogadjaji = () => {
 
     return () => window.removeEventListener("scroll", revealOnScroll);
   }, []);
-
+  useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    fetch(`${config.baseURL}/api/DajKorisnikaParcijalno`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        setJa({
+          id: data.id,
+          username: data.username,
+          email: data.email,
+          slika: data.slika,
+        });
+      })
+      .catch((err) => {
+        console.error("Greška prilikom dohvatanja korisnika:", err);
+      });
+  }, []);
+    const [ja,setJa]=useState();
     const [dogadjaji, setDogadjaji] = useState([]);
     const [strana, setStrana] = useState(1);
     const velicinaStrane = 6;
@@ -78,6 +98,7 @@ const VasiDogadjaji = () => {
               "Authorization": `Bearer ${token}`
             },
             body: JSON.stringify({
+              korisnikId:ja.id,
               strana: strana,
               velicinaStrane: velicinaStrane
             })
@@ -92,7 +113,7 @@ const VasiDogadjaji = () => {
       };
 
       fetchDogadjaji();
-    }, [strana]);
+    }, [ja]);
 
     useEffect(() => {
       const fetchDogadjaji = async () => {

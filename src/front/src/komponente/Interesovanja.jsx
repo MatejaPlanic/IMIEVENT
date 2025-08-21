@@ -4,42 +4,14 @@ import './Interesovanja.css';
 import { FaArrowLeft } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import config from "../config"
-
+import strelica from "./strelica.png"
 
 const interesovanja = {
-   "Kulturni i umetnički": [
-      "Koncerti",
-      "Predstave",
-      "Izložbe",
-      "Filmske projekcije",
-      "Festival"
-    ],
-    "Edukativni": [
-      "Radionice",
-      "Konferencije",
-      "Predavanja",
-      "Kursevi",
-      "Meetupi"
-    ],
-    "Društveni i aktivistički": [
-      "Protesti",
-      "Volontiranje",
-      "Eko akcije",
-      "Humanitarni događaji",
-      "Marševi"
-    ],
-    "Zdravlje i rekreacija": [
-      "Joga u parku",
-      "Sportski turniri",
-      "Planinarenje",
-      "Fitness događaji"
-    ],
-    "Komercijalni i zabavni": [
-      "Sajmovi",
-      "Žurke",
-      "Modne revije",
-      "Degustacije"
-    ]
+   'Muzika': ['Koncerti', 'Festivali', 'Klubovi', 'Klasika'],
+  'Sport i rekreacija': ['Utakmice', 'Turniri', 'Trke', 'Planinarenje'],
+  'Edukacija i karijera': ['Konferencije', 'Radionice', 'Seminari', 'Umrežavanje'],
+  'Umetnost i kultura': ['Pozorište', 'Izložbe', 'Film', 'Balet'],
+  'Zabava i noćni život': ['Žurke', 'Kvizovi', 'Karaoke', 'Standup'],
 };
 
 const Interesovanja = () => {
@@ -136,7 +108,7 @@ const Interesovanja = () => {
         <div className="zaglavlje-blok">
     <div className="zaglavlje-levo">
         <div className="nazad-strelica" onClick={() => navigate(-1)}>
-        <FaArrowLeft className="strelica-ikonica" />
+        <img src={strelica} alt="aaaaa" />
         </div>
     </div>
     <div className="zaglavlje-desno">

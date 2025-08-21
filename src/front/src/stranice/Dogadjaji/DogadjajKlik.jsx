@@ -6,7 +6,7 @@ import { MapContainer, TileLayer, Polygon, Marker, Popup, ZoomControl } from "re
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./DogadjajKlik.css";
-
+import config from "../../config"
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl:
@@ -59,10 +59,21 @@ function minCenaKarta(karte) {
 
 export default function DogadjajKlik() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState(0);
   const [dogadjaj, setDogadjaj] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [selectedImage, setSelectedImage] = useState(null); 
+  const [showModal, setShowModal] = useState(false);
+  const openImageModal = (imageSrc) => {
+    setSelectedImage(imageSrc);
+    setShowModal(true);
+  };
 
+  const closeImageModal = () => {
+    setSelectedImage(null);
+    setShowModal(false);
+  };
   useEffect(() => {
     if (!id) return;
     const ac = new AbortController();
@@ -70,7 +81,7 @@ export default function DogadjajKlik() {
 
     (async () => {
       try {
-        const res = await fetch(`http://localhost:5167/api/VratiDogadjajId/${id}`, {
+        const res = await fetch(`${config.baseURL}/api/VratiDogadjajId/${id}`, {
           signal: ac.signal,
         });
         const data = await res.json();
@@ -81,7 +92,7 @@ export default function DogadjajKlik() {
         // ne čekamo – ali i ovo zaštitimo od tokena koji može nestati
         const token = sessionStorage.getItem("token");
         if (token) {
-          fetch("http://localhost:5167/api/Aktivnost", {
+          fetch(`${config.baseURL}/api/Aktivnost`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -128,6 +139,7 @@ export default function DogadjajKlik() {
   return (
     <>
       <HederLogovan />
+     
       <div className="main-1200">
         <div className="dogadjajklik-tabovi-bar">
           {TABOVI.map((tab, i) => (
@@ -155,25 +167,67 @@ export default function DogadjajKlik() {
             />
           )}
           
-          {activeTab === 3 && <TabGalerija slike={dogadjaj.slike} />}
+          {activeTab === 3 && <TabGalerija slike={dogadjaj.slike} openImageModal={openImageModal}/>}
           {activeTab === 4 && <TabResursi resursi={dogadjaj.usluge} tvojeUsluge={dogadjaj.tvojeUsluge} podeventovi={dogadjaj.podDogadjaji} />}
           {activeTab === 5 && <TabOrganizator kreatorId={dogadjaj.korisnikId} />}
         </div>
       </div>
+      {showModal && (
+        <div className="modal-bg" onClick={closeImageModal}>
+          <div className="modal-content-image" onClick={(e) => e.stopPropagation()}>
+            <img src={selectedImage} alt="Uvećana slika" className="modal-image" />
+          </div>
+        </div>
+      )}
       <Footer />
     </>
   );
 }
-
+  
 function TabOdogadjaju({ dogadjaj }) {
+  const navigate=useNavigate();
+  const [korisnik, setKorisnik] = useState({
+      id: "",
+      username: "",
+      email: "",
+      slika: null,
+    });
+useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    fetch(`${config.baseURL}/api/DajKorisnikaParcijalno`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        setKorisnik({
+          id: data.id,
+          username: data.username,
+          email: data.email,
+          slika: data.slika,
+        });
+      })
+      .catch((err) => {
+        console.error("Greška prilikom dohvatanja korisnika:", err);
+      });
+  }, []);
   const glavnaSlika = dogadjaj.slike?.length
     ? `data:image/jpeg;base64,${dogadjaj.slike[0]}`
     : "https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=cover&w=900&q=80";
   return (
     <section className="dogadjajtab-maininfo">
       <div className="dogadjajtab-mainimg-wrap">
-        <img className="dogadjajtab-mainimg" src={glavnaSlika} alt="Slika događaja" />
-      </div>
+  <img className="dogadjajtab-mainimg" src={glavnaSlika} alt="Slika događaja" />
+  {korisnik.id === dogadjaj.korisnikId && (
+    <div className="dogadjajtab-organizer-actions">
+      <button onClick={() => navigate(`/dogadjaj-uredjivanje/${dogadjaj.id}`)}>
+        Pogledaj kao organizator
+      </button>
+    </div>
+  )}
+</div>
+      
       <div className="dogadjajtab-mainblock">
         <div className="dogadjajtab-titleline">
           {dogadjaj.kategorija?.map((kategorija, i) => (
@@ -393,6 +447,9 @@ function TabMapa({ mapa }) {
 
 function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, naziv }) {
   const [kolicine, setKolicine] = useState({});
+  const [prikaziPopup, setPrikaziPopup] = useState(false);
+const [selektovanaKarta, setSelektovanaKarta] = useState(null);
+const [izabraneUsluge, setIzabraneUsluge] = useState([]);
   const [dodato, setDodato] = useState({});
   if (!karte?.length || (minCenaKarta(karte) === 0 && karte.length === 1)) {
     return <div className="karte-besplatno">Ovaj događaj je <b>besplatan</b>.</div>;
@@ -414,12 +471,10 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
       alert("Molimo odaberite količinu veću od nule.");
       return;
     }
+    
     const ukupnaCena = karta.cena * kolicina;
     const dostupno = karta.dostupneKarte;
-    const sesijeZaKupovinu = karta.sesije?.length ? karta.sesije : dogadjaj.sesije;
-    const datumOdrzavanja = sesijeZaKupovinu.map((s) => s.datumPocetka);
-    const vremeOdrzavanja = sesijeZaKupovinu.map((s) => `${s.vremePocetka} - ${s.vremeKraja}`);
-
+    console.log("BROJ DOSTUPNIH KARATA: "+dostupno)
     const podaciZaKupovinu = {
       ukupnoPara: ukupnaCena,
       karta: {
@@ -428,14 +483,22 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
         lokacijadogadjaja: dogadjaj.lokacija,
         nazivDogadjaja: naziv,
         SlikaDogadjaja: dogadjaj.slike?.[0],
-        datumOdrzavanja,
-        vremeOdrzavanja,
+        sesije:karta.sesije,
+        rezervisaneUsluge: izabraneUsluge
       },
       kolicina,
-      dostupno,
+      
     };
+    console.log(podaciZaKupovinu)
+    if(dostupno!=null)
+    {
+      podaciZaKupovinu.dostupno = karta.dostupneKarte;
+    }
+    else{
+      podaciZaKupovinu.dostupno = -1;
+    }
 
-    fetch("http://localhost:5167/api/KupiKarte", {
+    fetch(`${config.baseURL}/api/KupiKarte`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -445,11 +508,12 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
     })
       .then((res) => res.json())
       .then((data) => {
+        console.log(data)
         alert(data.poruka);
         if (!data.poruka?.startsWith("Greška:")) {
           const azuriraneKarte = dogadjaj.karte.map((k) =>
             k.naziv === karta.naziv
-              ? { ...k, dostupneKarte: (k.dostupneKarte || 0) - kolicina }
+              ? { ...k, dostupneKarte: k.dostupneKarte !== null ? k.dostupneKarte - kolicina : null }
               : k
           );
           setDogadjaj({ ...dogadjaj, karte: azuriraneKarte });
@@ -457,6 +521,7 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
         }
       })
       .catch(() => alert("Došlo je do greške prilikom kupovine. Pokušajte ponovo."));
+
   };
 
   return (
@@ -493,36 +558,87 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
                 className="karte-kolicina"
               />
               <button
-                onClick={() => kupiKartu(karta)}
-                className="karte-dodaj"
-                disabled={(kolicine[karta.naziv] || 0) <= 0 || (karta.dostupneKarte || 0) <= 0}
-              >
-                Kupi
-              </button>
+  onClick={() => {
+    setSelektovanaKarta(karta);
+    setIzabraneUsluge([]); // resetuj čekirane usluge
+    setPrikaziPopup(true);
+  }}
+  className="karte-dodaj"
+  disabled={(kolicine[karta.naziv] || 0) <= 0 || (karta.dostupneKarte !== null && karta.dostupneKarte <= 0)}
+>
+  Kupi
+</button>
             </div>
-            <span className="karte-dostupno">Dostupno: {karta.dostupneKarte}</span>
+            {karta.dostupneKarte !== null ? (
+              <span className="karte-dostupno">Dostupno: {karta.dostupneKarte}</span>
+            ) : (
+              <span className="karte-dostupno">Dostupno: Neograničeno</span>
+            )}
           </div>
         </div>
       ))}
+      {prikaziPopup && selektovanaKarta && (
+  <div className="popup-overlay">
+    <div className="popup">
+      <h3>Odaberi usluge za {selektovanaKarta.naziv}</h3>
+      
+      <div className="popup-usluge-lista">
+        {selektovanaKarta.usluge?.length > 0 ? (
+          selektovanaKarta.usluge.map((usluga, i) => (
+            <label key={i} className="usluga-item">
+              <input
+                type="checkbox"
+                checked={izabraneUsluge.includes(usluga)}
+                onChange={() => {
+                  setIzabraneUsluge((prev) =>
+                    prev.includes(usluga)
+                      ? prev.filter((u) => u !== usluga)
+                      : [...prev, usluga]
+                  );
+                }}
+              />
+              {usluga.naziv}
+            </label>
+          ))
+        ) : (
+          <p>Ova karta nema dodatnih usluga.</p>
+        )}
+      </div>
+
+      <div className="popup-dugmad">
+        <button onClick={() => setPrikaziPopup(false)}>Otkaži</button>
+        <button
+          onClick={() => {
+            kupiKartu(selektovanaKarta, izabraneUsluge);
+            setPrikaziPopup(false);
+          }}
+        >
+          Potvrdi kupovinu
+        </button>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 }
 
-function TabGalerija({ slike }) {
-  if (!slike || slike.length === 0)
-    return <div className="galerija-blank">Nema slika za prikaz.</div>;
-  return (
-    <div className="galerija-grid">
-      {slike.map((slika, i) => (
-        <img
-          key={i}
-          src={`data:image/jpeg;base64,${slika}`}
-          alt={`Slika ${i + 1}`}
-          className="galerija-img"
-        />
-      ))}
-    </div>
-  );
+function TabGalerija({ slike, openImageModal }) {
+if (!slike || slike.length === 0)
+return <div className="galerija-blank">Nema slika za prikaz.</div>;
+  return (
+    <div className="galerija-grid">
+      {slike.map((slika, i) => (
+        <img
+          key={i}
+          src={`data:image/jpeg;base64,${slika}`}
+          alt={`Slika ${i + 1}`}
+          className="galerija-img"
+          onClick={() => openImageModal(`data:image/jpeg;base64,${slika}`)} 
+        />
+      ))}
+    </div>
+  );
 }
 
 function TabResursi({ resursi, tvojeUsluge,podeventovi }) {
@@ -636,7 +752,7 @@ function TabOrganizator({ kreatorId }) {
     const ac = new AbortController();
     let mounted = true;
 
-    fetch(`http://localhost:5167/api/DajKorisnika/po-id/${kreatorId}`, {
+    fetch(`${config.baseURL}/api/DajKorisnika/po-id/${kreatorId}`, {
       headers: {
         Authorization: "Bearer " + sessionStorage.getItem("token"),
       },

@@ -34,6 +34,9 @@ namespace DTO.Korisnik
         public string? Id { get; set; }
         [BsonRepresentation(BsonType.ObjectId)]
         public string? IdNovcanik { get; set; }
+        public Guid Guid { get; set; } = Guid.NewGuid();
+        public bool? Verifikovan { get; set; }
+        public string? VerifikacioniToken { get; set; }
         public string? Username { get; set; }
         public string? Sifra { get; set; }
         public string? Email { get; set; }
@@ -60,6 +63,10 @@ namespace DTO.Korisnik
         public List<Aktivnosti>? listaAktivnosti { get; set; }
         public int? BrojPratioca { get; set; } = 0;
         public int? BrojPracenih { get; set; } = 0;
+
+        public long BrojOcena { get; set; } = 0;
+        public long SumaOcena { get; set; } = 0;
+        public double SrednjaOcena { get; set; } = 0.0;
     }
 
     public class OrganizatorMobilniDto
@@ -68,5 +75,6 @@ namespace DTO.Korisnik
         public string? Zanimanje { get; set; }
         public string? SlikaBase64 { get; set; }
     }
+
 
 }

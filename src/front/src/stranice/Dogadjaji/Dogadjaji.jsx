@@ -6,37 +6,48 @@ import EventCard from "../PocetnaStrana/KarticaSaDogadjajem"
 import {useState,useEffect} from "react";
 import {useNavigate } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
-
+import config from '../../config';
 
 function Dogadjaji() {
+  const [korisnik, setKorisnik] = useState({
+      id: "",
+      username: "",
+      email: "",
+      slika: null,
+    });
   const location = useLocation();
   const [prikaziSveKategorije, setPrikaziSveKategorije] = useState(false);
   const [dogadjaji, setDogadjaji] = useState([]);
+  const [lokacija, setLokacija] = useState("");
+  const gradovi = [
+  "Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Zrenjanin",
+  "Pančevo", "Čačak", "Novi Pazar", "Kraljevo", "Smederevo", "Leskovac",
+  "Užice", "Valjevo", "Vranje", "Šabac", "Požarevac", "Sombor",
+  "Pirot", "Zaječar", "Drugo"
+  ];
+
   const kategorije = [
-    "Koncerti",
-    "Predstave",
-    "Izložbe",
-    "Filmske projekcije",
-    "Festival",
-    "Radionice",
-    "Konferencije",
-    "Predavanja",
-    "Kursevi",
-    "Meetupi",
-    "Protesti",
-    "Volontiranje",
-    "Eko akcije",
-    "Humanitarni događaji",
-    "Marševi",
-    "Joga u parku",
-    "Sportski turniri",
-    "Planinarenje",
-    "Fitness događaji",
-    "Sajmovi",
-    "Žurke",
-    "Modne revije",
-    "Degustacije",
-    "Drugo"
+    'Koncerti', 
+    'Festivali', 
+    'Klubovi', 
+    'Klasika',
+    'Utakmice', 
+    'Turniri', 
+    'Trke', 
+    'Planinarenje',
+    'Konferencije', 
+    'Radionice', 
+    'Seminari', 
+    'Umrežavanje',
+    'Pozorište', 
+    'Izložbe', 
+    'Film', 
+    'Balet',
+    'Žurke',
+    'Kvizovi',
+    'Karaoke',
+    'Standup',
+    'Drugo'
   ];
   const [kategorijeFilter,setKategorije] = useState(location.state?.selectedCategories || []);
   const sortiraneKategorije = [...kategorije].sort((a, b) => {
@@ -53,10 +64,11 @@ function Dogadjaji() {
   const [datumFilter, setDatumFilter] = useState("");
   const [imaJos, setImaJos] = useState(false);
   const [strana, setStrana] = useState(1);
+  const [sortiranje, setSortiranje] = useState("");
 
   useEffect(() => {
   setStrana(1);
-}, [searchTerm, cenaFilter, datumFilter, kategorijeFilter]);
+}, [searchTerm, cenaFilter, datumFilter, kategorijeFilter, sortiranje,lokacija]);
 
   const velicinaStrane = 15;
   const [loading, setLoading] = useState(false);
@@ -94,9 +106,10 @@ function Dogadjaji() {
         datumDo.setHours(23, 59, 59, 999);
         break;
     }
+    
       const fetchFiltered = async () => {
         try {
-          const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
+          const res = await fetch(`${config.baseURL}/api/SaljiDogadjaje/filtrirani`, {
             method: "POST",
             headers: { "Content-Type": "application/json",
             },
@@ -107,7 +120,9 @@ function Dogadjaji() {
               datumDo: datumDo ? datumDo.toISOString() : null, 
               interesovanja: kategorijeFilter,
               strana: strana,
-              velicinaStrane: velicinaStrane
+              velicinaStrane: velicinaStrane,
+              sortiranjepo:sortiranje,
+              lokacija:lokacija,
             }),
           });
 
@@ -126,14 +141,35 @@ function Dogadjaji() {
       
           fetchFiltered();
 
-  }, [searchTerm,cenaFilter,datumFilter,kategorijeFilter,strana]);
+          console.log("SORTIRANJEEE: "+sortiranje)
+  }, [searchTerm,cenaFilter,datumFilter,kategorijeFilter,strana,sortiranje,lokacija]);
 
+  useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    fetch(`${config.baseURL}/api/DajKorisnikaParcijalno`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        setKorisnik({
+          id: data.id,
+          username: data.username,
+          email: data.email,
+          slika: data.slika,
+        });
+      })
+      .catch((err) => {
+        console.error("Greška prilikom dohvatanja korisnika:", err);
+      });
+  }, []);
   return (
     <div className="app-root">
       <HederLogovan />
       <div className="sadrzaj">
         <div id="search-bar">
-          <SearchBar onChangeSearch={setSearchTerm} />
+          <SearchBar onChangeSearch={setSearchTerm} onLocationChange={setLokacija} />
         </div>
 
         <div className="dogadjaji-layout">
@@ -205,11 +241,10 @@ function Dogadjaji() {
           <div className="dogadjaji-desno">
             <div className="sortiranje">
               <label>Sortiraj po</label>
-              <select defaultValue="">
-                <option value="">Izaberi</option>
-                <option value="cena">Cena</option>
-                <option value="datum">Datum</option>
-                <option value="naziv">Naziv</option>
+              <select value={sortiranje} onChange={(e) => setSortiranje(e.target.value)}>
+                <option value="">Izaberi</option>
+                <option value="cena">Cena</option>
+                <option value="datum">Datum</option>
               </select>
             </div>
 
@@ -235,7 +270,9 @@ function Dogadjaji() {
                 const imageBase64 = dogadjaj.slika
                   ? `data:image/jpeg;base64,${dogadjaj.slika}`
                   : undefined;
-
+                {console.log(korisnik.id)
+                  console.log(dogadjaj.idKorisnika)
+                }
                 return (
                   <EventCard
                     key={i}
@@ -247,7 +284,7 @@ function Dogadjaji() {
                     datumDetalj={datumDetalj}
                     cena={cena}
                     image={imageBase64}
-                    onClickFun={()=>navigate(`/dogadjaj/${dogadjaj.id}`)}
+                    onClickFun={korisnik.id == dogadjaj.idKorisnika ? ()=>navigate(`/dogadjaj-uredjivanje/${dogadjaj.id}`) : ()=>navigate(`/dogadjaj/${dogadjaj.id}`)}
                   />
                 );
               })}

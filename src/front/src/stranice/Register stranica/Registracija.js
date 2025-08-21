@@ -3,11 +3,11 @@ import { useRef,useState, useEffect
 import { faCheck,faTimes,faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import "./Registracija.css"
-
+import logo from "./strelica.png";
 import config from '../../config';
 import {useNavigate } from 'react-router-dom';
 
-  function Registracija () {
+function Registracija () {
 
   const User_Reg = /^[a-zA-Z][a-zA-Z0-9-_]{3,23}$/;
   const PWD_Reg = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%]).{8,24}$/;
@@ -34,6 +34,8 @@ import {useNavigate } from 'react-router-dom';
   const [korisnikPostoji,setKorisnikPostoji] =useState();
   const[errMsg,setErrMsg] = useState('');
   const[success,setSuccess] = useState(false);
+
+  const [showPopup, setShowPopup] = useState(false);
 
   const [korisnik, setKorisnik] = useState({
     username: '',
@@ -71,202 +73,225 @@ import {useNavigate } from 'react-router-dom';
   useEffect(() => {
     setErrMsg('');
   },[user,pwd,matchPwd])
-const navigate = useNavigate();
-  const handleSubmit = (e)=>
-  {
-    
+  
+  const navigate = useNavigate();
+
+  const handleSubmit = (e) => {
     e.preventDefault();
-    const v1=User_Reg.test(user);
-    const v2= PWD_Reg.test(pwd);
-    if(!v1 || !v2)
-    {
+    const v1 = User_Reg.test(user);
+    const v2 = PWD_Reg.test(pwd);
+    if (!v1 || !v2) {
       setErrMsg("Greska");
       return;
     }
-    setSuccess(true);
-    fetch(`http://localhost:5167/api/RegistrujKorisnika`, {
+    setUser('');
+
+    setPwd('');
+    setMatchPwd('');
+    fetch(`${config.baseURL}/api/RegistrujKorisnika`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-      username: user,
-      email: email,
-      sifra: pwd})
+        username: user,
+        email: email,
+        sifra: pwd
+      })
     })
-   
       .then(async (res) => {
         if (res.ok) {
-          const data = await res.json();
-          const token = data.token;
-
-        if (token) {
-          sessionStorage.setItem("token", token); 
+          setUser('');
+          setEmail('');
+          setPwd('');
+          setMatchPwd('');
+          // Postavite stanje da prikaže pop-up
+          setShowPopup(true);
+          // Očistite formu
           
-          postavi();
-        } else {
-          alert("Token nije dobijen.");
-        }
-          postavi();
         } else if (res.status === 409) {
-          setKorisnikPostoji("Korisnik već postoji!")
-          
+          const errorMessage = await res.text();
+          setKorisnikPostoji(errorMessage || "Korisnik već postoji!");
         } else {
-          alert("Greška prilikom registracije.");
+          setKorisnikPostoji("Greška prilikom registracije.");
         }
       })
-      .catch();
+      .catch((err) => {
+        console.error(err);
+        setKorisnikPostoji("Došlo je do greške u komunikaciji sa serverom.");
+      });
   };
-  
-  const postavi = async ()=>{
-    await sessionStorage.setItem("ulogovan", "true");
-    navigate("/pocetna");
-  }
 
+  // NOVO: useEffect za automatsku redirekciju
+  useEffect(() => {
+    let timer;
+    if (showPopup) {
+      timer = setTimeout(() => {
+        setShowPopup(false);
+        navigate('/');
+      }, 5000);
+    }
+
+    // Čišćenje tajmera
+    return () => clearTimeout(timer);
+  }, [showPopup, navigate]);
 
   return (
     <>
-    
-    <div className="register-container">
-      <div className="register-left">
-      <h2>Otkrijte najnovije događaje</h2><br/>
-      <p>Kreirajte nalog za dnevne preporuke!</p>
-    </div>
-    
-      <div className="register-right">
-      <button className="google-btn">
-        <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google logo" />
-        Kreiraj pomoću Google
-      </button>
+      <div className="register-container">
+        {/* Postojeći JSX za formu */}
+        <div className="register-left">
+          <span className="logo-section" onClick={() => navigate(-1)}>
+            <img src={logo} alt="Event logo" />
+          </span>
+          <h2>Otkrijte najnovije događaje</h2>
+          <p>Kreirajte nalog za dnevne preporuke!</p>
+        </div>
 
-      <div className="separator">
-        <hr /> <span>ILI</span> <hr />
+        <div className="register-right">
+          <div className="separator">
+            <hr /> <span><h1>Kreirajte nalog</h1></span> <hr />
+          </div>
+
+          <form onSubmit={handleSubmit} className="register-form">
+            {/* Ostatak forme za registraciju */}
+            <label htmlFor="ime">
+              Korisničko ime:
+              <span className={validName ? "valid" : "hide"}>
+                <FontAwesomeIcon icon={faCheck} />
+              </span>
+              <span className={validName || !user ? "hide" : "invalid"}>
+                <FontAwesomeIcon icon={faTimes} />
+              </span>
+            </label>
+            <input
+              type="text"
+              id="ime"
+              ref={userRef}
+              autoComplete="off"
+              onChange={(e) => setUser(e.target.value)}
+              required
+              aria-invalid={validName ? "false" : "true"}
+              aria-describedby="uidnote"
+              onFocus={() => setUserFocus(true)}
+              onBlur={() => setUserFocus(false)}
+              value={user} // Dodato da se forma očisti
+            ></input>
+            <p id="uidnote" className={userFocus && user && !validName ? "instructions" : "offscreen"}>
+              <FontAwesomeIcon icon={faInfoCircle} />
+              4 do 24 karaktera. <br></br>
+              Mora da pocne sa slovom<br />
+              Slova,Brojevi,crte i znakovi su dozvoljeni.
+            </p>
+
+            <label htmlFor="email">
+              Email:
+              <span className={validEmail ? "valid" : "hide"}>
+                <FontAwesomeIcon icon={faCheck} />
+              </span>
+              <span className={validEmail || !email ? "hide" : "invalid"}>
+                <FontAwesomeIcon icon={faTimes} />
+              </span>
+            </label>
+            <input
+              type="text"
+              id="email"
+              autoComplete="off"
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              aria-invalid={validEmail ? "false" : "true"}
+              aria-describedby="emailnote"
+              onFocus={() => setEmailFocus(true)}
+              onBlur={() => setEmailFocus(false)}
+              value={email} // Dodato da se forma očisti
+            ></input>
+            <p id="emailnote" className={emailFocus && email && !validEmail ? "instructions" : "offscreen"}>
+              <FontAwesomeIcon icon={faInfoCircle} />
+              Nije validan email format.
+            </p>
+
+            <label htmlFor="sifra">
+              Šifra:
+              <span className={validPwd ? "valid" : "hide"}>
+                <FontAwesomeIcon icon={faCheck} />
+              </span>
+              <span className={validPwd || !pwd ? "hide" : "invalid"}>
+                <FontAwesomeIcon icon={faTimes} />
+              </span>
+            </label>
+            <input
+              type="password"
+              id="sifra"
+              onChange={(e) => setPwd(e.target.value)}
+              required
+              aria-invalid={validPwd ? "false" : "true"}
+              aria-describedby="pwdnote"
+              onFocus={() => setPwdFocus(true)}
+              onBlur={() => setPwdFocus(false)}
+              value={pwd} // Dodato da se forma očisti
+            />
+            <p id="pwdnote" className={pwdFocus && !validPwd ? "instructions" : "offscreen"}>
+              <FontAwesomeIcon icon={faInfoCircle} />
+              8 do 24 karaktera.<br />
+              Mora da poseduje malo i veliko slovo, broj i specijalan karakter.<br />
+            </p>
+
+            <label htmlFor="potvrda_sifre">
+              Potvrdi Šifru:
+              <span className={validMatch && matchPwd ? "valid" : "hide"}>
+                <FontAwesomeIcon icon={faCheck} />
+              </span>
+              <span className={validMatch || !matchPwd ? "hide" : "invalid"}>
+                <FontAwesomeIcon icon={faTimes} />
+              </span>
+            </label>
+            <input
+              type="password"
+              id="potvrda_sifre"
+              onChange={(e) => setMatchPwd(e.target.value)}
+              required
+              aria-invalid={validMatch ? "false" : "true"}
+              aria-describedby="confirmnote"
+              onFocus={() => setMatchFocus(true)}
+              onBlur={() => setMatchFocus(false)}
+              value={matchPwd} // Dodato da se forma očisti
+            />
+            <p id="confirmnote" className={matchFocus && !validMatch ? "instructions" : "offscreen"}>
+              <FontAwesomeIcon icon={faInfoCircle} />
+              Mora se podudarati sa šifrom
+            </p>
+            <button className="submit-btn" disabled={!validName || !validEmail || !validPwd || !validMatch ? true : false}>
+              Kreiraj Nalog
+            </button>
+            <p className={korisnikPostoji ? "korisnikPostoji" : "ok"}>{korisnikPostoji}</p>
+          </form>
+          <br />
+          <p>
+            Imate nalog?<br />
+            <span className="login-link">
+              <a href="/login">Ulogujte se</a>
+            </span>
+          </p>
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="register-form">
-     
-        <label htmlFor="ime">
-          Korisničko ime:
-          <span className={validName ?
-            "valid" : "hide"}>
-              <FontAwesomeIcon icon={faCheck} />
-          </span>
-          <span className={validName  || !user ? "hide" : "invalid"}>
-            <FontAwesomeIcon icon={faTimes} />
-          </span>
-        </label>
-        <input
-          type="text"
-          id="ime"
-          ref={userRef}
-          autoComplete="off"
-          onChange={(e) => setUser(e.target.value)}
-          required
-          aria-invalid={validName ? "false" : "true"}
-          aria-describedby="uidnote"
-          onFocus={() => setUserFocus(true)}
-          onBlur={() => setUserFocus(false)}
-        ></input>
-        <p id="uidnote" className={userFocus && user && !validName ? "instructions" : "offscreen"}>
-          <FontAwesomeIcon icon={faInfoCircle} />
-          4 do 24 karaktera. <br></br>
-          Mora da pocne sa slovom<br/>
-          Slova,Brojevi,crte i znakovi su dozvoljeni.
-        </p>
-
-        <label htmlFor="email">
-          Email:
-          <span className={validEmail ?
-            "valid" : "hide"}>
-              <FontAwesomeIcon icon={faCheck} />
-          </span>
-          <span className={validEmail  || !email ? "hide" : "invalid"}>
-            <FontAwesomeIcon icon={faTimes} />
-          </span>
-        </label>
-        <input
-          type="text"
-          id="email"
-          autoComplete="off"
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          aria-invalid={validEmail ? "false" : "true"}
-          aria-describedby="emailnote"
-          onFocus={() => setEmailFocus(true)}
-          onBlur={() => setEmailFocus(false)}
-        ></input>
-        <p id="emailnote" className={emailFocus && email && !validEmail ? "instructions" : "offscreen"}>
-          <FontAwesomeIcon icon={faInfoCircle} />
-          4 do 24 karaktera. <br></br>
-          Mora da pocne sa slovom<br/>
-          Slova,Brojevi,crte i znakovi su dozvoljeni.
-        </p>
-
-        <label htmlFor="sifra">
-            Sifra:
-            <span className={validPwd ? "valid" : "hide"}>
-              <FontAwesomeIcon icon={faCheck}/>
-            </span>
-            <span className={validPwd || !pwd ? "hide" : "invalid"}>
-              <FontAwesomeIcon icon={faTimes} />
-            </span>
-        </label>
-        <input
-          type="password"
-          id="sifra"
-          onChange={(e) => setPwd(e.target.value)}
-          required
-          aria-invalid={validPwd ? "false" : "true"}
-          aria-describedby="pwdnote"
-          onFocus={() => setPwdFocus(true)}
-          onBlur={() => setPwdFocus(false)}/>
-          <p id="pwdnote" className={pwdFocus && !validPwd ? "instructions" : "offscreen"}>
-            <FontAwesomeIcon icon={faInfoCircle}/>
-            8 do 24 karaktera.<br></br>
-            Mora da poseduje malo i veliko slovo, broj i specijalan karakter.<br/>
-          </p>
-
-          <label htmlFor="potvrda_sifre">
-            Potvrdi Sifru:
-            <span className={validMatch && matchPwd ? "valid" : "hide"}>
-            <FontAwesomeIcon icon= {faCheck}/>
-            </span>
-            <span className={validMatch || !matchPwd ? "hide" : "invalid"}>
-            <FontAwesomeIcon icon= {faTimes}/>
-            </span>
-          </label>
-          <input 
-          type="password"
-          id="potvrda_sifre"
-          onChange={(e) => setMatchPwd(e.target.value)}
-          required
-          aria-invalid={validMatch?"false":"true"}
-          aria-describedby="confirmnote"
-          onFocus={()=>setMatchFocus(true)}
-          onBlur={() => setMatchFocus(false)}
-          >          
-          </input>
-          <p id="confirmnote" className={matchFocus && !validMatch ? "instructions" : "offscreen"
-          }>
-            <FontAwesomeIcon icon={faInfoCircle}/>
-            Mora se podudarati sa sifrom
-          </p>
-          <button className="submit-btn" disabled={!validName || !validEmail || !validPwd || !validMatch ? true:false}>
-            Kreiraj Nalog
-          </button>
-          <p className={korisnikPostoji? "korisnikPostoji" : "ok"}>{korisnikPostoji}</p>
-      </form>
-      <br></br>
-      <p>
-        Imate nalog?<b/>
-        <span className="login-link">
-          <a href="/login">Ulogujte se</a>
-        </span>
-      </p>
-      </div>
-    </div>
-  </>
+      {/* Pop-up prozor */}
+      {showPopup && (
+        <div className="ppopup-overlay">
+          <div className="ppopup-content">
+            <h2>Verifikacija je poslata na email!</h2>
+            <p>
+              Da biste se ulogovali u aplikaciju, potvrdite verifikaciju
+              klikom na link koji smo vam poslali.
+            </p>
+            <p style={{ marginTop: '10px', fontSize: '0.9em' }}>
+              Prozor će se automatski zatvoriti za 5 sekundi.
+            </p>
+          </div>
+        </div>
+      )}
+    </>
   );
-  }
+}
 
 export default Registracija;

@@ -9,7 +9,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import KarticaPocetna from '../komponente/KarticaPocetna';
-import { api, API_URL } from '../config';
+import { API_URL } from '../config';
 
 import Animated, {
   useSharedValue,
@@ -22,19 +22,57 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
-const kategorijeOpcije = {
+/** --- 5 glavnih kategorija i njihovi tagovi (potkategorije) --- */
+const KATEGORIJE_MAP = {
   'Muzika': ['Koncerti', 'Festivali', 'Klubovi', 'Klasika'],
   'Sport i rekreacija': ['Utakmice', 'Turniri', 'Trke', 'Planinarenje'],
   'Edukacija i karijera': ['Konferencije', 'Radionice', 'Seminari', 'Umrežavanje'],
   'Umetnost i kultura': ['Pozorište', 'Izložbe', 'Film', 'Balet'],
   'Zabava i noćni život': ['Žurke', 'Kvizovi', 'Karaoke', 'Standup'],
-
 };
-const GLAVNI_GRADOVI = ['Beograd', 'Kragujevac'];
+const GLAVNE_KATEGORIJE = Object.keys(KATEGORIJE_MAP);
+const SVI_TAGOVI = Object.values(KATEGORIJE_MAP).flat();
+const TAG_TO_CAT = SVI_TAGOVI.reduce((acc, t) => {
+  const k = GLAVNE_KATEGORIJE.find(kat => KATEGORIJE_MAP[kat].includes(t));
+  if (k) acc[t] = k;
+  return acc;
+}, {});
+
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const CARD_WIDTH = 260;
 const DRAWER_WIDTH = Math.round(SCREEN_WIDTH * 0.8);
 const EDGE_SIZE = 24;
+
+/** ✅ Helper: robustno izvlači sliku (URL, base64, Mongo $binary, različiti key-evi) */
+const getImgSource = (d) => {
+  const fallback = require('../assets/default.png');
+
+  const slike = d?.slike ?? d?.Slike ?? d?.images ?? d?.Images;
+  const single = d?.slika ?? d?.Slika ?? d?.cover ?? d?.Cover;
+
+  const first = Array.isArray(slike) ? slike[0] : single;
+  if (!first) return fallback;
+
+  // { $binary: { base64: "..." } }
+  if (first?.$binary?.base64) {
+    return { uri: `data:image/jpeg;base64,${first.$binary.base64}` };
+  }
+
+  // { base64: "..." } ili { data: "..." }
+  if (first?.base64)  return { uri: `data:image/jpeg;base64,${first.base64}` };
+  if (first?.data)    return { uri: `data:image/jpeg;base64,${first.data}` };
+
+  // String (URL ili base64)
+  if (typeof first === 'string') {
+    const s = first.trim();
+    if (/^https?:\/\//i.test(s)) return { uri: s };                 // URL
+    if (/^data:image\//i.test(s)) return { uri: s };                 // data URL
+    const cleaned = s.replace(/\s/g, '');                             // čisti base64
+    return { uri: `data:image/jpeg;base64,${cleaned}` };
+  }
+
+  return fallback;
+};
 
 /** Collapsible bez bounce-a pri zatvaranju (bez glitcheva) */
 const Collapsible = ({ expanded, children, containerStyle }) => {
@@ -81,7 +119,14 @@ const Collapsible = ({ expanded, children, containerStyle }) => {
 };
 
 // Header u draweru — memo protiv repaint-a slike
-const DrawerHeader = memo(function DrawerHeader({ uri, username, pratiociCount = 0, pracenjaCount = 0 }) {
+const DrawerHeader = memo(function DrawerHeader({
+  uri,
+  username,
+  pratiociCount = 0,
+  pracenjaCount = 0,
+  onPressPratioci,
+  onPressPratim,
+}) {
   return (
     <View
       style={styles.drawerProfileBlock}
@@ -93,15 +138,17 @@ const DrawerHeader = memo(function DrawerHeader({ uri, username, pratiociCount =
       <Text style={styles.drawerProfileUsername}>{username || 'Korisnik'}</Text>
 
       <View style={styles.followRow}>
-        <View style={styles.followCol}>
+        <TouchableOpacity style={styles.followCol} onPress={onPressPratioci} activeOpacity={0.8}>
           <Text style={styles.followCount}>{pratiociCount}</Text>
           <Text style={styles.followLabel}>Pratioci</Text>
-        </View>
+        </TouchableOpacity>
+
         <View style={styles.followDivider} />
-        <View style={styles.followCol}>
+
+        <TouchableOpacity style={styles.followCol} onPress={onPressPratim} activeOpacity={0.8}>
           <Text style={styles.followCount}>{pracenjaCount}</Text>
           <Text style={styles.followLabel}>Prati</Text>
-        </View>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -121,10 +168,9 @@ const DrawerView = memo(function DrawerView({
 }) {
   // Pan po draweru: prirodno zatvaranje “na desno”
   const panClose = Gesture.Pan()
-    .activeOffsetX([-20, 20]) // dozvoli i levo i desno
+    .activeOffsetX([-20, 20])
     .failOffsetY([-15, 15])
     .onUpdate((e) => {
-      // e.translationX > 0 vuče udesno → zatvaranje
       const width = DRAWER_WIDTH;
       const next = Math.min(width, Math.max(0, e.translationX));
       drawerX.value = next;
@@ -132,7 +178,7 @@ const DrawerView = memo(function DrawerView({
     .onEnd((e) => {
       const width = DRAWER_WIDTH;
       const shouldClose =
-        e.velocityX > 300 || drawerX.value > width * 0.35; // brzi potez udesno ili dovoljno pomeren
+        e.velocityX > 300 || drawerX.value > width * 0.35;
       if (shouldClose) {
         drawerX.value = withTiming(width, { duration: 220, easing: Easing.out(Easing.cubic) }, (f) => {
           if (f) runOnJS(closeDrawer)();
@@ -165,6 +211,14 @@ const DrawerView = memo(function DrawerView({
             username={profilInfo?.username}
             pratiociCount={profilInfo?.pratiociCount || 0}
             pracenjaCount={profilInfo?.pracenjaCount || 0}
+            onPressPratioci={() => {
+              closeDrawer();
+              navigation.navigate('Pracenja', { defaultTab: 'Pratioci' });
+            }}
+            onPressPratim={() => {
+              closeDrawer();
+              navigation.navigate('Pracenja', { defaultTab: 'Pratim' });
+            }}
           />
 
           <View style={styles.drawerMainLinks}>
@@ -217,7 +271,6 @@ const DrawerView = memo(function DrawerView({
             style={styles.drawerLogout}
             onPress={async () => {
               closeDrawer();
-              setIsLoggedIn(false);
               await AsyncStorage.removeItem('jwt_token');
               navigation.reset({ index: 0, routes: [{ name: 'PocetniEkran' }] });
             }}
@@ -234,13 +287,21 @@ const DrawerView = memo(function DrawerView({
 const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
   const insets = useSafeAreaInsets();
 
-  const [dogadjaji, setDogadjaji] = useState([]);
   const [profilExpanded, setProfilExpanded] = useState(false);
   const [profilInfo, setProfilInfo] = useState(null);
   const [omiljeniDogadjaji, setOmiljeniDogadjaji] = useState([]);
-  const [isOpenUI, setIsOpenUI] = useState(false); // overlay & back handler
+  const [isOpenUI, setIsOpenUI] = useState(false);
 
-  // debounce za profil toggle (sprečava dupli poziv)
+  // sekcije: do 3 kategorije + podaci po njima
+  const [odabraneKategorije, setOdabraneKategorije] = useState([]);
+  const [katData, setKatData] = useState({});
+
+  /** 🔒 Isključi iOS "swipe back" (interaktivni pop) na ovoj stranici */
+  useEffect(() => {
+    navigation.setOptions({ gestureEnabled: false });
+  }, [navigation]);
+
+  // debounce profil toggle
   const toggleLockRef = useRef(false);
   const onToggleProfil = useCallback(() => {
     if (toggleLockRef.current) return;
@@ -249,7 +310,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
     setTimeout(() => { toggleLockRef.current = false; }, 220);
   }, []);
 
-  // Drawer: 0 otvoren, DRAWER_WIDTH zatvoren
+  // Drawer anim
   const drawerX = useSharedValue(DRAWER_WIDTH);
   const progress = useDerivedValue(() => 1 - drawerX.value / DRAWER_WIDTH);
 
@@ -271,7 +332,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
     );
   }, [drawerX, afterClose]);
 
-  // Android BACK — zatvara drawer
+  // BACK zatvara drawer (ostavljeno postojeće ponašanje)
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (isOpenUI) { closeDrawer(); return true; }
@@ -312,16 +373,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
     fetchProfil();
   }, []);
 
-  // Istaknuti
-  useEffect(() => {
-    if (!isLoggedIn) return;
-    fetch(`${API_URL}/api/IstaknutiDogadjaji/Mobilna`)
-      .then(res => res.json())
-      .then(data => setDogadjaji(data))
-      .catch(() => {});
-  }, [isLoggedIn]);
-
-  // Omiljeni na fokus
+  // Omiljeni (na fokus)
   useFocusEffect(
     useCallback(() => {
       const fetchOmiljene = async () => {
@@ -357,27 +409,20 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
     } catch {}
   };
 
-  // Sort i grupisanje
-  const sortirajPoDatumu = arr =>
-    arr.slice().sort((a, b) => {
-      const da = a.sesije?.[0]?.datum || "";
-      const db = b.sesije?.[0]?.datum || "";
-      return new Date(da) - new Date(db);
+  /** --- Helpers za prikaz --- */
+  const hasUpcoming = (sesije) => {
+    if (!sesije || !sesije.length) return true; // ako nema podataka, ne sakrivaj
+    const now = Date.now();
+    return sesije.some(s => {
+      const start = new Date(s.datumPocetka || s.datum || 0).getTime();
+      return start >= (now - 24*60*60*1000); // mala tolerancija
     });
-
-  const dogadjajiPoGradu = {
-    Beograd: sortirajPoDatumu(dogadjaji.filter(d => (d.lokacija || '').toLowerCase().includes('beograd'))),
-    Kragujevac: sortirajPoDatumu(dogadjaji.filter(d => (d.lokacija || '').toLowerCase().includes('kragujevac'))),
-    Drugo: sortirajPoDatumu(
-      dogadjaji.filter(d => !GLAVNI_GRADOVI.some(grad => (d.lokacija || '').toLowerCase().includes(grad.toLowerCase())))
-    )
   };
-
   const formatDateRange = (sesije) => {
     if (!sesije || sesije.length === 0) return 'Datum nije poznat';
-    if (sesije.length === 1) return new Date(sesije[0].datumPocetka).toLocaleDateString('sr-RS');
-    const sorted = sesije.slice().sort((a, b) => new Date(a.datumPocetka) - new Date(b.datumPocetka));
-    return `${new Date(sorted[0].datumPocetka).toLocaleDateString('sr-RS')} - ${new Date(sorted[sorted.length - 1].datumPocetka).toLocaleDateString('sr-RS')}`;
+    if (sesije.length === 1) return new Date(sesije[0].datumPocetka || sesije[0].datum).toLocaleDateString('sr-RS');
+    const sorted = sesije.slice().sort((a, b) => new Date(a.datumPocetka || a.datum) - new Date(b.datumPocetka || b.datum));
+    return `${new Date(sorted[0].datumPocetka || sorted[0].datum).toLocaleDateString('sr-RS')} - ${new Date(sorted[sorted.length - 1].datumPocetka || sorted[sorted.length - 1].datum).toLocaleDateString('sr-RS')}`;
   };
   const formatMinCena = (karte) => {
     if (karte && karte.length) {
@@ -386,6 +431,93 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
     }
     return 'Besplatno';
   };
+
+  /** --- Dohvat događaja po kategoriji --- */
+  const fetchByCategory = useCallback(async (kategorija) => {
+    try {
+      const tagovi = KATEGORIJE_MAP[kategorija] || [];
+      const body = {
+        naziv: "",
+        cenaDogadjaja: null,
+        lokacija: "",
+        datumOd: null,
+        datumDo: null,
+        interesovanja: [kategorija, ...tagovi],
+        strana: 1,
+        velicinaStrane: 12,
+      };
+      const res = await fetch(`${API_URL}/api/SaljiDogadjaje/filtrirani`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      const arr = Array.isArray(data?.dogadjaji) ? data.dogadjaji : [];
+      return arr.filter(d => hasUpcoming(d.sesije || (d.sesija ? [d.sesija] : [])));
+    } catch {
+      return [];
+    }
+  }, []);
+
+  /** Vrati niz UNIKATNIH glavnih kategorija iz korisnikovih interesovanja */
+  const getInterestCats = useCallback(async () => {
+    try {
+      const token = await AsyncStorage.getItem('jwt_token');
+      if (!token) return [];
+      const r = await fetch(`${API_URL}/api/VratiInteresovanje`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const t = await r.text();
+      const arr = t ? JSON.parse(t) : [];
+      const setCats = new Set();
+      arr.forEach(int => {
+        const tagovi = Array.isArray(int?.tagovi) ? int.tagovi : [];
+        tagovi.forEach(tag => {
+          const kat = TAG_TO_CAT[tag];
+          if (kat) setCats.add(kat);
+        });
+      });
+      return Array.from(setCats);
+    } catch {
+      return [];
+    }
+  }, []);
+
+  /** Izgradi do 3 sekcije: prvo interesne kat., pa fallback one koje trenutno imaju događaje */
+  const buildSections = useCallback(async () => {
+    const interestCats = await getInterestCats();
+
+    // Kandidati: interesne pa ostatak glavnih (bez duplikata)
+    const candidateCats = [
+      ...interestCats,
+      ...GLAVNE_KATEGORIJE.filter(k => !interestCats.includes(k))
+    ];
+
+    const chosen = [];
+    const dataMap = {};
+
+    for (const cat of candidateCats) {
+      if (chosen.length >= 3) break;
+      const list = await fetchByCategory(cat);
+      if (Array.isArray(list) && list.length > 0) {
+        chosen.push(cat);
+        dataMap[cat] = list;
+      }
+    }
+    return { chosen, dataMap };
+  }, [getInterestCats, fetchByCategory]);
+
+  // inicijalno: izgradi sekcije koje stvarno imaju događaje (do 3)
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      const { chosen, dataMap } = await buildSections();
+      if (!mounted) return;
+      setOdabraneKategorije(chosen);
+      setKatData(dataMap);
+    })();
+    return () => { mounted = false; };
+  }, [buildSections]);
 
   // Edge swipe sa desne ivice → otvaranje
   const edgeOpen = Gesture.Pan()
@@ -396,7 +528,6 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
       drawerX.value = DRAWER_WIDTH;
     })
     .onUpdate((e) => {
-      // translationX je negativan dok vučeš ulevo iz desne ivice
       const next = Math.min(DRAWER_WIDTH, Math.max(0, DRAWER_WIDTH + e.translationX));
       drawerX.value = next;
     })
@@ -410,7 +541,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
       }
     });
 
-  // Pan po overlay-u → zatvori (i swipe levo i desno)
+  // Pan po overlay-u → zatvori
   const overlayPan = Gesture.Pan()
     .activeOffsetX([-10, 10])
     .onEnd(() => { runOnJS(closeDrawer)(); });
@@ -450,45 +581,54 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
           <Text style={styles.bigMainBtnText}>Vidi sve događaje</Text>
         </TouchableOpacity>
 
+        {/* CHIPS: 5 glavnih kategorija → vodi na listu sa tom kategorijom */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoriesRow}>
-          {Object.keys(kategorijeOpcije).map((glavna, idx) => (
-            <TouchableOpacity key={glavna} style={[styles.categoryBtn, { backgroundColor: idx % 2 === 0 ? '#EDEBFF' : '#E7FCEB' }]}>
+          {GLAVNE_KATEGORIJE.map((glavna, idx) => (
+            <TouchableOpacity
+              key={glavna}
+              style={[styles.categoryBtn, { backgroundColor: idx % 2 === 0 ? '#EDEBFF' : '#E7FCEB' }]}
+              onPress={() => navigation.navigate('SviDogadjaji', { kategorija: glavna })}
+              activeOpacity={0.85}
+            >
               <Text style={styles.categoryBtnText}>{glavna}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
         <View style={{ height: 4 }} />
 
-        {["Beograd", "Kragujevac", "Drugo"].map(grad => (
-          dogadjajiPoGradu[grad] && dogadjajiPoGradu[grad].length > 0 && (
-            <View key={grad} style={styles.sectionBlock}>
+        {/* SEKCIJE po odabranim kategorijama (uvek postojeće jer su filtrirane) */}
+        {odabraneKategorije.map((kat) => {
+          const lista = katData[kat] || [];
+          if (!lista.length) return null;
+          return (
+            <View key={kat} style={styles.sectionBlock}>
               <View style={styles.section}>
-                <Text style={styles.sectionTitle}>{grad}</Text>
-                <TouchableOpacity onPress={() => { navigation.navigate('SviDogadjaji', { grad }); }}>
+                <Text style={styles.sectionTitle}>Istraži {kat}</Text>
+                <TouchableOpacity onPress={() => { navigation.navigate('SviDogadjaji', { kategorija: kat }); }}>
                   <Text style={styles.link}>Vidi sve</Text>
                 </TouchableOpacity>
               </View>
+
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 style={{ paddingLeft: 10 }}
                 contentContainerStyle={{ paddingRight: 18, alignItems: 'center' }}
               >
-                {dogadjajiPoGradu[grad].map((d, idx) => {
-                  const base64Image = d.slike?.[0]
-                    ? { uri: `data:image/jpeg;base64,${d.slike[0].$binary?.base64 || d.slike[0]}` }
-                    : require('../assets/default.jpg');
+                {lista.map((d, idx) => {
+                  const imgSource = getImgSource(d);
+
                   return (
                     <View key={d.id || idx} style={{ width: CARD_WIDTH, marginRight: 14 }}>
                       <KarticaPocetna
-                        backgroundImage={base64Image}
+                        backgroundImage={imgSource}
                         title={d.naziv}
                         location={d.lokacija}
-                        dateRange={formatDateRange(d.sesije)}
-                        price={formatMinCena(d.karte)}
-                        onPress={() => navigation.navigate('Dogadjaj', { ...d })}
+                        dateRange={formatDateRange(d.sesije || (d.sesija ? [d.sesija] : []))}
+                        price={formatMinCena(d.karte || (d.karta ? [d.karta] : []))}
+                        onPress={() => navigation.navigate('StranicaDogadjaj', { ...d })}
                         dogadjajId={d.id}
-                        omiljen={omiljeniDogadjaji.includes(d.id)}
+                        omiljen={Array.isArray(omiljeniDogadjaji) && omiljeniDogadjaji.includes(d.id)}
                         onToggleOmiljeni={handleToggleOmiljeni}
                       />
                     </View>
@@ -496,11 +636,11 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
                 })}
               </ScrollView>
             </View>
-          )
-        ))}
+          );
+        })}
       </ScrollView>
 
-      {/* OVERLAY (tap ili swipe levo/desno da se zatvori) */}
+      {/* OVERLAY */}
       {isOpenUI && (
         <GestureDetector gesture={overlayPan}>
           <Animated.View
@@ -568,7 +708,7 @@ const styles = StyleSheet.create({
   },
   categoryBtnText: { color: '#445', fontWeight: '600', fontSize: 16 },
 
-  // SECTION
+  // SEKCIJE
   sectionBlock: { marginBottom: 12 },
   section: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',

@@ -28,6 +28,8 @@ namespace BackEnd.Services
 
         public async Task KreirajDogadjaj(Dogadjaj dogadjaj)
         {
+            
+
             await _dogadjaji.InsertOneAsync(dogadjaj);
 
             // Pretpostavljamo da dogadjaj.KorisnikId sadrži ID korisnika koji kreira događaj
@@ -74,11 +76,12 @@ namespace BackEnd.Services
                 .Set(d => d.Slike, dogadjaj.Slike)
                 .Set(d => d.Mapa, dogadjaj.Mapa)
                 .Set(d => d.TvojeUsluge, dogadjaj.TvojeUsluge)
-                .Set(d => d.Kategorija, dogadjaj.Kategorija);
+                .Set(d => d.Kategorija, dogadjaj.Kategorija)
+                .Set(d=>d.PodDogadjaji, dogadjaj.PodDogadjaji);
 
             var result = await _dogadjaji.UpdateOneAsync(filter, update);
 
-            return result.ModifiedCount > 0;
+            return result.ModifiedCount >= 0;
         }
 
 
@@ -97,14 +100,13 @@ namespace BackEnd.Services
             if (!string.IsNullOrEmpty(filter.DatumOd) && !string.IsNullOrEmpty(filter.DatumDo))
             {
                 var sesijaFilter = Builders<DogadjajSesija>.Filter.And(
-                     Builders<DogadjajSesija>.Filter.Gte(s => s.datumPocetka, filter.DatumOd),
-                     Builders<DogadjajSesija>.Filter.Lte(s => s.datumPocetka, filter.DatumDo)
-                 );
-
+                    Builders<DogadjajSesija>.Filter.Gte(s => s.datumPocetka, filter.DatumOd),
+                    Builders<DogadjajSesija>.Filter.Lte(s => s.datumPocetka, filter.DatumDo)
+                );
                 filters.Add(builder.ElemMatch(d => d.Sesije, sesijaFilter));
             }
 
-            if(!string.IsNullOrEmpty(filter.korisnikId))
+            if (!string.IsNullOrEmpty(filter.korisnikId))
                 filters.Add(builder.Eq(d => d.KorisnikId, filter.korisnikId));
 
             if (filter.Interesovanja != null && filter.Interesovanja.Any())
@@ -122,9 +124,44 @@ namespace BackEnd.Services
 
             var combinedFilter = filters.Any() ? builder.And(filters) : builder.Empty;
 
+            
+            var sortBuilder = Builders<Dogadjaj>.Sort;
+            SortDefinition<Dogadjaj> sortDefinition = null;
+
+            if (!string.IsNullOrEmpty(filter.SortiranjePo))
+            {
+                switch (filter.SortiranjePo.ToLower())
+                {
+                    case "datum":
+                      
+                        sortDefinition = sortBuilder.Ascending(d => d.Sesije.First().datumPocetka);
+                        break;
+                    case "cena":
+                        
+                        sortDefinition = sortBuilder.Ascending(d => d.Karte.First().cena);
+                        break;
+                    default:
+                        
+                        sortDefinition = sortBuilder.Descending(d => d.Naziv);
+                        break;
+                }
+            }
+            else
+            {
+                
+                sortDefinition = sortBuilder.Descending(d => d.Naziv);
+            }
+
             int skip = (filter.Strana - 1) * filter.VelicinaStrane;
 
-            var dogadjajiPlusJedan = await _dogadjaji.Find(combinedFilter)
+            var findOperation = _dogadjaji.Find(combinedFilter);
+
+            if (sortDefinition != null)
+            {
+                findOperation = findOperation.Sort(sortDefinition);
+            }
+
+            var dogadjajiPlusJedan = await findOperation
                 .Skip(skip)
                 .Limit(filter.VelicinaStrane + 1)
                 .ToListAsync();
@@ -138,7 +175,8 @@ namespace BackEnd.Services
                     Lokacija = d.Lokacija,
                     Slika = d.Slike != null && d.Slike.Count > 0 ? d.Slike[0] : null,
                     Karta = d.Karte != null && d.Karte.Count > 0 ? d.Karte[0] : null,
-                    Sesija = d.Sesije?.FirstOrDefault()
+                    Sesija = d.Sesije?.FirstOrDefault(),
+                    IdKorisnika = d.KorisnikId
                 })
                 .Take(filter.VelicinaStrane)
                 .ToList();

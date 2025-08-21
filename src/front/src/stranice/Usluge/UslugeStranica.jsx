@@ -3,7 +3,7 @@ import UslugaKartica from '../../komponente/UslugaKartica';
 import './UslugeStranica.css';
 import HederLogovan from '../../komponente/HederLogovan';
 import { useFetcher } from 'react-router-dom';
-
+import config from '../../config';
 const UslugeStranica = () => {
   const [pretraga, setPretraga] = useState('');
   const [kategorija, setKategorija] = useState('');
@@ -69,7 +69,7 @@ const UslugeStranica = () => {
 const fetchFiltered = async () => {
 setImaJos(false);
 try{
-    const res = await fetch("http://localhost:5167/api/VratiParcijalnoUsluge",{
+    const res = await fetch(`${config.baseURL}/api/VratiParcijalnoUsluge`,{
       method:"POST",
       headers: {"Content-Type":"application/json"},
       body: JSON.stringify({

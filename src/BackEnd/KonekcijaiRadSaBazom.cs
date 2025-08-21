@@ -13,6 +13,9 @@ using System.Net.NetworkInformation;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using BackEnd.Kontroleri;
 using System.Net;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Mail;
 
 namespace RadSaBazom
 {
@@ -40,7 +43,7 @@ namespace RadSaBazom
         private static IMongoCollection<Novcanik> kolekcijaNovcanika = baza.GetCollection<Novcanik>("Novcanik");
         private static IMongoCollection<Kasa> kolekcijaKasa = baza.GetCollection<Kasa>("Kasa");
         private static IMongoCollection<DanDogadjaji> kolekcijaKalendar = baza.GetCollection<DanDogadjaji>("Kalendar");
-        public static Korisnik? RegistrujKorisnika(Korisnik korisnik)
+        public static Korisnik? RegistrujKorisnika(Korisnik? korisnik)
         {
             var filterUser = Builders<Korisnik>.Filter.Eq(k => k.Username, korisnik.Username);
             var postojeciUser = kolekcijaKorisnika.Find(filterUser).FirstOrDefault();
@@ -55,10 +58,13 @@ namespace RadSaBazom
             }
 
             korisnik.Sifra = BCrypt.Net.BCrypt.HashPassword(korisnik.Sifra);
-
+            
+     
+            korisnik.Verifikovan = false;
+            korisnik.VerifikacioniToken = Guid.NewGuid().ToString();
             kolekcijaKorisnika.InsertOne(korisnik);
             var novcanikk = KreirajNovcanik(korisnik.Id);
-            korisnik.IdNovcanik = novcanikk.Id;
+
             return korisnik;
         }
 
@@ -308,7 +314,26 @@ namespace RadSaBazom
         private static IMongoCollection<Dogadjaj> kolekcijaDogadjaj = baza.GetCollection<Dogadjaj>("Dogadjaj");
         public static void SacuvajDogadjaj(BackEnd.DTO.Dogadjaj dogadjaj)
         {
-           
+            Console.WriteLine(dogadjaj);
+            if (dogadjaj.Usluge != null)
+            {
+                foreach (var usluga in dogadjaj.Usluge)
+                {
+
+                    usluga.IdZaDogadjaj = ObjectId.GenerateNewId().ToString();
+                    Console.WriteLine(usluga.IdZaDogadjaj);
+                }
+            }
+            if (dogadjaj.Karte != null)
+            {
+                foreach (var karta in dogadjaj.Karte)
+                {
+                    if(karta.besplatna != true)
+                    karta.id = ObjectId.GenerateNewId().ToString();
+       
+                }
+            }
+
             kolekcijaDogadjaj.InsertOne(dogadjaj);
             KonekcijaiRadSaBazom.UvecajBrojKreiranihDogadjaja(dogadjaj.KorisnikId);
         }
@@ -534,7 +559,7 @@ namespace RadSaBazom
 
         }
 
-        public static async Task<string> KupiIzKase(string korisnikId, int ukupnoPara, string user, KupljenaKarta karta, int kolicina, int dostupno)
+        public static async Task<string> KupiIzKase(string korisnikId, int ukupnoPara, string user, KupljenaKarta karta, int kolicina, int? dostupno)
         {
             var filterKorisnik = Builders<Korisnik>.Filter.Eq(k => k.Id, korisnikId);
             var korisnik = await kolekcijaKorisnika.Find(filterKorisnik).FirstOrDefaultAsync();
@@ -552,7 +577,8 @@ namespace RadSaBazom
                 return "Greška: Nemate dovoljno sredstava za kupovinu.";
             }
 
-            if (dostupno < kolicina)
+            // Provera dostupnosti samo ako je broj karata ograničen (ako 'dostupno' ima vrednost)
+            if (dostupno!=-1 && dostupno.Value < kolicina)
             {
                 return "Greška: Nema dovoljno dostupnih karata.";
             }
@@ -563,7 +589,6 @@ namespace RadSaBazom
                 await kolekcijaKorisnika.UpdateOneAsync(filterKorisnik, updateNullCheck);
             }
 
-
             var filterDogadjaj = Builders<Dogadjaj>.Filter.Eq(d => d.Id, karta.idDogadjaja);
             var dogadjaj = await kolekcijaDogadjaj.Find(filterDogadjaj).FirstOrDefaultAsync();
 
@@ -572,43 +597,56 @@ namespace RadSaBazom
                 return "Greška: Događaj nije pronađen.";
             }
 
-        
             foreach (var item in dogadjaj.Karte)
             {
                 if (item.naziv == karta.nazivKarte)
                 {
-                    item.dostupneKarte -= kolicina;
+                    // Smanji broj dostupnih karata samo ako je ograničen
+                    if (item.dostupneKarte.HasValue)
+                    {
+                        item.dostupneKarte -= kolicina;
+                    }
                     break;
                 }
             }
             var updateDogadjaj = Builders<Dogadjaj>.Update.Set(d => d.Karte, dogadjaj.Karte);
             await kolekcijaDogadjaj.UpdateOneAsync(filterDogadjaj, updateDogadjaj);
 
-    
             var kupljeneKarte = new List<KupljenaKarta>();
             for (int i = 0; i < kolicina; i++)
             {
+                var novaKartaId = ObjectId.GenerateNewId().ToString();
+                Console.WriteLine(karta?.sesije[0]?.datumPocetka);
                 var novaKarta = new KupljenaKarta
                 {
-                    id = ObjectId.GenerateNewId().ToString(),
-                    idDogadjaja = karta.idDogadjaja,
-                    lokacijaDogadjaja = karta.lokacijaDogadjaja,
-                    nazivKarte = karta.nazivKarte,
-                    vremeOdrzavanja = karta.vremeOdrzavanja,
-                    datumOdrzavanja = karta.datumOdrzavanja,
-                    narudzbenica = ObjectId.GenerateNewId().ToString(), 
+                    id = novaKartaId,
+                    idDogadjaja = karta?.idDogadjaja,
+                    lokacijaDogadjaja = karta?.lokacijaDogadjaja,
+                    nazivKarte = karta?.nazivKarte,
+                    narudzbenica = ObjectId.GenerateNewId().ToString(),
                     username = user,
-                    SlikaDogadjaja = karta.SlikaDogadjaja,
-                    nazivDogadjaja = karta.nazivDogadjaja,
+                    SlikaDogadjaja = karta?.SlikaDogadjaja,
+                    nazivDogadjaja = karta?.nazivDogadjaja,
+                    sesije = karta?.sesije?.Select(s => new SkeniranoDogadjajSesija
+                    {
+                        datumPocetka = s?.datumPocetka,
+                        datumKraja = s?.datumKraja,
+                        vremePocetka = s?.vremePocetka,
+                        vremeKraja = s?.vremeKraja,
+                        skenirano = false
+                    }).ToList(),
+                    qrCode = GenerisanjeQrKoda.GenerateQrCode(
+                        $"localhost:5167/api/karte/validate/{novaKartaId}"
+                    ),
+                    rezervisaneUsluge = karta?.rezervisaneUsluge
                 };
+
                 kupljeneKarte.Add(novaKarta);
             }
 
-            
             var updateKorisnik = Builders<Korisnik>.Update.PushEach(k => k.NizKupljenihKarata, kupljeneKarte);
             await kolekcijaKorisnika.UpdateOneAsync(filterKorisnik, updateKorisnik);
 
-            
             var transakcija = new Transakcija
             {
                 Id = ObjectId.GenerateNewId().ToString(),
@@ -1075,6 +1113,8 @@ namespace RadSaBazom
 
             return true;
         }
+
+   
 
 
 

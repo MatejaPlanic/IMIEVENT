@@ -26,7 +26,6 @@ namespace BackEnd.Kontroleri
                 userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             }
 
-            filter.korisnikId = userId;
 
             var (dogadjaji, hasNextPage) = await _dogadjajService.VratiDogadjajeFiltrirano(filter);
 

@@ -6,12 +6,13 @@ import Aktivizam from './Aktivizam';
 import InteresovanjaZuto from '../../komponente/DogadjajiInteresovanja';
 import './Aktivizam.css'
 import React, { useState, useEffect } from "react";
+import config from '../../config';
 
 function PocetnaLogovan() {
    useEffect(() => {
       const pozoviApi = async () => {
         try {
-          const response = await fetch("http://localhost:5167/api/DodajDatume", {
+          const response = await fetch(`${config.baseURL}/api/DodajDatume`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",

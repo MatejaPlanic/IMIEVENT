@@ -1,21 +1,76 @@
 import React, { useState, useRef } from 'react';
 import './KupljenaKarta.css';
 import kartaSlika from './arsenal.jpg';
-import { QRCodeSVG } from 'qrcode.react';
+import config from '../config';
 
 const KupljenaKarta = ({
+  id,
+  idDogadjaja,
+  lokacijaDogadjaja,
+  nazivKarte,
+  narudzbenica,
+  SlikaDogadjaja,   // koristimo samo za prikaz
   nazivDogadjaja,
-  imeKupca,
-  emailKupca,
-  lokacija,
-  datum,
-  narudzbenicaId,
-  slika
+  sesije,           // [{ datumPocetka, vremePocetka, datumKraja, vremeKraja }]
+  qrCode,           // preporuka: data:image/png;base64,...
+  username,         // opcionalno; ako ne pošalješ, backend će uzeti iz tokena/email-a
 }) => {
   const [zoomData, setZoomData] = useState(null);
   const [flipped, setFlipped] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [isEmailing, setIsEmailing] = useState(false);
+  const [emailStatus, setEmailStatus] = useState({ msg: '', type: '' }); // <- ovde pišemo poruku
   const cardRef = useRef(null);
 
+  const token =
+    sessionStorage.getItem('token') ||
+    localStorage.getItem('token') ||
+    '';
+
+  // ===== Helpers =====
+  const sanitize = (v) =>
+    (v || 'karta').toString().replace(/[\\/:"*?<>|]+/g, '_');
+
+  const saveBlobAs = async (res, filename) => {
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  };
+
+  const buildPreviewPayload = () => {
+    const s0 = (Array.isArray(sesije) && sesije[0]) || {};
+    const startDate = (s0?.datumPocetka || '').toString();
+    const endDate   = (s0?.datumKraja    || startDate).toString();
+    const startTime = (s0?.vremePocetka  || '').toString();
+    const endTime   = (s0?.vremeKraja    || '').toString();
+
+    return {
+      id: id || '',
+      nazivDogadjaja: nazivDogadjaja || '',
+      lokacijaDogadjaja: lokacijaDogadjaja || '',
+      nazivKarte: nazivKarte || '',
+      username: username || '',          // optionalno, backend ima fallback
+      narudzbenica: narudzbenica || '',
+      idDogadjaja: idDogadjaja || '',
+      qrCode: qrCode || '',
+      sesije: [
+        {
+          datumPocetka: startDate,
+          vremePocetka: startTime,
+          datumKraja: endDate,
+          vremeKraja: endTime,
+        },
+      ],
+    };
+  };
+
+  // ===== Actions =====
   const handleZoom = () => {
     const rect = cardRef.current.getBoundingClientRect();
     setZoomData({
@@ -29,12 +84,101 @@ const KupljenaKarta = ({
   const handleClose = () => {
     setZoomData(null);
     setFlipped(false);
+    setEmailStatus({ msg: '', type: '' });
   };
 
+  // Download: koristi preview (uvek radi), pa po želji fallback na stampaj/{narudzbenica}
+  const handleDownloadPdf = async (e) => {
+    e?.stopPropagation?.();
+    if (!token) return alert('Niste ulogovani.');
+    setIsDownloading(true);
+    try {
+      // 1) PREVIEW (radi bez baze)
+      try {
+        const payload = buildPreviewPayload();
+        const res = await fetch(`${config.baseURL}/api/KupljenaKartaPdfKontroler/preview`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(await res.text());
+        await saveBlobAs(res, `karta_${sanitize(narudzbenica || id)}.pdf`);
+        return;
+      } catch (_err) {
+        console.warn('Preview nije uspeo, pokušavam stampaj/{narudzbenica}', _err);
+      }
+
+      // 2) Opcioni fallback (ako baš želiš kroz bazu)
+      if (!narudzbenica) throw new Error('Nema narudžbenice za stampaj/{value}.');
+      const res2 = await fetch(
+        `${config.baseURL}/api/KupljenaKartaPdfKontroler/stampaj/${encodeURIComponent(narudzbenica)}`,
+        { method: 'GET', headers: { 'Authorization': `Bearer ${token}` } }
+      );
+      if (!res2.ok) {
+        const txt = await res2.text().catch(() => '');
+        throw new Error(txt || `Greška HTTP ${res2.status}`);
+      }
+      await saveBlobAs(res2, `karta_${sanitize(narudzbenica)}.pdf`);
+    } catch (err) {
+      console.error(err);
+      alert('Došlo je do greške pri preuzimanju PDF-a.');
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  // Email: ide samo na posalji-sebi-preview (bez 404 u konzoli)
+  const handleSendEmail = async (e) => {
+    e?.stopPropagation?.();
+    if (!token) return alert('Niste ulogovani.');
+    setIsEmailing(true);
+    setEmailStatus({ msg: '', type: '' });
+
+    try {
+      const payload = buildPreviewPayload();
+      const res = await fetch(`${config.baseURL}/api/KupljenaKartaPdfKontroler/posalji-sebi-preview`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        throw new Error(txt || `Greška HTTP ${res.status}`);
+      }
+
+      const data = await res.json().catch(() => ({}));
+      // ✔️ Bez alert-a — samo poruka ispod
+      setEmailStatus({
+        msg: `Email je poslat na vaš email${data?.to ? ` (${data.to})` : ''}. Proverite SPAM ako ne vidite mejl.`,
+        type: 'success'
+      });
+    } catch (err) {
+      console.error(err);
+      // I grešku prikazujemo ispod, umesto alert-a
+      setEmailStatus({
+        msg: 'Došlo je do greške pri slanju emaila.',
+        type: 'error'
+      });
+    } finally {
+      setIsEmailing(false);
+    }
+  };
+
+  // ===== UI =====
   const CardContent = () => (
     <div className="event-pass">
       <div className="event-pass-image">
-        <img src={slika !== "" ? slika : kartaSlika} alt={nazivDogadjaja} />
+        <img
+          src={SlikaDogadjaja !== '' ? SlikaDogadjaja : kartaSlika}
+          alt={nazivDogadjaja || 'Dogadjaj'}
+        />
       </div>
       <div className="event-pass-info">
         <h2 className="event-pass-title">EVENT PASS</h2>
@@ -45,23 +189,23 @@ const KupljenaKarta = ({
           </div>
           <div>
             <p className="label">Location</p>
-            <p className="value">{lokacija}</p>
+            <p className="value">{lokacijaDogadjaja}</p>
           </div>
           <div>
             <p className="label">Start Date</p>
-            <p className="value">{datum[0]}</p>
+            <p className="value">{sesije?.[0]?.datumPocetka}</p>
           </div>
           <div>
             <p className="label">End Date</p>
-            <p className="value">{datum[datum.length - 1]}</p>
+            <p className="value">{sesije?.[0]?.datumKraja}</p>
           </div>
           <div>
             <p className="label">Name</p>
-            <p className="value">{imeKupca}</p>
+            <p className="value">{nazivKarte}</p>
           </div>
           <div>
             <p className="label">Order #</p>
-            <p className="value">{narudzbenicaId}</p>
+            <p className="value">{narudzbenica}</p>
           </div>
         </div>
       </div>
@@ -69,31 +213,61 @@ const KupljenaKarta = ({
   );
 
   const BackContent = () => (
-   <div className="flip-back">
-    <div className='iznad'>
-    <div className="back-left">
-      <h2>QR Kod za vašu kartu</h2>
-      <p>Skenirajte kod na ulazu</p>
-    </div>
-    <div className="back-right">
-      <QRCodeSVG value={`Order ID: ${narudzbenicaId}`} size={200} />
-    </div>
-    </div>
-    <div className="back-bottom">
-      <button onClick={() => setFlipped(false)}>⬅ Nazad</button>
-      <button>Email</button>
-      <button>Preuzmi</button>
+    <div className="flip-back" onClick={(e) => e.stopPropagation()}>
+      <div className='iznad'>
+        <div className="back-left">
+          <h2>QR Kod za vašu kartu</h2>
+          <p>Skenirajte kod na ulazu</p>
+        </div>
+        <div className="back-right">
+          {qrCode ? (
+            <img src={qrCode} alt="QR Karta" style={{ width: '200px' }} />
+          ) : (
+            <p>Učitavanje...</p>
+          )}
+        </div>
+      </div>
+      <div className="back-bottom">
+        <button onClick={(e) => { e.stopPropagation(); setFlipped(false); }}>⬅ Nazad</button>
+        <button
+          onClick={handleSendEmail}
+          disabled={isEmailing}
+          aria-busy={isEmailing}
+          title="Pošalji PDF ulaznicu na email"
+        >
+          {isEmailing ? 'Slanje…' : 'Email'}
+        </button>
+        <button
+          onClick={handleDownloadPdf}
+          disabled={isDownloading}
+          aria-busy={isDownloading}
+          title="Preuzmi PDF ulaznicu"
+        >
+          {isDownloading ? 'Preuzimanje…' : 'Preuzmi'}
+        </button>
+      </div>
 
+      {/* Poruka ispod dugmića */}
+      <div
+        aria-live="polite"
+        role="status"
+        style={{
+          marginTop: 10,
+          fontSize: 13.5,
+          color: emailStatus.type === 'error' ? '#B91C1C' : '#166534', // crveno / zeleno
+          minHeight: 18
+        }}
+      >
+        {emailStatus.msg}
+      </div>
     </div>
-    
-  </div>
   );
 
   return (
     <>
       {/* Originalna mala karta */}
       <div ref={cardRef} className="event-pass">
-        <button className="corner-btn" onClick={handleZoom}>
+        <button className="corner-btn" onClick={handleZoom} title="Uvećaj">
           ⟳
         </button>
         <CardContent />
@@ -118,13 +292,15 @@ const KupljenaKarta = ({
                   <div className="flip-front">
                     <CardContent />
                     <div className="Ispod">
-                      <button onClick={() => setFlipped(true)}>Pogledaj detalje</button>
+                      <button onClick={(e) => { e.stopPropagation(); setFlipped(true); }}>
+                        Pogledaj detalje
+                      </button>
                     </div>
                   </div>
                   <BackContent />
                 </div>
               </div>
-              <button className="close-btn" onClick={handleClose}>✕</button>
+              <button className="close-btn" onClick={(e) => { e.stopPropagation(); handleClose(); }}>✕</button>
             </div>
           </div>
         </div>

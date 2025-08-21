@@ -5,6 +5,7 @@ import "../PocetnaStrana/KarticaSaDogadjajem"
 import "./OmiljeniDogadjaji.css"
 import KarticaSaDogadjajem from "../PocetnaStrana/KarticaSaDogadjajem";
 import HederLogovan from "../../komponente/HederLogovan";
+import config from "../../config";
 export default function OmiljeniDogadjaji(){
     const navigate = useNavigate();
     const [omiljeni,setOmiljeni] = useState([]);
@@ -14,7 +15,7 @@ export default function OmiljeniDogadjaji(){
     navigate(`/dogadjaj/${dogadjaj.id}`);
   };
     useEffect(() =>{
-        fetch("http://localhost:5167/api/OmiljeniDogadjajiKontroler/VratiOmiljeneDogadjaje", {
+        fetch(`${config.baseURL}/api/OmiljeniDogadjajiKontroler/VratiOmiljeneDogadjaje`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },

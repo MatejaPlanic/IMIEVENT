@@ -95,7 +95,7 @@ export default function SearchScreen({ navigation }) {
   const renderDogadjaj = ({ item }) => {
     const imageSource = item?.slike?.[0]
       ? { uri: `data:image/jpeg;base64,${item.slike[0].$binary?.base64 || item.slike[0]}` }
-      : require('../assets/default.jpg');
+      : require('../assets/default.png');
 
     const datumTekst = rangeOdDo(item.sesije);
     const price = minCena(item.karte);
@@ -104,7 +104,7 @@ export default function SearchScreen({ navigation }) {
       <TouchableOpacity
         activeOpacity={0.9}
         style={styles.card}
-        onPress={() => navigation.navigate('Dogadjaj', { id: item.id, ...item })}
+        onPress={() => navigation.navigate('StranicaDogadjaj', { id: item.id, ...item })}
       >
         {/* 1) Slika */}
         <Image source={imageSource} style={styles.cover} />

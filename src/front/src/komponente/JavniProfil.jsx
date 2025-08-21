@@ -1,199 +1,253 @@
-import React, { useEffect,useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./JavniProfil.css";
-import profil from './profil.png'
+import profil from './profil.png';
+import config from "../config";
+import arsenal from "./arsenal.jpg";
 
-function StatCard({ label, value }) {
-    return (
-        <div className="profil-stat-card">
-            <div className="profil-stat-label">{label}</div>
-            <div className="profil-stat-value">{value}</div>
-        </div>
-    );
+function StatCard({ label, value, onClick }) {
+  return (
+    <div 
+      className="profil-stat-card" 
+      onClick={onClick} 
+      style={{ cursor: onClick ? "pointer" : "default" }}
+    >
+      <div className="profil-stat-label">{label}</div>
+      <div className="profil-stat-value">{value}</div>
+    </div>
+  );
 }
-const JavniProfil = ({idkorisnika}) => {
-  const [prati,setPrati] = useState();
+
+const JavniProfil = ({ idkorisnika }) => {
+  const [korisnik, setKorisnik] = useState(null);
+  const [ja, setJa] = useState(null);
+  const [sviPraceni, setSviPraceni] = useState([]);
+  const [prati, setPrati] = useState(false);
   const [refresh, setRefresh] = useState(false);
-  const [korisnik,setKorisnik]= useState();
-  const [ja,setJa]= useState();
-  const [sviPraceni,setSviPraceni]=useState();
-  console.log(idkorisnika)
-  useEffect(()=>{
-    fetch(`http://localhost:5167/api/DajKorisnika`,{
-      headers: {
-                    Authorization: `Bearer ${sessionStorage.getItem("token")}`
-                }
+  const [dogadjaji, setDogadjaji] = useState([]);
+  const [showDogadjaji, setShowDogadjaji] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [strana, setStrana] = useState(1);
+  const [velicinaStrane] = useState(3);
+  const [imaJos, setImaJos] = useState(false);
 
-    }).then((res) => res.json())
-      .then((data) => {
-        setJa(
-          data
-        );
-        console.log(data);
-      })
-      .catch((err) => {
-        console.error("Greška prilikom dohvatanja korisnika:", err);
-      });
+  const todayString = () => new Date().toISOString().split("T")[0];
 
-    const resultat = fetch(`http://localhost:5167/api/DajKorisnika/po-id/${idkorisnika}`,{
-      headers: {
-                    Authorization: `Bearer ${sessionStorage.getItem("token")}`
-                }
+  const idOf = (x) => x?.id || x?._id || x?.Id || x?.ID || "";
+  const titleOf = (x) => x?.naziv || x?.nazivDogadjaja || x?.nazivResursa || "Bez naziva";
+  const subOf = (x) => x?.lokacijaDogadjaja || x?.lokacija || x?.opis || "";
+  const imgOf = (x) => {
+    const b64 = x?.slikaBase64 || x?.slikaDogadjaja || x?.SlikaDogadjaja || null;
+    return b64 ? (b64.startsWith("data:") ? b64 : `data:image/png;base64,${b64}`) : null;
+  };
 
-    }).then((res) => res.json())
-      .then((data) => {
-        console.log("Primljena interesovanja:", data.interesovanja);
-        setKorisnik(
-          data
-        );
-        console.log(data);
-      })
-      .catch((err) => {
-        console.error("Greška prilikom dohvatanja korisnika:", err);
-      });
-        console.log(korisnik);
-       fetch(`http://localhost:5167/api/PracenjeKorisnikaKontroler/ListaZapracenih`,{
-      headers: {
-                    Authorization: `Bearer ${sessionStorage.getItem("token")}`
-                }
-    }).then((res) => res.json())
-      .then((data) => {
-        console.log("aaaaa",data);
-        setSviPraceni(data);
-        console.log("uvau",sviPraceni);
-      })
-      .catch((err) => {
-        console.error("Greška prilikom dohvatanja korisnika:", err);
-      });
-       
-        
-  },[idkorisnika, refresh])
+  const goTo = (id) => window.location.href = `/dogadjaj/${id}`;
 
-  function dodaj(){
-    fetch(`http://localhost:5167/api/PracenjeKorisnikaKontroler/Zaprati?korisnikZaZapracivanjeId=${idkorisnika}`,{
+  const fetchKorisnici = async () => {
+    try {
+      const [resJa, resKorisnik, resPraceni] = await Promise.all([
+        fetch(`${config.baseURL}/api/DajKorisnika`, { headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } }),
+        fetch(`${config.baseURL}/api/DajKorisnika/po-id/${idkorisnika}`, { headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } }),
+        fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/ListaZapracenih`, { headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } })
+      ]);
 
-      headers: {
-                    
-                    Authorization: `Bearer ${sessionStorage.getItem("token")}`
-                }
-    }).then((res) => res.text())
-      .then((data) => {
-        console.log(data);
-        setRefresh(prev => !prev);
-      })
-      .catch((err) => {
-        console.error("Greška prilikom dohvatanja korisnika:", err);
-      });
-  }
-
-  function izbrisi(){
-    fetch(`http://localhost:5167/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${idkorisnika}`,{
-      method:"DELETE",
-      headers: {
-                    
-                    Authorization: `Bearer ${sessionStorage.getItem("token")}`
-                }
-    }).then((res) => res.text())
-      .then((data) => {
-        console.log(data);
-        setRefresh(prev => !prev);
-      })
-      .catch((err) => {
-        console.error("Greška prilikom skidanja korisnika:", err);
-      });
-  }
-
-
-   const datum = korisnik
-                    ? new Date(korisnik.datumRodjenja).toLocaleDateString()
-                    : "";
+      setJa(await resJa.json());
+      setKorisnik(await resKorisnik.json());
+      setSviPraceni(await resPraceni.json());
+    } catch (err) {
+      console.error("Greška prilikom dohvatanja korisnika:", err);
+    }
+  };
 useEffect(() => {
-  
-  console.log(sviPraceni);
-  if (sviPraceni) {
+  const load = async () => {
+    await fetchKorisnici();
+  };
+  load();
+}, [idkorisnika, refresh]);
 
-    setPrati(sviPraceni.some(k =>k.id === idkorisnika));
-  }
-}, [sviPraceni, idkorisnika]);
-if (!korisnik) {
-  return <div style={{ textAlign: "center", marginTop: "5vh" }}>Učitavanje...</div>;
-}
-return (
 
-  <div className="profil-javni-container">
-    <div className="profil-header">
-      <div className="profil-header-gore">
-        <img
-          src={korisnik?.slikaBase64
-            ? `data:image/jpeg;base64,${korisnik?.slikaBase64}`
-            : "https://ui-avatars.com/api/?name=" +
-              encodeURIComponent(korisnik?.ime || korisnik?.username || "Korisnik")}
-          alt={korisnik?.ime}
-          className="profil-slika"
-        />
+  useEffect(() => {
+    if (sviPraceni && idkorisnika) {
+      setPrati(sviPraceni.some(k => String(k.id) === String(idkorisnika)));
+    }
+  }, [sviPraceni, idkorisnika]);
 
-        <div className="profil-prati-zaprati">
-          <div className="profil-brojke">
-            <div className="brojka">
-              <p className="brojka-labela">Prati</p>
-              <p className="brojka-vrednost">{korisnik?.brojPracenih}</p>
-            </div>
-            <div className="brojka">
-              <p className="brojka-labela">Pratioci</p>
-              <p className="brojka-vrednost">{korisnik?.brojPratioca}</p>
+  const prikaziDogadjaje = async (novaStrana = 1) => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch(`${config.baseURL}/api/SaljiDogadjaje/filtrirani`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+        },
+        body: JSON.stringify({ korisnikId: idkorisnika, strana: novaStrana, velicinaStrane })
+      });
+      const data = await res.json();
+      setDogadjaji(data.dogadjaji || []);
+      setImaJos(data.hasNextPage);
+      setStrana(novaStrana);
+      setShowDogadjaji(true);
+    } catch (err) {
+      console.error(err);
+      setError("Greška prilikom dohvatanja događaja");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const sledecaStrana = () => { if (imaJos) prikaziDogadjaje(strana + 1); };
+  const prethodnaStrana = () => { if (strana > 1) prikaziDogadjaje(strana - 1); };
+
+  const dodaj = async () => {
+    try {
+      await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Zaprati?korisnikZaZapracivanjeId=${idkorisnika}`, { headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } });
+      if (sessionStorage.getItem("token")) {
+        await fetch(`${config.baseURL}/api/Aktivnost`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionStorage.getItem("token")}` },
+          body: JSON.stringify({ Tip: "Pracenja", Aktinovst: `Zapratili ste korisnika: ${korisnik.username}`, datum: todayString() })
+        });
+      }
+      setRefresh(prev => !prev);
+    } catch (err) { console.error(err); }
+  };
+
+  const izbrisi = async () => {
+    try {
+      await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${idkorisnika}`, { method: "DELETE", headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } });
+      if (sessionStorage.getItem("token")) {
+        await fetch(`${config.baseURL}/api/Aktivnost`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionStorage.getItem("token")}` },
+          body: JSON.stringify({ Tip: "Otpracenja", Aktinovst: `Otpratili ste korisnika: ${korisnik.username}`, datum: todayString() })
+        });
+      }
+      setRefresh(prev => !prev);
+    } catch (err) { console.error(err); }
+  };
+
+  if (!korisnik) return <div style={{ textAlign: "center", marginTop: "5vh" }}>Učitavanje...</div>;
+
+  const datum = korisnik.datumRodjenja ? new Date(korisnik.datumRodjenja).toLocaleDateString() : "";
+
+  return (
+    <>
+      <div className="profil-javni-container">
+        {/* Profil header */}
+        <div className="profil-header">
+          <div className="profil-header-gore">
+            <img
+              src={korisnik?.slikaBase64
+                ? `data:image/jpeg;base64,${korisnik?.slikaBase64}`
+                : `https://ui-avatars.com/api/?name=${encodeURIComponent(korisnik?.ime || korisnik?.username || "Korisnik")}`}
+              alt={korisnik?.ime}
+              className="profil-slika"
+            />
+
+            <div className="profil-prati-zaprati">
+              <div className="profil-brojke">
+                <div className="brojka">
+                  <p className="brojka-labela">Prati</p>
+                  <p className="brojka-vrednost">{korisnik?.brojPracenih}</p>
+                </div>
+                <div className="brojka">
+                  <p className="brojka-labela">Pratioci</p>
+                  <p className="brojka-vrednost">{korisnik?.brojPratioca}</p>
+                </div>
+              </div>
+              {String(ja?.id) !== String(idkorisnika) && (
+                prati ? (
+                  <button className="profil-header-goreb" onClick={izbrisi}>Otprati</button>
+                ) : (
+                  <button className="profil-header-goreb" onClick={dodaj}>Prati</button>
+                )
+              )}
             </div>
           </div>
+          <h2>{korisnik?.ime} {korisnik?.prezime}</h2>
+          <p className="profil-opis">{korisnik?.omeni || "Ovaj korisnik još nema opis."}</p>
+        </div>
 
-         {String(ja?.id) !== String(idkorisnika) && (
-  prati ? (
-    <button className="profil-header-goreb" onClick={izbrisi}>Otprati</button>
-  ) : (
-    <button className="profil-header-goreb" onClick={dodaj}>Prati</button>
-  )
-)}
+        {/* Srednji deo */}
+        <div className="profil-srednji-deo">
+          <div className="profil-datum">
+            <p className="profil-datum-datumtekst">Rodjen/a:</p>
+            <p className="profil-datum-datum">{datum || "?????"}</p>
+          </div>
+          <div className="profil-zanimanja">
+            <p className="profil-zanimanjaTekst">Cime se bavim:</p>
+            <p className="profil-zanimanjap">{korisnik?.zanimanje || "?????"}</p>
+          </div>
+        </div>
+
+        {/* Interesovanja */}
+        <div className="profil-interesovanja">
+          <h3>Interesovanja</h3>
+          {korisnik?.interesovanja?.length > 0 ? korisnik.interesovanja.map((i, idx) => (
+            <div key={idx} className="interesovanje-blok">
+              <h4>{i.kategorija}</h4>
+              <div className="tag-container">
+                {Array.isArray(i.tagovi) && i.tagovi.length > 0 ? i.tagovi.map((tag, tIdx) => (
+                  <span key={tIdx} className="tag">{tag}</span>
+                )) : <p style={{color: "gray"}}>Nema tagova.</p>}
+              </div>
+            </div>
+          )) : <p>Korisnik još nije dodao interesovanja.</p>}
+        </div>
+
+        {/* Stat cards */}
+        <div className="profil-stats-row">
+          <StatCard label="Broj kreiranih događaja" value={korisnik?.brojKreiranihDogadjaja} onClick={() => prikaziDogadjaje(1)} />
+          <StatCard label="Broj kreiranih resursa" value={korisnik?.brojKreiranihResursa} />
         </div>
       </div>
-        <h2>{korisnik?.ime} {korisnik?.prezime}</h2>
-        <p className="profil-opis">{korisnik?.omeni || "Ovaj korisnik još nema opis."}</p>
-      </div>
 
-      <div className="profil-srednji-deo">
-      <div className="profil-datum">
-          <p className="profil-datum-datumtekst">Rodjen/a:</p>
-          <p className="profil-datum-datum">{datum || "?????"}</p>
-      </div>
-      <div className="profil-zanimanja">
-        <p className="profil-zanimanjaTekst">Cime se bavim:</p>
-        <p className="profil-zanimanjap">{korisnik?.zanimanje || "?????"}</p>
-      </div>
-    </div>
-      
-<div className="profil-interesovanja">
-  <h3>Interesovanja</h3>
-  {korisnik?.interesovanja && korisnik.interesovanja.length > 0 ? (
-    korisnik.interesovanja.map((interesovanje, index) => (
-      <div key={index} className="interesovanje-blok">
-        <h4>{interesovanje.kategorija}</h4>
-        <div className="tag-container">
-          {Array.isArray(interesovanje.tagovi) && interesovanje.tagovi.length > 0 ? (
-            interesovanje.tagovi.map((tag, i) => (
-              <span key={i} className="tag">{tag}</span>
-            ))
-          ) : (
-            <p style={{ color: "gray" }}>Nema tagova.</p>
-          )}
-        </div>
-      </div>
-    ))
-  ) : (
-    <p>Korisnik još nije dodao interesovanja.</p>
+      {/* Popup dogadjaji */}
+      {showDogadjaji && (
+        <div className="pp-overlay" onClick={() => setShowDogadjaji(false)}>
+          <div className="pp-box" onClick={e => e.stopPropagation()}>
+            <div className="pp-head">
+              <h3>Kreirani Dogadjaji</h3>
+              <button className="pp-close" onClick={() => setShowDogadjaji(false)}>✕</button>
+            </div>
+
+            {loading && <div className="pp-state">Učitavam…</div>}
+            {error && !loading && <div className="pp-err">{error}</div>}
+
+            {!loading && !error && dogadjaji.length > 0 && (
+              <>
+                <div className="pp-grid">
+                  {dogadjaji.map((x, i) => (
+                    <div key={idOf(x) || i} className="pp-card" onClick={() => goTo(idOf(x))}>
+                      <img className="pp-img" src={imgOf(x) || arsenal} alt={titleOf(x)} />
+                      <div className="pp-body">
+                        <div className="pp-title">{titleOf(x)}</div>
+                        {subOf(x) && <div className="pp-sub">{subOf(x)}</div>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Pagination */}
+                <div className="pp-pagination">
+  {strana > 1 && (
+    <button onClick={prethodnaStrana}>← Prethodna</button>
+  )}
+  <span>Strana {strana}</span>
+  {imaJos && (
+    <button onClick={sledecaStrana}>Sledeća →</button>
   )}
 </div>
-<div className="profil-stats-row">
-                    <StatCard label="Broj kreiranih događaja" value={korisnik?.brojKreiranihDogadjaja} />
-                    <StatCard label="Broj kreiranih resursa" value={korisnik?.brojKreiranihResursa} />
-                </div>
-    </div>
-    
+              </>
+            )}
+
+            {!loading && !error && dogadjaji.length === 0 && <div className="pp-state">Nema stavki.</div>}
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

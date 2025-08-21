@@ -44,15 +44,15 @@
   display: flex;
   justify-content: right;
   align-items: center;
-  right: 10px;
   margin-bottom: 20px;
   gap: 10px;
 }
 
 .sortiranje select{
-    width: 15vh;
-    height: 3vh;
+    max-width: 15vh;
     border-radius: 5px;
+    font-size: small;
+    padding: 3px;
 }
 .event-card {
   width: 300px;

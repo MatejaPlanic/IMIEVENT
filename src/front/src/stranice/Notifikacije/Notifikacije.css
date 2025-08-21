@@ -1,59 +1,182 @@
-.notifikacije-container {
-  max-width: 600px;
-  margin: 30px auto;
-  padding: 20px;
+/* Notifikacije.css */
+
+/* Glavni kontejner stranice */
+.Noti_kontejner {
+    background-color: #f0f2f5;
+    min-height: 100vh;
+    padding-top: 70px; /* Razmak od gornjeg hedera */
+    font-family: Arial, sans-serif;
 }
 
-.title {
-  font-size: 24px;
-  margin-bottom: 20px;
-  font-weight: bold;
-  text-align: center;
+/* Kontejner za glavni sadržaj notifikacija */
+.Noti_glavni_sadrzaj {
+    max-width: 800px;
+    margin: 20px auto;
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-.notifikacije-list {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
+/* Banner sa vrha notifikacija */
+.Noti_baner {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    background-color: #e0f7fa; /* Svetlo plava pozadina */
+    border-left: 5px solid #00acc1; /* Tanka plava linija sa leve strane */
+    color: #00796b;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
 }
 
-.notifikacija-card {
-  background-color: white;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 15px;
-  transition: box-shadow 0.2s ease;
+.Noti_baner:hover {
+    background-color: #b2ebf2;
 }
 
-.notifikacija-card:hover {
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+.Noti_baner_ikona {
+    font-size: 2em;
+    margin-right: 15px;
 }
 
-.notifikacija-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.Noti_baner_tekst {
+    font-size: 1.1em;
+    font-weight: 500;
 }
 
-.poruka {
-  font-size: 16px;
-  margin: 0;
+/* Naslov i brojač nepročitanih notifikacija */
+.Noti_naslov_red {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
 }
 
-.datum {
-  font-size: 13px;
-  color: #777;
-  margin-top: 8px;
+.Noti_naslov {
+    font-size: 2.2em;
+    color: #333;
+    font-weight: bold;
 }
 
-.badge {
-  background-color: #ff4d4f;
-  color: white;
-  font-size: 12px;
-  padding: 3px 8px;
-  border-radius: 12px;
+.Noti_oznaka_cip {
+    display: flex;
+    align-items: center;
+    background-color: #e8eaf6;
+    color: #3f51b5;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 1em;
+    font-weight: bold;
 }
 
-.nova {
-  border-color: #ff4d4f;
+.Noti_oznaka_cip i {
+    font-size: 1.2em;
+    margin-right: 5px;
+}
+
+/* Lista notifikacija */
+.Noti_lista {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Kartica pojedinačne notifikacije */
+.Noti_kartica {
+    background-color: #f8f9fa;
+    padding: 15px 20px;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+}
+
+.Noti_kartica.Noti_nova {
+    background-color: #e3f2fd;
+    border-left: 4px solid #1e88e5;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+.Noti_kartica:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+}
+
+.Noti_kartica_zaglavlje {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.Noti_poruka {
+    font-size: 1.1em;
+    font-weight: 600;
+    color: #444;
+}
+
+/* Oznaka "Novo" na kartici */
+.Noti_oznaka_novo {
+    background-color: #ff5252;
+    color: white;
+    font-size: 0.8em;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 12px;
+    text-transform: uppercase;
+}
+
+/* Datum notifikacije */
+.Noti_datum {
+    font-size: 0.9em;
+    color: #888;
+}
+
+/* Slučaj prazne liste notifikacija */
+.Noti_prazan_omotač {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 50px 0;
+    color: #666;
+}
+
+.Noti_prazna_ikona {
+    font-size: 4em;
+    margin-bottom: 10px;
+}
+
+.Noti_prazan_tekst {
+    font-size: 1.2em;
+}
+
+/* Slučaj učitavanja (spinner) */
+.Noti_učitavanje_omotač {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+}
+
+.Noti_spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(0, 0, 0, 0.1);
+    border-top: 4px solid #1e88e5;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+/* Keyframes za animacije */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }

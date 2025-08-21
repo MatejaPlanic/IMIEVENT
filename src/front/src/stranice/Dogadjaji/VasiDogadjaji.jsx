@@ -19,7 +19,8 @@ import planinarenje from '../PocetnaStrana/slike/tara.jpg';
 import { FaRegCalendarPlus } from "react-icons/fa6";
 import UslugaKartica from "../../komponente/UslugaKartica";
 import Footer from "../../komponente/Footer";
-
+import { FaUserPlus, FaUserMinus,FaPencilAlt  } from 'react-icons/fa';
+import config from "../../config";
 const categoryMap = {
     "Kultura": ["Koncerti", "Predstave", "Izložbe", "Filmske projekcije", "Festival"],
     "Edukacija": ["Radionice", "Konferencije", "Predavanja", "Kursevi", "Meetupi"],
@@ -60,7 +61,27 @@ const VasiDogadjaji = () => {
 
     return () => window.removeEventListener("scroll", revealOnScroll);
   }, []);
-
+  useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    fetch(`${config.baseURL}/api/DajKorisnikaParcijalno`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        setJa({
+          id: data.id,
+          username: data.username,
+          email: data.email,
+          slika: data.slika,
+        });
+      })
+      .catch((err) => {
+        console.error("Greška prilikom dohvatanja korisnika:", err);
+      });
+  }, []);
+    const [ja,setJa]=useState();
     const [dogadjaji, setDogadjaji] = useState([]);
     const [strana, setStrana] = useState(1);
     const velicinaStrane = 6;
@@ -70,13 +91,14 @@ const VasiDogadjaji = () => {
         try {
           const token = sessionStorage.getItem("token");
 
-          const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
+          const res = await fetch(`${config.baseURL}/api/SaljiDogadjaje/filtrirani`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
               "Authorization": `Bearer ${token}`
             },
             body: JSON.stringify({
+              korisnikId:ja.id,
               strana: strana,
               velicinaStrane: velicinaStrane
             })
@@ -91,14 +113,14 @@ const VasiDogadjaji = () => {
       };
 
       fetchDogadjaji();
-    }, [strana]);
+    }, [ja]);
 
     useEffect(() => {
       const fetchDogadjaji = async () => {
         try {
           const token = sessionStorage.getItem("token");
 
-          const res = await fetch("http://localhost:5167/api/VratiParcijalnoUsluge", {
+          const res = await fetch(`${config.baseURL}/api/VratiParcijalnoUsluge`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -131,7 +153,7 @@ const VasiDogadjaji = () => {
               try {
                 const token = sessionStorage.getItem("token");
 
-                const res = await fetch("http://localhost:5167/api/Aktivnost/Poslednje", {
+                const res = await fetch(`${config.baseURL}/api/Aktivnost/Poslednje`, {
                   method: "GET",
                   headers: {
                     "Authorization": `Bearer ${token}`,
@@ -159,6 +181,15 @@ const VasiDogadjaji = () => {
                     break;
                   case "Kreiranje Usluga":
                     ikona = <FaRegCalendarPlus className="ikona" />;
+                    break;
+                  case "Pracenja":
+                    ikona = <FaUserPlus className="ikona"/>
+                    break;
+                  case "Otpracenja":
+                    ikona = <FaUserMinus className="ikona"/>
+                    break;
+                  case "Izmena":
+                    ikona = <FaPencilAlt className="ikona"/>
                     break;
                   default:
                     ikona = null;
@@ -189,7 +220,7 @@ const VasiDogadjaji = () => {
               try {
                 const token = sessionStorage.getItem("token");
 
-                const res = await fetch("http://localhost:5167/api/VratiKarte/Dogadjaji", {
+                const res = await fetch(`${config.baseURL}/api/VratiKarte/Dogadjaji`, {
                   method: "GET",
                   headers: {
                     "Authorization": `Bearer ${token}`,
@@ -219,7 +250,6 @@ const VasiDogadjaji = () => {
         usluge: useRef(null),
         dogadjaji: useRef(null),
         kupljeni: useRef(null),
-        istrazite: useRef(null),
     };
 
     const skrolujDo = (ime) => {
@@ -231,7 +261,6 @@ const VasiDogadjaji = () => {
     usluge: <FaRegCalendarPlus />,
     dogadjaji: <MdEvent />,
     kupljeni: <FaTicketAlt />,
-    istrazite: <BiSearchAlt />
     };
 
     const elementiRef = useRef([]);
@@ -251,13 +280,7 @@ const VasiDogadjaji = () => {
     }, []);
 
 
-  const categories = [
-    { img: koncerti, label: 'Zabava' },
-    { img: javninastup, label: 'Edukacija' },
-    { img: sport, label: 'Drustveno' },
-    { img: umetnost, label: 'Kultura' },
-    { img: planinarenje, label: 'Rekreacija' },
-  ];
+
 
 
     const [aktivnaSekcija, setAktivnaSekcija] = useState("aktivnosti");
@@ -303,7 +326,7 @@ const VasiDogadjaji = () => {
     try {
       
       const token = sessionStorage.getItem("token");
-      const res = await fetch("http://localhost:5167/api/Aktivnost/Datum", {
+      const res = await fetch(`${config.baseURL}/api/Aktivnost/Datum`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -358,15 +381,15 @@ const VasiDogadjaji = () => {
       </section>
 
     <div className="horizontalni-meni">
-        {[ "dogadjaji", "usluge", "aktivnosti", "kupljeni", "istrazite"].map((ime) => (
+        {[ "dogadjaji", "usluge", "aktivnosti", "kupljeni"].map((ime) => (
           <button key={ime} onClick={() => skrolujDo(ime)} className={aktivnaSekcija === ime ? "aktivno" : "meni-dugme"}> {/*className={aktivnaSekcija === ime ? "aktivno" : ""}*/}
             <span className="ikonica">{ikonice[ime]}</span>
             <span className="tekst">
                 {ime === "aktivnosti" ? "Aktivnosti" :
                 ime === "usluge" ? "Moje usluge" :
                 ime === "dogadjaji" ? "Moji događaji" :
-                ime === "kupljeni" ? "Karte Dogadjaji" :
-                "Istražite"}
+                ime === "kupljeni" ? "Karte Dogadjaji" : "Nepoznato"
+              }
             </span>
           </button>
         ))}
@@ -531,25 +554,9 @@ const VasiDogadjaji = () => {
           <button className="dodaj-dugme" onClick={()=> navigate("/dogadjaji")}>Poseti dogadjaje</button>
         </div>
       </section>
-
-      <section ref={sekcijaRefs.istrazite} data-id="istrazite" className="sekcija">
-        <h2> Istražite</h2>
-        <section>
-        <div className="list-categories">
-            {categories.map((cat, index) => (
-            <div key={index} className="category-item" onClick={() => handleCategoryClick(cat.label)}>
-                <img src={cat.img} alt={cat.label} />
-                <div className="label">{cat.label}</div>
-            </div>
-            ))}
-        </div>
-        </section>
-        
-      </section>
-
        {showAktivnostiPopup && (
         <div className="popup-backdrop" onClick={() => setShowAktivnostiPopup(false)}>
-          <div className="popup-content" onClick={(e) => e.stopPropagation()}>
+          <div className="popup-content-aktivnosti " onClick={(e) => e.stopPropagation()}>
             <h2>Aktivnosti po datumu</h2>
             <div className="lista-sa-navigacijomm">
               <p onClick={idiLevoAktivnosti}>‹</p>

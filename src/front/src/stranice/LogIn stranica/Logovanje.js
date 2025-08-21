@@ -4,7 +4,7 @@ import { faCheck,faTimes,faInfoCircle } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import "./Logovanje.css"
 
-import logo from './LOGOIMIEVENT2.png';
+import logo from './strelica.png';
 import gugl from './IkonicaGugl.webp'
 import config from "../../config";
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -18,7 +18,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
   const [pwd,setPwd] = useState('');
   const [validPwd,setValidPwd] = useState(false);
   const [pwdFocus,setPwdFocus] = useState(false);
-
+  
   useEffect(() => {
     const result = PWD_Reg.test(pwd);
     console.log(result);
@@ -42,7 +42,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
       console.log("greska");
       return;
     }
-      fetch(`http://localhost:5167/api/UlogujKorisnika`, {
+      fetch(`${config.baseURL}/api/UlogujKorisnika`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -58,10 +58,8 @@ import { Navigate, useNavigate } from 'react-router-dom';
     if (res.ok) {
       const data = await res.json();
       const token = data.token;
-
       if (token) {
         sessionStorage.setItem("token", token); 
-        
         postavi();
       } else {
         alert("Token nije dobijen.");
@@ -69,7 +67,11 @@ import { Navigate, useNavigate } from 'react-router-dom';
     } else if (res.status === 409) {
       setNijePrijavljen("Email ili lozinka je pogresna");
       
-    } else {
+    } else if (res.status === 410) {
+      setNijePrijavljen("Korisnik nije verifikovan");
+      
+    }
+    else {
       alert("Greška prilikom logovanja.");
     }
   })
@@ -85,19 +87,20 @@ import { Navigate, useNavigate } from 'react-router-dom';
   return (
     <>
     <div className="register-container">
-      <div className="register-left">
-      <h2>Otkrijte najnovije događaje</h2><br/>
-      <p>Ulogujte se za dnevne preporuke!</p>
-    </div>
+       <div className="register-left">
+        <span className="logo-section" onClick={()=>navigate(-1)}>
+          <img src={logo} alt="Event logo"/>
+      
+        </span>
+        <h2>Otkrijte najnovije događaje</h2>
+        <p>Svi aktuelni događaji na jednom mestu!</p>
+      </div>
     
       <div className="register-right">
-      <button className="google-btn">
-        <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google logo" />
-        Uloguj se pomoću Google
-      </button>
-
+      
+      <img src=""/>
       <div className="separator">
-        <hr /> <span>ILI</span> <hr />
+        <hr /> <span><h1>Ulogujte se</h1></span> <hr />
       </div>
 
       <form className="register-form" onSubmit={ulogujKorisnika}>

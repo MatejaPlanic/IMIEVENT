@@ -2,7 +2,7 @@ import React, { useEffect,useState } from "react";
 import "./KarticaSaDogadjajem.css";
 import { GrLocation } from "react-icons/gr";
 import { FaCalendarDays } from "react-icons/fa6";
-
+import config from "../../config";
 const placeholder = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80";
 
 export default function EventCard({
@@ -21,7 +21,7 @@ export default function EventCard({
   const token = sessionStorage.getItem("token");
 
   useEffect(() => {
-    fetch(`http://localhost:5167/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
+    fetch(`${config.baseURL}/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -37,7 +37,7 @@ export default function EventCard({
   }, []);
 
   const dodaj = (idDogadjaja) => {
-    fetch(`http://localhost:5167/api/OmiljeniDogadjajiKontroler/Dodaj?dogadjajId=${idDogadjaja}`, {
+    fetch(`${config.baseURL}/api/OmiljeniDogadjajiKontroler/Dodaj?dogadjajId=${idDogadjaja}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -47,7 +47,7 @@ export default function EventCard({
       .then((data) => {
         console.log("Uspešno dodat u omiljene:", data);
         onZvezdicaKlik();
-        fetch(`http://localhost:5167/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
+        fetch(`${config.baseURL}/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -62,7 +62,7 @@ export default function EventCard({
       });
   };
   const ukloni = (idDogadjaja) => {
-    fetch(`http://localhost:5167/api/OmiljeniDogadjajiKontroler/UkloniOmiljeni?dogadjajId=${idDogadjaja}`, {
+    fetch(`${config.baseURL}/api/OmiljeniDogadjajiKontroler/UkloniOmiljeni?dogadjajId=${idDogadjaja}`, {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -72,7 +72,7 @@ export default function EventCard({
       .then((data) => {
         console.log("Uspešno uklonjen u omiljene:", data);
         onZvezdicaKlik();
-        fetch(`http://localhost:5167/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
+        fetch(`${config.baseURL}/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,

@@ -5,35 +5,58 @@ import "./KreirajDogadjajMediji.css";
 import { useNavigate } from "react-router-dom";
 import { IoDownloadOutline } from "react-icons/io5";
 import { useDogadjaj } from "./DogadjajContext";
+import { FiX } from "react-icons/fi"; // Uvezeno za ikonu za brisanje
 
 export default function KreirajDogadjajMediji() {
   const fileInput = useRef();
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
   const navigate = useNavigate();
-  const { dogadjaj, updateField, setDogadjaj } = useDogadjaj();
+  const { dogadjaj, updateField } = useDogadjaj();
 
-  const handleFileChange = (e) => {
-    const selected = Array.from(e.target.files);
-    setFiles(selected);
-    const readerPromises = selected.map(
-      file =>
-        new Promise(resolve => {
-          const reader = new FileReader();
-          reader.onload = (ev) => resolve(ev.target.result.split(",")[1]); // skini "data:image/png;base64,"
-          reader.readAsDataURL(file);
-        })
-    );
-    Promise.all(readerPromises).then(base64Slike => {
-      updateField("Slike", base64Slike);
+  const handleFileChange = async (e) => {
+    const newlySelectedFiles = Array.from(e.target.files);
+    const updatedFiles = [...files, ...newlySelectedFiles];
+    setFiles(updatedFiles);
+
+    // Pretvoriti sve fajlove u Base64 za čuvanje u DogadjajContext
+    const readerPromises = updatedFiles.map(file => {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => resolve(ev.target.result.split(",")[1]);
+        reader.readAsDataURL(file);
+      });
     });
+
+    const base64Slike = await Promise.all(readerPromises);
+    updateField("Slike", base64Slike);
   };
+
+  const handleRemoveFile = (index) => {
+    const newFiles = [...files];
+    newFiles.splice(index, 1);
+    setFiles(newFiles);
+
+    // Ažurirati i DogadjajContext
+    const newBase64Images = dogadjaj.Slike.filter((_, i) => i !== index);
+    updateField("Slike", newBase64Images);
+  };
+
   const handleSave = async () => {
-  setLoading(true);
-  navigate("/kreiraj-dogadjaj-pregled")
-};
+    setLoading(true);
+    navigate("/kreiraj-dogadjaj-pregled");
+  };
 
   const handleDropzoneClick = () => fileInput.current.click();
+
+  const openModal = (file) => {
+    setSelectedImage(URL.createObjectURL(file));
+  };
+
+  const closeModal = () => {
+    setSelectedImage(null);
+  };
 
   return (
     <div className="mediji-page">
@@ -74,7 +97,7 @@ export default function KreirajDogadjajMediji() {
               style={{ display: "none" }}
               multiple
               onChange={handleFileChange}
-              accept="image/*,video/*"
+              accept="image/*"
             />
             <div
               className="dropzone"
@@ -88,24 +111,34 @@ export default function KreirajDogadjajMediji() {
                   <IoDownloadOutline size={64} color="#818181" />
                 </div>
                 <div className="dropzone-text">
-                  Ubaci fajlove koje želiš da dodaš (slika-snimak)
+                  Ubaci fajlove koje želiš da dodaš (slika)
                 </div>
-                {files.length > 0 && (
-                  <div style={{ marginTop: 18, display: "flex", gap: 12, flexWrap: "wrap" }}>
-                    {files.map((f, i) => (
-                      <div key={i} style={{ width: 60, height: 60, borderRadius: 8, overflow: "hidden", border: "1px solid #b6b6b6", background: "#fafafa" }}>
-                        {f.type.startsWith("image") ? (
-                          <img src={URL.createObjectURL(f)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                        ) : (
-                          <video src={URL.createObjectURL(f)} style={{ width: "100%", height: "100%" }} controls />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
             </div>
           </div>
+          {/* Prikaz slika sa opcijama za brisanje i uvećanje */}
+          {files.length > 0 && (
+            <div className="image-previews-container">
+              {files.map((file, index) => (
+                <div key={index} className="image-preview-wrapper">
+                  <img
+                    src={URL.createObjectURL(file)}
+                    alt={`Događaj slika ${index + 1}`}
+                    className="image-preview-thumbnail"
+                    onClick={() => openModal(file)}
+                  />
+                  <button
+                    className="remove-image-btn"
+                    onClick={() => handleRemoveFile(index)}
+                    aria-label="Ukloni sliku"
+                  >
+                    <FiX />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          {/* Dugme za nastavak */}
           <div className="form-btn-row right">
             <button
               type="button"
@@ -119,6 +152,17 @@ export default function KreirajDogadjajMediji() {
         </div>
       </div>
       <Footer />
+      {/* Modal za prikaz uvećane slike */}
+      {selectedImage && (
+        <div className="image-modal-overlay" onClick={closeModal}>
+          <div className="image-modal-content" onClick={e => e.stopPropagation()}>
+            <button className="image-modal-close-btn" onClick={closeModal}>
+              <FiX />
+            </button>
+            <img src={selectedImage} alt="Uvećana slika" className="enlarged-image" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

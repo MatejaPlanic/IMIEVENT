@@ -148,7 +148,33 @@ namespace BackEnd.Kontroleri
                     var k = KonekcijaiRadSaBazom.VratiPrekoIdKorisnik(id);
                     if (k != null)
                     {
-                        lista.Add(new { id = k.Id, username = k.Username });
+                        lista.Add(new { id = k.Id, username = k.Username, slika = k.Slika });
+                    }
+                }
+            }
+
+            return Ok(lista);
+        }
+        [HttpGet("ListaPratilaca")]
+        public IActionResult VratiPratioce()
+        {
+            var username = User.FindFirst(ClaimTypes.Name)?.Value;
+            if (string.IsNullOrEmpty(username))
+                return Unauthorized();
+
+            var korisnik = KonekcijaiRadSaBazom.DajKorisnika(username);
+            if (korisnik == null)
+                return NotFound("Korisnik nije pronađen.");
+
+            var lista = new List<object>();
+            if (korisnik.Pratioci != null)
+            {
+                foreach (var id in korisnik.Pratioci)
+                {
+                    var k = KonekcijaiRadSaBazom.VratiPrekoIdKorisnik(id);
+                    if (k != null)
+                    {
+                        lista.Add(new { id = k.Id, username = k.Username, slika = k.Slika });
                     }
                 }
             }

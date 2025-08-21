@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import HederLogovan from '../../komponente/HederLogovan';
 import KupljenaKarta from '../../komponente/KupljenaKarta';
 import "./Karte.css";
+import config from '../../config';
 
 function Karte() {
 
@@ -9,7 +10,7 @@ const [sveKarte,setSveKarte] = useState([]);
 
 useEffect(()=>{
 const token = sessionStorage.getItem("token");
-fetch(`http://localhost:5167/api/VratiKarte/Kupljene`,{
+fetch(`${config.baseURL}/api/VratiKarte/Kupljene`,{
   headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -30,23 +31,24 @@ fetch(`http://localhost:5167/api/VratiKarte/Kupljene`,{
   return (
 
     <div>
+      {console.log(sveKarte)}
       <HederLogovan></HederLogovan>
         <h1 className="naslov-karte">Vaše karte</h1>
         <div className="karte">
          { [...sveKarte].reverse().map((karta,i) =>(
           <KupljenaKarta
-            key={i}
-            nazivDogadjaja={karta.nazivDogadjaja}
-            brojNarudzbenice={karta.id}
-            imeKupca={karta.username}
-            lokacija={karta.lokacijaDogadjaja}
-            datum={karta.datumOdrzavanja}
-
-           slika={
-  karta.slikaDogadjaja && karta.slikaDogadjaja !== ""
+            id={karta.id}
+            idDogadjaja={karta.idDogadjaja}
+            lokacijaDogadjaja={karta.lokacijaDogadjaja}
+            nazivKarte={karta.nazivKarte}
+            narudzbenica={karta.narudzbenica}
+            SlikaDogadjaja={karta.slikaDogadjaja && karta.slikaDogadjaja !== ""
     ? `data:image/jpeg;base64,${karta.slikaDogadjaja}`
-    : ""
-}
+    : ""}
+            nazivDogadjaja={karta.nazivDogadjaja}
+            sesije={karta.sesije}
+            qrCode={karta.qrCode
+            }
           />
         ))}
           

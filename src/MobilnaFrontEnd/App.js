@@ -3,13 +3,12 @@ import { StatusBar } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import PocetnaStrana from './stranice/PocetnaStrana';
-import DogadjajStranica from './stranice/StranicaDogadjaj';
+import StranicaDogadjaj from './stranice/StranicaDogadjaj';
 import RegisterStrana from './stranice/RegisterStrana';
 import LoginStrana from './stranice/LoginStrana';
 import ProfilMobilni from './stranice/ProfilMobilni';
 import KalendarMobilni from './stranice/KalendarMobilni';
 import Novcanik from './stranice/Novcanik';
-import Kasa from './stranice/Kasa';
 import PocetniEkran from './stranice/PocetniEkran';
 import Pretraga from './stranice/Pretraga';
 import KarteMobilna from './stranice/KarteMobilna';
@@ -18,6 +17,7 @@ import Interesovanja from './stranice/Interesovanja';
 import Notifikacije from './stranice/Notifikacije';
 import ProfilJavni from './stranice/ProfilJavni';
 import SviDogadjaji from './stranice/SviDogadjaji';
+import Pracenja from './stranice/Pracenja';
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -40,7 +40,7 @@ const App = () => {
         <Stack.Screen name="Pocetna">
           {props => <PocetnaStrana {...props} isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />}
         </Stack.Screen>
-        <Stack.Screen name="Dogadjaj" component={DogadjajStranica} />
+        <Stack.Screen name="StranicaDogadjaj" component={StranicaDogadjaj} />
         <Stack.Screen name="Registracija">
           {props => <RegisterStrana {...props} setIsLoggedIn={setIsLoggedIn} />}
         </Stack.Screen>
@@ -50,7 +50,6 @@ const App = () => {
         <Stack.Screen name="Profil" component={ProfilMobilni} />
         <Stack.Screen name="Kalendar" component={KalendarMobilni} />
         <Stack.Screen name="Novcanik" component={Novcanik} />
-        <Stack.Screen name="Kasa" component={Kasa} />
         <Stack.Screen name="Pretraga" component={Pretraga} />
         <Stack.Screen name="OmiljeniDogadjaji" component={OmiljeniDogadjaji} />
         <Stack.Screen name="KarteMobilna" component={KarteMobilna} />
@@ -58,6 +57,7 @@ const App = () => {
         <Stack.Screen name="Notifikacije" component={Notifikacije} />
         <Stack.Screen name="ProfilJavni" component={ProfilJavni} />
         <Stack.Screen name="SviDogadjaji" component={SviDogadjaji} />
+        <Stack.Screen name="Pracenja" component={Pracenja} />
       </Stack.Navigator>
     </NavigationContainer>
     </SafeAreaProvider>

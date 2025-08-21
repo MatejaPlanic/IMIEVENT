@@ -8,7 +8,7 @@ namespace BackEnd.Kontroleri
     [Route("api/karte")]
     public class KarteValidacija : Controller
     {
-        private static MongoClient _client = new MongoClient("mongodb://localhost:27017/");
+        private static MongoClient _client = new MongoClient("mongodb://imievent:imievent@softeng.pmf.kg.ac.rs:27017/imievent?authSource=admin");
         private static IMongoDatabase baza = _client.GetDatabase("Organizacija");
         private static IMongoCollection<Korisnik> kolekcijaKorisnika = baza.GetCollection<Korisnik>("Korisnik");
 

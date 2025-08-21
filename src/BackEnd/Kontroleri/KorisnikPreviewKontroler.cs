@@ -13,7 +13,7 @@ namespace BackEnd.Kontroleri
 
         public KorisnikPreviewKontroler()
         {
-            var client = new MongoClient("mongodb://localhost:27017/");
+            var client = new MongoClient("mongodb://imievent:imievent@softeng.pmf.kg.ac.rs:27017/imievent?authSource=admin");
             var db = client.GetDatabase("Organizacija");
             _korisnici = db.GetCollection<Korisnik>("Korisnik");
         }

@@ -6,7 +6,7 @@ import EventCard from "../PocetnaStrana/KarticaSaDogadjajem"
 import {useState,useEffect} from "react";
 import {useNavigate } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
-
+import config from '../../config';
 
 function Dogadjaji() {
   const [korisnik, setKorisnik] = useState({
@@ -27,30 +27,27 @@ function Dogadjaji() {
   ];
 
   const kategorije = [
-    "Koncerti",
-    "Predstave",
-    "Izložbe",
-    "Filmske projekcije",
-    "Festival",
-    "Radionice",
-    "Konferencije",
-    "Predavanja",
-    "Kursevi",
-    "Meetupi",
-    "Protesti",
-    "Volontiranje",
-    "Eko akcije",
-    "Humanitarni događaji",
-    "Marševi",
-    "Joga u parku",
-    "Sportski turniri",
-    "Planinarenje",
-    "Fitness događaji",
-    "Sajmovi",
-    "Žurke",
-    "Modne revije",
-    "Degustacije",
-    "Drugo"
+    'Koncerti', 
+    'Festivali', 
+    'Klubovi', 
+    'Klasika',
+    'Utakmice', 
+    'Turniri', 
+    'Trke', 
+    'Planinarenje',
+    'Konferencije', 
+    'Radionice', 
+    'Seminari', 
+    'Umrežavanje',
+    'Pozorište', 
+    'Izložbe', 
+    'Film', 
+    'Balet',
+    'Žurke',
+    'Kvizovi',
+    'Karaoke',
+    'Standup',
+    'Drugo'
   ];
   const [kategorijeFilter,setKategorije] = useState(location.state?.selectedCategories || []);
   const sortiraneKategorije = [...kategorije].sort((a, b) => {
@@ -112,7 +109,7 @@ function Dogadjaji() {
     
       const fetchFiltered = async () => {
         try {
-          const res = await fetch("http://localhost:5167/api/SaljiDogadjaje/filtrirani", {
+          const res = await fetch(`${config.baseURL}/api/SaljiDogadjaje/filtrirani`, {
             method: "POST",
             headers: { "Content-Type": "application/json",
             },
@@ -149,7 +146,7 @@ function Dogadjaji() {
 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
-    fetch("http://localhost:5167/api/DajKorisnikaParcijalno", {
+    fetch(`${config.baseURL}/api/DajKorisnikaParcijalno`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },

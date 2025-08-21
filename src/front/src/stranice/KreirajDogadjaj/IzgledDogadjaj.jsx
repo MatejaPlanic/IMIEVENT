@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useDogadjaj } from "./DogadjajContext";
 import "./IzgledDogadjaj.css";
 import PrikazDogadjajMape from "./PrikazDogadjajMape";
-
+import config from "../../config";
 // Helper za lep prikaz datuma/vremena
 function formatDatumSesije(s) {
   if (!s) return "";
@@ -115,7 +115,7 @@ export default function IzgledDogadjaj() {
         const file = base64ToFile(fullBase64, `slika${i}.jpg`);
         formData.append("slike", file);
       });
-      const res = await fetch("http://localhost:5167/api/PrimajDogadjaj", {
+      const res = await fetch(`${config.baseURL}/api/PrimajDogadjaj`, {
         method: "POST",
         headers: {
           Authorization: "Bearer " + sessionStorage.getItem("token"),
@@ -128,7 +128,7 @@ export default function IzgledDogadjaj() {
       }
       const noviId = await res.text();
 
-      await fetch("http://localhost:5167/api/Aktivnost", {
+      await fetch(`${config.baseURL}/api/Aktivnost`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -151,7 +151,7 @@ export default function IzgledDogadjaj() {
         Slike: dogadjaj.Slike,
       };
 
-      const res2 = await fetch("http://localhost:5167/api/DodajDatume/Novi", {
+      const res2 = await fetch(`${config.baseURL}/api/DodajDatume/Novi`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

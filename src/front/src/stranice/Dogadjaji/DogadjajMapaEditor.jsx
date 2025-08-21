@@ -5,6 +5,8 @@ import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
 import MapaDogadjaja from "../KreirajDogadjaj/MapaDogadjaja";
 import "./DogadjajMapaEditor.css";
+import config from "../../config"
+
 
 // API -> editor
 function toEditorMap(raw) {
@@ -101,7 +103,7 @@ export default function DogadjajMapaEditor() {
     (async () => {
       try {
         setLoading(true);
-        const res = await fetch(`http://localhost:5167/api/VratiDogadjajId/${id}`);
+        const res = await fetch(`${config.baseURL}/api/VratiDogadjajId/${id}`);
         if (!res.ok) throw new Error(await res.text());
         const data = await res.json();
         if (abort) return;
@@ -173,10 +175,10 @@ export default function DogadjajMapaEditor() {
       // Pokušaj uobičajene rute:
       //  a) PUT /api/dogadjaj/{id}
       //  b) PUT /api/dogadjaj
-      const base = "http://localhost:5167/api/dogadjaj";
-      let resp = await callJson("PUT", `${base}/${encodeURIComponent(idValue)}`, body, headers);
+      // const base = "http://localhost:5167/api/dogadjaj";
+      let resp = await callJson("PUT", `${config.baseURL}/api/dogadjaj/${encodeURIComponent(idValue)}`, body, headers);
       if (!resp.ok && (resp.status === 404 || resp.status === 405)) {
-        resp = await callJson("PUT", base, body, headers);
+        resp = await callJson("PUT", `${config.baseURL}/api/dogadjaj`, body, headers);
       }
 
       if (!resp.ok) {

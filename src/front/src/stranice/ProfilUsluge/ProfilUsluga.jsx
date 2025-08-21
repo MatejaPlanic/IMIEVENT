@@ -6,6 +6,7 @@ import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import koncert from "./concert.jpg"
 import nalog from "./nalog.png"
+import config from "../../config";
 export default function ProfilUsluge() {
   const { id } = useParams();
   const [usluga, setUsluga] = useState();
@@ -26,11 +27,11 @@ export default function ProfilUsluge() {
   useEffect(() => {
     const UzmiUsluguIKorisnika = async () => {
       try {
-        const resUsluga = await fetch(`http://localhost:5167/api/VratiUslugu?id=${id}`);
+        const resUsluga = await fetch(`${config.baseURL}/api/VratiUslugu?id=${id}`);
         const dataUsluga = await resUsluga.json();
         setUsluga(dataUsluga);
 
-        const resKorisnik = await fetch(`http://localhost:5167/api/VratiKorisnikaUsluga?idKorisnika=${dataUsluga.korisnikId}`);
+        const resKorisnik = await fetch(`${config.baseURL}/api/VratiKorisnikaUsluga?idKorisnika=${dataUsluga.korisnikId}`);
         const dataKorisnik = await resKorisnik.json();
         setKorisnik(dataKorisnik);
 

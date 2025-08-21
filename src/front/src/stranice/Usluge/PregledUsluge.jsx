@@ -27,7 +27,7 @@ export default function PregledUsluge() {
             });
 
             if (res.ok) {
-                    await fetch("http://localhost:5167/api/Aktivnost", {
+                    await fetch(`${config.baseURL}/api/Aktivnost`, {
                       method: "POST",
                       headers: {
                         "Content-Type": "application/json",

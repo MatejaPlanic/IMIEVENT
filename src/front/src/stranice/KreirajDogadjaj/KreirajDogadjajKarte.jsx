@@ -9,7 +9,7 @@ import { useDogadjaj } from "./DogadjajContext";
 import "./KreirajDogadjajKarte.css";
 import KreiranaKarta from "../../komponente/KreiranaKarta";
 import ServicesPopup from "./ServicesPopup"; // New component for the popup
-
+import config from "../../config";
 function pad(n) {
   return n < 10 ? '0' + n : n;
 }
@@ -163,7 +163,7 @@ export default function KreirajDogadjajKarte() {
     }
 
     try {
-      const response = await fetch("http://localhost:5167/api/ProveriDatum", {
+      const response = await fetch(`${config.baseURL}/api/ProveriDatum`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

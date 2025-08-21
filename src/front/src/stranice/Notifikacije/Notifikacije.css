@@ -91,6 +91,7 @@
     border: 1px solid #e9ecef;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
     cursor: pointer;
+
 }
 
 .Noti_kartica.Noti_nova {
@@ -113,8 +114,13 @@
 
 .Noti_poruka {
     font-size: 1.1em;
+    font-weight: 300;
+    color: #7e7e7e;
+}
+.Noti_kartica.Noti_nova .Noti_poruka {
+    font-size: 1.1em;
     font-weight: 600;
-    color: #444;
+    color: #616161;
 }
 
 /* Oznaka "Novo" na kartici */

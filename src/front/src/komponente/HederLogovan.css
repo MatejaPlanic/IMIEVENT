@@ -93,7 +93,7 @@ header {
   padding-right: 10vh;
 }
 
-.containeri button {
+.dugmad button {
   background-color: #ffc107;
   color: white;
   border: none;
@@ -103,7 +103,7 @@ header {
   transition: background-color 0.3s ease-in-out;
 }
 
-.containeri button:hover {
+.dugmad button:hover {
   background-color: #e7af06;
 }
 
@@ -114,7 +114,8 @@ header {
   gap: 20px;
 }
 
-.containeri .ikonice a {
+.containeri .ikonice a,
+.containeri .ikonice button {
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -124,10 +125,18 @@ header {
   transition: color 0.3s ease-in-out;
 }
 
-.containeri .ikonice a:hover {
+.containeri .ikonice a:hover,.containeri .ikonice button:hover {
   color: #e7af06;
 }
+.ikonice button{
+  border:0px;
+  background-color: white;
 
+}
+.ikonice button:hover{
+  cursor: pointer;
+  
+}
 /* DROPDOWN ZA NALOG */
 .nalog-dropdown {
   position: relative;
@@ -185,7 +194,7 @@ header {
 }
 
 /* Stil za linkove unutar menija */
-.nalog-meni a {
+.nalog-meni a,.nalog-meni button {
     color: #333;
     padding: 10px 20px;
     text-decoration: none;
@@ -194,9 +203,11 @@ header {
     transition: background-color 0.2s;
 }
 
-.nalog-meni a:hover {
+.nalog-meni a:hover,.nalog-meni button:hover {
     background-color: #f0f0f0;
 }
+
+
 .nalog-ikonica a:hover {
   color: #333; /* ili neka druga boja */
 }

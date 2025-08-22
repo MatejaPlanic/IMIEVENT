@@ -169,7 +169,7 @@ export default function Notifikacije() {
         setLoading(false);
         return;
       }
-      const res = await fetch(`${config.baseURL}/api/NotifikacijaKontroler/moje`, {
+      const res = await fetch(`${config.baseURL}/api/Notifikacija/moje`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const raw = await res.json().catch(() => []);
@@ -189,7 +189,7 @@ export default function Notifikacije() {
       const token = getToken();
       if (!token || !id) return;
       await fetch(
-        `${config.baseURL}/api/NotifikacijaKontroler/procitaj?notifikacijaId=${encodeURIComponent(id)}`,
+        `${config.baseURL}/api/Notifikacija/procitaj?notifikacijaId=${encodeURIComponent(id)}`,
         { method: "POST", headers: { Authorization: `Bearer ${token}` } }
       );
       setItems((prev) => prev.map((x) => (x.id === id ? { ...x, procitano: true } : x)));

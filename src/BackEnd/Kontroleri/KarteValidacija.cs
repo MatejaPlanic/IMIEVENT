@@ -24,14 +24,14 @@ namespace BackEnd.Kontroleri
             var korisnik = await kolekcijaKorisnika.Find(filter).FirstOrDefaultAsync();
             if (korisnik == null)
             {
-                return Redirect("http://localhost:3000/validate/error?msg=notfound");
+                return Redirect("http://softeng.pmf.kg.ac.rs:11032/validate/error?msg=notfound");
             }
 
             // 2. Pronađi kartu
             var karta = korisnik?.NizKupljenihKarata?.FirstOrDefault(k => k.id == kartaId);
             if (karta == null)
             {
-                return Redirect("http://localhost:3000/validate/error?msg=notfound");
+                return Redirect("http://softeng.pmf.kg.ac.rs:11032/validate/error?msg=notfound");
             }
 
             // 3. Provera da li je validna za danas
@@ -45,12 +45,12 @@ namespace BackEnd.Kontroleri
 
             if (sesija == null)
             {
-                return Redirect("http://localhost:3000/validate/error?msg=invalid");
+                return Redirect("http://softeng.pmf.kg.ac.rs:11032/validate/error?msg=invalid");
             }
 
             if (sesija.skenirano == true)
             {
-                return Redirect("http://localhost:3000/validate/error?msg=used");
+                return Redirect("http://softeng.pmf.kg.ac.rs:11032/validate/error?msg=used");
             }
 
             // 4. Označi kao skenirana
@@ -59,7 +59,7 @@ namespace BackEnd.Kontroleri
             await kolekcijaKorisnika.UpdateOneAsync(filter, update);
 
             // ✅ uspešno
-            return Redirect("http://localhost:3000/validate/success");
+            return Redirect("http://softeng.pmf.kg.ac.rs:11032/validate/success");
         }
     }
 }

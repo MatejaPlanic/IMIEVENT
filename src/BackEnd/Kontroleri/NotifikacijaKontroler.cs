@@ -8,7 +8,7 @@ using BackEnd.Hubs;
 namespace BackEnd.Kontroleri
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/Notifikacija")]
     public class NotifikacijaKontroler : ControllerBase
     {
         private readonly IMongoCollection<Notifikacija> _notifikacije;

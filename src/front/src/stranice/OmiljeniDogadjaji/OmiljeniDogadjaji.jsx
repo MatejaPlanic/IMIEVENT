@@ -15,7 +15,7 @@ export default function OmiljeniDogadjaji(){
     navigate(`/dogadjaj/${dogadjaj.id}`);
   };
     useEffect(() =>{
-        fetch(`${config.baseURL}/api/OmiljeniDogadjajiKontroler/VratiOmiljeneDogadjaje`, {
+        fetch(`${config.baseURL}/api/OmiljeniDogadjaji/VratiOmiljeneDogadjaje`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },

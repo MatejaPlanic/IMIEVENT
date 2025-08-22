@@ -21,7 +21,7 @@ export default function EventCard({
   const token = sessionStorage.getItem("token");
 
   useEffect(() => {
-    fetch(`${config.baseURL}/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
+    fetch(`${config.baseURL}/api/OmiljeniDogadjaji/VratiOmiljene`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -37,7 +37,7 @@ export default function EventCard({
   }, []);
 
   const dodaj = (idDogadjaja) => {
-    fetch(`${config.baseURL}/api/OmiljeniDogadjajiKontroler/Dodaj?dogadjajId=${idDogadjaja}`, {
+    fetch(`${config.baseURL}/api/OmiljeniDogadjaji/Dodaj?dogadjajId=${idDogadjaja}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -47,7 +47,7 @@ export default function EventCard({
       .then((data) => {
         console.log("Uspešno dodat u omiljene:", data);
         onZvezdicaKlik();
-        fetch(`${config.baseURL}/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
+        fetch(`${config.baseURL}/api/OmiljeniDogadjaji/VratiOmiljene`, {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -62,7 +62,7 @@ export default function EventCard({
       });
   };
   const ukloni = (idDogadjaja) => {
-    fetch(`${config.baseURL}/api/OmiljeniDogadjajiKontroler/UkloniOmiljeni?dogadjajId=${idDogadjaja}`, {
+    fetch(`${config.baseURL}/api/OmiljeniDogadjaji/UkloniOmiljeni?dogadjajId=${idDogadjaja}`, {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -72,7 +72,7 @@ export default function EventCard({
       .then((data) => {
         console.log("Uspešno uklonjen u omiljene:", data);
         onZvezdicaKlik();
-        fetch(`${config.baseURL}/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
+        fetch(`${config.baseURL}/api/OmiljeniDogadjaji/VratiOmiljene`, {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,

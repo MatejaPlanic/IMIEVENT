@@ -502,7 +502,7 @@ export default function SviDogadjaji() {
     try {
       const token = await AsyncStorage.getItem('jwt_token');
       if (!token) return;
-      const res = await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
+      const res = await fetch(`${API_URL}/api/OmiljeniDogadjaji/VratiOmiljene`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const ids = await res.json();
@@ -522,12 +522,12 @@ export default function SviDogadjaji() {
       const token = await AsyncStorage.getItem('jwt_token');
       if (!token) return;
       if (noviStatus) {
-        await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/Dodaj?dogadjajId=${dogadjajId}`, {
+        await fetch(`${API_URL}/api/OmiljeniDogadjaji/Dodaj?dogadjajId=${dogadjajId}`, {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}` }
         });
       } else {
-        await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/UkloniOmiljeni?dogadjajId=${dogadjajId}`, {
+        await fetch(`${API_URL}/api/OmiljeniDogadjaji/UkloniOmiljeni?dogadjajId=${dogadjajId}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${token}` }
         });

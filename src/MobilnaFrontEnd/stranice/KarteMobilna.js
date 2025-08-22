@@ -114,6 +114,20 @@ const uniqueBy = (arr, keyFn) => {
   return out;
 };
 
+// Bezbedan JSON parser – tretira 204/404/prazno telo kao []
+const safeJson = async (res) => {
+  if (res.status === 204 || res.status === 404) return [];
+  const text = await res.text().catch(() => '');
+  if (!text) return [];
+  try {
+    const parsed = JSON.parse(text);
+    return parsed;
+  } catch {
+    // Ako backend pošalje HTML/tekst pri grešci – tretiramo kao []
+    return [];
+  }
+};
+
 /* ---------------- Normalizacija jedne karte ---------------- */
 
 const normalizeTicket = (raw) => {
@@ -280,17 +294,31 @@ export default function MojeKarte({ navigation }) {
       try {
         setLoading(true);
         const token = await AsyncStorage.getItem('jwt_token');
+
         const res = await fetch(`${API_URL}/api/VratiKarte/Kupljene`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        const data = await res.json();
+
+        // Ako je prava greška (ne 204/404), podigni exception da prikažemo Alert
+        if (!res.ok && res.status !== 204 && res.status !== 404) {
+          const txt = await res.text().catch(() => '');
+          throw new Error(txt || `HTTP ${res.status}`);
+        }
+
+        const data = await safeJson(res); // [] u slučaju praznog tela/204/404
         if (!mounted) return;
+
         const normalized = (Array.isArray(data) ? data : [])
           .map(normalizeTicket)
           .filter(Boolean);
+
         setAllTickets(normalized);
       } catch (e) {
-        Alert.alert('Greška', 'Neuspešno učitavanje karata.');
+        if (mounted) {
+          // Ovo je pravi problem (mreža/500 i sl.) – prikaži Alert
+          Alert.alert('Greška', e?.message || 'Neuspešno učitavanje karata.');
+          setAllTickets([]); // fail-safe
+        }
       } finally {
         if (mounted) setLoading(false);
       }
@@ -405,7 +433,7 @@ export default function MojeKarte({ navigation }) {
     }
   };
 
-  // 🔗 Novo: direktni SHARE kroz ikonicu
+  // 🔗 Direktni SHARE kroz ikonicu
   const shareTicketPdf = async (ticket) => {
     if (!ticket) return;
 
@@ -745,7 +773,6 @@ export default function MojeKarte({ navigation }) {
                     )}
                   </TouchableOpacity>
                 </View>
-
 
                 {showQR && (
                   <View style={styles.qrWrap}>

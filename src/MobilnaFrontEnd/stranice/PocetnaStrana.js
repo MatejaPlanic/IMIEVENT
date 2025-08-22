@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, Image,
-  TouchableOpacity, SafeAreaView, Dimensions, BackHandler
+  TouchableOpacity, SafeAreaView, Dimensions, BackHandler, Alert
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -43,7 +43,27 @@ const CARD_WIDTH = 260;
 const DRAWER_WIDTH = Math.round(SCREEN_WIDTH * 0.8);
 const EDGE_SIZE = 24;
 
-/** ✅ Helper: robustno izvlači sliku (URL, base64, Mongo $binary, različiti key-evi) */
+/* ---------------- Helperi ---------------- */
+
+// robustno vadi ID i pretvara u string
+const getId = (d) => {
+  const raw = d?.id ?? d?.Id ?? d?._id ?? d?.ID ?? d?.dogadjajId ?? d?.DogadjajId;
+  return raw != null ? String(raw) : '';
+};
+
+// bezbedan JSON: 204/404/prazno → []
+const safeJson = async (res) => {
+  if (res.status === 204 || res.status === 404) return [];
+  const text = await res.text().catch(() => '');
+  if (!text) return [];
+  try {
+    return JSON.parse(text);
+  } catch {
+    return [];
+  }
+};
+
+/** ✅ robustno izvlači sliku (URL, base64, Mongo $binary, različiti key-evi) */
 const getImgSource = (d) => {
   const fallback = require('../assets/default.png');
 
@@ -53,24 +73,19 @@ const getImgSource = (d) => {
   const first = Array.isArray(slike) ? slike[0] : single;
   if (!first) return fallback;
 
-  // { $binary: { base64: "..." } }
   if (first?.$binary?.base64) {
     return { uri: `data:image/jpeg;base64,${first.$binary.base64}` };
   }
-
-  // { base64: "..." } ili { data: "..." }
   if (first?.base64)  return { uri: `data:image/jpeg;base64,${first.base64}` };
   if (first?.data)    return { uri: `data:image/jpeg;base64,${first.data}` };
 
-  // String (URL ili base64)
   if (typeof first === 'string') {
     const s = first.trim();
-    if (/^https?:\/\//i.test(s)) return { uri: s };                 // URL
-    if (/^data:image\//i.test(s)) return { uri: s };                 // data URL
-    const cleaned = s.replace(/\s/g, '');                             // čisti base64
+    if (/^https?:\/\//i.test(s)) return { uri: s };
+    if (/^data:image\//i.test(s)) return { uri: s };
+    const cleaned = s.replace(/\s/g, '');
     return { uri: `data:image/jpeg;base64,${cleaned}` };
   }
-
   return fallback;
 };
 
@@ -102,8 +117,6 @@ const Collapsible = ({ expanded, children, containerStyle }) => {
           {children}
         </View>
       </Animated.View>
-
-      {/* sakriveno merenje radi stabilne visine */}
       <View
         style={{ position: 'absolute', left: -10000, top: -10000, opacity: 0 }}
         pointerEvents="none"
@@ -166,7 +179,6 @@ const DrawerView = memo(function DrawerView({
   navigation,
   setIsLoggedIn
 }) {
-  // Pan po draweru: prirodno zatvaranje “na desno”
   const panClose = Gesture.Pan()
     .activeOffsetX([-20, 20])
     .failOffsetY([-15, 15])
@@ -177,8 +189,7 @@ const DrawerView = memo(function DrawerView({
     })
     .onEnd((e) => {
       const width = DRAWER_WIDTH;
-      const shouldClose =
-        e.velocityX > 300 || drawerX.value > width * 0.35;
+      const shouldClose = e.velocityX > 300 || drawerX.value > width * 0.35;
       if (shouldClose) {
         drawerX.value = withTiming(width, { duration: 220, easing: Easing.out(Easing.cubic) }, (f) => {
           if (f) runOnJS(closeDrawer)();
@@ -289,7 +300,8 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
 
   const [profilExpanded, setProfilExpanded] = useState(false);
   const [profilInfo, setProfilInfo] = useState(null);
-  const [omiljeniDogadjaji, setOmiljeniDogadjaji] = useState([]);
+  const [omiljeniDogadjaji, setOmiljeniDogadjaji] = useState([]); // niz STRING ID-jeva
+  const favBusyRef = useRef(new Set()); // zaštita od duplih klikova
   const [isOpenUI, setIsOpenUI] = useState(false);
 
   // sekcije: do 3 kategorije + podaci po njima
@@ -332,7 +344,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
     );
   }, [drawerX, afterClose]);
 
-  // BACK zatvara drawer (ostavljeno postojeće ponašanje)
+  // BACK zatvara drawer
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (isOpenUI) { closeDrawer(); return true; }
@@ -349,9 +361,10 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
         if (!token) return;
         const res = await fetch(`${API_URL}/api/DajKorisnika`, { headers: { Authorization: `Bearer ${token}` } });
         if (!res.ok) return;
-        const txt = await res.text();
-        if (!txt) return;
-        const p = JSON.parse(txt);
+        const data = await safeJson(res);
+        const p = Array.isArray(data) ? data[0] : data; // u slučaju da dođe objekat u nizu
+
+        if (!p) return;
 
         const slika = p.slikaBase64
           ? `data:image/jpeg;base64,${p.slikaBase64}`
@@ -373,7 +386,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
     fetchProfil();
   }, []);
 
-  // Omiljeni (na fokus)
+  // Omiljeni (na fokus) — normalizacija na STRING ID-jeve
   useFocusEffect(
     useCallback(() => {
       const fetchOmiljene = async () => {
@@ -383,7 +396,16 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
           const res = await fetch(`${API_URL}/api/OmiljeniDogadjaji/VratiOmiljene`, {
             headers: { Authorization: `Bearer ${token}` }
           });
-          const ids = await res.json();
+          const data = await safeJson(res);
+
+          let ids = [];
+          if (Array.isArray(data)) {
+            if (data.length > 0 && (typeof data[0] === 'string' || typeof data[0] === 'number')) {
+              ids = data.map(x => String(x));
+            } else {
+              ids = data.map(it => String(getId(it))).filter(Boolean);
+            }
+          }
           setOmiljeniDogadjaji(ids);
         } catch {}
       };
@@ -391,22 +413,41 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
     }, [isLoggedIn])
   );
 
-  // Toggle omiljeni
+  // Toggle omiljeni — koristi uvek STRING ID i štiti od duplih klikova
   const handleToggleOmiljeni = async (dogadjajId, noviStatus) => {
+    const id = String(dogadjajId || '');
+    if (!id) return;
+
+    if (favBusyRef.current.has(id)) return;
+    favBusyRef.current.add(id);
+
     try {
       const token = await AsyncStorage.getItem('jwt_token');
-      if (!token) return;
+      if (!token) {
+        Alert.alert('Prijava', 'Morate biti prijavljeni da biste koristili omiljene.');
+        return;
+      }
+
       if (noviStatus) {
-        await fetch(`${API_URL}/api/OmiljeniDogadjaji/Dodaj?dogadjajId=${dogadjajId}`, {
+        const res = await fetch(`${API_URL}/api/OmiljeniDogadjaji/Dodaj?dogadjajId=${encodeURIComponent(id)}`, {
           method: "POST", headers: { Authorization: `Bearer ${token}` }
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setOmiljeniDogadjaji(prev =>
+          prev.includes(id) ? prev : [...prev, id]
+        );
       } else {
-        await fetch(`${API_URL}/api/OmiljeniDogadjaji/UkloniOmiljeni?dogadjajId=${dogadjajId}`, {
+        const res = await fetch(`${API_URL}/api/OmiljeniDogadjaji/UkloniOmiljeni?dogadjajId=${encodeURIComponent(id)}`, {
           method: "DELETE", headers: { Authorization: `Bearer ${token}` }
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setOmiljeniDogadjaji(prev => prev.filter(x => x !== id));
       }
-      setOmiljeniDogadjaji(prev => noviStatus ? [...prev, dogadjajId] : prev.filter(id => id !== dogadjajId));
-    } catch {}
+    } catch (e) {
+      Alert.alert('Greška', e?.message || 'Nije uspelo menjanje omiljenih.');
+    } finally {
+      favBusyRef.current.delete(id);
+    }
   };
 
   /** --- Helpers za prikaz --- */
@@ -451,8 +492,8 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-      const data = await res.json();
-      const arr = Array.isArray(data?.dogadjaji) ? data.dogadjaji : [];
+      const data = await safeJson(res);
+      const arr = Array.isArray(data?.dogadjaji) ? data.dogadjaji : Array.isArray(data) ? data : [];
       return arr.filter(d => hasUpcoming(d.sesije || (d.sesija ? [d.sesija] : [])));
     } catch {
       return [];
@@ -467,8 +508,8 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
       const r = await fetch(`${API_URL}/api/VratiInteresovanje`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      const t = await r.text();
-      const arr = t ? JSON.parse(t) : [];
+      const data = await safeJson(r);
+      const arr = Array.isArray(data) ? data : [];
       const setCats = new Set();
       arr.forEach(int => {
         const tagovi = Array.isArray(int?.tagovi) ? int.tagovi : [];
@@ -487,7 +528,6 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
   const buildSections = useCallback(async () => {
     const interestCats = await getInterestCats();
 
-    // Kandidati: interesne pa ostatak glavnih (bez duplikata)
     const candidateCats = [
       ...interestCats,
       ...GLAVNE_KATEGORIJE.filter(k => !interestCats.includes(k))
@@ -617,18 +657,20 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
               >
                 {lista.map((d, idx) => {
                   const imgSource = getImgSource(d);
+                  const dogId = getId(d);
 
                   return (
-                    <View key={d.id || idx} style={{ width: CARD_WIDTH, marginRight: 14 }}>
+                    <View key={dogId || idx} style={{ width: CARD_WIDTH, marginRight: 14 }}>
                       <KarticaPocetna
                         backgroundImage={imgSource}
                         title={d.naziv}
                         location={d.lokacija}
                         dateRange={formatDateRange(d.sesije || (d.sesija ? [d.sesija] : []))}
                         price={formatMinCena(d.karte || (d.karta ? [d.karta] : []))}
-                        onPress={() => navigation.navigate('StranicaDogadjaj', { ...d })}
-                        dogadjajId={d.id}
-                        omiljen={Array.isArray(omiljeniDogadjaji) && omiljeniDogadjaji.includes(d.id)}
+                        // 👉 Bitno: šaljemo samo ID, ekran neka sam fetčuje detalje
+                        onPress={() => navigation.navigate('StranicaDogadjaj', { dogadjajId: dogId })}
+                        dogadjajId={dogId}
+                        omiljen={!!dogId && omiljeniDogadjaji.includes(dogId)}
                         onToggleOmiljeni={handleToggleOmiljeni}
                       />
                     </View>

@@ -60,7 +60,7 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
         await AsyncStorage.setItem('ulogovan', 'true');
         setIsLoggedIn && setIsLoggedIn(true);
         // PROMENI naziv rute ako kod tebe nije "PocetniStrana"
-        navigation.navigate('PocetniStrana');
+        navigation.navigate('Pocetna');
       }
     } catch (err) {
       Alert.alert('Greška', 'Greška pri logovanju!');

@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+// LoginStrana.js
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -12,9 +13,7 @@ import {
   Image,
   Platform
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
 import { api, API_URL } from '../config';
 
 const LoginStrana = ({ navigation, setIsLoggedIn }) => {
@@ -34,18 +33,34 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: email,
-          sifra: pwd
+          // VAŽNO: backend (po web kodu) očekuje "Sifra" sa velikim S
+          Sifra: pwd
         })
       });
-      if (res.status === 409 || !res.ok) {
+
+      if (res.status === 410) {
+        // Neverifikovan korisnik
+        Alert.alert(
+          'Nalog nije verifikovan',
+          'Proverite email i potvrdite verifikacioni link pre prijave.'
+        );
+        setPwd('');
+      } else if (res.status === 409 || !res.ok) {
         Alert.alert('Greška', 'Pogrešan email ili šifra!');
         setEmail('');
         setPwd('');
       } else {
         const data = await res.json();
+        if (!data?.token) {
+          Alert.alert('Greška', 'Token nije dobijen od servera.');
+          setLoading(false);
+          return;
+        }
         await AsyncStorage.setItem('jwt_token', data.token);
+        await AsyncStorage.setItem('ulogovan', 'true');
         setIsLoggedIn && setIsLoggedIn(true);
-        navigation.navigate('Pocetna');
+        // PROMENI naziv rute ako kod tebe nije "PocetniStrana"
+        navigation.navigate('PocetniStrana');
       }
     } catch (err) {
       Alert.alert('Greška', 'Greška pri logovanju!');
@@ -58,8 +73,8 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFF' }}>
       <StatusBar barStyle="dark-content" backgroundColor="#F8FAFF" />
-      <ScrollView 
-        contentContainerStyle={styles.scrollWrap} 
+      <ScrollView
+        contentContainerStyle={styles.scrollWrap}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -67,8 +82,10 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
           <Image source={require('../assets/logo.png')} style={styles.logoImg} />
           <Text style={styles.logoText}>IMI EVENT</Text>
         </View>
+
         <View style={styles.card}>
           <Text style={styles.title}>Prijava</Text>
+
           <View style={styles.inputHolder}>
             <Text style={styles.inputLabel}>Email</Text>
             <TextInput
@@ -82,6 +99,7 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
               returnKeyType="next"
             />
           </View>
+
           <View style={styles.inputHolder}>
             <Text style={styles.inputLabel}>Šifra</Text>
             <TextInput
@@ -94,26 +112,20 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
               returnKeyType="done"
             />
           </View>
+
           <TouchableOpacity
-            style={[
-              styles.registerBtn,
-              loading && { opacity: 0.6 }
-            ]}
+            style={[styles.registerBtn, loading && { opacity: 0.6 }]}
             onPress={handleLogin}
             disabled={loading}
             activeOpacity={0.7}
           >
             <Text style={styles.registerText}>{loading ? 'Prijavljujem...' : 'Uloguj se'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.googleBtn} activeOpacity={0.7}>
-            <Image
-              source={require('../assets/IkonicaGugl.webp')}
-              style={styles.googleLogo}
-            />
-            <Text style={styles.googleText}>Prijava pomoću Google</Text>
-          </TouchableOpacity>
+
           <TouchableOpacity onPress={() => navigation.navigate('Registracija')} style={{ marginTop: 22 }}>
-            <Text style={styles.linkText}>Nemate nalog? <Text style={{ color: '#4A628A', fontWeight: '700' }}>Registrujte se</Text></Text>
+            <Text style={styles.linkText}>
+              Nemate nalog? <Text style={{ color: '#4A628A', fontWeight: '700' }}>Registrujte se</Text>
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -205,32 +217,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 17,
     fontWeight: 'bold'
-  },
-  googleBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 9,
-    borderColor: '#E2E5EB',
-    borderWidth: 1,
-    marginTop: 22,
-    width: '100%',
-    justifyContent: 'center',
-    paddingVertical: 13,
-    shadowColor: "#B0B6C8",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.12,
-    shadowRadius: 3,
-  },
-  googleLogo: {
-    width: 22,
-    height: 22,
-    marginRight: 10
-  },
-  googleText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#3C5078'
   },
   linkText: {
     color: '#6EA8DA',

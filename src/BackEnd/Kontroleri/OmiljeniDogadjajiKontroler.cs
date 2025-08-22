@@ -10,7 +10,7 @@ namespace BackEnd.Kontroleri
 {
     [Authorize]
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/OmiljeniDogadjaji")]
     public class OmiljeniDogadjajiKontroler : ControllerBase
     {
         private  IMongoCollection<Dogadjaj>? _dogadjaji;

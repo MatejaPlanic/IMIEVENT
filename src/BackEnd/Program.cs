@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
 using BackEnd.Hubs;
+using Microsoft.AspNetCore.StaticFiles;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +13,7 @@ builder.WebHost.UseUrls("http://0.0.0.0:11032");
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowFrontend", policy =>
+    options.AddPolicy("AllowAll", policy =>
     {
         policy.AllowAnyOrigin()
               .AllowAnyHeader()
@@ -102,7 +103,14 @@ builder.Services.AddScoped<EmailService>();
 
 var app = builder.Build();
 
-app.UseStaticFiles();
+app.UseDefaultFiles();
+var provider = new FileExtensionContentTypeProvider();
+provider.Mappings[".apk"] = "application/vnd.android.package-archive";
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    ContentTypeProvider = provider
+});
 
 if (app.Environment.IsDevelopment())
 {
@@ -110,11 +118,14 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseCors("AllowFrontend");
+
+app.UseCors("AllowAll");
 
 app.UseAuthentication(); 
 app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<NotifikacijeHub>("/hubs/notifikacije");
+
+app.MapFallbackToFile("index.html");
 app.Run();

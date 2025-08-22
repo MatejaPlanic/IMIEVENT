@@ -567,7 +567,7 @@ export default function StranicaDogadjaj() {
         try {
           const token = await AsyncStorage.getItem('jwt_token');
           if (!token || !id) return;
-          const res = await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
+          const res = await fetch(`${API_URL}/api/OmiljeniDogadjaji/VratiOmiljene`, {
             headers: { Authorization: `Bearer ${token}` }
           });
           const ids = await res.json();
@@ -584,13 +584,13 @@ export default function StranicaDogadjaj() {
       const token = await AsyncStorage.getItem('jwt_token');
       if (!token || !id) return;
       if (!omiljen) {
-        await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/Dodaj?dogadjajId=${id}`, {
+        await fetch(`${API_URL}/api/OmiljeniDogadjaji/Dodaj?dogadjajId=${id}`, {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}` }
         });
         setOmiljen(true);
       } else {
-        await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/UkloniOmiljeni?dogadjajId=${id}`, {
+        await fetch(`${API_URL}/api/OmiljeniDogadjaji/UkloniOmiljeni?dogadjajId=${id}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${token}` }
         });

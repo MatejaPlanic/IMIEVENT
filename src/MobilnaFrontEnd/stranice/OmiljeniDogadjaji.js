@@ -184,7 +184,7 @@ export default function OmiljeniDogadjaji() {
         return;
       }
       // kompletni objekti
-      const res = await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/VratiOmiljeneDogadjaje`, {
+      const res = await fetch(`${API_URL}/api/OmiljeniDogadjaji/VratiOmiljeneDogadjaje`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await res.json();
@@ -193,7 +193,7 @@ export default function OmiljeniDogadjaji() {
 
       // lista ID-jeva
       try {
-        const resIds = await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/VratiOmiljene`, {
+        const resIds = await fetch(`${API_URL}/api/OmiljeniDogadjaji/VratiOmiljene`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         const ids = await resIds.json();
@@ -219,14 +219,14 @@ export default function OmiljeniDogadjaji() {
 
       if (noviStatus) {
         // Dodaj u omiljene
-        await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/Dodaj?dogadjajId=${dogadjajId}`, {
+        await fetch(`${API_URL}/api/OmiljeniDogadjaji/Dodaj?dogadjajId=${dogadjajId}`, {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}` }
         });
         setOmiljeniDogadjaji(prev => prev.includes(dogadjajId) ? prev : [...prev, dogadjajId]);
       } else {
         // Ukloni iz omiljenih
-        await fetch(`${API_URL}/api/OmiljeniDogadjajiKontroler/UkloniOmiljeni?dogadjajId=${dogadjajId}`, {
+        await fetch(`${API_URL}/api/OmiljeniDogadjaji/UkloniOmiljeni?dogadjajId=${dogadjajId}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${token}` }
         });

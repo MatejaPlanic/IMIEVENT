@@ -38,7 +38,7 @@ namespace Kontroleri
 
             string token = _authHelper.GenerateJWTToken(pomocna);
 
-            var verifyUrl = $"http://softeng.pmf.kg.ac.rs:11031/verify/{korisnik.VerifikacioniToken}";
+            var verifyUrl = $"http://softeng.pmf.kg.ac.rs:11032/verify/{korisnik.VerifikacioniToken}";
             await _emailService.SendEmailAsync(
                 korisnik.Email,
                 "Verifikacija naloga",

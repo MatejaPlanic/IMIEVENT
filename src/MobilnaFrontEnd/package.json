@@ -9,7 +9,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web"
   },
-  "proxy": "http://localhost:5167",
+  "proxy": "http://softeng.pmf.kg.ac.rs:11032",
   "dependencies": {
     "@expo/metro-runtime": "~5.0.4",
     "@microsoft/signalr": "^9.0.6",

@@ -16,8 +16,9 @@ import {
   ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '@react-native-async-storage/async-storage'; 
 import { api, API_URL } from '../config';
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
@@ -561,15 +562,15 @@ export default function MojeKarte({ navigation }) {
 
   if (loading) {
     return (
-      <SafeAreaView style={[styles.safe, { alignItems: 'center', justifyContent: 'center' }]}>
+      <SafeAreaWrapper style={[styles.safe, { alignItems: 'center', justifyContent: 'center' }]}>
         <ActivityIndicator size="large" color={C.primary} />
         <Text style={{ marginTop: 8, color: C.primary }}>Učitavanje…</Text>
-      </SafeAreaView>
+      </SafeAreaWrapper>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaWrapper style={styles.safe}>
       {/* HEADER */}
       <View style={styles.headerRow}>
         <TouchableOpacity onPress={() => navigation?.goBack?.()} style={styles.backBtn}>
@@ -794,7 +795,7 @@ export default function MojeKarte({ navigation }) {
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 }
 

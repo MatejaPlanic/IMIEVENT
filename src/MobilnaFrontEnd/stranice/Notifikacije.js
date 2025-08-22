@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  SafeAreaView,
   View,
   Text,
   FlatList,
@@ -11,14 +10,20 @@ import {
   Animated,
   Easing,
   Pressable,
+  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import * as SignalR from "@microsoft/signalr";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_URL } from "../config";
+import SafeAreaWrapper from "../komponente/SafeAreaWrapper";
 
-const HUB_URL = `${String(API_URL).replace(/\/$/, "")}/hubs/notifikacije`;
+// Uvek bez zadnje kose crte
+const BASE = String(API_URL).replace(/\/$/, "");
+const HUB_URL = `${BASE}/hubs/notifikacije`;
+
+/* ====================== Helpers ====================== */
 
 const formatDateTime = (iso) => {
   try {
@@ -37,6 +42,42 @@ const formatDateTime = (iso) => {
   }
 };
 
+// ✅ bezbedno parsiranje: radi i ako server vrati text/plain, "", 204/404, itd.
+const safeJson = async (res) => {
+  if (!res) return null;
+  if (res.status === 204) return null;
+  const txt = await res.text().catch(() => "");
+  if (!txt) return null;
+  try {
+    return JSON.parse(txt);
+  } catch {
+    return null;
+  }
+};
+
+// ✅ “pluck” niz notifikacija iz najčešćih oblika odgovora
+const pluckNotifications = (raw) => {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw;
+  const keys = [
+    "notifikacije",
+    "Notifikacije",
+    "items",
+    "Items",
+    "data",
+    "Data",
+    "result",
+    "Result",
+    "value",
+    "Value",
+  ];
+  for (const k of keys) {
+    if (Array.isArray(raw?.[k])) return raw[k];
+  }
+  return [];
+};
+
+// ✅ normalize svih varijanti polja
 const normalizeN = (n) => ({
   id: n.id ?? n.Id ?? n._id ?? String(Math.random()),
   sadrzaj: n.sadrzaj ?? n.Sadrzaj ?? "",
@@ -66,13 +107,10 @@ async function fetchUserByIdCached(id, cache) {
   try {
     const token = await AsyncStorage.getItem("jwt_token");
     if (!token) return null;
-    const res = await fetch(`${API_URL}/api/DajKorisnika/po-id/${id}`, {
+    const res = await fetch(`${BASE}/api/DajKorisnika/po-id/${id}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    if (!res.ok) return null;
-    const txt = await res.text();
-    let obj = null;
-    try { obj = JSON.parse(txt); } catch { return null; }
+    const obj = await safeJson(res);
     const username = obj?.username ?? obj?.Username ?? null;
     if (username) {
       cache.current.set(id, username);
@@ -92,6 +130,8 @@ const formatMessage = (it) => {
   }
   return it.sadrzaj || "Nova notifikacija";
 };
+
+/* ====================== Toast Banner ====================== */
 
 function useToastBanner() {
   const [visible, setVisible] = useState(false);
@@ -140,6 +180,8 @@ function useToastBanner() {
   return { show, hide, Banner };
 }
 
+/* ====================== Komponenta ====================== */
+
 export default function Notifikacije() {
   const nav = useNavigation();
 
@@ -154,17 +196,21 @@ export default function Notifikacije() {
 
   const { show: showBanner, Banner } = useToastBanner();
 
-  const unreadCount = badge ?? items.filter((x) => !x.procitano).length;
+  const unreadCount = Number.isFinite(badge) ? badge : items.filter((x) => !x.procitano).length;
 
+  // ✅ robustno dohvaćanje “koga pratim”
   const fetchFollowed = useCallback(async () => {
     try {
       const token = await AsyncStorage.getItem("jwt_token");
       if (!token) { followedSetRef.current = new Set(); return; }
-      const res = await fetch(`${API_URL}/api/PracenjeKorisnikaKontroler/ListaZapracenih`, {
+
+      const res = await fetch(`${BASE}/api/PracenjeKorisnikaKontroler/ListaZapracenih`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      const arr = await res.json().catch(() => []);
-      const ids = new Set(arr.map(x => String(x.id ?? x.Id)).filter(Boolean));
+
+      const raw = await safeJson(res);
+      const arr = Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : [];
+      const ids = new Set(arr.map((x) => String(x.id ?? x.Id ?? x.korisnikId ?? x.KorisnikId)).filter(Boolean));
       followedSetRef.current = ids;
     } catch {
       followedSetRef.current = new Set();
@@ -182,6 +228,7 @@ export default function Notifikacije() {
     );
   }, []);
 
+  // ✅ robustno dohvaćanje notifikacija
   const fetchAll = useCallback(async () => {
     try {
       setRefreshing(true);
@@ -191,18 +238,29 @@ export default function Notifikacije() {
         setRefreshing(false); setLoading(false);
         return;
       }
-      const res = await fetch(`${API_URL}/api/NotifikacijaKontroler/moje`, {
+
+      const res = await fetch(`${BASE}/api/Notifikacija/moje`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      const raw = await res.json().catch(() => []);
-      let data = Array.isArray(raw) ? raw.map(normalizeN) : [];
+
+      const raw = await safeJson(res);
+      let data = pluckNotifications(raw).map(normalizeN);
+
+      // Ako server vraća u nekom drugom polju (fallback)
+      if (!data.length && raw && raw?.moje && Array.isArray(raw.moje)) {
+        data = raw.moje.map(normalizeN);
+      }
 
       data = await enrichFollowUsernames(data);
       data.sort((a, b) => new Date(b.datum) - new Date(a.datum));
 
       setItems(data);
       setBadge(data.filter((x) => !x.procitano).length);
-    } catch {
+    } catch (e) {
+      // Ako želiš vidljiv signal kad API padne:
+      // Alert.alert("Greška", "Nije moguće učitati notifikacije.");
+      setItems([]);
+      setBadge(0);
     } finally {
       setRefreshing(false);
       setLoading(false);
@@ -214,19 +272,24 @@ export default function Notifikacije() {
       const token = await AsyncStorage.getItem("jwt_token");
       if (!token || !id) return;
       await fetch(
-        `${API_URL}/api/NotifikacijaKontroler/procitaj?notifikacijaId=${encodeURIComponent(id)}`,
+        `${BASE}/api/Notifikacija/procitaj?notifikacijaId=${encodeURIComponent(id)}`,
         { method: "POST", headers: { Authorization: `Bearer ${token}` } }
       );
       setItems((prev) => prev.map((x) => (x.id === id ? { ...x, procitano: true } : x)));
-      setBadge((b) => Math.max(0, (Number.isFinite(b) ? b : 0) - 1));
+      setBadge((b) => {
+        const curr = Number.isFinite(b) ? b : 0;
+        return Math.max(0, curr - 1);
+      });
     } catch {}
   }, []);
 
+  // ✅ usklađeno sa ostatkom app-a (ranije si koristio { dogadjajId })
   const openLinked = useCallback((it) => {
-    if (it.idDogadjaja) nav.navigate("StranicaDogadjaj", { id: it.idDogadjaja });
+    if (it.idDogadjaja) nav.navigate("StranicaDogadjaj", { dogadjajId: String(it.idDogadjaja) });
     else if (it.idKreatora) nav.navigate("ProfilJavni", { id: String(it.idKreatora) });
   }, [nav]);
 
+  // SignalR
   useEffect(() => {
     let isActive = true;
     const setup = async () => {
@@ -254,7 +317,7 @@ export default function Notifikacije() {
           setItems((prev) => [n, ...prev]);
           setBadge((b) => (Number.isFinite(b) ? b + (n.procitano ? 0 : 1) : 1));
 
-          // banner ostaje samo za nove događaje od kreatora koje pratim
+          // prikaz bannera samo za događaje kreatora koje već pratim
           if (!isPurchase(n) && isEvent(n) && n.idKreatora && followedSetRef.current.has(String(n.idKreatora))) {
             const evName = (n.sadrzaj || "").split(":").slice(1).join(":").trim();
             const title = evName ? `Novi događaj: ${evName}` : `Novi događaj`;
@@ -267,9 +330,14 @@ export default function Notifikacije() {
           if (typeof unread === "number" && unread >= 0) setBadge(unread);
         });
 
-        await connection.start();
+        await connection.start().catch(() => {
+          // nema veze, i bez socket-a radi fetchAll
+        });
+
         connRef.current = connection;
-      } catch {}
+      } catch {
+        // ignore
+      }
     };
 
     setup();
@@ -292,6 +360,8 @@ export default function Notifikacije() {
     if (!item.procitano) await markAsRead(item.id);
     openLinked(item);
   }, [markAsRead, openLinked]);
+
+  /* ====================== Render ====================== */
 
   const renderItem = ({ item }) => {
     const isUnread = !item.procitano;
@@ -330,7 +400,7 @@ export default function Notifikacije() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaWrapper style={styles.safe}>
       {Banner}
 
       <View style={styles.header}>
@@ -368,9 +438,11 @@ export default function Notifikacije() {
           }
         />
       )}
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 }
+
+/* ====================== Styles ====================== */
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#F8FAFF" },

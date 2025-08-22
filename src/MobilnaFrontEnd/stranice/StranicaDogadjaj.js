@@ -13,7 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRoute, useFocusEffect, useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '../config';
-
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 const { width } = Dimensions.get('window');
 
 /* ----------------------- Helpers ----------------------- */
@@ -1006,9 +1006,9 @@ export default function StranicaDogadjaj() {
 
   if (loading || !dogadjaj)
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFF', justifyContent: 'center', alignItems: 'center' }}>
+      <SafeAreaWrapper style={{ flex: 1, backgroundColor: '#F8FAFF', justifyContent: 'center', alignItems: 'center' }}>
         <Text style={{ fontSize: 18, color: '#4A628A' }}>Učitavanje...</Text>
-      </SafeAreaView>
+      </SafeAreaWrapper>
     );
 
   const slike = dogadjaj.slike?.length
@@ -1089,7 +1089,7 @@ export default function StranicaDogadjaj() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaWrapper style={styles.safe}>
       <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
         {/* Galerija */}
         <View>
@@ -1340,7 +1340,7 @@ export default function StranicaDogadjaj() {
         visible={successOpen}
         onClose={() => setSuccessOpen(false)}
       />
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 }
 

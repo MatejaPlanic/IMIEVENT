@@ -15,7 +15,7 @@ import { useRoute, useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { API_URL } from '../config';
-
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 /* =========================
    Helpers
    ========================= */
@@ -317,11 +317,11 @@ export default function ProfilJavni({ idkorisnika: idProp }) {
 
   if (loading || !korisnik) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaWrapper style={styles.safe}>
         <View style={styles.center}>
           <Text style={styles.loadingTxt}>Učitavanje profila…</Text>
         </View>
-      </SafeAreaView>
+      </SafeAreaWrapper>
     );
   }
 
@@ -329,7 +329,7 @@ export default function ProfilJavni({ idkorisnika: idProp }) {
   const datum = fmtDate(korisnik.datumRodjenja);
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaWrapper style={styles.safe}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 28 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
@@ -443,7 +443,7 @@ export default function ProfilJavni({ idkorisnika: idProp }) {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 }
 

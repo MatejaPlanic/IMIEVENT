@@ -8,7 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { API_URL } from '../config';
-
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 const ProfilMobilni = ({ navigation }) => {
   const [profil, setProfil] = useState({
     ime: '',
@@ -182,7 +182,7 @@ const ProfilMobilni = ({ navigation }) => {
     return <View style={styles.center}><Text>Učitavanje...</Text></View>;
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaWrapper style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container}>
         {/* Nazad */}
         <TouchableOpacity
@@ -292,7 +292,7 @@ const ProfilMobilni = ({ navigation }) => {
           </Text>
         </TouchableOpacity>
       </ScrollView>
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 };
 

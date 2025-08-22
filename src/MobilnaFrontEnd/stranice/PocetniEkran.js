@@ -1,10 +1,10 @@
 import React from "react";
 import { View, Text, Image, TouchableOpacity, StyleSheet, SafeAreaView } from "react-native";
 import {api, API_URL} from '../config';
-
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 const PocetniEkran = ({ navigation }) => {
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaWrapper style={styles.safe}>
       <View style={styles.container}>
         <Image
           source={require("../assets/logo.png")}
@@ -30,7 +30,7 @@ const PocetniEkran = ({ navigation }) => {
           <Text style={styles.buttonOutlineText}>Registracija</Text>
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 };
 

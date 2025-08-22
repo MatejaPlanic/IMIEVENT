@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from "@react-navigation/native";
 import { api, API_URL } from '../config'; // Import API URL from config
-
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 export default function NovcanikScreen() {
   const navigation = useNavigation();
   const [popupOpen, setPopupOpen] = useState(false);
@@ -97,7 +97,7 @@ export default function NovcanikScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaWrapper style={styles.safe}>
       {/* HEADER */}
       <View style={styles.headerRow}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
@@ -178,7 +178,7 @@ export default function NovcanikScreen() {
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 }
 

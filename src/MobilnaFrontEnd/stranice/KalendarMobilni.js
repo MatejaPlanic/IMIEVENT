@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import KarticaPocetna from '../komponente/KarticaPocetna';
 import { Ionicons } from '@expo/vector-icons';
 import { API_URL } from '../config';
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = 260;
@@ -153,7 +154,7 @@ export default function KalendarMobilni({ navigation }) {
   const calendarDays = generateCalendarDays(currentMonth);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: Platform.OS === 'ios' ? 55 : 22 }}>
+    <SafeAreaWrapper style={{ flex: 1, backgroundColor: colors.background, paddingTop: Platform.OS === 'ios' ? 55 : 22 }}>
       {/* Header */}
       <View style={[styles.headerRow, { backgroundColor: colors.background }]}>
         <TouchableOpacity onPress={() => setCurrentMonth(addMonths(currentMonth, -1))} style={styles.headerBtnIcon}>
@@ -342,7 +343,7 @@ export default function KalendarMobilni({ navigation }) {
           )}
         </View>
       )}
-    </View>
+    </SafeAreaWrapper>
   );
 }
 

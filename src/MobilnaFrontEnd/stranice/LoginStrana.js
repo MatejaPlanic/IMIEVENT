@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api, API_URL } from '../config';
-
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 const LoginStrana = ({ navigation, setIsLoggedIn }) => {
   const [email, setEmail] = useState('');
   const [pwd, setPwd] = useState('');
@@ -71,7 +71,7 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFF' }}>
+    <SafeAreaWrapper style={{ flex: 1, backgroundColor: '#F8FAFF' }}>
       <StatusBar barStyle="dark-content" backgroundColor="#F8FAFF" />
       <ScrollView
         contentContainerStyle={styles.scrollWrap}
@@ -129,7 +129,7 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
           </TouchableOpacity>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 };
 

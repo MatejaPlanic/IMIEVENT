@@ -12,3 +12,8 @@ Detaljan pregled pokretanja mobilne aplikacije mozete videti u dokumentaciji rea
 Nakon instalacije da bi pokrenuli react potrebno je da u terminalu ukucate 
 npm start
 Da bi pokrenuli mobilnu aplikaciju npx expo start kako bi dobili qr kod za pokretanje aplikacije preko Expo go aplikacije na telefonu.
+
+Nalozi na kojima se mozete prijaviti su:
+
+-e andrejazivic@gmail.com   -p Zivic123!
+-e lazarkrstic@gmail.com  -p Lazar123!

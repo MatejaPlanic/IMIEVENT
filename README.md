@@ -13,7 +13,14 @@ Nakon instalacije da bi pokrenuli react potrebno je da u terminalu ukucate
 npm start
 Da bi pokrenuli mobilnu aplikaciju npx expo start kako bi dobili qr kod za pokretanje aplikacije preko Expo go aplikacije na telefonu.
 
+Linkovi za Web i mobilnu aplikaciju:
+
+Web:http://softeng.pmf.kg.ac.rs:11032/
+
+Mobilna:http://softeng.pmf.kg.ac.rs:11032/IMIEVENT.apk
+
 Nalozi na kojima se mozete prijaviti su:
 
 -e andrejazivic@gmail.com   -p Zivic123!
+
 -e lazarkrstic@gmail.com  -p Lazar123!

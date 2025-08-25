@@ -668,7 +668,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
                         dateRange={formatDateRange(d.sesije || (d.sesija ? [d.sesija] : []))}
                         price={formatMinCena(d.karte || (d.karta ? [d.karta] : []))}
                         // 👉 Bitno: šaljemo samo ID, ekran neka sam fetčuje detalje
-                        onPress={() => navigation.navigate('StranicaDogadjaj', { dogadjajId: dogId })}
+                        onPress={() => navigation.navigate('StranicaDogadjaj', { id: d.id })}
                         dogadjajId={dogId}
                         omiljen={!!dogId && omiljeniDogadjaji.includes(dogId)}
                         onToggleOmiljeni={handleToggleOmiljeni}

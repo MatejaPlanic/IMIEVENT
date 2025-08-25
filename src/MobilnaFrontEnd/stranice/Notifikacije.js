@@ -285,7 +285,7 @@ export default function Notifikacije() {
 
   // ✅ usklađeno sa ostatkom app-a (ranije si koristio { dogadjajId })
   const openLinked = useCallback((it) => {
-    if (it.idDogadjaja) nav.navigate("StranicaDogadjaj", { dogadjajId: String(it.idDogadjaja) });
+    if (it.idDogadjaja) nav.navigate('StranicaDogadjaj', { id: it.idDogadjaja });
     else if (it.idKreatora) nav.navigate("ProfilJavni", { id: String(it.idKreatora) });
   }, [nav]);
 

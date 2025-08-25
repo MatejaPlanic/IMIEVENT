@@ -26,6 +26,14 @@ export default function Profil() {
     const fileInputRef = useRef(null);
     const navigate = useNavigate();
     const [showCredentialsForm, setShowCredentialsForm] = useState(false);
+    const handleBack = React.useCallback(() => {
+    if (showCredentialsForm) {
+        setShowCredentialsForm(false);   
+    } else {
+        navigate(-1);                    
+    }
+    }, [showCredentialsForm, navigate]);
+    
     const [profil, setProfil] = useState({
         ime: "",
         prezime: "",
@@ -239,6 +247,7 @@ export default function Profil() {
     }
     }
 
+    
     return (
         <div className="profil-app-root">
             <HederLogovan />
@@ -247,7 +256,7 @@ export default function Profil() {
                     <img
                         src={Strelica}
                         className="profil-back-arrow"
-                        onClick={() => navigate(-1)}
+                        onClick={() => handleBack()}
                         alt="nazad"
                     />
                     <div>

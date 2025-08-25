@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import './KupljenaKarta.css';
 import kartaSlika from './arsenal.jpg';
 import config from '../config';
+import { FiMaximize, FiMinimize } from "react-icons/fi";
 
 const KupljenaKarta = ({
   id,
@@ -268,7 +269,7 @@ const KupljenaKarta = ({
       {/* Originalna mala karta */}
       <div ref={cardRef} className="event-pass">
         <button className="corner-btn" onClick={handleZoom} title="Uvećaj">
-          ⟳
+          <FiMaximize size={18} />
         </button>
         <CardContent />
       </div>
@@ -300,7 +301,7 @@ const KupljenaKarta = ({
                   <BackContent />
                 </div>
               </div>
-              <button className="close-btn" onClick={(e) => { e.stopPropagation(); handleClose(); }}>✕</button>
+              <button className="close-btn-karte" onClick={(e) => { e.stopPropagation(); handleClose(); }}><FiMinimize size={18} /></button>
             </div>
           </div>
         </div>

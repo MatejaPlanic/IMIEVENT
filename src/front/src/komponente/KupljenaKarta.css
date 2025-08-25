@@ -19,6 +19,7 @@
 }
 
 .corner-btn {
+  display: flex;
   position: absolute;
   top: 10px;
   right: 10px;
@@ -32,6 +33,8 @@
   cursor: pointer;
   transition: background 0.2s ease;
   z-index: 20;
+  align-items: center;
+  justify-content: center;
 }
 
 .corner-btn:hover {
@@ -95,7 +98,7 @@
   position: relative;
 }
 
-.close-btn {
+.close-btn-karte {
   position: absolute;
   top: 15px;
   right: 15px;
@@ -110,7 +113,7 @@
   z-index: 10;
 }
 
-.close-btn:hover {
+.close-btn-karte:hover {
   background: #e14d50;
 }
 .Ispod{

@@ -9,7 +9,10 @@ import "./Profil.css";
 import ListaPratilaca from "../../komponente/ListaPratioca";
 import { FiDollarSign, FiKey } from "react-icons/fi";
 import config from "../../config";
-
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCheck, faTimes, faInfoCircle, faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
+const USER_RE = /^[a-zA-Z][a-zA-Z0-9-_]{3,23}$/;
+const PWD_RE  = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%]).{8,24}$/;
 
 function StatCard({ label, value, onClick }) {
     return (
@@ -26,6 +29,45 @@ export default function Profil() {
     const fileInputRef = useRef(null);
     const navigate = useNavigate();
     const [showCredentialsForm, setShowCredentialsForm] = useState(false);
+    // Validacija za formu kredencijala
+const [validUsername, setValidUsername] = useState(false);
+const [usernameFocus, setUsernameFocus] = useState(false);
+
+const [validNewPwd, setValidNewPwd] = useState(false);
+const [newPwdFocus, setNewPwdFocus] = useState(false);
+
+const [validMatch, setValidMatch] = useState(false);
+const [matchFocus, setMatchFocus] = useState(false);
+
+const [showPwd, setShowPwd] = useState({ old: false, new: false, rep: false });
+const togglePwd = (key) => setShowPwd(s => ({ ...s, [key]: !s[key] }));
+
+const [errMsg, setErrMsg] = useState("");       
+const [credentials, setCredentials] = useState({
+        username: '',
+        staraLozinka: '',
+        novaLozinka: '',
+        ponovljenaLozinka: ''
+    });
+    const [isSavingCreds, setIsSavingCreds] = useState(false);
+    const [oldPwdFocus, setOldPwdFocus] = useState(false);
+const hasOldPwd = (credentials.staraLozinka || "").length > 0;
+  const canSubmitCreds =
+    validUsername &&
+    validNewPwd &&
+    validMatch &&
+    !!credentials.staraLozinka;
+
+    useEffect(() => {
+  if (showCredentialsForm) {
+    setCredentials(c => ({ ...c, staraLozinka: "", novaLozinka: "", ponovljenaLozinka: "" }));
+    setErrMsg("");
+  }
+}, [showCredentialsForm]);
+// Popup
+const [showPopup, setShowPopup] = useState(false);
+const [popup, setPopup] = useState({ title: "", message: "", success: true });
+
     const handleBack = React.useCallback(() => {
     if (showCredentialsForm) {
         setShowCredentialsForm(false);   
@@ -33,7 +75,26 @@ export default function Profil() {
         navigate(-1);                    
     }
     }, [showCredentialsForm, navigate]);
-    
+    // Validacija username-a
+useEffect(() => {
+  setValidUsername(USER_RE.test(credentials.username || ""));
+}, [credentials.username]);
+
+// Validacija nove lozinke + poklapanje
+useEffect(() => {
+  const vPwd = PWD_RE.test(credentials.novaLozinka || "");
+  setValidNewPwd(vPwd);
+  setValidMatch(
+    !!credentials.novaLozinka &&
+    credentials.novaLozinka === (credentials.ponovljenaLozinka || "")
+  );
+}, [credentials.novaLozinka, credentials.ponovljenaLozinka]);
+
+// Resetuj grešku kad korisnik upisuje
+useEffect(() => {
+  setErrMsg("");
+}, [credentials.username, credentials.staraLozinka, credentials.novaLozinka, credentials.ponovljenaLozinka]);
+
     const [profil, setProfil] = useState({
         ime: "",
         prezime: "",
@@ -50,12 +111,7 @@ export default function Profil() {
     const [interesovanja, setInteresovanja] = useState([]);
     const [poruka, setPoruka] = useState("");
     const [loading, setLoading] = useState(true);
-    const [credentials, setCredentials] = useState({
-        username: '',
-        staraLozinka: '',
-        novaLozinka: '',
-        ponovljenaLozinka: ''
-    });
+    
     const handleChangeCredentials = (e) => {
         const { name, value } = e.target;
         setCredentials(c => ({
@@ -63,34 +119,55 @@ export default function Profil() {
             [name]: value
         }));
     };
-     const handleSaveCredentials = async () => {
-        setPoruka("");
-        try {
-            const res = await fetch(`${config.baseURL}/api/PromenaLozinkeKontroler`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-                },
-                body: JSON.stringify({
-                    StaraLozinka: credentials.staraLozinka,
-                    NovaLozinka: credentials.novaLozinka,
-                    PonovljenaLozinka: credentials.ponovljenaLozinka,
-                    NoviUsername: credentials.username,
-                }),
-            });
+const handleSaveCredentials = async () => {
+  setErrMsg("");
+  setPoruka("");
 
-            if (res.ok) {
-                const message = await res.text();
-                setPoruka(message || "Lozinka i korisničko ime uspešno promenjeni.");
-            } else {
-                const error = await res.text();
-                throw new Error(error || "Greška prilikom promene kredencijala.");
-            }
-        } catch (e) {
-            setPoruka(e.message);
-        }
-    };
+  // ako ipak pozoveš direktno bez spoljnog provere:
+  if (!validUsername) { setErrMsg("Neispravan username."); return; }
+  if (!credentials.staraLozinka) { setErrMsg("Unesite staru lozinku."); return; }
+  if (!validNewPwd) { setErrMsg("Nova lozinka nije dovoljno jaka."); return; }
+  if (!validMatch) { setErrMsg("Lozinke se ne poklapaju."); return; }
+
+  if (isSavingCreds) return;
+  setIsSavingCreds(true);
+  try {
+    const res = await fetch(`${config.baseURL}/api/PromenaLozinkeKontroler`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      },
+      body: JSON.stringify({
+        StaraLozinka: credentials.staraLozinka,
+        NovaLozinka: credentials.novaLozinka,
+        PonovljenaLozinka: credentials.ponovljenaLozinka,
+        NoviUsername: credentials.username,
+      }),
+    });
+
+    if (res.ok) {
+      const message = await res.text();
+      setPopup({
+        title: "Uspešno",
+        message: message || "Korisničko ime i lozinka su promenjeni.",
+        success: true,
+      });
+      setShowPopup(true);
+      setCredentials(c => ({ ...c, staraLozinka: "", novaLozinka: "", ponovljenaLozinka: "" }));
+    } else {
+      const error = await res.text();
+      throw new Error(error || "Greška prilikom promene kredencijala.");
+    }
+  } catch (e) {
+    setPopup({ title: "Greška", message: e.message || "Došlo je do greške.", success: false });
+    setShowPopup(true);
+  } finally {
+    setIsSavingCreds(false);
+  }
+};
+
+
     useEffect(() => {
     async function fetchProfil() {
         try {
@@ -378,56 +455,159 @@ export default function Profil() {
                     </div>
                 </div>
                  ) : (
-                    <>
-                        {/* OVO SE PRIKAZUJE SAMO KADA JE showCredentialsForm === true */}
-                        <div className="profil-card-row">
-                            <div className="profil-form-col">
-                            <div className="profil-form-group">
-                                <label className="profil-label">Username</label>
-                                <input 
-                                    className="profil-input" 
-                                    placeholder="Novi username" 
-                                    name="username"
-                                    value={credentials.username}
-                                    onChange={handleChangeCredentials}
-                                />
-                            </div>
-                            <div className="profil-form-group">
-                                <label className="profil-label">Stara lozinka</label>
-                                 <input 
-                                    type="password" 
-                                    className="profil-input" 
-                                    placeholder="Unesite staru lozinku" 
-                                    name="staraLozinka"
-                                    value={credentials.staraLozinka}
-                                    onChange={handleChangeCredentials}
-                                />
-                            </div>
-                            <div className="profil-form-group">
-                                <label className="profil-label">Nova lozinka</label>
-                                <input 
-                                    type="password" 
-                                    className="profil-input" 
-                                    placeholder="Unesite novu lozinku" 
-                                    name="novaLozinka"
-                                    value={credentials.novaLozinka}
-                                    onChange={handleChangeCredentials}
-                                />
-                            </div>
-                            <div className="profil-form-group">
-                                <label className="profil-label">Potvrdi novu lozinku</label>
-                                <input 
-                                    type="password" 
-                                    className="profil-input" 
-                                    placeholder="Potvrdite novu lozinku" 
-                                    name="ponovljenaLozinka"
-                                    value={credentials.ponovljenaLozinka}
-                                    onChange={handleChangeCredentials}
-                                />
-                            </div>
-                            </div>
-                        </div>
-                        </>
+                   <>
+    <div className="profil-card-row">
+      <div className="profil-form-col">
+        {/* Gornja traka za greške (samo za kredencijale) */}
+        {errMsg && <div className="cred-error">{errMsg}</div>}
+
+        <div className="profil-form-group">
+          <label className="profil-label">
+            Username
+            <span className={validUsername ? "valid" : "hide"}>
+              <FontAwesomeIcon icon={faCheck} />
+            </span>
+            <span className={validUsername || !credentials.username ? "hide" : "invalid"}>
+              <FontAwesomeIcon icon={faTimes} />
+            </span>
+          </label>
+          <input
+            className="profil-input"
+            placeholder="Novi username"
+            name="username"
+            value={credentials.username}
+            onChange={handleChangeCredentials}
+            onFocus={() => setUsernameFocus(true)}
+            onBlur={() => setUsernameFocus(false)}
+            aria-invalid={validUsername ? "false" : "true"}
+            aria-describedby="usernote"
+          />
+          <p
+            id="usernote"
+            className={usernameFocus && credentials.username && !validUsername ? "instructions" : "offscreen"}
+          >
+            <FontAwesomeIcon icon={faInfoCircle} /> 4–24 karaktera. Mora početi slovom.
+            Dozvoljeni: slova, brojevi, minus, donja crta.
+          </p>
+        </div>
+
+        <div className="profil-form-group">
+  <label className="profil-label">
+    Stara lozinka
+    <span className={hasOldPwd ? "valid" : "hide"}><FontAwesomeIcon icon={faCheck} /></span>
+    <span className={hasOldPwd || !oldPwdFocus ? "hide" : "invalid"}><FontAwesomeIcon icon={faTimes} /></span>
+  </label>
+
+  <div className="profil-input-wrap">
+    <input
+      type={showPwd.old ? "text" : "password"}
+      className="profil-input"
+      placeholder="Unesite staru lozinku"
+      name="staraLozinka"
+      value={credentials.staraLozinka}
+      onChange={handleChangeCredentials}
+      onFocus={() => setOldPwdFocus(true)}
+      onBlur={() => setOldPwdFocus(false)}
+      aria-invalid={hasOldPwd ? "false" : "true"}
+      aria-describedby="oldpwdnote"
+      autoComplete="current-password"
+    />
+    <button
+      type="button"
+      className="pwd-toggle"
+      onClick={() => togglePwd("old")}
+      aria-label={showPwd.old ? "Sakrij lozinku" : "Prikaži lozinku"}
+      aria-pressed={showPwd.old}
+    >
+      <FontAwesomeIcon icon={showPwd.old ? faEyeSlash : faEye} />
+    </button>
+  </div>
+
+  <p id="oldpwdnote" className={oldPwdFocus && !hasOldPwd ? "instructions" : "offscreen"}>
+    <FontAwesomeIcon icon={faInfoCircle} /> Ovo je vaša trenutna lozinka – obavezno polje.
+  </p>
+</div>
+
+
+
+        <div className="profil-form-group">
+  <label className="profil-label">
+    Nova lozinka
+    <span className={validNewPwd ? "valid" : "hide"}><FontAwesomeIcon icon={faCheck} /></span>
+    <span className={validNewPwd || !credentials.novaLozinka ? "hide" : "invalid"}><FontAwesomeIcon icon={faTimes} /></span>
+  </label>
+
+  <div className="profil-input-wrap">
+    <input
+      type={showPwd.new ? "text" : "password"}
+      className="profil-input"
+      placeholder="Unesite novu lozinku"
+      name="novaLozinka"
+      value={credentials.novaLozinka}
+      onChange={handleChangeCredentials}
+      onFocus={() => setNewPwdFocus(true)}
+      onBlur={() => setNewPwdFocus(false)}
+      aria-invalid={validNewPwd ? "false" : "true"}
+      aria-describedby="pwdnote"
+      autoComplete="new-password"
+    />
+    <button
+      type="button"
+      className="pwd-toggle"
+      onClick={() => togglePwd("new")}
+      aria-label={showPwd.new ? "Sakrij lozinku" : "Prikaži lozinku"}
+      aria-pressed={showPwd.new}
+    >
+      <FontAwesomeIcon icon={showPwd.new ? faEyeSlash : faEye} />
+    </button>
+  </div>
+
+  <p id="pwdnote" className={newPwdFocus && !validNewPwd ? "instructions" : "offscreen"}>
+    <FontAwesomeIcon icon={faInfoCircle} /> 8–24 karaktera. Mora sadržati malo i veliko slovo, broj i specijalan znak (!@#$%).
+  </p>
+</div>
+
+
+      <div className="profil-form-group">
+  <label className="profil-label">
+    Potvrdi novu lozinku
+    <span className={validMatch && credentials.ponovljenaLozinka ? "valid" : "hide"}><FontAwesomeIcon icon={faCheck} /></span>
+    <span className={validMatch || !credentials.ponovljenaLozinka ? "hide" : "invalid"}><FontAwesomeIcon icon={faTimes} /></span>
+  </label>
+
+  <div className="profil-input-wrap">
+    <input
+      type={showPwd.rep ? "text" : "password"}
+      className="profil-input"
+      placeholder="Potvrdite novu lozinku"
+      name="ponovljenaLozinka"
+      value={credentials.ponovljenaLozinka}
+      onChange={handleChangeCredentials}
+      onFocus={() => setMatchFocus(true)}
+      onBlur={() => setMatchFocus(false)}
+      aria-invalid={validMatch ? "false" : "true"}
+      aria-describedby="matchnote"
+      autoComplete="new-password"
+    />
+    <button
+      type="button"
+      className="pwd-toggle"
+      onClick={() => togglePwd("rep")}
+      aria-label={showPwd.rep ? "Sakrij lozinku" : "Prikaži lozinku"}
+      aria-pressed={showPwd.rep}
+    >
+      <FontAwesomeIcon icon={showPwd.rep ? faEyeSlash : faEye} />
+    </button>
+  </div>
+
+  <p id="matchnote" className={matchFocus && !validMatch ? "instructions" : "offscreen"}>
+    <FontAwesomeIcon icon={faInfoCircle} /> Lozinke moraju biti iste.
+  </p>
+</div>
+
+      </div>
+    </div>
+  </>
                     )}
 
                 <div className="profil-stats-row">
@@ -461,22 +641,54 @@ export default function Profil() {
 
                
 
-                <button className="profil-save-btn" onClick={() => {
-                    if (showCredentialsForm) {
-                        handleSaveCredentials();
-                        setShowCredentialsForm(false); 
-                    } else {
-                        handleSave(); 
-                    }
-                 }}>
-                    Sačuvaj izmene
-                </button>
+                <button
+  type="button"
+  className="profil-save-btn"
+  onClick={() => {
+    if (showCredentialsForm) {
+      if (!canSubmitCreds) {
+        if (!validUsername) setErrMsg("Neispravan username.");
+        else if (!credentials.staraLozinka) setErrMsg("Unesite staru lozinku.");
+        else if (!validNewPwd) setErrMsg("Nova lozinka nije dovoljno jaka.");
+        else if (!validMatch) setErrMsg("Lozinke se ne poklapaju.");
+        return; // ne šalji request
+      }
+      handleSaveCredentials();
+    } else {
+      handleSave();
+    }
+  }}
+  disabled={showCredentialsForm ? isSavingCreds : false}  // disable SAMO dok šalješ
+>
+  {showCredentialsForm && isSavingCreds ? "Čuvam..." : "Sačuvaj izmene"}
+</button>
+
                 {poruka && (
                     <div className={`profil-poruka ${poruka.startsWith("Podaci") ? "profil-poruka-success" : "profil-poruka-error"}`}>
                         {poruka}
                     </div>
                 )}
             </div>
+            {showPopup && (
+  <div className="ppopup-overlay" onClick={(e) => { if (e.target.classList.contains("ppopup-overlay")) setShowPopup(false); }}>
+    <div className={`ppopup-content ${popup.success ? "ppopup-success" : "ppopup-error"}`} role="dialog" aria-modal="true">
+      <h2>{popup.title}</h2>
+      <p>{popup.message}</p>
+      <div className="ppopup-actions">
+        <button
+          className="ppopup-btn"
+          onClick={() => {
+            setShowPopup(false);
+            if (popup.success) setShowCredentialsForm(false);
+          }}
+        >
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
             <Footer />
         </div>
     );

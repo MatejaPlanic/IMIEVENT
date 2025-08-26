@@ -316,3 +316,165 @@
 .profil-btn-icon {
   font-size: 18px;
 }
+
+/* ✔ ✖ i objašnjenja – isto ponašanje kao u Registracija */
+.valid { color: #22c55e; margin-left: 6px; }
+.invalid { color: #ef4444; margin-left: 6px; }
+.hide { display: none; }
+
+.instructions {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.12);
+  color: #e2e8f0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin-top: 6px;
+  font-size: 0.9rem;
+}
+.offscreen { position: absolute; left: -9999px; }
+
+/* Greška traka za kredencijale */
+.cred-error {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+/* Popup */
+.ppopup-overlay {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.55); backdrop-filter: blur(2px);
+  z-index: 9999;
+}
+.ppopup-content {
+  width: min(420px, calc(100% - 32px));
+  background: linear-gradient(180deg, rgba(22,26,46,.96), rgba(22,26,46,.88));
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.45);
+  padding: 18px 16px 14px;
+  animation: pop .22s cubic-bezier(.2,.9,.2,1) both;
+}
+.ppopup-success h2 { color: #a7f3d0; }
+.ppopup-error h2 { color: #fecaca; }
+
+.ppopup-actions { display: flex; justify-content: flex-end; margin-top: 14px; }
+.ppopup-btn {
+  appearance: none; cursor: pointer;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.16);
+  color: #eef2ff;
+  padding: 10px 14px; border-radius: 10px;
+  transition: transform .12s ease, background .15s ease, border-color .15s ease;
+}
+.ppopup-btn:hover { transform: translateY(-1px); background: rgba(255,255,255,.12); }
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* === Valid/invalid ikonice === */
+.valid { color: #7ee787; margin-left: 8px; font-size: 0.9em; }
+.invalid { color: #ff7b72; margin-left: 8px; font-size: 0.9em; }
+.hide { display: none; }
+.offscreen { position: absolute !important; left: -9999px; }
+
+/* === “Regex” napomene ispod inputa (tamno + blur) === */
+.instructions {
+  margin-top: 6px;
+  padding: 10px 12px;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  color: #e5e7eb;                /* svetlo-siva */
+  background: rgba(17, 25, 40, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn .18s ease;
+}
+
+.instructions svg { margin-right: 6px; opacity: .9; }
+
+/* === Globalni error bar za kredencijale (tamno + blur, kao input) === */
+.cred-error {
+  margin: 2px 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 120, 120, 0.28);
+  background: rgba(255, 80, 80, 0.12);
+  color: #ffd0d0;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-weight: 600;
+  letter-spacing: .2px;
+  animation: fadeIn .18s ease;
+}
+
+/* (opciono) vizuelni naglasak ako želiš crveni obrub inputa kada je nevalidan i u fokusu */
+.profil-input.input-invalid {
+  border-color: rgba(255, 120, 120, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(255, 120, 120, 0.18);
+}
+
+/* Dugme – kada se šalje */
+.profil-save-btn[disabled] {
+  opacity: .7;
+  cursor: not-allowed;
+  filter: saturate(.8);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(2px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Wrap da dugme sedi preko inputa */
+.profil-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Sam input već ima .profil-input */
+.profil-input-wrap .profil-input {
+  padding-right: 44px; /* prostor za oko */
+}
+
+/* Dugme za oko */
+.pwd-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.06);
+  color: #000 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, transform .12s ease, box-shadow .16s ease;
+}
+
+.pwd-toggle:hover {
+  background: rgba(255,255,255,.10);
+  border-color: rgba(255,255,255,.25);
+}
+
+.pwd-toggle:active {
+  transform: translateY(-50%) scale(.98);
+}
+
+.pwd-toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(255,193,94,.22);
+  border-color: rgba(255,193,94,.65);
+}

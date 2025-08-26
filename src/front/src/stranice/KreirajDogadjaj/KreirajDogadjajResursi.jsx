@@ -725,7 +725,10 @@ const [checkedMap, setCheckedMap] = useState({});
       alert("Molimo unesite naziv usluge.");
       return;
     }
-
+    if (kolicinaUsluge < 1) {
+      alert("Molimo unesite validnu količinu.");
+      return;
+    }
     const novaUsluga = {
       id: Date.now().toString(),
       Naziv: nazivUsluge.trim(),

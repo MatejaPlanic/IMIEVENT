@@ -476,7 +476,7 @@ namespace RadSaBazom
                 .Find(filter)
                 .Project<KorisnikUsluga>(projection)
                 .FirstOrDefault();
-            Console.WriteLine(rezultat.Username);
+            Console.WriteLine(rezultat?.Username);
             return rezultat;
         }
 

@@ -40,6 +40,7 @@ const [kolicinaUsluge, setKolicinaUsluge] = useState(1);
   const [paketi,setPaketi] =useState();
   const [korisnik, setKorisnik] = useState();
   const [recenice, setRecenice] = useState([]);
+  const [cenaUsluge,setCenaUsluge] = useState(0);
   const [prikaziDodatuUslugu, setPrikaziDodatuUslugu] = useState(false); 
   const [uslugaZaPrikaz,setUslugaZaPrikaz] = useState();
   function izvuciTriRecenice(tekst) {
@@ -289,10 +290,24 @@ function handleAddPodDogadjaj() {
     }
   };
 
-  const ukupno = (dogadjaj.Usluge || []).reduce(
-    (s, r) => s + (r.izabraniPaket && r.izabraniPaket.cenaUsluge ? r.izabraniPaket.cenaUsluge : 0),
-    0
-  );
+  const [ukupno, setUkupno] = useState(0);
+  
+  useEffect(() => {
+
+    let novoUkupno = 0;
+for (const usluga of dogadjaj?.Usluge || []) {
+  if(usluga?.izabraniPaket)
+    for(const paket of usluga.izabraniPaket)
+    {
+      if (paket.cenaUsluge != null) {
+    novoUkupno += paket.cenaUsluge;
+      }
+  }
+}
+    
+    setUkupno(novoUkupno);
+    console.log( dogadjaj.Usluge);
+  }, [dogadjaj.Usluge]);
 useEffect(() => {
   const generisiVremena = (startSati, startMinuti, endSati, endMinuti) => {
     let vremena = [];
@@ -546,7 +561,9 @@ const [checkedMap, setCheckedMap] = useState({});
               <button
                 type="button"
                 className="submit-btn big"
-                onClick={() => navigate("/kreiraj-dogadjaj-karte")}
+                onClick={() => {
+                  
+                  navigate("/kreiraj-dogadjaj-karte")}}
               >
                 Sačuvaj i nastavi
               </button>

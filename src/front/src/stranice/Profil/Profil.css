@@ -119,6 +119,11 @@
     font-weight: 500;
     margin-bottom: 10px;
     font-size: 1rem;
+    cursor: pointer;
+}
+.profil-app-root .profil-image-text:hover {
+    color: #6282b9;
+    
 }
 
 .profil-app-root .profil-interesovanja-section.profil-interesovanja-right {

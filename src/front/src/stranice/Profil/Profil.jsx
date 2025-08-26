@@ -5,7 +5,7 @@ import Footer from "../../komponente/Footer";
 import ListaPracenih from "../../komponente/ListaPracenih";
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import "./Profil.css";
+import profilSlike from "./Profil.css";
 import ListaPratilaca from "../../komponente/ListaPratioca";
 import { FiDollarSign, FiKey } from "react-icons/fi";
 import config from "../../config";
@@ -36,7 +36,7 @@ export default function Profil() {
         brojZapracenihKorisnika: "",
         brojKreiranihResursa: "",
         brojPosecenihDogadjaja: "",
-        profilnaSlika: Logo,
+        profilnaSlika:  profilSlike,
         profilnaSlikaBase64: null,
     });
     const [interesovanja, setInteresovanja] = useState([]);
@@ -113,7 +113,7 @@ export default function Profil() {
                 BrojPratioca: k.brojPratioca || 0,
                 profilnaSlika: k.slikaBase64
                     ? `data:image/jpeg;base64,${k.slikaBase64}`
-                    : Logo,
+                    : profilSlike,
                 profilnaSlikaBase64: null,
             }));
 
@@ -144,7 +144,11 @@ export default function Profil() {
 
 
     const handleImageClick = () => fileInputRef.current.click();
-
+    const handleSkloniImage = () =>  setProfil((p) => ({
+                ...p,
+                profilnaSlika: profilSlike,
+                profilnaSlikaBase64: null,
+            }));;
     const handleImageChange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -330,7 +334,8 @@ export default function Profil() {
                                 style={{ display: "none" }}
                             />
                         </div>
-                        <p className="profil-image-text">Promenite profilnu sliku</p>
+                        <p className="profil-image-text" onClick={handleImageClick}>Promenite profilnu sliku</p>
+                        <p className="profil-image-text" onClick={handleSkloniImage}>Uklonite profilnu sliku</p>
                          <div className="profil-buttons">
                             <button 
                             className="profil-action-btn" 

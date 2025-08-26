@@ -263,6 +263,7 @@ namespace RadSaBazom
             if (noviPodaci.Slika != null &&
                 (postojeci.Slika == null || !noviPodaci.Slika.SequenceEqual(postojeci.Slika)))
                 updateDefinicije.Add(builder.Set(k => k.Slika, noviPodaci.Slika));
+          
 
             if (noviPodaci.BrojKreiranihDogadjaja.HasValue &&
                 noviPodaci.BrojKreiranihDogadjaja != postojeci.BrojKreiranihDogadjaja)
@@ -300,6 +301,7 @@ namespace RadSaBazom
                 return true;
 
             var combinedUpdate = builder.Combine(updateDefinicije);
+            
             var rezultat = kolekcijaKorisnika.UpdateOne(filter, combinedUpdate);
 
             return rezultat.ModifiedCount > 0;

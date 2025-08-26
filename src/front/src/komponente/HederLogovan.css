@@ -281,3 +281,11 @@ header {
     gap: 15px;
   }
 }
+.active-link {
+  color: #FFC15E !important;
+  font-weight: 600;
+}
+
+.nalog-ikonica.active-link a {
+  color: #FFC15E !important;
+}

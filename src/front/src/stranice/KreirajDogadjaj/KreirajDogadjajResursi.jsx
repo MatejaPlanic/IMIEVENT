@@ -721,6 +721,16 @@ const [checkedMap, setCheckedMap] = useState({});
 </div>
 <button
   onClick={() => {
+    console.log(dogadjaj.TvojeUsluge);
+    for(const usluga of dogadjaj.TvojeUsluge)
+    {
+      console.log(usluga.Naziv);
+      console.log(nazivUsluge);
+      if(usluga.Naziv == nazivUsluge){
+        alert("Usluga sa ovim nazivom već postoji.");
+        return;
+      }
+    }
     if (!nazivUsluge.trim()) {
       alert("Molimo unesite naziv usluge.");
       return;

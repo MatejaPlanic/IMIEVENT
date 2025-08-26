@@ -68,15 +68,21 @@ export default function Notifikacije() {
   const followedSetRef = useRef(new Set());
   const connRef = useRef(null);
   const bannerTimer = useRef(null);
-
+  const prevTitleRef = useRef(document.title);
+  useEffect(() => {
+  return () => {
+    document.title = prevTitleRef.current || "App";
+  };
+}, []);
   const unreadCount = useMemo(
     () => (Number.isFinite(badge) ? badge : items.filter((x) => !x.procitano).length),
     [badge, items]
   );
 
-  useEffect(() => {
-    document.title = unreadCount > 0 ? `(${unreadCount}) Notifikacije` : "Notifikacije";
-  }, [unreadCount]);
+useEffect(() => {
+  document.title =
+    unreadCount > 0 ? `(${unreadCount}) Notifikacije` : "Notifikacije";
+}, [unreadCount]);
 
   const fetchUserByIdCached = useCallback(async (id) => {
     if (!id) return null;

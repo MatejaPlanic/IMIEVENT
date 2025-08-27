@@ -842,8 +842,11 @@ const [checkedMap, setCheckedMap] = useState({});
       </div>
 
       <div className="sub-modal-body">
+        {/* Naziv */}
         <div className="sub-section">
-          <label className="sub-label">Naziv usluge <span className="req">*</span></label>
+          <label className="sub-label">
+            Naziv usluge <span className="req">*</span>
+          </label>
           <input
             className="sub-input"
             type="text"
@@ -854,6 +857,7 @@ const [checkedMap, setCheckedMap] = useState({});
           />
         </div>
 
+        {/* Opis */}
         <div className="sub-section">
           <label className="sub-label">Opis</label>
           <textarea
@@ -862,19 +866,24 @@ const [checkedMap, setCheckedMap] = useState({});
             onChange={(e) => setOpisUsluge(e.target.value)}
             placeholder="Unesite opis (opciono)"
           />
+        </div>
+
+        {/* Količina */}
         <div className="sub-section">
-          <label className="sub-label">Količina <span className="req">*</span></label>
+          <label className="sub-label">
+            Količina <span className="req">*</span>
+          </label>
           <input
             className="sub-input"
             type="number"
             value={kolicinaUsluge}
-            onChange={(e) => setKolicinaUsluge(parseInt(e.target.value || "1"))}
+            onChange={(e) => setKolicinaUsluge(parseInt(e.target.value || "1", 10))}
             min={1}
             required
           />
         </div>
 
-        {/* poruka o grešci */}
+        {/* Greška */}
         {uslugaErr && <div className="sub-error mt">{uslugaErr}</div>}
       </div>
 
@@ -895,7 +904,6 @@ const [checkedMap, setCheckedMap] = useState({});
             setLokalniResursi(prev => [...prev, novaUsluga]);
             handleAddTvojaUsluga(novaUsluga);
 
-            // reset
             setNazivUsluge("");
             setOpisUsluge("");
             setKolicinaUsluge(1);
@@ -905,11 +913,14 @@ const [checkedMap, setCheckedMap] = useState({});
         >
           Dodaj uslugu
         </button>
-        <button className="btn-ghost" onClick={() => setKreirajUsluguOpen(false)}>Otkaži</button>
+        <button className="btn-ghost" onClick={() => setKreirajUsluguOpen(false)}>
+          Otkaži
+        </button>
       </div>
     </div>
   </div>
 )}
+
 
 
 

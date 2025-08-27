@@ -72,8 +72,8 @@ function HederLogovan(){
 
             <div className="desno">
                 <div className="dugmad">
-                    <button onClick={()=>navigate("/vasi-dogadjaji")}>Vaši<br />Događaji</button>
-                    <button onClick={funkcijaDogadjaj}>Kreiraj <br /> Resurs</button>
+                    <button onClick={()=>navigate("/vasi-dogadjaji")}>Vaši Događaji</button>
+                    <button onClick={funkcijaDogadjaj}>Kreiraj Resurs</button>
                 </div>
               <div className="ikonice">
                 <Link to="/omiljeni-dogadjaji" className={isActive("/omiljeni-dogadjaji") ? "active-link" : ""}>

@@ -16,6 +16,7 @@ import "@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css";
 import "@geoman-io/leaflet-geoman-free";
 import { GeoSearchControl, OpenStreetMapProvider } from "leaflet-geosearch";
 import "leaflet-geosearch/dist/geosearch.css";
+import { useLocation } from "react-router-dom";
 
 const ZONE_COLORS = ["#4A628A", "#FFC15E", "#F55656", "#43aa8b", "#b5179e", "#457b9d"];
 const EMOJI_OPTIONS = [
@@ -32,6 +33,18 @@ L.Icon.Default.mergeOptions({
   iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
   shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
 });
+
+/* ----------------- LOCAL STORAGE ----------------- */
+const DRAFT_KEY = "mapa_dogadjaja_draft";
+function saveDraft(data) {
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch {}
+}
+function loadDraft() {
+  try {
+    const s = localStorage.getItem(DRAFT_KEY);
+    return s ? JSON.parse(s) : null;
+  } catch { return null; }
+}
 
 /* ----------------- POMOĆNE ----------------- */
 const randZonaBoja = () => ZONE_COLORS[Math.floor(Math.random() * ZONE_COLORS.length)];
@@ -66,8 +79,8 @@ function normalizeMap(mapa) {
   const rawZones = val(mapa, ["zones", "zone", "Zone", "Zones"], []) || [];
   const rawPins = val(mapa, ["pins", "pinovi", "Pinovi", "Pins"], []) || [];
   const rawTypes = val(mapa, ["pinTypes", "tipovi", "Tipovi"], []) || [];
-  const centar = val(mapa, ["centar", "Centar"], [44.8125, 20.4612]);
-  const zoom = Number(val(mapa, ["zoom", "Zoom"], 16));
+  const centar = val(mapa, ["centar", "Centar", "initialCenter", "InitialCenter"], [44.8125, 20.4612]);
+  const zoom = Number(val(mapa, ["zoom", "Zoom", "initialZoom", "InitialZoom"], 16));
 
   const zones = rawZones.map((z) => ({
     id: z.id ?? z.Id ?? String(Date.now() + Math.random()),
@@ -264,12 +277,16 @@ function EditableZones({ setPendingZone, setPendingZoneModal }) {
       position: "topright",
       drawPolygon: true,
       drawRectangle: true,
-      drawCircle: true,
+      drawCircle: false,
       drawPolyline: false,
       editMode: false,
       dragMode: false,
       cutPolygon: false,
       removalMode: false,
+      drawMarker: false,
+      drawCircleMarker: false,
+      drawText: false,
+      rotateMode: false
     });
 
     const onCreate = (e) => {
@@ -278,14 +295,13 @@ function EditableZones({ setPendingZone, setPendingZoneModal }) {
         const tacke = e.layer.getLatLngs()[0].map((ll) => [ll.lat, ll.lng]);
         pendingZone = { id: Date.now().toString() + Math.random(), type: e.shape === "Polygon" ? "polygon" : "rectangle", tacke, opis: "", boja: randZonaBoja() };
       } else if (e.shape === "Circle") {
-        const center = [e.layer.getLatLng().lat, e.layer.getLatLng().lng];
+        const center = [e.layer.getLatLng().lat, e.layer.getLngLat?.().lng ?? e.layer.getLatLng().lng]; // guard
         pendingZone = { id: Date.now().toString() + Math.random(), type: "circle", center, radius: e.layer.getRadius(), opis: "", boja: randZonaBoja() };
       }
       if (pendingZone) {
         setPendingZone(pendingZone);
         setPendingZoneModal(true);
       }
-      // ukloni radni sloj posle kreiranja
       map.removeLayer(e.layer);
     };
 
@@ -300,8 +316,11 @@ function EditableZones({ setPendingZone, setPendingZoneModal }) {
 }
 
 /* ----------------- MAIN ----------------- */
-export default function MapaDogadjaja({ mapa, onSave }) {
-  const normalized = normalizeMap(mapa);
+export default function MapaDogadjaja({ mapa: propsMapa, onSave }) {
+  const location = useLocation();
+  const mapaInput = propsMapa ?? location.state ?? {};
+
+  const normalized = normalizeMap(mapaInput);
 
   const [currentCenter, setCurrentCenter] = useState(normalized.centar);
   const [currentZoom, setCurrentZoom] = useState(normalized.zoom);
@@ -328,9 +347,38 @@ export default function MapaDogadjaja({ mapa, onSave }) {
   // 🔐 Držimo state da li je aktivno crtanje (Leaflet.PM)
   const isDrawingRef = useRef(false);
 
-  // ako se prop `mapa` promeni async → ponovo upiši u state
+  // 🔄 UČITAJ IZ LOCALSTORAGE (ako postoji) — uključuje i KRUGOVE
   useEffect(() => {
-    const n = normalizeMap(mapa);
+    const draft = loadDraft();
+    if (draft) {
+      if (Array.isArray(draft.zones)) setZones(draft.zones);
+      if (Array.isArray(draft.pins)) setPins(draft.pins);
+      if (Array.isArray(draft.pinTypes)) setPinTypes(draft.pinTypes);
+      if (draft.centar && Array.isArray(draft.centar) && draft.centar.length === 2) {
+        setCurrentCenter(draft.centar);
+        setCurrentZoom(draft.zoom || 16);
+        if (mapRef.current) {
+          mapRef.current.setView(draft.centar, draft.zoom || 16);
+        }
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 💾 SNIMAJ U LOCALSTORAGE kad god se promeni mapa (zone/pinovi/centar/zoom)
+  useEffect(() => {
+    saveDraft({
+      zones,
+      pins,
+      pinTypes,
+      centar: currentCenter,
+      zoom: currentZoom,
+    });
+  }, [zones, pins, pinTypes, currentCenter, currentZoom]);
+
+  // ako se ulaz promeni async → ponovo upiši u state
+  useEffect(() => {
+    const n = normalizeMap(mapaInput);
     setZones(n.zones);
     setPins(n.pins);
     setPinTypes(n.pinTypes);
@@ -339,12 +387,16 @@ export default function MapaDogadjaja({ mapa, onSave }) {
       setCurrentCenter(n.centar);
       setCurrentZoom(n.zoom || 16);
       if (mapRef.current) {
-        mapRef.current.setView(n.centar, n.zoom || 16);
+        if (mapaInput?.recenter || mapaInput?.initialCenter || mapaInput?.InitialCenter) {
+          mapRef.current.setView(n.centar, n.zoom || 16);
+        } else {
+          mapRef.current.setView(n.centar, n.zoom || 16);
+        }
       }
     } else {
       setTimeout(() => fitToContent(n.zones, n.pins), 0);
     }
-  }, [mapa]);
+  }, [mapaInput]);
 
   const fitToContent = (zs = zones, ps = pins) => {
     if (!mapRef.current) return;
@@ -411,16 +463,14 @@ export default function MapaDogadjaja({ mapa, onSave }) {
       isDrawingRef.current;
 
     const onClick = (e) => {
-      // blokada tokom crtanja / uređivanja
       if (isAnyPmMode()) return;
 
-      // dodatna blokada ako klik dolazi sa PM markera/toolbar-a
       const src = e?.originalEvent?.target;
       if (
         src?.closest?.(".leaflet-pm-toolbar") ||
         src?.classList?.contains("leaflet-pm-icon") ||
         src?.classList?.contains("leaflet-pm-marker") ||
-        src?.classList?.contains("leaflet-interactive") // dok se dodaje vertex
+        src?.classList?.contains("leaflet-interactive")
       ) {
         return;
       }
@@ -514,6 +564,8 @@ export default function MapaDogadjaja({ mapa, onSave }) {
       zoom: realZoom,
     });
     if (onSave) onSave(payload);
+    // dodatno snimi u localStorage (već imamo useEffect, ali i ovde je OK)
+    saveDraft({ zones, pins, pinTypes, centar: realCenter, zoom: realZoom });
   };
 
   return (
@@ -613,7 +665,10 @@ export default function MapaDogadjaja({ mapa, onSave }) {
               setCurrentCenter([c.lat, c.lng]);
               setCurrentZoom(map.getZoom());
             });
-            if (!mapa?.centar && !mapa?.Centar && (zones.length || pins.length)) {
+            if (normalized.centar && (mapaInput?.recenter || mapaInput?.initialCenter || mapaInput?.InitialCenter)) {
+              map.setView(normalized.centar, normalized.zoom || 16);
+            }
+            if (!mapaInput?.centar && !mapaInput?.Centar && !mapaInput?.initialCenter && (zones.length || pins.length)) {
               setTimeout(() => fitToContent(), 0);
             }
           }}

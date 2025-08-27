@@ -1,27 +1,26 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import "./HederLogovan.css";
 import logo from './logo.png';
-import { MdOutlineShoppingCart } from "react-icons/md";
-import { MdOutlineAccountCircle } from "react-icons/md";
-import { MdOutlineNotifications } from "react-icons/md";
-import { useNavigate, useLocation } from 'react-router-dom';
-import {useState, useRef} from "react"; // Dodajemo useRef
-import { FaBars } from 'react-icons/fa';
-import { FaChevronDown } from 'react-icons/fa';
+import { MdOutlineShoppingCart, MdOutlineAccountCircle, MdOutlineNotifications } from "react-icons/md";
+import { useState, useRef } from "react";
+import { FaBars, FaChevronDown } from 'react-icons/fa';
 import { LuStar } from "react-icons/lu";
 
 function HederLogovan(){
 
     const navigate = useNavigate();
     const location = useLocation();
-    const isActiveKasa = location.pathname === "/kasa";
+
+    // helper: da proveri koja je ruta aktivna
+    const isActive = (path) => location.pathname === path;
+
     const funkcijaDogadjaj = () => {
         navigate('/novi-dogadjaj');
     };
 
     const[isOpen, setIsOpen] = useState(false);
-    const[isNalogHovered, setIsNalogHovered] = useState(false); // Novo stanje
-    const timeoutRef = useRef(null); // Referenca za tajmer
+    const[isNalogHovered, setIsNalogHovered] = useState(false);
+    const timeoutRef = useRef(null);
 
     const toggleMenu = () => {
         setIsOpen(!isOpen);
@@ -33,15 +32,12 @@ function HederLogovan(){
         navigate("/");
     };
 
-    // Funkcija koja se poziva kada se pređe preko "Nalog"
     const handleMouseEnter = () => {
-        clearTimeout(timeoutRef.current); // Briše prethodni tajmer ako postoji
+        clearTimeout(timeoutRef.current);
         setIsNalogHovered(true);
     };
 
-    // Funkcija koja se poziva kada se kursor pomeri sa "Nalog"
     const handleMouseLeave = () => {
-        // Postavlja tajmer na 2 sekunde
         timeoutRef.current = setTimeout(() => {
             setIsNalogHovered(false);
         }, 500);
@@ -57,42 +53,55 @@ function HederLogovan(){
             </div>
             
             <ul className={isOpen ? "linkovi active" : "linkovi"}>
-
-                <li><Link to="/kalendar">Kalendar</Link></li>
-                <li><Link to="/dogadjaji">Događaji</Link></li>
-                <li><Link to="/sve-usluge">Usluge</Link></li>
-                
+                <li>
+                  <Link to="/kalendar" className={isActive("/kalendar") ? "active-link" : ""}>
+                    Kalendar
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/dogadjaji" className={isActive("/dogadjaji") ? "active-link" : ""}>
+                    Događaji
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/sve-usluge" className={isActive("/sve-usluge") ? "active-link" : ""}>
+                    Usluge
+                  </Link>
+                </li>
             </ul>
 
             <div className="desno">
                 <div className="dugmad">
-                <button onClick={()=>navigate("/vasi-dogadjaji")}>Vasi<br />Događaji</button>
-                <button onClick={funkcijaDogadjaj}>Kreiraj <br /> Resurs</button>
+                    <button onClick={()=>navigate("/vasi-dogadjaji")}>Vaši<br />Događaji</button>
+                    <button onClick={funkcijaDogadjaj}>Kreiraj <br /> Resurs</button>
                 </div>
               <div className="ikonice">
-                <a href="/omiljeni-dogadjaji"><LuStar size={32} style={{marginBottom: "5px"}} />Omiljeno</a>
-                <a href="/notifikacije"><MdOutlineNotifications size={32} style={{marginBottom: "5px"}} />Notifikacije</a>
+                <Link to="/omiljeni-dogadjaji" className={isActive("/omiljeni-dogadjaji") ? "active-link" : ""}>
+                  <LuStar size={32} style={{marginBottom: "5px"}} />Omiljeno
+                </Link>
+                <Link to="/notifikacije" className={isActive("/notifikacije") ? "active-link" : ""}>
+                  <MdOutlineNotifications size={32} style={{marginBottom: "5px"}} />Notifikacije
+                </Link>
                 <div 
                     className="nalog-dropdown"
-                    onMouseEnter={handleMouseEnter} // Dodajemo event listenere
-                    onMouseLeave={handleMouseLeave} // Dodajemo event listenere
+                    onMouseEnter={handleMouseEnter}
+                    onMouseLeave={handleMouseLeave}
                 >
-                    <div className="nalog-ikonica">
+                    <div className={`nalog-ikonica ${isActive("/profil") || isActive("/karte") || isActive("/interesovanja") ? "active-link" : ""}`}>
                         <a href="#"><MdOutlineAccountCircle size={32} style={{marginBottom: "5px"}} />Nalog</a>
                         <FaChevronDown size={14} className="strelica" />
                     </div>
-                    <div className={`nalog-meni ${isNalogHovered ? 'visible' : ''}`}> {/* Dinamička klasa */}
-                    <Link to="/profil">Profil</Link>
-                    <Link to="/karte">Moje karte</Link>
-                    <Link to="/interesovanja">Interesovanja</Link>
-                    <button onClick={handleLogout}>Odjavi se</button>
+                    <div className={`nalog-meni ${isNalogHovered ? 'visible' : ''}`}>
+                        <Link to="/profil" className={isActive("/profil") ? "active-link" : ""}>Profil</Link>
+                        <Link to="/karte" className={isActive("/karte") ? "active-link" : ""}>Moje karte</Link>
+                        <Link to="/interesovanja" className={isActive("/interesovanja") ? "active-link" : ""}>Interesovanja</Link>
+                        <button onClick={handleLogout}>Odjavi se</button>
                     </div>
                 </div>
                 
                 </div>
             </div>
             
-
             <div className="icon" onClick={toggleMenu}>
                 <FaBars />
             </div>

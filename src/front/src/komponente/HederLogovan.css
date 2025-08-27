@@ -16,7 +16,7 @@ a {
 
 /* HEADER I NAVIGACIJA */
 header {
-  background: linear-gradient(135deg, #4A628A, #FFC15E);
+  background: linear-gradient(135deg, #4A628A, #dca752);
   color: white;
   padding: 1rem 0;
   padding-bottom: 3vh;
@@ -283,10 +283,15 @@ header {
   }
 }
 .active-link {
-  color: #FFC15E !important;
+  color: #4a628a !important;
   font-weight: 600;
 }
 
 .nalog-ikonica.active-link a {
-  color: #FFC15E !important;
+  color: #4a628a !important;
+}
+
+.active-link-levo{
+color: #FFC15E !important;
+  font-weight: 600;
 }

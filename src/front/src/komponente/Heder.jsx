@@ -29,15 +29,14 @@ function Heder(){
                 <h2>IMI<br />Event</h2>
             </div>
             <ul className={isOpen ? "linkovi active" : "linkovi"}>
-                <li><Link to="/kalendar">Kalendar</Link></li>
-                <li><Link to="/dogadjaji">Događaji</Link></li>
-                <li><Link to="/sve-usluge">Usluge</Link></li>
+                <li><Link to="/kalendar"><b>Kalendar</b></Link></li>
+                <li><Link to="/dogadjaji"><b>Događaji</b></Link></li>
+                <li><Link to="/sve-usluge"><b>Usluge</b></Link></li>
             </ul>
 
             <div className="desno">
-              <button onClick={funkcijaDogadjaj}>Kreiraj <br /> Događaj</button>
-              <Link to="/login">Log in</Link>
-              <button><Link to="/signup">Sign up</Link></button>
+              <Link to="/login" className='loginHeder'><b>Log in</b></Link>
+              <button className='registerHeder'><Link to="/signup" ><b>Sign up</b></Link></button>
             </div>
             
 

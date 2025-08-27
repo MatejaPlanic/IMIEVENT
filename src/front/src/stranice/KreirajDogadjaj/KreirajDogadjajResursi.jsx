@@ -50,6 +50,7 @@ const [kolicinaUsluge, setKolicinaUsluge] = useState(1);
   const [paketi,setPaketi] =useState();
   const [korisnik, setKorisnik] = useState();
   const [recenice, setRecenice] = useState([]);
+  const [cenaUsluge,setCenaUsluge] = useState(0);
   const [prikaziDodatuUslugu, setPrikaziDodatuUslugu] = useState(false); 
   const [uslugaZaPrikaz,setUslugaZaPrikaz] = useState();
   function izvuciTriRecenice(tekst) {
@@ -66,7 +67,7 @@ const [kolicinaUsluge, setKolicinaUsluge] = useState(1);
     }, [pretragaFilter,kategorijeFilter,lokacijaFilter]);
   const velicinaStrane = 8;
   const [imaJos, setImaJos] = useState(false);
-  const { dogadjaj, updateUsluge,updateTvojeUsluge,updatePodDogadjaji } = useDogadjaj();
+  const { dogadjaj, updateUsluge,updateTvojeUsluge,updatePodDogadjaji,updateCenaUsluga } = useDogadjaj();
   
   const gradovi = [
   "Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Zrenjanin",
@@ -135,7 +136,51 @@ const [kolicinaUsluge, setKolicinaUsluge] = useState(1);
   }
   };
 
-  
+// Provera novca bez korišćenja React hook-ova
+async function daLiImaNovca(ukupno) {
+  console.log(ukupno);
+  try {
+    const res = await fetch(`${config.baseURL}/api/KupiResurse`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ cena: Number(ukupno) }),
+    });
+    if (res.ok) {
+      const text = await res.text();
+      return text === "true";
+    }
+    if (res.status === 400) {
+      const msg = await res.text();
+      alert(msg || "Nemate dovoljno sredstava u novčaniku.");
+      return false;
+    }
+    if (res.status === 401 || res.status === 403) {
+      alert("Sesija je istekla ili niste prijavljeni.");
+      return false;
+    }
+    const errText = await res.text();
+    console.error("Greška servera:", errText);
+    return false;
+  } catch (err) {
+    console.error("Greška prilikom provere novca:", err);
+    return false;
+  }
+}
+
+// Klik handler: proverava novac i navigira dalje ako je sve u redu
+const handleSacuvajINastavi = async () => {
+  const ima = await daLiImaNovca(ukupno);
+  if (ima) {
+    updateCenaUsluga(ukupno);
+    navigate("/kreiraj-dogadjaj-karte");
+  } else {
+    // Opcionalno: obavesti korisnika da nema dovoljno sredstava
+    // alert("Nemate dovoljno sredstava u novčaniku.");
+  }
+};
 useEffect(() => {
       const UzmiUsluguIKorisnika = async () => {
         try {
@@ -366,10 +411,24 @@ function handleAddPodDogadjaj() {
     }
   };
 
-  const ukupno = (dogadjaj.Usluge || []).reduce(
-    (s, r) => s + (r.izabraniPaket && r.izabraniPaket.cenaUsluge ? r.izabraniPaket.cenaUsluge : 0),
-    0
-  );
+  const [ukupno, setUkupno] = useState(0);
+  
+  useEffect(() => {
+
+    let novoUkupno = 0;
+for (const usluga of dogadjaj?.Usluge || []) {
+  if(usluga?.izabraniPaket)
+    for(const paket of usluga.izabraniPaket)
+    {
+      if (paket.cenaUsluge != null) {
+    novoUkupno += paket.cenaUsluge;
+      }
+  }
+}
+    
+    setUkupno(novoUkupno);
+    console.log( dogadjaj.Usluge);
+  }, [dogadjaj.Usluge]);
 useEffect(() => {
   const generisiVremena = (startSati, startMinuti, endSati, endMinuti) => {
     let vremena = [];
@@ -636,7 +695,7 @@ const [checkedMap, setCheckedMap] = useState({});
               <button
                 type="button"
                 className="submit-btn big"
-                onClick={() => navigate("/kreiraj-dogadjaj-karte")}
+                onClick={handleSacuvajINastavi}
               >
                 Sačuvaj i nastavi
               </button>
@@ -774,7 +833,6 @@ const [checkedMap, setCheckedMap] = useState({});
           </div>
         </div>
       )}
-
 {KreirajUsluguOpen && (
   <div className="modal-bg" onClick={closeOwnServiceModal}>
     <div className="sub-modal-card" onClick={(e) => e.stopPropagation()}>
@@ -804,8 +862,6 @@ const [checkedMap, setCheckedMap] = useState({});
             onChange={(e) => setOpisUsluge(e.target.value)}
             placeholder="Unesite opis (opciono)"
           />
-        </div>
-
         <div className="sub-section">
           <label className="sub-label">Količina <span className="req">*</span></label>
           <input

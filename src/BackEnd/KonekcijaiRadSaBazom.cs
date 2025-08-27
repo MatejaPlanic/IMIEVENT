@@ -265,6 +265,7 @@ namespace RadSaBazom
                 (postojeci.Slika == null || !noviPodaci.Slika.SequenceEqual(postojeci.Slika)))
                 updateDefinicije.Add(builder.Set(k => k.Slika, noviPodaci.Slika));
 
+
             if (noviPodaci.BrojKreiranihDogadjaja.HasValue &&
                 noviPodaci.BrojKreiranihDogadjaja != postojeci.BrojKreiranihDogadjaja)
                 updateDefinicije.Add(builder.Set(k => k.BrojKreiranihDogadjaja, noviPodaci.BrojKreiranihDogadjaja));
@@ -301,6 +302,7 @@ namespace RadSaBazom
                 return true;
 
             var combinedUpdate = builder.Combine(updateDefinicije);
+
             var rezultat = kolekcijaKorisnika.UpdateOne(filter, combinedUpdate);
 
             return rezultat.ModifiedCount > 0;
@@ -334,7 +336,15 @@ namespace RadSaBazom
 
                 }
             }
-
+            var transakcija = new Transakcija
+            {
+                Id = ObjectId.GenerateNewId().ToString(),
+                Naziv = $"Kupovina Usluga za Dogadjaj: {dogadjaj.Naziv})",
+                Iznos = -dogadjaj.CenaUsluga,
+                Datum = DateTime.Today,
+            };
+            if(dogadjaj.CenaUsluga>0)
+            KonekcijaiRadSaBazom.DodajTransakcijuUNovcanikuAsync(dogadjaj.KorisnikId, transakcija);
             kolekcijaDogadjaj.InsertOne(dogadjaj);
             KonekcijaiRadSaBazom.UvecajBrojKreiranihDogadjaja(dogadjaj.KorisnikId);
         }
@@ -475,7 +485,7 @@ namespace RadSaBazom
                 .Find(filter)
                 .Project<KorisnikUsluga>(projection)
                 .FirstOrDefault();
-            Console.WriteLine(rezultat.Username);
+            Console.WriteLine(rezultat?.Username);
             return rezultat;
         }
 
@@ -1218,6 +1228,23 @@ namespace RadSaBazom
                 lista.Add(dto);
             }
             return lista;
+
+        }
+
+
+        public static bool ImaLiDovoljnoNovca(string id, int ukupnoPara)
+        {
+            var filterNovcanik = Builders<Novcanik>.Filter.Eq(n => n.IdKorisnika, id);
+            var novcanik = kolekcijaNovcanika.Find(filterNovcanik).FirstOrDefault();
+            if (novcanik == null)
+            {
+                return false; // Nema dovoljno novca
+            }
+            if (novcanik.Stanje < ukupnoPara)
+            {
+                return false; // Nema dovoljno novca
+            }
+            return true;
 
         }
 

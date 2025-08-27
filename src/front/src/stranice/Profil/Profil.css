@@ -119,8 +119,18 @@
     font-weight: 500;
     margin-bottom: 10px;
     font-size: 1rem;
+    cursor: pointer;
 }
-
+.profil-app-root .profil-image-text:hover {
+    color: #6282b9;
+    
+}
+.nevidisePromena{
+    display: hidden;
+}
+.vidisePromena{
+    color: green;
+}
 .profil-app-root .profil-interesovanja-section.profil-interesovanja-right {
     margin-top: 7px;
     margin-bottom: 0;

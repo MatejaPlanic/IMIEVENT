@@ -20,6 +20,7 @@ export function DogadjajProvider({ children }) {
     Mapa: null,
     TvojeUsluge: [],
     PodDogadjaji: [],
+    CenaUsluga: 0
   });
 
   function updateField(field, value) {
@@ -27,6 +28,9 @@ export function DogadjajProvider({ children }) {
   }
   function updateSesije(sesije) {
     setDogadjaj(prev => ({ ...prev, Sesije: sesije }));
+  }
+  function updateCenaUsluga(cena) {
+    setDogadjaj(prev => ({ ...prev, CenaUsluga: cena }));
   }
   function updateUsluge(usluge) {
     setDogadjaj(prev => ({ ...prev, Usluge: usluge }));
@@ -51,7 +55,8 @@ export function DogadjajProvider({ children }) {
       updateTvojeUsluge,
       updateMapa,
       setDogadjaj,
-      updatePodDogadjaji
+      updatePodDogadjaji,
+      updateCenaUsluga
     }}>
       {children}
     </DogadjajContext.Provider>

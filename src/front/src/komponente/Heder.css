@@ -14,9 +14,10 @@ a{
 }
 
 header{
-    background-color: #4A628A;
+    background: linear-gradient(135deg, #4A628A, #FFC15E);
     color: white;
     padding: 1rem 0;
+    padding-bottom: 3vh;
 }
 
 .container{

@@ -87,6 +87,13 @@ export default function KreirajDogadjaj() {
   const [lokacijaError, setLokacijaError] = useState("");
   const [opisError, setOpisError] = useState("");
 
+  // --- LOKALNO STANJE LOKACIJE (da mapa uvek uzme NAJSVEŽIJI izbor) ---
+  const [lokacijaLocal, setLokacijaLocal] = useState(dogadjaj.Lokacija || "");
+  useEffect(() => {
+    // ako lokacija u kontekstu bude izmenjena spolja, osveži lokalno
+    setLokacijaLocal(dogadjaj.Lokacija || "");
+  }, [dogadjaj.Lokacija]);
+
   function otvoriKategorijePopup() {
     setPrivremeneKategorije(izabraneKategorije);
     setPopupOtvoren(true);
@@ -97,7 +104,7 @@ export default function KreirajDogadjaj() {
     setPopupOtvoren(false);
   }
 
-  // DATUM I SESIJE
+  // DATUM I SESIJE (NIJE DIRANO)
   const [novaSesija, setNovaSesija] = useState({
     datumPocetka: "",
     vremePocetka: "",
@@ -117,6 +124,7 @@ export default function KreirajDogadjaj() {
   }, [location.state]);
 
   async function handleAddSesija() {
+    // NIJE DIRANO
     setSesijaError("");
     const { datumPocetka, vremePocetka, datumKraja, vremeKraja } = novaSesija;
 
@@ -151,8 +159,7 @@ export default function KreirajDogadjaj() {
         DatumKraja: result.sesija.datumKraja.split("T")[0],
         VremeKraja: result.sesija.vremeKraja,
       }]);
-    
-      
+
       setNovaSesija({ datumPocetka: "", vremePocetka: "", datumKraja: "", vremeKraja: "" });
 
     } catch (err) {
@@ -169,7 +176,7 @@ export default function KreirajDogadjaj() {
   function handleNext(e) {
     e.preventDefault();
     let isValid = true;
-    
+
     // Resetovanje grešaka
     setNazivError("");
     setKategorijaError("");
@@ -205,19 +212,24 @@ export default function KreirajDogadjaj() {
       setOpisError("Opis događaja je obavezno polje.");
       isValid = false;
     }
-    
+
     if (isValid) {
       navigate("/kreiraj-dogadjaj-resursi");
     }
   }
 
+  // >>> OVDE JE IZMENJENO: koristi najsvežiji izbor lokacije <<<
   function otvoriMapu() {
+    const grad = lokacijaLocal || dogadjaj.Lokacija;
     const mapaState = {
-      initialCenter: getKoordinateZaLokaciju(dogadjaj.Lokacija),
+      initialCenter: getKoordinateZaLokaciju(grad),
       initialZoom: dogadjaj.Mapa?.zoom || dogadjaj.Mapa?.initialZoom || 16,
       zones: dogadjaj.Mapa?.zones || [],
       pins: dogadjaj.Mapa?.pins || [],
       pinTypes: dogadjaj.Mapa?.pinTypes || [],
+      // hint za ekr. mape da poštuje selektovanu lokaciju
+      recenter: true,
+      centerSource: "selectedCity",
     };
     navigate("/kreiraj-mapu", { state: mapaState });
   }
@@ -305,14 +317,14 @@ export default function KreirajDogadjaj() {
                       Sesije<span className="required">*</span>
                     </label>
                   </div>
-                  
-                {dogadjaj.Sesije && dogadjaj.Sesije.length > 0 && (
+
+                  {dogadjaj.Sesije && dogadjaj.Sesije.length > 0 && (
                     <>
                       <div className="sesija-heder" style={{ marginBottom: 8, fontWeight: '600', color: '#333' }}>
-                      <span style={{ marginRight: 12 }}>Datum početka</span>
-                      <span style={{ marginRight: 12 }}>Vreme početka</span>
-                      <span style={{ marginRight: 12 }}>Datum kraja</span>
-                      <span style={{ marginLeft: 15 }}>Vreme kraja</span>
+                        <span style={{ marginRight: 12 }}>Datum početka</span>
+                        <span style={{ marginRight: 12 }}>Vreme početka</span>
+                        <span style={{ marginRight: 12 }}>Datum kraja</span>
+                        <span style={{ marginLeft: 15 }}>Vreme kraja</span>
                       </div>
                       <div className="sesija-lista">
                         {dogadjaj.Sesije.map((sesija, i) => (
@@ -323,15 +335,14 @@ export default function KreirajDogadjaj() {
                               <span><FiCalendar className="icon" /> {sesija.DatumKraja}</span>
                               <span><FiClock className="icon" /> {sesija.VremeKraja}</span>
                               <button
-                              type="button"
-                              className="sesija-remove-btn"
-                              onClick={() => handleRemoveSesija(i)}
-                              aria-label="Obriši sesiju"
-                            >
-                              <FiTrash2 />
-                            </button>
+                                type="button"
+                                className="sesija-remove-btn"
+                                onClick={() => handleRemoveSesija(i)}
+                                aria-label="Obriši sesiju"
+                              >
+                                <FiTrash2 />
+                              </button>
                             </div>
-                            
                           </div>
                         ))}
                       </div>
@@ -342,20 +353,20 @@ export default function KreirajDogadjaj() {
                       <div className="input-icon-wrap">
                         <FiCalendar className="input-icon" />
                         <input
-                            type="date"
-                            name="datumPocetka"
-                            value={novaSesija.datumPocetka}
-                            min={minDateString()}
-                            onChange={(e) => {
-                              setNovaSesija((s) => ({
-                                ...s,
-                                datumPocetka: e.target.value,
-                                vremeKraja: s.vremeKraja && s.vremeKraja < s.vremePocetka ? "" : s.vremeKraja
-                              }));
-                              setSesijaError("");
-                            }}
-                            placeholder="Početni datum"
-                          />
+                          type="date"
+                          name="datumPocetka"
+                          value={novaSesija.datumPocetka}
+                          min={minDateString()}
+                          onChange={(e) => {
+                            setNovaSesija((s) => ({
+                              ...s,
+                              datumPocetka: e.target.value,
+                              vremeKraja: s.vremeKraja && s.vremeKraja < s.vremePocetka ? "" : s.vremeKraja
+                            }));
+                            setSesijaError("");
+                          }}
+                          placeholder="Početni datum"
+                        />
                       </div>
                     </div>
                     <div className="datetime-field">
@@ -450,8 +461,11 @@ export default function KreirajDogadjaj() {
                     </label>
                     <select
                       name="lokacija"
-                      value={dogadjaj.Lokacija || ""}
-                      onChange={(e) => updateField("Lokacija", e.target.value)}
+                      value={lokacijaLocal}
+                      onChange={(e) => {
+                        setLokacijaLocal(e.target.value);         // lokalno odmah
+                        updateField("Lokacija", e.target.value);   // i u kontekstu
+                      }}
                     >
                       <option value="">Izaberite lokaciju</option>
                       {gradovi.map((grad) => (

@@ -9,7 +9,7 @@ import {useNavigate } from 'react-router-dom';
 
 function Registracija () {
 
-  const User_Reg = /^[a-zA-Z][a-zA-Z0-9-_]{3,23}$/;
+  const User_Reg = /^[a-zA-Z][a-zA-Z0-9-_.]{3,23}$/;
   const PWD_Reg = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%]).{8,24}$/;
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   
@@ -177,7 +177,7 @@ function Registracija () {
               onBlur={() => setUserFocus(false)}
               value={user} // Dodato da se forma očisti
             ></input>
-            <p id="uidnote" className={userFocus && user && !validName ? "instructions" : "offscreen"}>
+            <p id="uidnote" className={ user && !validName ? "instructions" : "offscreen"}>
               <FontAwesomeIcon icon={faInfoCircle} />
               4 do 24 karaktera. <br></br>
               Mora da pocne sa slovom<br />
@@ -205,7 +205,7 @@ function Registracija () {
               onBlur={() => setEmailFocus(false)}
               value={email} // Dodato da se forma očisti
             ></input>
-            <p id="emailnote" className={emailFocus && email && !validEmail ? "instructions" : "offscreen"}>
+            <p id="emailnote" className={ email && !validEmail ? "instructions" : "offscreen"}>
               <FontAwesomeIcon icon={faInfoCircle} />
               Nije validan email format.
             </p>
@@ -230,7 +230,7 @@ function Registracija () {
               onBlur={() => setPwdFocus(false)}
               value={pwd} // Dodato da se forma očisti
             />
-            <p id="pwdnote" className={pwdFocus && !validPwd ? "instructions" : "offscreen"}>
+            <p id="pwdnote" className={pwd && !validPwd ? "instructions" : "offscreen"}>
               <FontAwesomeIcon icon={faInfoCircle} />
               8 do 24 karaktera.<br />
               Mora da poseduje malo i veliko slovo, broj i specijalan karakter.<br />
@@ -256,7 +256,7 @@ function Registracija () {
               onBlur={() => setMatchFocus(false)}
               value={matchPwd} // Dodato da se forma očisti
             />
-            <p id="confirmnote" className={matchFocus && !validMatch ? "instructions" : "offscreen"}>
+            <p id="confirmnote" className={matchPwd && !validMatch ? "instructions" : "offscreen"}>
               <FontAwesomeIcon icon={faInfoCircle} />
               Mora se podudarati sa šifrom
             </p>

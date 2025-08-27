@@ -2,6 +2,7 @@ import Strelica from "./strelica.png";
 import HederLogovan from "../../komponente/HederLogovan";
 import Logo from "../../komponente/logo.png";
 import Footer from "../../komponente/Footer";
+import profilSlike from "./profil.png";
 import ListaPracenih from "../../komponente/ListaPracenih";
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -24,6 +25,7 @@ function StatCard({ label, value, onClick }) {
 }
 
 export default function Profil() {
+    const [slikaPromena,setSlikaPromena] = useState("");
     const [openPraceni, setOpenPraceni] = useState(false);
     const [openPratioci, setOpenPratioci] = useState(false);
     const fileInputRef = useRef(null);
@@ -105,7 +107,7 @@ useEffect(() => {
         brojZapracenihKorisnika: "",
         brojKreiranihResursa: "",
         brojPosecenihDogadjaja: "",
-        profilnaSlika: Logo,
+        profilnaSlika:  profilSlike,
         profilnaSlikaBase64: null,
     });
     const [interesovanja, setInteresovanja] = useState([]);
@@ -187,18 +189,18 @@ const handleSaveCredentials = async () => {
             console.log(k);
             setProfil((p) => ({
                 ...p,
-                ime: k.ime || "",
-                prezime: k.prezime || "",
-                datumRodjenja: k.datumRodjenja || "",
-                zanimanje: k.zanimanje || "",
-                oMeni: k.omeni || "",
-                brojKreiranihDogadjaja: k.brojKreiranihDogadjaja || 0,
-                BrojPracenih: k.brojPracenih || 0,
-                brojKreiranihResursa: k.brojKreiranihResursa || 0,
-                BrojPratioca: k.brojPratioca || 0,
-                profilnaSlika: k.slikaBase64
+                ime: k?.ime || "",
+                prezime: k?.prezime || "",
+                datumRodjenja: k?.datumRodjenja || "",
+                zanimanje: k?.zanimanje || "",
+                oMeni: k?.omeni || "",
+                brojKreiranihDogadjaja: k?.brojKreiranihDogadjaja || 0,
+                BrojPracenih: k?.brojPracenih || 0,
+                brojKreiranihResursa: k?.brojKreiranihResursa || 0,
+                BrojPratioca: k?.brojPratioca || 0,
+                profilnaSlika: k?.slikaBase64 && k?.slikaBase64 !== "nema"
                     ? `data:image/jpeg;base64,${k.slikaBase64}`
-                    : Logo,
+                    :  profilSlike,
                 profilnaSlikaBase64: null,
             }));
 
@@ -229,7 +231,14 @@ const handleSaveCredentials = async () => {
 
 
     const handleImageClick = () => fileInputRef.current.click();
-
+    const handleSkloniImage = () =>  {setProfil((p) => ({
+                ...p,
+                profilnaSlika: profilSlike,
+                profilnaSlikaBase64: "nema",
+            })
+            
+        );;
+    setSlikaPromena("Slike je uklonjena.");}
     const handleImageChange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -242,6 +251,7 @@ const handleSaveCredentials = async () => {
             }));
         };
         reader.readAsDataURL(file);
+        setSlikaPromena("Nova slika je izabrana.");
     };
 
     const handleChange = (e) => {
@@ -257,12 +267,23 @@ const handleSaveCredentials = async () => {
             
             const timer = setTimeout(() => {
                 setPoruka("");
-            }, 3000); 
+            }, 5000); 
 
     
             return () => clearTimeout(timer);
         }
     }, [poruka]);
+    useEffect(() => {
+        if (slikaPromena) {
+            
+            const timer = setTimeout(() => {
+                setSlikaPromena("");
+            }, 5000);
+
+    
+            return () => clearTimeout(timer);
+        }
+    }, [slikaPromena]);
 
     const handleSave = async () => {
         setPoruka("");
@@ -274,12 +295,12 @@ const handleSaveCredentials = async () => {
                     Authorization: `Bearer ${sessionStorage.getItem("token")}`,
                 },
                 body: JSON.stringify({
-                    Ime: profil.ime,
-                    Prezime: profil.prezime,
-                    DatumRodjenja: profil.datumRodjenja,
-                    Zanimanje: profil.zanimanje,
-                    Omeni: profil.oMeni,
-                    SlikaBase64: profil.profilnaSlikaBase64,
+                    Ime: profil?.ime,
+                    Prezime: profil?.prezime,
+                    DatumRodjenja: profil?.datumRodjenja,
+                    Zanimanje: profil?.zanimanje,
+                    Omeni: profil?.oMeni,
+                    SlikaBase64: profil?.profilnaSlikaBase64,
                 }),
             });
             setPoruka("Podaci su uspešno sačuvani.");
@@ -416,7 +437,9 @@ const handleSaveCredentials = async () => {
                                 style={{ display: "none" }}
                             />
                         </div>
-                        <p className="profil-image-text">Promenite profilnu sliku</p>
+                        <p className="profil-image-text" onClick={handleImageClick}>Promenite profilnu sliku</p>
+                        <p className="profil-image-text" onClick={handleSkloniImage}>Uklonite profilnu sliku</p>
+                        <p className={slikaPromena? "vidisePromena" : "nevidisePromena"}>{slikaPromena}</p>
                          <div className="profil-buttons">
                             <button 
                             className="profil-action-btn" 

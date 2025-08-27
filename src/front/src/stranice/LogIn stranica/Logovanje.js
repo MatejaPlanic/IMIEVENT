@@ -126,7 +126,10 @@ import { Navigate, useNavigate } from 'react-router-dom';
           onFocus={() => setEmailFocus(true)}
           onBlur={() => setEmailFocus(false)}
         ></input>
-        
+        <p id="emailnote" className={ email && !validEmail ? "instructions" : "offscreen"}>
+              <FontAwesomeIcon icon={faInfoCircle} />
+              Nije validan email format.
+            </p>
           
 
         <label htmlFor="sifra">
@@ -147,7 +150,10 @@ import { Navigate, useNavigate } from 'react-router-dom';
           aria-describedby="pwdnote"
           onFocus={() => setPwdFocus(true)}
           onBlur={() => setPwdFocus(false)}/>
-          
+          <p id="emailnote" className={ pwd && !validPwd ? "instructions" : "offscreen"}>
+              <FontAwesomeIcon icon={faInfoCircle} />
+              Nije validan format sifre.
+            </p>
           <button className="submit-btn" disabled={ !validEmail || !validPwd ? true:false} type="submit">
             Uloguj se
           </button>

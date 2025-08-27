@@ -15,10 +15,10 @@ namespace BackEnd.Kontroleri
         public IActionResult IzmeniProfil([FromBody] Korisnik noviKorisnik)
         {
             var username = User.FindFirst(ClaimTypes.Name)?.Value;
-            
+            Console.WriteLine(noviKorisnik?.Slika);
             if (string.IsNullOrEmpty(username))
                 return Unauthorized("Niste autorizovani.");
-            if (!string.IsNullOrEmpty(noviKorisnik.SlikaBase64))
+            if (!string.IsNullOrEmpty(noviKorisnik?.SlikaBase64))
             noviKorisnik.Slika = Convert.FromBase64String(noviKorisnik.SlikaBase64);
 
             bool izmenjeno = KonekcijaiRadSaBazom.IzmeniKorisnika(username, noviKorisnik);

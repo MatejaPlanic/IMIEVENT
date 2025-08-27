@@ -65,23 +65,68 @@ namespace BackEnd.Services
                 return false;
 
             var filter = Builders<Dogadjaj>.Filter.Eq(d => d.Id, dogadjaj.Id);
+            
+            var rezultat = _dogadjaji.Find(filter).FirstOrDefault();
 
-            var update = Builders<Dogadjaj>.Update
-                .Set(d => d.Naziv, dogadjaj.Naziv)
-                .Set(d => d.Sesije, dogadjaj.Sesije)
-                .Set(d => d.Lokacija, dogadjaj.Lokacija)
-                .Set(d => d.Opis, dogadjaj.Opis)
-                .Set(d => d.Usluge, dogadjaj.Usluge)
-                .Set(d => d.Karte, dogadjaj.Karte)
-                .Set(d => d.Slike, dogadjaj.Slike)
-                .Set(d => d.Mapa, dogadjaj.Mapa)
-                .Set(d => d.TvojeUsluge, dogadjaj.TvojeUsluge)
-                .Set(d => d.Kategorija, dogadjaj.Kategorija)
-                .Set(d=>d.PodDogadjaji, dogadjaj.PodDogadjaji);
+            object odg = new object();
+            if (rezultat.CenaUsluga != dogadjaj.CenaUsluga)
+            {
 
-            var result = await _dogadjaji.UpdateOneAsync(filter, update);
+                var RazlikaCena = rezultat.CenaUsluga - dogadjaj.CenaUsluga;
 
-            return result.ModifiedCount >= 0;
+                if (RazlikaCena < 0)
+                {
+                    var transakcija = new Transakcija
+                    {
+                        Id = ObjectId.GenerateNewId().ToString(),
+                        Naziv = $"Dodali ste nove Usluge za: {dogadjaj.Naziv})",
+                        Iznos = RazlikaCena,
+                        Datum = DateTime.Today,
+                    };
+
+                    if (dogadjaj.CenaUsluga > 0)
+                       odg = KonekcijaiRadSaBazom.DodajTransakcijuUNovcanikuAsync(dogadjaj.KorisnikId, transakcija);
+                }
+                else if (RazlikaCena > 0)
+                {
+                    var transakcija = new Transakcija
+                    {
+                        Id = ObjectId.GenerateNewId().ToString(),
+                        Naziv = $"Sklonili ste Usluge za: {dogadjaj.Naziv})",
+                        Iznos = RazlikaCena,
+                        Datum = DateTime.Today,
+                    };
+
+                    if (dogadjaj.CenaUsluga >= 0)
+                        odg = KonekcijaiRadSaBazom.DodajTransakcijuUNovcanikuAsync(dogadjaj.KorisnikId, transakcija);
+                }
+            }
+
+
+
+            if (odg != null)
+            {
+                var update = Builders<Dogadjaj>.Update
+                    .Set(d => d.Naziv, dogadjaj.Naziv)
+                    .Set(d => d.Sesije, dogadjaj.Sesije)
+                    .Set(d => d.Lokacija, dogadjaj.Lokacija)
+                    .Set(d => d.Opis, dogadjaj.Opis)
+                    .Set(d => d.Usluge, dogadjaj.Usluge)
+                    .Set(d => d.Karte, dogadjaj.Karte)
+                    .Set(d => d.Slike, dogadjaj.Slike)
+                    .Set(d => d.Mapa, dogadjaj.Mapa)
+                    .Set(d => d.TvojeUsluge, dogadjaj.TvojeUsluge)
+                    .Set(d => d.Kategorija, dogadjaj.Kategorija)
+                    .Set(d => d.PodDogadjaji, dogadjaj.PodDogadjaji)
+                    .Set(d => d.CenaUsluga, dogadjaj.CenaUsluga);
+
+
+
+                var result = await _dogadjaji.UpdateOneAsync(filter, update);
+
+                return result.ModifiedCount >= 0;
+            }
+            else return false;
         }
 
 

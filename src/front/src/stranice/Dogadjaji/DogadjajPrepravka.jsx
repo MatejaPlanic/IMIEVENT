@@ -34,6 +34,7 @@ const styles = `
 export default function DogadjajUredi() {
   const navigate=useNavigate();
   const { id } = useParams();
+  const [cenaUsluga,setCenaUsluga] =useState(0);
   const [dogadjaj, setDogadjaj] = useState(null);
   const [prikazKarte,setPrikazKarte] = useState(true);
   const [prikazResurs,setPrikazResurs] = useState(false);
@@ -111,6 +112,7 @@ const [selektovaneUsluge, setSelektovaneUsluge] = useState([]);
     return { ...prev, usluge: noveUsluge };
   });
 };
+
 
 useEffect(() => {
   syncKarteSaUslugama();
@@ -284,8 +286,10 @@ const [kolicinaUsluge,setKolicinaUsluge] =useState(0);
 const [lokalniResursi,setLokalniResursi]=useState(null);
 const [KreirajUsluguOpen,setKreirajUsluguOpen]=useState(false)
 function handleAddTvojaUsluga(usluga) {
+  console.log(usluga);
   const noviNiz = [...(dogadjaj.tvojeUsluge || []), usluga];
   dogadjaj.tvojeUsluge=noviNiz;
+  
   console.log(dogadjaj.tvojeUsluge,"aaa");
 }
 
@@ -345,6 +349,7 @@ function handleAddResurs(resurs, paketi) {
 
   // ažuriraj usluge
   dogadjaj.usluge = noviNiz;
+  
   console.log(dogadjaj.usluge, "aaaaa");
 
   // resetuj izabrane pakete i checkboxe
@@ -862,6 +867,7 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
         setPrivremeneKategorije(data?.kategorija);
         setPodDogadjaji(data?.podDogadjaji);
         setIzabraneKategorije(data?.kategorija);
+        setCenaUsluga(data?.cenaUsluga || 0);
         setDogadjaj(data);
         setLoading(false);
         // Prilagodite proveru da li ima karata - proverite da li je niz praza
@@ -941,6 +947,18 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
   const posaljiDogadjaj = async () => {
     if(nemaKarata)
       dogadjaj.karte=null;
+    console.log(dogadjaj);
+    var cenaUsluga = 0;
+   
+    for(var i=0; i<dogadjaj.usluge.length; i++){
+      for(var j=0; j<dogadjaj.usluge[i].izabraniPaket.length; j++){
+        console.log(dogadjaj.usluge[i].izabraniPaket[j].cenaUsluge,"Cena usluge paketa");
+      cenaUsluga += (dogadjaj.usluge[i].izabraniPaket[j].cenaUsluge || 0);
+    }
+    }
+    console.log(cenaUsluga,"Cena usluga");
+    dogadjaj.cenaUsluga=cenaUsluga;
+    
   try {
     const response = await fetch(`${config.baseURL}/api/dogadjaj`, {
       method: "PUT",

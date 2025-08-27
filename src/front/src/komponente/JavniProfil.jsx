@@ -37,7 +37,7 @@ const JavniProfil = ({ idkorisnika }) => {
   const titleOf = (x) => x?.naziv || x?.nazivDogadjaja || x?.nazivResursa || "Bez naziva";
   const subOf = (x) => x?.lokacijaDogadjaja || x?.lokacija || x?.opis || "";
   const imgOf = (x) => {
-    const b64 = x?.slikaBase64 || x?.slikaDogadjaja || x?.SlikaDogadjaja || null;
+    const b64 = x?.slikaBase64 || x?.slikaDogadjaja || x?.SlikaDogadjaja || x?.slika || null;
     return b64 ? (b64.startsWith("data:") ? b64 : `data:image/png;base64,${b64}`) : null;
   };
 

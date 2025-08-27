@@ -3,8 +3,7 @@
 background: linear-gradient(50deg, #4A628A, #FFC15E);
   padding: 40px 2vh;
   padding-bottom: 10px;
-   border-top: 0.5px solid transparent; /* moraš postaviti debljinu */
-  border-image: linear-gradient(50deg, #ffc76d,#516588 ) 1;
+
  
 }
 

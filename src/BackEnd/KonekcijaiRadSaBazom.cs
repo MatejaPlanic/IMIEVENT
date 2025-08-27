@@ -58,8 +58,8 @@ namespace RadSaBazom
             }
 
             korisnik.Sifra = BCrypt.Net.BCrypt.HashPassword(korisnik.Sifra);
-            
-     
+
+
             korisnik.Verifikovan = false;
             korisnik.VerifikacioniToken = Guid.NewGuid().ToString();
             kolekcijaKorisnika.InsertOne(korisnik);
@@ -263,7 +263,7 @@ namespace RadSaBazom
             if (noviPodaci.Slika != null &&
                 (postojeci.Slika == null || !noviPodaci.Slika.SequenceEqual(postojeci.Slika)))
                 updateDefinicije.Add(builder.Set(k => k.Slika, noviPodaci.Slika));
-          
+
 
             if (noviPodaci.BrojKreiranihDogadjaja.HasValue &&
                 noviPodaci.BrojKreiranihDogadjaja != postojeci.BrojKreiranihDogadjaja)
@@ -301,7 +301,7 @@ namespace RadSaBazom
                 return true;
 
             var combinedUpdate = builder.Combine(updateDefinicije);
-            
+
             var rezultat = kolekcijaKorisnika.UpdateOne(filter, combinedUpdate);
 
             return rezultat.ModifiedCount > 0;
@@ -330,9 +330,9 @@ namespace RadSaBazom
             {
                 foreach (var karta in dogadjaj.Karte)
                 {
-                    if(karta.besplatna != true)
-                    karta.id = ObjectId.GenerateNewId().ToString();
-       
+                    if (karta.besplatna != true)
+                        karta.id = ObjectId.GenerateNewId().ToString();
+
                 }
             }
 
@@ -580,7 +580,7 @@ namespace RadSaBazom
             }
 
             // Provera dostupnosti samo ako je broj karata ograničen (ako 'dostupno' ima vrednost)
-            if (dostupno!=-1 && dostupno.Value < kolicina)
+            if (dostupno != -1 && dostupno.Value < kolicina)
             {
                 return "Greška: Nema dovoljno dostupnih karata.";
             }
@@ -685,7 +685,7 @@ namespace RadSaBazom
 
         public static void UpisiDogadjajePoDatumu()
         {
-          
+
             var sviDogadjaji = kolekcijaDogadjaj.Find(_ => true).ToList();
 
             var rezultat = new Dictionary<string, List<DogadjajPreview>>();
@@ -697,14 +697,14 @@ namespace RadSaBazom
                 if (dogadjaj.Sesije == null)
                     continue;
 
-                foreach(var sesija in dogadjaj.Sesije)
+                foreach (var sesija in dogadjaj.Sesije)
                 {
                     if (DateTime.TryParse(sesija.datumPocetka, out DateTime datumPocetka))
                     {
 
                         if (datumPocetka < danas)
                         {
-                            continue; 
+                            continue;
                         }
                     }
                     string datumKey = sesija.datumPocetka;
@@ -730,7 +730,7 @@ namespace RadSaBazom
 
             kolekcijaKalendar.DeleteMany(_ => true);
 
-            
+
             var dani = rezultat.Select(g => new DanDogadjaji
             {
                 Datum = g.Key,
@@ -794,7 +794,7 @@ namespace RadSaBazom
 
             foreach (var sesija in dogadjaj.Sesije)
             {
-                
+
                 if (string.IsNullOrEmpty(sesija.datumPocetka))
                     continue;
 
@@ -837,7 +837,7 @@ namespace RadSaBazom
 
         }
 
-        public static void DodajAktivnost(string aktivnost,string tip,string datum, string idKorisnika)
+        public static void DodajAktivnost(string aktivnost, string tip, string datum, string idKorisnika)
         {
             var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, idKorisnika);
             var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
@@ -914,7 +914,7 @@ namespace RadSaBazom
                 return new List<DogadjajPreview>();
 
 
-           
+
 
             var jedinstveniDogadjajiId = kupljene
                 .Where(k => !string.IsNullOrEmpty(k.idDogadjaja))
@@ -922,7 +922,7 @@ namespace RadSaBazom
                 .Distinct()
                 .ToList();
 
-            
+
 
 
             var filter2 = Builders<Dogadjaj>.Filter.In(d => d.Id, jedinstveniDogadjajiId);
@@ -932,7 +932,7 @@ namespace RadSaBazom
             {
                 Id = d.Id,
                 KorisnikId = d.KorisnikId,
-                Kategorija = d.Kategorija?.FirstOrDefault(), 
+                Kategorija = d.Kategorija?.FirstOrDefault(),
                 Naziv = d.Naziv,
                 Sesija = d.Sesije?.FirstOrDefault(),
                 Lokacija = d.Lokacija,
@@ -965,7 +965,7 @@ namespace RadSaBazom
             var skip = (page - 1) * pageSize;
             var uzmiJedanVise = sveAktivnosti
                 .Skip(skip)
-                .Take(pageSize + 1) 
+                .Take(pageSize + 1)
                 .ToList();
 
             var hasNext = uzmiJedanVise.Count > pageSize;
@@ -999,7 +999,7 @@ namespace RadSaBazom
             var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, id);
             var update = Builders<Korisnik>.Update.Inc(k => k.BrojPracenih, 1);
 
-           var Result = kolekcijaKorisnika.UpdateOne(filter, update);
+            var Result = kolekcijaKorisnika.UpdateOne(filter, update);
         }
 
         public static void OduzmiPracenje(string id)
@@ -1044,36 +1044,36 @@ namespace RadSaBazom
 
             return previewLista;
         }
-            public static ValidacijaSesijeResult ValidirajISrediSesiju(SesijaDto sesija)
+        public static ValidacijaSesijeResult ValidirajISrediSesiju(SesijaDto sesija)
+        {
+
+            DateTime start = sesija.DatumPocetka.Date + sesija.VremePocetka;
+            DateTime end = sesija.DatumKraja.Date + sesija.VremeKraja;
+
+
+            if (start < DateTime.Now)
             {
-             
-                DateTime start = sesija.DatumPocetka.Date + sesija.VremePocetka;
-                DateTime end = sesija.DatumKraja.Date + sesija.VremeKraja;
+                return new ValidacijaSesijeResult
+                {
+                    IsValid = false,
+                    Poruka = "Početak sesije ne može biti u prošlosti."
+                };
+            }
 
-         
-                if (start < DateTime.Now)
-                {
-                    return new ValidacijaSesijeResult
-                    {
-                        IsValid = false,
-                        Poruka = "Početak sesije ne može biti u prošlosti."
-                    };
-                }
-         
-                if (end < start)
-                {
-                    end = end.AddDays(1); 
-                }
+            if (end < start)
+            {
+                end = end.AddDays(1);
+            }
 
-           
-                if ((end - start).TotalHours < 1)
+
+            if ((end - start).TotalHours < 1)
+            {
+                return new ValidacijaSesijeResult
                 {
-                    return new ValidacijaSesijeResult
-                    {
-                        IsValid = false,
-                        Poruka = "Sesija mora trajati najmanje 1 sat."
-                    };
-                }
+                    IsValid = false,
+                    Poruka = "Sesija mora trajati najmanje 1 sat."
+                };
+            }
 
 
             return new ValidacijaSesijeResult
@@ -1088,7 +1088,7 @@ namespace RadSaBazom
                     VremeKraja = end.TimeOfDay
                 }
             };
-            
+
         }
 
         public static bool UpdateDostupnostFunkcija(PomocnaKlasa klasa)
@@ -1106,7 +1106,7 @@ namespace RadSaBazom
                     {
                         karta.dostupneKarte -= klasa.kolicina;
                     }
-                  
+
                 }
             }
 
@@ -1116,11 +1116,22 @@ namespace RadSaBazom
             return true;
         }
 
-   
 
+        public static bool ImaLiDovoljnoNovca(string id, int ukupnoPara)
+        {
+            var filterNovcanik = Builders<Novcanik>.Filter.Eq(n => n.IdKorisnika, id);
+            var novcanik = kolekcijaNovcanika.Find(filterNovcanik).FirstOrDefault();
+            if (novcanik == null)
+            {
+                return false; // Nema dovoljno novca
+            }
+            if (novcanik.Stanje < ukupnoPara)
+            {
+                return false; // Nema dovoljno novca
+            }
+            return true;
 
-
+        }
 
     }
-
 }

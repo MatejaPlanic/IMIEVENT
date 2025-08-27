@@ -475,10 +475,10 @@ const [checkedMap, setCheckedMap] = useState({});
               </div>
 
               <div className="izabrani-resursi-lista">
-                {lokalniResursi.length === 0 ? (
+                {dogadjaj.TvojeUsluge.length === 0 ? (
   <div className="prazno-resursi">Niste dodali uslugu.</div>
 ) : (
-  lokalniResursi.map((usluga, idx) => (
+  dogadjaj.TvojeUsluge.map((usluga, idx) => (
     <div key={usluga.id} className="resurs-kartica small">
       <div className="resurs-info">
         <span className="resurs-naziv">{usluga.Naziv}</span>
@@ -510,10 +510,10 @@ const [checkedMap, setCheckedMap] = useState({});
                 <div className="resurs-dodaj-tekst">Kreiraj poddogađaj</div>
               </div>
               <div className="izabrani-resursi-lista">
-                {(podDogadjaji || []).length === 0 ? (
+                {(dogadjaj.PodDogadjaji || []).length === 0 ? (
                   <div className="prazno-resursi">Niste dodali poddogađaj.</div>
                 ) : (
-                  (podDogadjaji || []).map((pod, idx) => (
+                  (dogadjaj.PodDogadjaji || []).map((pod, idx) => (
                     <div key={pod.id} className="resurs-kartica small">
                       {pod.slika && (
                         <img

@@ -1,6 +1,6 @@
 import React from "react";
 import "./Footer.css";
-import logo from "../komponente/logo.png"; // ili .png, .jpg – prilagodi putanju
+import logo from "./logo.png"; // ili .png, .jpg – prilagodi putanju
 
 export default function Footer() {
   return (

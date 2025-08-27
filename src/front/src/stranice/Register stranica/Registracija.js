@@ -12,10 +12,10 @@ function Registracija () {
   const User_Reg = /^[a-zA-Z][a-zA-Z0-9-_.]{3,23}$/;
   const PWD_Reg = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%]).{8,24}$/;
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
+  
   const userRef = useRef();
   const errRef = useRef();
-
+  
   const [user,setUser] = useState('');
   const [validName,setValidName] = useState(false);
   const [userFocus,setUserFocus] = useState(false);
@@ -141,7 +141,7 @@ function Registracija () {
       <div className="register-container">
         {/* Postojeći JSX za formu */}
         <div className="register-left">
-          <span className="logo-section" onClick={() => navigate(-1)}>
+          <span className="logo-section" onClick={() => navigate('/')}>
             <img src={logo} alt="Event logo" />
           </span>
           <h2>Otkrijte najnovije događaje</h2>

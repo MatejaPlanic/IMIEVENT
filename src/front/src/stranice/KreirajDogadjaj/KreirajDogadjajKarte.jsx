@@ -43,6 +43,7 @@ export default function KreirajDogadjajKarte() {
   const navigate = useNavigate();
   const [uslugaPopup, setUslugaPopup] = useState(false);
   const [tipCene, setTipCene] = useState("placena");
+  const [saveError, setSaveError] = useState("");
   const [tipKarte, setTipKarte] = useState(
     dogadjaj.Karte && dogadjaj.Karte.length > 0 && dogadjaj.Karte[0].besplatna
       ? "besplatna"
@@ -206,7 +207,13 @@ export default function KreirajDogadjajKarte() {
       setSesijaError("Greška u komunikaciji sa serverom.");
     }
   }
-
+  useEffect(() => {
+  if (tipKarte === "placena") {
+    updateField("Karte", karte);
+  } else {
+    updateField("Karte", [{ besplatna: true }]);
+  }
+}, [karte, tipKarte]);
   function handleRemoveSesija(idx) {
     setNovaKarta(k => ({
       ...k,
@@ -254,20 +261,29 @@ export default function KreirajDogadjajKarte() {
     setNovaKarta({ naziv: "", cena: "", dostupneKarte: "", tipBrojaKarata: "ograniceno", sesije: [], usluge: [] });
     setTipCene("placena");
     setNovaSesija({ datumPocetka: "", datumKraja: "", vremePocetka: "", vremeKraja: "" });
+    setSaveError("");
   }
 
   function handleRemoveKarta(idx) {
     setKarte(prev => prev.filter((_, i) => i !== idx));
+    setSaveError("");
   }
 
   function handleNext() {
-    if (tipKarte === "besplatna") {
-      updateField("Karte", [{ besplatna: true }]);
-    } else {
-      updateField("Karte", karte);
+  setSaveError("");
+
+  if (tipKarte === "placena") {
+    if (karte.length === 0) {
+      setSaveError("Za plaćene karte morate dodati bar jednu kartu pre nastavka.");
+      return;
     }
-    navigate("/kreiraj-dogadjaj-mediji");
+    updateField("Karte", karte);
+  } else {
+    updateField("Karte", [{ besplatna: true }]);
   }
+
+  navigate("/kreiraj-dogadjaj-mediji");
+}
   
   // Handlers for the Services Popup
   const handleOpenServicesPopup = () => {
@@ -319,7 +335,7 @@ export default function KreirajDogadjajKarte() {
             <div className="karte-type-row">
               <div
                 className={`karte-type-card${tipKarte === "placena" ? " active" : ""}`}
-                onClick={() => setTipKarte("placena")}
+                onClick={() => { setTipKarte("placena"); setSaveError(""); }}
                 tabIndex={0}
               >
                 <div className="karte-type-ikonica">
@@ -330,7 +346,7 @@ export default function KreirajDogadjajKarte() {
               </div>
               <div
                 className={`karte-type-card${tipKarte === "besplatna" ? " active" : ""}`}
-                onClick={() => setTipKarte("besplatna")}
+                onClick={() => { setTipKarte("besplatna"); setSaveError(""); }}
                 tabIndex={0}
               >
                 <div className="karte-type-ikonica">
@@ -605,7 +621,18 @@ export default function KreirajDogadjajKarte() {
               </div>
             </div>
           )}
-
+          {saveError && (
+              <div
+                style={{
+                  color: "#c3362d",
+                  fontSize: 15,
+                  margin: "0 0 10px 0",
+                  fontWeight: 600
+                }}
+              >
+                {saveError}
+              </div>
+            )}
           <div className="form-btn-row right">
             <button className="submit-btn big" type="button" onClick={handleNext}>
               Sačuvaj i nastavi

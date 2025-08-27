@@ -88,7 +88,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
     <>
     <div className="register-container">
        <div className="register-left">
-        <span className="logo-section" onClick={()=>navigate(-1)}>
+        <span className="logo-section" onClick={()=>navigate('/')}>
           <img src={logo} alt="Event logo"/>
       
         </span>

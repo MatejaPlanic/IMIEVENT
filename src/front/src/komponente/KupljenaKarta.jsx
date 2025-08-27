@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import './KupljenaKarta.css';
 import kartaSlika from './arsenal.jpg';
 import config from '../config';
+import { FiMaximize, FiMinimize,FiBookOpen  } from "react-icons/fi";
 
 const KupljenaKarta = ({
   id,
@@ -21,7 +22,11 @@ const KupljenaKarta = ({
   const [isEmailing, setIsEmailing] = useState(false);
   const [emailStatus, setEmailStatus] = useState({ msg: '', type: '' }); // <- ovde pišemo poruku
   const cardRef = useRef(null);
-
+  const [resOpen, setResOpen] = useState(false);
+  const [resData, setResData] = useState([]);          // List<MojeKarteVracanje>
+  const [resLoading, setResLoading] = useState(false);
+  const [resErr, setResErr] = useState('');
+  const rsd = (n) => `${(Number(n) || 0).toLocaleString('sr-RS')} RSD`;
   const token =
     sessionStorage.getItem('token') ||
     localStorage.getItem('token') ||
@@ -30,6 +35,39 @@ const KupljenaKarta = ({
   // ===== Helpers =====
   const sanitize = (v) =>
     (v || 'karta').toString().replace(/[\\/:"*?<>|]+/g, '_');
+
+  
+  // NOVO:
+const openResources = async (e) => {
+  e?.stopPropagation?.();
+  if (!token) return alert('Niste ulogovani.');
+
+  setResOpen(true);
+  setResLoading(true);
+  setResErr('');
+  setResData([]);
+
+  try {
+    const res = await fetch(`${config.baseURL}/api/VratiKarte/Rezervisane`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      // >>> Akcija ima [FromBody] string idKarte → pošalji JSON string <<<
+      body: JSON.stringify(id)
+    });
+
+    if (!res.ok) throw new Error(await res.text().catch(() => `HTTP ${res.status}`));
+    const data = await res.json();
+    setResData(Array.isArray(data) ? data : []);
+  } catch (err) {
+    console.error(err);
+    setResErr('Ne postoje dostupni resursi za ovu kartu.');
+  } finally {
+    setResLoading(false);
+  }
+};
 
   const saveBlobAs = async (res, filename) => {
     const blob = await res.blob();
@@ -212,63 +250,75 @@ const KupljenaKarta = ({
     </div>
   );
 
-  const BackContent = () => (
-    <div className="flip-back" onClick={(e) => e.stopPropagation()}>
-      <div className='iznad'>
-        <div className="back-left">
-          <h2>QR Kod za vašu kartu</h2>
-          <p>Skenirajte kod na ulazu</p>
-        </div>
-        <div className="back-right">
-          {qrCode ? (
-            <img src={qrCode} alt="QR Karta" style={{ width: '200px' }} />
-          ) : (
-            <p>Učitavanje...</p>
-          )}
-        </div>
+const BackContent = () => (
+  <div className="flip-back" onClick={(e) => e.stopPropagation()}>
+    <div className='iznad'>
+      <div className="back-left">
+        <h2>QR Kod za vašu kartu</h2>
+        <p>Skenirajte kod na ulazu</p>
       </div>
-      <div className="back-bottom">
-        <button onClick={(e) => { e.stopPropagation(); setFlipped(false); }}>⬅ Nazad</button>
-        <button
-          onClick={handleSendEmail}
-          disabled={isEmailing}
-          aria-busy={isEmailing}
-          title="Pošalji PDF ulaznicu na email"
-        >
-          {isEmailing ? 'Slanje…' : 'Email'}
-        </button>
-        <button
-          onClick={handleDownloadPdf}
-          disabled={isDownloading}
-          aria-busy={isDownloading}
-          title="Preuzmi PDF ulaznicu"
-        >
-          {isDownloading ? 'Preuzimanje…' : 'Preuzmi'}
-        </button>
-      </div>
-
-      {/* Poruka ispod dugmića */}
-      <div
-        aria-live="polite"
-        role="status"
-        style={{
-          marginTop: 10,
-          fontSize: 13.5,
-          color: emailStatus.type === 'error' ? '#B91C1C' : '#166534', // crveno / zeleno
-          minHeight: 18
-        }}
-      >
-        {emailStatus.msg}
+      <div className="back-right">
+        {qrCode ? (
+          <img src={qrCode} alt="QR Karta" style={{ width: '200px' }} />
+        ) : (
+          <p>Učitavanje...</p>
+        )}
       </div>
     </div>
-  );
+
+    <div className="back-bottom">
+      <button onClick={(e) => { e.stopPropagation(); setFlipped(false); }}>⬅ Nazad</button>
+      <button
+        onClick={handleSendEmail}
+        disabled={isEmailing}
+        aria-busy={isEmailing}
+        title="Pošalji PDF ulaznicu na email"
+      >
+        {isEmailing ? 'Slanje…' : 'Email'}
+      </button>
+      <button
+        onClick={handleDownloadPdf}
+        disabled={isDownloading}
+        aria-busy={isDownloading}
+        title="Preuzmi PDF ulaznicu"
+      >
+        {isDownloading ? 'Preuzimanje…' : 'Preuzmi'}
+      </button>
+    </div>
+
+    {/* poruka ispod dugmića */}
+    <div
+      aria-live="polite"
+      role="status"
+      style={{
+        marginTop: 10,
+        fontSize: 13.5,
+        color: emailStatus.type === 'error' ? '#B91C1C' : '#166534',
+        minHeight: 18
+      }}
+    >
+      {emailStatus.msg}
+    </div>
+
+    {/* NOVO dugme u donjem desnom uglu */}
+    <button
+      className="show-resources-btn"
+      title="Prikaži resurse za događaj"
+      onClick={openResources}
+    >
+      <FiBookOpen className="sr-icon" />
+      Prikaži resurse
+    </button>
+  </div>
+);
+
 
   return (
     <>
       {/* Originalna mala karta */}
       <div ref={cardRef} className="event-pass">
         <button className="corner-btn" onClick={handleZoom} title="Uvećaj">
-          ⟳
+          <FiMaximize size={18} />
         </button>
         <CardContent />
       </div>
@@ -300,11 +350,58 @@ const KupljenaKarta = ({
                   <BackContent />
                 </div>
               </div>
-              <button className="close-btn" onClick={(e) => { e.stopPropagation(); handleClose(); }}>✕</button>
+              <button className="close-btn-karte" onClick={(e) => { e.stopPropagation(); handleClose(); }}><FiMinimize size={18} /></button>
             </div>
           </div>
         </div>
       )}
+      {resOpen && (
+  <div className="res-modal-overlay" onClick={() => setResOpen(false)}>
+    <div className="res-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="res-modal-header">
+        <h3>Resursi za kartu</h3>
+        <button className="res-close" onClick={() => setResOpen(false)} aria-label="Zatvori">×</button>
+      </div>
+
+      {resLoading && <div className="res-loader">Učitavanje…</div>}
+      {!resLoading && resErr && <div className="res-error">{resErr}</div>}
+
+      {!resLoading && !resErr && (
+        <div className="res-grid">
+          {resData.length === 0 && (
+            <div className="res-empty">Nema rezervisanih usluga za ovu kartu.</div>
+          )}
+
+          {resData.map((r, i) => (
+            <div className="res-card" key={i}>
+              <div className="res-img-wrap">
+                {r.slika ? (
+                  <img src={r.slika} alt={r.nazivRezervisane || 'Usluga'} />
+                ) : (
+                  <div className="res-img-placeholder">Bez slike</div>
+                )}
+              </div>
+              <div className="res-body">
+                <h4 className="res-title">{r.nazivRezervisane || 'Usluga'}</h4>
+                {r.opisRezervisane && <p className="res-desc">{r.opisRezervisane}</p>}
+
+                <div className="res-pill">
+                  <span className="pill-name">{r.nazivNaplacena || '-'}</span>
+                  <span className="pill-dot">•</span>
+                  <span className="pill-price">{rsd(r.cenaNaplacena)}</span>
+                  {r.nacinNaplacivanja && (<>
+                    <span className="pill-dot">•</span>
+                    <span className="pill-pay">{r.nacinNaplacivanja}</span>
+                  </>)}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+)}
     </>
   );
 };

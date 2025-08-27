@@ -16,6 +16,7 @@ using System.Net;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Mail;
+using System.Text.RegularExpressions;
 
 namespace RadSaBazom
 {
@@ -1122,6 +1123,112 @@ namespace RadSaBazom
             kolekcijaDogadjaj.UpdateOne(filter, update);
 
             return true;
+        }
+
+        public class MojeKarteVracanje
+        {
+            public string? nazivRezervisane { get; set; }
+            public string? opisRezervisane { get; set; }
+            public string? slika { get; set; } = "";
+            public string? nazivNaplacena { get; set; }
+            public int cenaNaplacena { get; set; }
+            public string? nacinNaplacivanja { get; set; }
+
+        }
+        private static string PrvaSlikaKaoDataUrl(object? slikeObj, string mimeFallback = "image/png")
+        {
+            if (slikeObj == null) return "";
+
+            // Ako je već string
+            if (slikeObj is string s)
+            {
+                // već je data URL
+                if (s.StartsWith("data:", StringComparison.OrdinalIgnoreCase)) return s;
+
+                // izgleda kao čisti base64 → zamotaj u data URL
+                if (LooksLikeBase64(s)) return $"data:{mimeFallback};base64,{s}";
+
+                // možda je URL do slike
+                return s;
+            }
+
+            // Ako je byte[] (klasičan blob)
+            if (slikeObj is byte[] bytes && bytes.Length > 0)
+                return $"data:{mimeFallback};base64,{Convert.ToBase64String(bytes)}";
+
+            // Ako je BsonBinaryData (Mongo blob)
+            if (slikeObj is BsonBinaryData bb && bb.Bytes is { Length: > 0 })
+                return $"data:{mimeFallback};base64,{Convert.ToBase64String(bb.Bytes)}";
+
+            // Ako je kolekcija (List<byte[]>, List<object>, BsonArray…)
+            if (slikeObj is System.Collections.IEnumerable en && slikeObj is not string)
+            {
+                foreach (var first in en) // prvi element
+                    return PrvaSlikaKaoDataUrl(first, mimeFallback);
+            }
+
+            return "";
+        }
+
+        private static bool LooksLikeBase64(string s)
+        {
+            s = s.Trim();
+            if (s.Length == 0 || s.Length % 4 != 0) return false;
+            return Regex.IsMatch(s, @"^[A-Za-z0-9+/]+={0,2}$");
+        }
+
+        public static List<MojeKarteVracanje> VratiRezervisaneKarte(string idKorisnika,string idKarte)
+        {
+            var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, idKorisnika);
+            var korisnik = kolekcijaKorisnika.Find(filter).FirstOrDefault();
+
+            var lista = new List<MojeKarteVracanje>();
+
+            if (korisnik == null || korisnik.NizKupljenihKarata == null) return null;
+
+            var karta = korisnik.NizKupljenihKarata.FirstOrDefault(k => (k?.id?.ToString() ?? "") == idKarte);
+
+            if (karta == null || karta.rezervisaneUsluge == null)
+                return lista;
+
+            foreach (var rezervisana in karta.rezervisaneUsluge)
+            {
+                if (rezervisana == null) continue;
+
+                var dto = new MojeKarteVracanje
+                {
+                    nazivRezervisane = rezervisana.naziv,
+                    opisRezervisane = rezervisana.opis,
+                    slika = PrvaSlikaKaoDataUrl(rezervisana?.Slike?[0])
+                };
+
+                 var prviPaket = rezervisana?.izabraniPaket?.FirstOrDefault();
+
+                if (prviPaket != null)
+                {
+                    dto.nazivNaplacena = prviPaket.nazivUsluge;
+                    dto.nacinNaplacivanja = prviPaket.nacinNaplacivanja;
+
+                    try
+                    {
+                       
+                        dto.cenaNaplacena = Convert.ToInt32(
+                            prviPaket.cenaUsluge is IConvertible c
+                                ? Convert.ChangeType(c, typeof(decimal))
+                                : 0
+                        );
+                    }
+                    catch
+                    {
+                        try { dto.cenaNaplacena = Convert.ToInt32(prviPaket.cenaUsluge); } catch { dto.cenaNaplacena = 0; }
+                    }
+                }
+
+
+                lista.Add(dto);
+            }
+            return lista;
+
         }
 
 

@@ -22,6 +22,8 @@ const [kolicinaUsluge, setKolicinaUsluge] = useState(1);
   const [opisPodDogadjaja, setOpisPodDogadjaja] = useState("");
   const [slikaPodDogadjaja, setSlikaPodDogadjaja] = useState(null);
   const [sesijePodDogadjaja, setSesijePodDogadjaja] = useState([]);
+  const [uslugaErr, setUslugaErr] = useState("");
+
   const [novaSesija, setNovaSesija] = useState({
     pocetanDatum: "",
     pocetnoVreme: "",
@@ -32,6 +34,14 @@ const [kolicinaUsluge, setKolicinaUsluge] = useState(1);
   const [dostupnaVremenaKraj, setDostupnaVremenaKraj] = useState([]);
   const [podDogadjaji, setPodDogadjaji] = useState([]);
   const [modalResurs, setModalResurs] = useState(null);
+  const [podErr, setPodErr] = useState("");       // greška za “Kreiraj poddogađaj”
+  const [sesijaErr, setSesijaErr] = useState("");
+  const sesijaSpremna = Boolean(
+  novaSesija.pocetanDatum &&
+  novaSesija.pocetnoVreme &&
+  novaSesija.krajnjiDatum &&
+  novaSesija.krajnjeVreme
+);
   const navigate = useNavigate();
   const [lokacijaFilter,setLokacijaFilter] = useState();
   const [pretragaFilter,setPretragaFilter] = useState();
@@ -224,6 +234,9 @@ function handleRemovePaket(resursId, nazivUsluge) {
   });
 }
 
+const handleRemoveSesija = (idx) => {
+  setSesijePodDogadjaja(prev => prev.filter((_, i) => i !== idx));
+};
 
  function handleAddResurs(resurs, paketi) {
   const base64slike =
@@ -269,7 +282,43 @@ function handleAddTvojaUsluga(usluga) {
   updateTvojeUsluge(noviNiz);
 }
 
+const resetOwnServiceForm = () => {
+  setNazivUsluge("");
+  setOpisUsluge("");
+  setKolicinaUsluge(1);
+  setUslugaErr("");
+};
+const closeOwnServiceModal = () => {
+  resetOwnServiceForm();
+  setKreirajUsluguOpen(false);
+};
 
+// RESET + CLOSE: "Kreiraj poddogađaj"
+const resetSubEventForm = () => {
+  setNazivPodDogadjaja("");
+  setOpisPodDogadjaja("");
+  setSlikaPodDogadjaja(null);
+  setSesijePodDogadjaja([]);
+  setNovaSesija({
+    pocetanDatum: "",
+    pocetnoVreme: "",
+    krajnjiDatum: "",
+    krajnjeVreme: "",
+  });
+  setPodErr("");
+  setSesijaErr("");
+};
+const closeSubEventModal = () => {
+  resetSubEventForm();
+  setKreirajPodDogadjajOpen(false);
+};
+// preview: Poddogađaj
+const [prikaziPodDetalje, setPrikaziPodDetalje] = useState(false);
+const [podZaPrikaz, setPodZaPrikaz] = useState(null);
+
+// preview: Tvoja usluga
+const [prikaziTvojuUslugu, setPrikaziTvojuUslugu] = useState(false);
+const [tvojaUslugaZaPrikaz, setTvojaUslugaZaPrikaz] = useState(null);
 function handleRemoveResurs(resursId, nazivUsluge) {
   const noviNiz = (dogadjaj?.Usluge || []).filter(
     r => !(r.id === resursId && r.izabraniPaket && r.izabraniPaket.id === nazivUsluge)
@@ -284,21 +333,40 @@ function handleRemoveResurs(resursId, nazivUsluge) {
   });
 }
 function handleAddPodDogadjaj() {
-    const noviPodDogadjaj = {
-      id: uuidv4(),
-      naziv: nazivPodDogadjaja,
-      opis: opisPodDogadjaja,
-      slika: slikaPodDogadjaja,
-      sesije: sesijePodDogadjaja,
-    };
-    setPodDogadjaji((prev) => [...prev, noviPodDogadjaj]);
-    updatePodDogadjaji([...podDogadjaji, noviPodDogadjaj]);
-    setKreirajPodDogadjajOpen(false);
-    setNazivPodDogadjaja("");
-    setOpisPodDogadjaja("");
-    setSlikaPodDogadjaja(null);
-    setSesijePodDogadjaja([]);
+  setPodErr("");
+
+  if (!nazivPodDogadjaja.trim()) {
+    setPodErr("Unesite naziv poddogađaja.");
+    return;
   }
+  if (sesijePodDogadjaja.length === 0) {
+    setPodErr("Dodajte barem jednu sesiju poddogađaja.");
+    return;
+  }
+
+
+  const noviPodDogadjaj = {
+    id: uuidv4(),
+    naziv: nazivPodDogadjaja.trim(),
+    opis: (opisPodDogadjaja || "").trim(),
+    slika: slikaPodDogadjaja,
+    sesije: sesijePodDogadjaja,
+  };
+
+  const next = [...podDogadjaji, noviPodDogadjaj];
+  setPodDogadjaji(next);
+  updatePodDogadjaji(next);
+
+  // reset
+  setKreirajPodDogadjajOpen(false);
+  setNazivPodDogadjaja("");
+  setOpisPodDogadjaja("");
+  setSlikaPodDogadjaja(null);
+  setSesijePodDogadjaja([]);
+  setPodErr("");
+  setSesijaErr("");
+}
+
 
   function handleRemovePodDogadjaj(id) {
     const noviPodDogadjaji = podDogadjaji.filter((p) => p.id !== id);
@@ -307,21 +375,30 @@ function handleAddPodDogadjaj() {
   }
 
   const handleAddSesija = () => {
-    if (
-      novaSesija.pocetanDatum &&
-      novaSesija.pocetnoVreme &&
-      novaSesija.krajnjiDatum &&
-      novaSesija.krajnjeVreme
-    ) {
-      setSesijePodDogadjaja((prev) => [...prev, novaSesija]);
-      setNovaSesija({
-        pocetanDatum: "",
-        pocetnoVreme: "",
-        krajnjiDatum: "",
-        krajnjeVreme: "",
-      });
-    }
-  };
+  setSesijaErr("");
+  // hard-stop ako nisu sva polja
+  if (!sesijaSpremna) {
+    setSesijaErr("Popunite sva polja za sesiju (početni datum/vreme i krajnji datum/vreme).");
+    return;
+  }
+
+  // (po želji) dodatne domenske validacije – npr. da kraj nije pre početka
+  const start = new Date(`${novaSesija.pocetanDatum}T${novaSesija.pocetnoVreme}:00`);
+  const end   = new Date(`${novaSesija.krajnjiDatum}T${novaSesija.krajnjeVreme}:00`);
+  if (end < start) {
+    setSesijaErr("Krajnje vreme ne može biti pre početnog vremena.");
+    return;
+  }
+
+  setSesijePodDogadjaja(prev => [...prev, novaSesija]);
+  setNovaSesija({
+    pocetanDatum: "",
+    pocetnoVreme: "",
+    krajnjiDatum: "",
+    krajnjeVreme: "",
+  });
+};
+
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
@@ -503,11 +580,6 @@ const [checkedMap, setCheckedMap] = useState({});
                     <div className="resurs-info">
                       <span className="resurs-naziv">{r.naziv}</span>
                       <span className="resurs-paket">Pogledajte dodate pakete</span>
-                      <span className="resurs-cena">
-                        {r.izabraniPaket?.cenaUsluge != null
-                          ? `${r.izabraniPaket.cenaUsluge} RSD`
-                          : ""}
-                      </span>
                     </div>
                     <button
                       className="ukloni-btn"
@@ -534,11 +606,18 @@ const [checkedMap, setCheckedMap] = useState({});
               </div>
 
               <div className="izabrani-resursi-lista">
-                {lokalniResursi.length === 0 ? (
+{dogadjaj.TvojeUsluge.length === 0 ? (
   <div className="prazno-resursi">Niste dodali uslugu.</div>
 ) : (
-  lokalniResursi.map((usluga, idx) => (
-    <div key={usluga.id} className="resurs-kartica small">
+  dogadjaj.TvojeUsluge.map((usluga, idx) => (
+    <div
+      key={usluga.id}
+      className="resurs-kartica small"
+      onClick={() => {
+        setTvojaUslugaZaPrikaz(usluga);
+        setPrikaziTvojuUslugu(true);
+      }}
+    >
       <div className="resurs-info">
         <span className="resurs-naziv">{usluga.Naziv}</span>
         <span className="resurs-paket">{usluga.Opis}</span>
@@ -546,13 +625,17 @@ const [checkedMap, setCheckedMap] = useState({});
       </div>
       <button
         className="ukloni-btn"
-        onClick={() => handleRemoveLokalnaUsluga(usluga.id)}
+        onClick={(e) => {
+          e.stopPropagation();
+          handleRemoveLokalnaUsluga(usluga.id);
+        }}
       >
         x
       </button>
     </div>
   ))
 )}
+
                 {(dogadjaj.TvojeUsluge || []).map((r, idx) => (
                   <div/>
                 ))}
@@ -569,29 +652,36 @@ const [checkedMap, setCheckedMap] = useState({});
                 <div className="resurs-dodaj-tekst">Kreiraj poddogađaj</div>
               </div>
               <div className="izabrani-resursi-lista">
-                {(podDogadjaji || []).length === 0 ? (
+                {(dogadjaj.PodDogadjaji || []).length === 0 ? (
                   <div className="prazno-resursi">Niste dodali poddogađaj.</div>
                 ) : (
-                  (podDogadjaji || []).map((pod, idx) => (
-                    <div key={pod.id} className="resurs-kartica small">
-                      {pod.slika && (
-                        <img
-                          src={pod.slika}
-                          alt={pod.naziv}
-                          className="resurs-slika"
-                        />
-                      )}
-                      <div className="resurs-info">
-                        <span className="resurs-naziv">{pod.naziv}</span>
-                      </div>
-                      <button
-                        className="ukloni-btn"
-                        onClick={() => handleRemovePodDogadjaj(pod.id)}
-                      >
-                        x
-                      </button>
-                    </div>
-                  ))
+                 (dogadjaj.PodDogadjaji || []).map((pod) => (
+  <div
+    key={pod.id}
+    className="resurs-kartica small"
+    onClick={() => {
+      setPodZaPrikaz(pod);
+      setPrikaziPodDetalje(true);
+    }}
+  >
+    {pod.slika && (
+      <img src={pod.slika} alt={pod.naziv} className="resurs-slika" />
+    )}
+    <div className="resurs-info">
+      <span className="resurs-naziv">{pod.naziv}</span>
+    </div>
+    <button
+      className="ukloni-btn"
+      onClick={(e) => {
+        e.stopPropagation();
+        handleRemovePodDogadjaj(pod.id);
+      }}
+    >
+      x
+    </button>
+  </div>
+))
+
                 )}
               </div>
               <hr className="sekcija-linija" />
@@ -743,173 +833,238 @@ const [checkedMap, setCheckedMap] = useState({});
           </div>
         </div>
       )}
+{KreirajUsluguOpen && (
+  <div className="modal-bg" onClick={closeOwnServiceModal}>
+    <div className="sub-modal-card" onClick={(e) => e.stopPropagation()}>
+      <div className="sub-modal-header">
+        <h2>Dodaj svoju uslugu</h2>
+        <button className="btn-ghost" onClick={() => setKreirajUsluguOpen(false)}>✕</button>
+      </div>
 
-     {KreirajUsluguOpen && (
-  <div className="modal-bg" onClick={() => setKreirajUsluguOpen(false)}>
-    <div className="KreirajSvojuUslugu" onClick={(e) => e.stopPropagation()}>
-      <button onClick={() => setKreirajUsluguOpen(false)}>Zatvori</button>
-      {/* sadržaj forme */}
-      <h2>Dodaj svoju uslugu</h2>
-<div className="form-polje">
-  <label>Naziv usluge:</label>
-  <input
-    type="text"
-    value={nazivUsluge != "" ? nazivUsluge : ""}
-    onChange={(e) => setNazivUsluge(e.target.value)}
-    placeholder="Unesite naziv"
-    required
-  />
-</div>
-<div className="form-polje">
-  <label>Opis:</label>
-  <textarea
-    value={opisUsluge}
-    onChange={(e) => setOpisUsluge(e.target.value)}
-    placeholder="Unesite opis"
-  />
-</div>
-<div className="form-polje">
-  <label>Količina:</label>
-  <input
-    type="number"
-    value={kolicinaUsluge}
-    onChange={(e) => setKolicinaUsluge(parseInt(e.target.value))}
-    min={1}
-    required
-  />
-</div>
-<button
-  onClick={() => {
-    console.log(dogadjaj.TvojeUsluge);
-    for(const usluga of dogadjaj.TvojeUsluge)
-    {
-      console.log(usluga.Naziv);
-      console.log(nazivUsluge);
-      if(usluga.Naziv == nazivUsluge){
-        alert("Usluga sa ovim nazivom već postoji.");
-        return;
-      }
-    }
-    if (!nazivUsluge.trim()) {
-      alert("Molimo unesite naziv usluge.");
-      return;
-    }
-    if (kolicinaUsluge < 1) {
-      alert("Molimo unesite validnu količinu.");
-      return;
-    }
-    const novaUsluga = {
-      id: Date.now().toString(),
-      Naziv: nazivUsluge.trim(),
-      Opis: opisUsluge.trim(),
-      Kolicina: kolicinaUsluge,
-    };
-    
-    setLokalniResursi(prev => [...prev, novaUsluga]);
-    handleAddTvojaUsluga(novaUsluga);
-    setNazivUsluge("");
-    setOpisUsluge("");
-    setKolicinaUsluge(1);
-    setKreirajUsluguOpen(false);
-  }}
->
-  Dodaj uslugu
-</button>
- </div>
+      <div className="sub-modal-body">
+        <div className="sub-section">
+          <label className="sub-label">Naziv usluge <span className="req">*</span></label>
+          <input
+            className="sub-input"
+            type="text"
+            value={nazivUsluge ?? ""}
+            onChange={(e) => { setNazivUsluge(e.target.value); setUslugaErr(""); }}
+            placeholder="Unesite naziv"
+            required
+          />
         </div>
-      )}
 
-      {/* NOVI MODAL ZA PODDOGAĐAJE */}
-      {kreirajPodDogadjajOpen && (
-        <div className="modal-bg" onClick={() => setKreirajPodDogadjajOpen(false)}>
-          <div className="KreirajSvojuUslugu" onClick={(e) => e.stopPropagation()}>
-            <h2>Kreiraj poddogađaj</h2>
-            <div className="form-polje">
-              <label>Naziv:</label>
-              <input
-                type="text"
-                value={nazivPodDogadjaja}
-                onChange={(e) => setNazivPodDogadjaja(e.target.value)}
-              />
-            </div>
-            <div className="form-polje">
-              <label>Opis:</label>
-              <textarea
-                value={opisPodDogadjaja}
-                onChange={(e) => setOpisPodDogadjaja(e.target.value)}
-              />
-            </div>
-            <div className="form-polje">
-              <label>Slika:</label>
-              <input type="file" onChange={handleImageChange} />
-            </div>
+        <div className="sub-section">
+          <label className="sub-label">Opis</label>
+          <textarea
+            className="sub-input"
+            value={opisUsluge}
+            onChange={(e) => setOpisUsluge(e.target.value)}
+            placeholder="Unesite opis (opciono)"
+          />
+        <div className="sub-section">
+          <label className="sub-label">Količina <span className="req">*</span></label>
+          <input
+            className="sub-input"
+            type="number"
+            value={kolicinaUsluge}
+            onChange={(e) => setKolicinaUsluge(parseInt(e.target.value || "1"))}
+            min={1}
+            required
+          />
+        </div>
 
-            <div className="sesije-sekcija">
-              <h3>Sesije poddogađaja</h3>
-              <div className="sesije-lista">
-                {sesijePodDogadjaja.map((sesija, index) => (
-                  <div key={index} className="sesija-item">
-                    {sesija.pocetanDatum} {sesija.pocetnoVreme} - {sesija.krajnjiDatum} {sesija.krajnjeVreme}
-                  </div>
-                ))}
-              </div>
-              <div className="dodaj-sesiju-forma">
-                <label>Početni datum:</label>
-                <select
-                  value={novaSesija.pocetanDatum}
-                  onChange={(e) => setNovaSesija({ ...novaSesija, pocetanDatum: e.target.value, pocetnoVreme: "", krajnjiDatum: "", krajnjeVreme: "" })}
-                >
-                  <option value="">Izaberi datum</option>
-                  {jedinstveniDatumi.map((datum, index) => (
-                    <option key={index} value={datum}>
-                      {datum}
-                    </option>
-                  ))}
-                </select>
-                <label>Početno vreme:</label>
-                <select
-                  value={novaSesija.pocetnoVreme}
-                  onChange={(e) => setNovaSesija({ ...novaSesija, pocetnoVreme: e.target.value, krajnjeVreme: "" })}
-                >
-                  <option value="">Izaberi vreme</option>
-                  {dostupnaVremenaPocetak.map((vreme) => (
-                    <option key={vreme} value={vreme}>{vreme}</option>
-                  ))}
-                </select>
-                <label>Krajnji datum:</label>
-                <select
-                  value={novaSesija.krajnjiDatum}
-                  onChange={(e) => setNovaSesija({ ...novaSesija, krajnjiDatum: e.target.value, krajnjeVreme: "" })}
-                >
-                  <option value="">Izaberi datum</option>
-                  {jedinstveniDatumi.filter(d => d >= novaSesija.pocetanDatum).map((datum, index) => (
-                    <option key={index} value={datum}>
-                      {datum}
-                    </option>
-                  ))}
-                </select>
-                <label>Krajnje vreme:</label>
-                <select
-                  value={novaSesija.krajnjeVreme}
-                  onChange={(e) => setNovaSesija({ ...novaSesija, krajnjeVreme: e.target.value })}
-                >
-                  <option value="">Izaberi vreme</option>
-                  {dostupnaVremenaKraj.map((vreme) => (
-                    <option key={vreme} value={vreme}>{vreme}</option>
-                  ))}
-                </select>
-                <button onClick={handleAddSesija}>Dodaj sesiju</button>
-              </div>
-            </div>
+        {/* poruka o grešci */}
+        {uslugaErr && <div className="sub-error mt">{uslugaErr}</div>}
+      </div>
 
-            <div className="modal-dugmad">
-              <button onClick={handleAddPodDogadjaj}>Kreiraj poddogađaj</button>
-              <button onClick={() => setKreirajPodDogadjajOpen(false)}>Zatvori</button>
-            </div>
+      <div className="sub-modal-footer">
+        <button
+          className="btn-primary"
+          onClick={() => {
+            if (!nazivUsluge.trim()) {
+              setUslugaErr("Unesite naziv usluge.");
+              return;
+            }
+            const novaUsluga = {
+              id: Date.now().toString(),
+              Naziv: nazivUsluge.trim(),
+              Opis: (opisUsluge || "").trim(),
+              Kolicina: kolicinaUsluge,
+            };
+            setLokalniResursi(prev => [...prev, novaUsluga]);
+            handleAddTvojaUsluga(novaUsluga);
 
+            // reset
+            setNazivUsluge("");
+            setOpisUsluge("");
+            setKolicinaUsluge(1);
+            setKreirajUsluguOpen(false);
+            setUslugaErr("");
+          }}
+        >
+          Dodaj uslugu
+        </button>
+        <button className="btn-ghost" onClick={() => setKreirajUsluguOpen(false)}>Otkaži</button>
+      </div>
     </div>
   </div>
 )}
+
+
+
+      {/* NOVI MODAL ZA PODDOGAĐAJE */}
+{kreirajPodDogadjajOpen && (
+  <div className="modal-bg" onClick={closeSubEventModal}>
+    <div className="sub-modal-card" onClick={(e) => e.stopPropagation()}>
+      <div className="sub-modal-header">
+        <h2>Kreiraj poddogađaj</h2>
+        <button className="btn-ghost" onClick={() => setKreirajPodDogadjajOpen(false)}>✕</button>
+      </div>
+
+      <div className="sub-modal-body">
+        {/* Naziv / opis / slika */}
+        <div className="sub-section">
+          <label className="sub-label">Naziv <span className="req">*</span></label>
+          <input
+            className="sub-input"
+            type="text"
+            value={nazivPodDogadjaja}
+            onChange={(e) => { setNazivPodDogadjaja(e.target.value); setPodErr(""); }}
+            placeholder="Unesite naziv poddogađaja"
+          />
+        </div>
+
+        <div className="sub-section">
+          <label className="sub-label">Opis</label>
+          <textarea
+            className="sub-input"
+            value={opisPodDogadjaja}
+            onChange={(e) => setOpisPodDogadjaja(e.target.value)}
+            placeholder="(Opcionalno) Dodajte kratak opis"
+          />
+        </div>
+
+        <div className="sub-section">
+          <label className="sub-label">Slika</label>
+          <input className="sub-input" type="file" onChange={handleImageChange} />
+        </div>
+
+        {/* Sesije */}
+        <div className="sub-section">
+          <div className="sub-row space-between">
+            <h3>Sesije poddogađaja</h3>
+            {sesijaErr && <div className="sub-error">{sesijaErr}</div>}
+          </div>
+
+          {/* postojeće sesije */}
+         <div className="sub-chips">
+  {sesijePodDogadjaja.map((sesija, index) => (
+    <div key={index} className="sub-chip">
+      <span>
+        {sesija.pocetanDatum} {sesija.pocetnoVreme} — {sesija.krajnjiDatum} {sesija.krajnjeVreme}
+      </span>
+      <button
+        type="button"
+        className="sub-chip-remove"
+        title="Ukloni sesiju"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          handleRemoveSesija(index);
+        }}
+        aria-label="Ukloni sesiju"
+      >
+        ✕
+      </button>
+    </div>
+  ))}
+  {sesijePodDogadjaja.length === 0 && (
+    <div className="sub-muted">Još uvek nema sesija.</div>
+  )}
+</div>
+
+
+          {/* forma za dodavanje sesije */}
+          <div className="sub-grid-4">
+            <div>
+              <label className="sub-label small">Početni datum</label>
+              <select
+                className="sub-input"
+                value={novaSesija.pocetanDatum}
+                onChange={(e) => {
+                  setNovaSesija({ ...novaSesija, pocetanDatum: e.target.value, pocetnoVreme: "", krajnjiDatum: "", krajnjeVreme: "" });
+                  setSesijaErr("");
+                }}
+              >
+                <option value="">Izaberi</option>
+                {jedinstveniDatumi.map((d, i) => <option key={i} value={d}>{d}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="sub-label small">Početno vreme</label>
+              <select
+                className="sub-input"
+                value={novaSesija.pocetnoVreme}
+                onChange={(e) => { setNovaSesija({ ...novaSesija, pocetnoVreme: e.target.value, krajnjeVreme: "" }); setSesijaErr(""); }}
+                disabled={!novaSesija.pocetanDatum}
+              >
+                <option value="">Izaberi</option>
+                {dostupnaVremenaPocetak.map(v => <option key={v} value={v}>{v}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="sub-label small">Krajnji datum</label>
+              <select
+                className="sub-input"
+                value={novaSesija.krajnjiDatum}
+                onChange={(e) => { setNovaSesija({ ...novaSesija, krajnjiDatum: e.target.value, krajnjeVreme: "" }); setSesijaErr(""); }}
+                disabled={!novaSesija.pocetanDatum}
+              >
+                <option value="">Izaberi</option>
+                {jedinstveniDatumi
+                  .filter(d => d >= novaSesija.pocetanDatum)
+                  .map((d, i) => <option key={i} value={d}>{d}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="sub-label small">Krajnje vreme</label>
+              <select
+                className="sub-input"
+                value={novaSesija.krajnjeVreme}
+                onChange={(e) => { setNovaSesija({ ...novaSesija, krajnjeVreme: e.target.value }); setSesijaErr(""); }}
+                disabled={!novaSesija.krajnjiDatum || !novaSesija.pocetnoVreme}
+              >
+                <option value="">Izaberi</option>
+                {dostupnaVremenaKraj.map(v => <option key={v} value={v}>{v}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <div className="sub-row end">
+            <button
+              className="btn-primary"
+              onClick={handleAddSesija}
+              disabled={!sesijaSpremna}
+              title={!sesijaSpremna ? "Popunite sva polja za sesiju" : "Dodaj sesiju"}
+            >
+              + Dodaj sesiju
+            </button>
+          </div>
+        </div>
+
+        {/* globalni error za poddogađaj */}
+        {podErr && <div className="sub-error mt">{podErr}</div>}
+      </div>
+
+      <div className="sub-modal-footer">
+        <button className="btn-primary" onClick={handleAddPodDogadjaj}>Kreiraj poddogađaj</button>
+        <button className="btn-ghost" onClick={() => setKreirajPodDogadjajOpen(false)}>Otkaži</button>
+      </div>
+    </div>
+  </div>
+)}
+
   {prikaziDodatuUslugu && uslugaZaPrikaz && (
   <div className="modal-bg" onClick={() => setPrikaziDodatuUslugu(false)}>
     <div className="modal-content" onClick={(e) => e.stopPropagation()}>
@@ -938,6 +1093,72 @@ const [checkedMap, setCheckedMap] = useState({});
     </div>
   </div>
 )}
+
+{prikaziTvojuUslugu && tvojaUslugaZaPrikaz && (
+  <div className="modal-bg" onClick={() => setPrikaziTvojuUslugu(false)}>
+    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <h2>{tvojaUslugaZaPrikaz.Naziv}</h2>
+
+      {tvojaUslugaZaPrikaz.Opis && (
+        <p style={{ marginTop: 8 }}>
+          <b>Opis:</b> {tvojaUslugaZaPrikaz.Opis}
+        </p>
+      )}
+      <p style={{ marginTop: 4 }}>
+        <b>Količina:</b> {tvojaUslugaZaPrikaz.Kolicina}
+      </p>
+
+      <button
+        onClick={() => setPrikaziTvojuUslugu(false)}
+        style={{ marginTop: 15 }}
+      >
+        Zatvori
+      </button>
+    </div>
+  </div>
+)}
+{prikaziPodDetalje && podZaPrikaz && (
+  <div className="modal-bg" onClick={() => setPrikaziPodDetalje(false)}>
+    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <h2>{podZaPrikaz.naziv}</h2>
+
+      {podZaPrikaz.slika && (
+        <img
+          src={podZaPrikaz.slika}
+          alt={podZaPrikaz.naziv}
+          style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 10, marginTop: 8 }}
+        />
+      )}
+
+      {podZaPrikaz.opis && (
+        <p style={{ marginTop: 8 }}>
+          <b>Opis:</b> {podZaPrikaz.opis}
+        </p>
+      )}
+
+      {Array.isArray(podZaPrikaz.sesije) && podZaPrikaz.sesije.length > 0 && (
+        <div style={{ marginTop: 10 }}>
+          <b>Sesije:</b>
+          <ul className="sesije-list">
+            {podZaPrikaz.sesije.map((s, i) => (
+              <li key={i} className="sesija-item">
+                {s.pocetanDatum} {s.pocetnoVreme} – {s.krajnjiDatum} {s.krajnjeVreme}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <button
+        onClick={() => setPrikaziPodDetalje(false)}
+        style={{ marginTop: 15 }}
+      >
+        Zatvori
+      </button>
+    </div>
+  </div>
+)}
+
 
     </div>
   );

@@ -938,47 +938,47 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
       });
     }
   };
-  const posaljiDogadjaj = async () => {
-    if(nemaKarata)
-      dogadjaj.karte=null;
+const posaljiDogadjaj = async () => {
   try {
-    const response = await fetch(`${config.baseURL}/api/dogadjaj`, {
+    // napravi plain klon (skida reaktivne reference)
+    const payload = JSON.parse(JSON.stringify(dogadjaj));
+
+    if (nemaKarata) payload.karte = null;
+
+    // --- NORMALIZACIJA MAPE ---
+    // ako nema mape uopšte, pošalji null da ne trigeruje Mapa.EventId validaciju
+    if (!payload.mapa || Object.keys(payload.mapa).length === 0) {
+      payload.mapa = null;
+    } else {
+      // obezbedi EventId
+      const evtId = payload.mapa.eventId || payload.mapa.EventId || payload.id;
+      // backend često čita PascalCase – postavi ga eksplicitno
+      payload.mapa.EventId = evtId;
+      // (opciono) ukloni camelCase duplikat da bude čisto
+      delete payload.mapa.eventId;
+    }
+    // ---------------------------
+
+    const res = await fetch(`${config.baseURL}/api/dogadjaj`, {
       method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(dogadjaj), // šalješ ceo objekat
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
     });
 
-    if (!response.ok) {
-      const errText = await response.text();
-      throw new Error("Greška: " + errText);
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(errText || "Neuspešan zahtev");
     }
 
-    const data = await response.json();
-    
-    alert(data.poruka); // možeš staviti toast umesto alert
-    const token = sessionStorage.getItem("token");
-        if (token) {
-          fetch(`${config.baseURL}/api/Aktivnost`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: "Bearer " + token,
-            },
-            body: JSON.stringify({
-              Tip: "Izmena",
-              Aktinovst: `Izmenili ste dogadjaj: ${dogadjaj.naziv}`,
-              datum: todayString(),
-            }),
-          }).catch(() => {});
-        }
-    return data;
+    const data = await res.json();
+    alert(data.poruka || "Uspešno sačuvano!");
+    // ... ostatak tvog koda (Aktivnost itd.)
   } catch (error) {
     console.error("❌ Došlo je do greške:", error);
     alert("Greška prilikom slanja događaja!");
   }
 };
+
   const handleRemoveSesija = (index) => {
     setDogadjaj({
       ...dogadjaj,

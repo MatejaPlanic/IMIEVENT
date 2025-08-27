@@ -59,6 +59,12 @@ namespace BackEnd.Services
                 await _notifikacije.InsertOneAsync(notifikacija);
             }
         }
+        public List<Dogadjaj> VratiPoInteresovanjima(List<string> interesovanja)
+        {
+            var filter = Builders<Dogadjaj>.Filter.AnyIn(d => d.interesovanja, interesovanja);
+            return _dogadjaji.Find(filter).ToList();
+        }
+
         public async Task<bool> AzurirajDogadjaj(Dogadjaj dogadjaj)
         {
             if (string.IsNullOrEmpty(dogadjaj.Id))

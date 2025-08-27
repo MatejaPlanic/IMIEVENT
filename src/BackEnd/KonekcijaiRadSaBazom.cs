@@ -335,7 +335,15 @@ namespace RadSaBazom
 
                 }
             }
-
+            var transakcija = new Transakcija
+            {
+                Id = ObjectId.GenerateNewId().ToString(),
+                Naziv = $"Kupovina Usluga za Dogadjaj: {dogadjaj.Naziv})",
+                Iznos = -dogadjaj.CenaUsluga,
+                Datum = DateTime.Today,
+            };
+            if(dogadjaj.CenaUsluga>0)
+            KonekcijaiRadSaBazom.DodajTransakcijuUNovcanikuAsync(dogadjaj.KorisnikId, transakcija);
             kolekcijaDogadjaj.InsertOne(dogadjaj);
             KonekcijaiRadSaBazom.UvecajBrojKreiranihDogadjaja(dogadjaj.KorisnikId);
         }

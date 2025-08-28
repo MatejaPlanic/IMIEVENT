@@ -2220,7 +2220,7 @@ const posaljiDogadjaj = async () => {
 <button
   className="modal-zatvori-btn"
   onClick={() => handleAddResurs(usluga, izabraniPaketi)}
-  disabled={izabraniPaket?.length === 0}
+  disabled={izabraniPaketi?.length === 0}
 >
   Potvrdi
 </button>

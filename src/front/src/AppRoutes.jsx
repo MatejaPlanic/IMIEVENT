@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import PocetnaStrana from './stranice/PocetnaStrana/PocetnaStrana';
 import PocetnaLogovan from './stranice/PocetnaStrana/PocetnaLogovan';
+import PravaPocetna from './stranice/PocetnaStrana/PravaPocetna';
 import Kalendar from './stranice/Kalendar/Kalendar';
 import Dogadjaji from './stranice/Dogadjaji/Dogadjaji';
 import Logovanje from './stranice/LogIn stranica/Logovanje';
@@ -54,7 +55,8 @@ function AppRoutes() {
       <Route path='/cene-usluge' element={<PrivatnaRuta><CeneUsluga/></PrivatnaRuta>}/>
       <Route path='/usluge' element={<PrivatnaRuta><Usluge/></PrivatnaRuta>}/>  
       <Route path='/mediji' element={<PrivatnaRuta><Mediji/></PrivatnaRuta>}/>  
-      <Route path='/pocetna' element={<PrivatnaRuta><PocetnaLogovan/></PrivatnaRuta>}/>  
+  <Route path='/pocetna' element={<PrivatnaRuta><PravaPocetna/></PrivatnaRuta>}/>  
+  
       <Route path='/profil' element={<PrivatnaRuta><Profil/></PrivatnaRuta>}/>  
       <Route path="/kreiraj-dogadjaj-resursi" element={<PrivatnaRuta><DogadjajProvider><KreirajDogadjajResursi /></DogadjajProvider></PrivatnaRuta>} />
       <Route path='/karte' element={<PrivatnaRuta><Karte/></PrivatnaRuta>}/>  

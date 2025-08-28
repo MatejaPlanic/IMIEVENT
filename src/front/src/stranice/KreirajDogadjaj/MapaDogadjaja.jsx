@@ -568,6 +568,14 @@ export default function MapaDogadjaja({ mapa: propsMapa, onSave }) {
     saveDraft({ zones, pins, pinTypes, centar: realCenter, zoom: realZoom });
   };
 
+  /* === NOVO: reset polja čim se modal otvori (da ne ostaje stari naziv/boja) === */
+  useEffect(() => {
+    if (pendingZoneModal) {
+      setPendingZoneDesc("");
+      setPendingZoneColor(randZonaBoja());
+    }
+  }, [pendingZoneModal]);
+
   return (
     <div style={{ width: "100%", maxWidth: 980, margin: "0 auto", marginTop: 24 }}>
       {/* GORNJI PANEL */}
@@ -850,11 +858,19 @@ export default function MapaDogadjaja({ mapa: propsMapa, onSave }) {
       {pendingZoneModal && (
         <Modal
           title="Imenuj zonu"
-          onClose={() => setPendingZoneModal(false)}
+          onClose={() => {
+            setPendingZoneModal(false);
+            setPendingZone(null);
+            setPendingZoneDesc("");              // reset naziva pri zatvaranju
+            setPendingZoneColor(randZonaBoja()); // nova random boja za sledeću zonu
+          }}
           onSave={() => {
             setZones((zs) => [...zs, { ...pendingZone, opis: pendingZoneDesc, boja: pendingZoneColor }]);
             setPendingZone(null);
             setPendingZoneModal(false);
+            // reset nakon čuvanja, za sledeću zonu
+            setPendingZoneDesc("");
+            setPendingZoneColor(randZonaBoja());
           }}
         >
           <div style={{ marginBottom: 12 }}>

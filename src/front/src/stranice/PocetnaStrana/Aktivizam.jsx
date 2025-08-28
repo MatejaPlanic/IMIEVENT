@@ -188,7 +188,7 @@ export default function Aktivizam() {
               );
             })
           ) : (
-            <div className="no-results">Nema dogadjaja za datu kategoriju</div>
+            <div className="no-results">Nema događaja za datu kategoriju</div>
           )}
         </div>
         <p>›</p>

@@ -504,7 +504,7 @@ const VasiDogadjaji = () => {
       </section>
 
        <section ref={sekcijaRefs.kupljeni} data-id="kupljeni" className="sekcija">
-        <h2> Karte dogadjaji </h2>
+        <h2> Karte događaji </h2>
          <div className="lista-sa-navigacijom">
           <p onClick={()=>idiLevo(stranaUsluga,setStranaUsluga)}>‹</p>
           <div className="grid-karticaa">
@@ -558,7 +558,7 @@ const VasiDogadjaji = () => {
           <p onClick={()=>idiDesno(stranaUsluga,setStranaUsluga,nextPageUsluga)}>›</p>
         </div>
          <div className="center">
-          <button className="dodaj-dugme" onClick={()=> navigate("/dogadjaji")}>Poseti dogadjaje</button>
+          <button className="dodaj-dugme" onClick={()=> navigate("/dogadjaji")}>Poseti događaje</button>
         </div>
       </section>
        {showAktivnostiPopup && (

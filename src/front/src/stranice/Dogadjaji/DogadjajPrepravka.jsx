@@ -945,7 +945,19 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
     }
   };
 const posaljiDogadjaj = async () => {
-  
+  if(nemaKarata)
+      dogadjaj.karte=null;
+    console.log(dogadjaj);
+    var cenaUsluga = 0;
+   
+    for(var i=0; i<dogadjaj.usluge.length; i++){
+      for(var j=0; j<dogadjaj.usluge[i].izabraniPaket.length; j++){
+        console.log(dogadjaj.usluge[i].izabraniPaket[j].cenaUsluge,"Cena usluge paketa");
+      cenaUsluga += (dogadjaj.usluge[i].izabraniPaket[j].cenaUsluge || 0);
+    }
+    }
+    console.log(cenaUsluga,"Cena usluga");
+    dogadjaj.cenaUsluga=cenaUsluga;
   try {
     // napravi plain klon (skida reaktivne reference)
     const payload = JSON.parse(JSON.stringify(dogadjaj));

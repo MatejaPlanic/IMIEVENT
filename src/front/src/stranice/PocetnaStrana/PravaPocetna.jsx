@@ -138,10 +138,10 @@ const styles = {
     color: "#0e1a2b",
     // 4-ugla gradient: zlato gore desno + dole levo; plava gore levo + dole desno
     background:
-      "radial-gradient(1500px 1000px at 100% 0%, rgba(223, 151, 35, 0.5), transparent 60%)," +
-      "radial-gradient(1500px 1000px at 0% 100%, rgba(223, 151, 35, 0.81), transparent 60%)," +
-      "radial-gradient(1500px 1000px at 0% 0%, rgba(35, 101, 214, 0.83), transparent 60%)," +
-      "radial-gradient(1500px 1000px at 100% 100%,  rgba(35, 101, 214, 0.83), transparent 60%)," +
+      "radial-gradient(1500px 1000px at 100% 0%, rgba(55, 101, 170, 0.5), transparent 60%)," +
+      "radial-gradient(1500px 1000px at 0% 100%, rgba(55, 101, 170, 0.5), transparent 60%)," +
+      "radial-gradient(1500px 1000px at 0% 0%, rgba(95, 231, 255, 0.49), transparent 60%)," +
+      "radial-gradient(1500px 1000px at 100% 100%,  rgba(95, 231, 255, 0.49), transparent 60%)," +
       "linear-gradient(135deg, #fbfbff, #eef3ff)",
   },
   main: { flex: 1, width: "100%", maxWidth: 1100, margin: "0 auto", padding: "40px 20px" },
@@ -155,7 +155,7 @@ const styles = {
     boxShadow: "0 14px 34px rgba(41, 72, 122, 0.22)",
   },
   card: {
-    background: "linear-gradient(135deg, #a12bd84b, #45a6cc41)",
+    background: "linear-gradient(135deg, #b4ec313b, #64d3ff41)",
     color: "#22324f",
     border: "1px solid #cfe0ff",
     borderRadius: 18,
@@ -173,10 +173,5 @@ const styles = {
   cardTitle: { margin: 0, fontSize: 24, fontWeight: 800, color: "#1f2e4a" },
   cardDesc: { margin: "8px 0 16px", color: "#425a86", fontSize: 16, lineHeight: 1.5 },
   cardHint: { color: "#6486bc", fontWeight: 600, fontSize: 13 },
-  card1: { transform: "translateX(-14px)", zIndex: 1 },
-  card2: { transform: "translateX(10px)", zIndex: 2 },
-  card3: { transform: "translateX(-6px)", marginTop: -12, zIndex: 1 },
-  card4: { transform: "translateX(16px)", marginTop: -12, zIndex: 2 },
-  card5: { transform: "translateX(-18px)", marginTop: -12, zIndex: 1 },
-  card6: { transform: "translateX(8px)", marginTop: -12, zIndex: 2 },
+ 
 };

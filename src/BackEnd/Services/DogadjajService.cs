@@ -67,14 +67,15 @@ namespace BackEnd.Services
             var filter = Builders<Dogadjaj>.Filter.Eq(d => d.Id, dogadjaj.Id);
             
             var rezultat = _dogadjaji.Find(filter).FirstOrDefault();
-
-            object odg = new object();
+           
+            var rez = false;
             if (rezultat.CenaUsluga != dogadjaj.CenaUsluga)
             {
 
                 var RazlikaCena = rezultat.CenaUsluga - dogadjaj.CenaUsluga;
-
-                if (RazlikaCena < 0)
+              
+                Console.WriteLine(RazlikaCena);
+                if (RazlikaCena > 0)
                 {
                     var transakcija = new Transakcija
                     {
@@ -83,12 +84,14 @@ namespace BackEnd.Services
                         Iznos = RazlikaCena,
                         Datum = DateTime.Today,
                     };
+                    Console.WriteLine("Uslog je u skidanje");
 
-                    if (dogadjaj.CenaUsluga > 0)
-                       odg = KonekcijaiRadSaBazom.DodajTransakcijuUNovcanikuAsync(dogadjaj.KorisnikId, transakcija);
+                    var odg = await KonekcijaiRadSaBazom.DodajTransakcijuUNovcanikuAsync(dogadjaj.KorisnikId, transakcija);
+                    rez = odg != null;
                 }
-                else if (RazlikaCena > 0)
+                else if (RazlikaCena <= 0)
                 {
+                    Console.WriteLine("Uslog je u dodavanje");
                     var transakcija = new Transakcija
                     {
                         Id = ObjectId.GenerateNewId().ToString(),
@@ -97,14 +100,16 @@ namespace BackEnd.Services
                         Datum = DateTime.Today,
                     };
 
-                    if (dogadjaj.CenaUsluga >= 0)
-                        odg = KonekcijaiRadSaBazom.DodajTransakcijuUNovcanikuAsync(dogadjaj.KorisnikId, transakcija);
+
+                    var odg = await KonekcijaiRadSaBazom.DodajTransakcijuUNovcanikuAsync(dogadjaj.KorisnikId, transakcija);
+                    rez = odg != null;
                 }
             }
+            else rez = true;
 
 
 
-            if (odg != null)
+            if (rez!=false)
             {
                 var update = Builders<Dogadjaj>.Update
                     .Set(d => d.Naziv, dogadjaj.Naziv)

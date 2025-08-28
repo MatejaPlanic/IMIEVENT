@@ -25,16 +25,118 @@ const FiGrid3X3 = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" 
 
 
 const styles = `
-/* ------------------ OSNOVNE DEFINICIJE I VARIJABLE ------------------ */
-/* Definišemo CSS varijable za boje, senke, razmake i zaobljenja.
-   Ovo olakšava održavanje i omogućava brze promene dizajna. */
+/* ------------------ VARS & ANIMATIONS ------------------ */
+:root {
+  --overlay-bg: rgba(0, 0, 0, 0.45);
+  --popup-bg: #ffffff;
+  --popup-radius: 14px;
+  --popup-shadow: 0 14px 40px rgba(0, 0, 0, 0.22);
+  --text-color: #111827; /* slate-900 */
+  --muted-color: #6b7280; /* gray-500 */
+  --primary: #2563eb;     /* blue-600 */
+  --primary-hover: #1d4ed8; /* blue-700 */
+  --btn-muted: #f3f4f6;    /* gray-100 */
+  --btn-muted-hover: #e5e7eb; /* gray-200 */
+}
 
+@keyframes popup-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popup-pop-in {
+  0% { transform: translateY(6px) scale(0.98); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* ------------------ Provera čuvanja popup ------------------ */
+.ProveraCuvanja_popup_overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--overlay-bg);
+  z-index: 5000;
+  animation: popup-fade-in 120ms ease-out;
+  backdrop-filter: blur(2px);
+}
+
+.ProveraCuvanja_popup_content {
+  width: min(460px, 92vw);
+  background: var(--popup-bg);
+  color: var(--text-color);
+  border-radius: var(--popup-radius);
+  box-shadow: var(--popup-shadow);
+  padding: 22px 20px;
+  text-align: center;
+  animation: popup-pop-in 140ms ease-out;
+}
+
+.ProveraCuvanja_popup_content h3 {
+  margin: 0 0 8px 0;
+  font-size: 1.15rem;
+}
+
+.ProveraCuvanja_popup_content p {
+  margin: 0 0 14px 0;
+  color: var(--muted-color);
+}
+
+.ProveraCuvanja_dugmad {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.ProveraCuvanja_dugmad button {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 10px 16px;
+  border-radius: 10px;
+  transition: background-color 160ms ease, color 160ms ease, transform 60ms ease, box-shadow 200ms ease;
+}
+
+.ProveraCuvanja_dugmad .btn-da {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+}
+.ProveraCuvanja_dugmad .btn-da:hover {
+  background: var(--primary-hover);
+}
+.ProveraCuvanja_dugmad .btn-da:active {
+  transform: translateY(1px);
+}
+
+.ProveraCuvanja_dugmad .btn-ne {
+  background: var(--btn-muted);
+  color: var(--text-color);
+}
+.ProveraCuvanja_dugmad .btn-ne:hover {
+  background: var(--btn-muted-hover);
+}
+
+.ProveraCuvanja_dugmad button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.45);
+  outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+  .ProveraCuvanja_dugmad { flex-direction: column; }
+  .ProveraCuvanja_dugmad button { width: 100%; }
+}
 `;
 
 export default function DogadjajUredi() {
   const navigate=useNavigate();
   const { id } = useParams();
-  const [cenaUsluga,setCenaUsluga] =useState(0);
+  const [prikazProvereCuvanja,setPrikazProvereCuvanja] = useState(false);
   const [dogadjaj, setDogadjaj] = useState(null);
   const [prikazKarte,setPrikazKarte] = useState(true);
   const [prikazResurs,setPrikazResurs] = useState(false);
@@ -867,7 +969,7 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
         setPrivremeneKategorije(data?.kategorija);
         setPodDogadjaji(data?.podDogadjaji);
         setIzabraneKategorije(data?.kategorija);
-        setCenaUsluga(data?.cenaUsluga || 0);
+        
         setDogadjaj(data);
         setLoading(false);
         // Prilagodite proveru da li ima karata - proverite da li je niz praza
@@ -1015,8 +1117,8 @@ const posaljiDogadjaj = async () => {
       <div className="dogadjaj-uredi">
         <div className="page-wrapper">
           <div className="vrhPregledaDogadjaja">
-  <button className="btn zeleno" onClick={() => posaljiDogadjaj()}>
-    Pošalji
+  <button className="btn zeleno" onClick={() => setPrikazProvereCuvanja(true)}>
+    Sačuvaj izmene
   </button>
   <button className="btn plavo" onClick={() => navigate(`/dogadjaj/${dogadjaj.id}`)}>
     Pogledaj kao korisnik
@@ -2240,6 +2342,34 @@ const posaljiDogadjaj = async () => {
     </div>
   </div>
 </div>
+)}
+{prikazProvereCuvanja && (
+  <div className="ProveraCuvanja_popup_overlay" onClick={() => setPrikazProvereCuvanja(false)}>
+    <div className="ProveraCuvanja_popup_content" onClick={(e) => e.stopPropagation()}>
+      <h3>Potvrda čuvanja</h3>
+      <p>Da li ste sigurni da želite da sačuvate izmene?</p>
+      <div className="ProveraCuvanja_poruka">
+        <p>Ova akcija se ne može poništiti.</p>
+      </div>
+      <div className="ProveraCuvanja_dugmad">
+        <button
+          className="btn-da"
+          onClick={() => {
+            posaljiDogadjaj();
+            setPrikazProvereCuvanja(false);
+          }}
+        >
+          Da
+        </button>
+        <button
+          className="btn-ne"
+          onClick={() => setPrikazProvereCuvanja(false)}
+        >
+          Ne
+        </button>
+      </div>
+    </div>
+  </div>
 )}
       <Footer />
     </>

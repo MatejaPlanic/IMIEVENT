@@ -13,7 +13,7 @@ function PocetnaStrana() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if(localStorage.getItem("ulogovan") !== null)
+    if(localStorage.getItem("ulogovan") === "true")
       {
          navigate("/pocetna");
       }

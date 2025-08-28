@@ -18,6 +18,7 @@ import Notifikacije from './stranice/Notifikacije';
 import ProfilJavni from './stranice/ProfilJavni';
 import SviDogadjaji from './stranice/SviDogadjaji';
 import Pracenja from './stranice/Pracenja';
+import MojiResursi from './stranice/MojiResursi';
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -58,6 +59,7 @@ const App = () => {
         <Stack.Screen name="ProfilJavni" component={ProfilJavni} />
         <Stack.Screen name="SviDogadjaji" component={SviDogadjaji} />
         <Stack.Screen name="Pracenja" component={Pracenja} />
+        <Stack.Screen name="MojiResursi" component={MojiResursi} />
       </Stack.Navigator>
     </NavigationContainer>
     </SafeAreaProvider>

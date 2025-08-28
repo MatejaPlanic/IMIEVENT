@@ -330,7 +330,7 @@ export default function KalendarMobilni({ navigation }) {
                       location={dogadjaj.lokacija || dogadjaj.location || ''}
                       dateRange={dateRange}
                       price={price}
-                      onPress={() => navigation.navigate('Dogadjaj', { id: dogadjaj.id })}
+                      onPress={() => navigation.navigate('StranicaDogadjaj', { id: dogadjaj.id })}
                     />
                   </View>
                 );

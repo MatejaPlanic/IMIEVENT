@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { useRoute, useNavigation, useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '../config';
 import { Animated as RNA } from 'react-native';
@@ -538,7 +539,7 @@ export default function SviDogadjaji() {
 
   /* --------- Render --------- */
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaWrapper style={styles.safe}>
       <FlatList
         data={loading && items.length === 0 ? Array.from({ length: 6 }, (_, i) => ({ __sk: i })) : items}
         keyExtractor={(it, idx) => it.__sk !== undefined ? `sk-${it.__sk}` : (getId(it) || `${idx}`)}
@@ -779,7 +780,7 @@ export default function SviDogadjaji() {
           ) : null
         }
       />
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 }
 

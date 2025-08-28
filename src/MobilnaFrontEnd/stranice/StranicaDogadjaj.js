@@ -1,12 +1,12 @@
 // StranicaDogadjaj.js
 // NOTE: mapa je preko Leaflet-a unutar WebView-a (radi u APK-u), bez react-native-maps.
 // Flow za karte: izbor resursa -> potvrda -> success popup.
-// FIX: payload za kupovinu je "light" (bez slike) da izbegnemo HTTP 413.
+// Na zahtev: u payload šaljemo CELU uslugu (sa slikom i svim poljima).
 
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import {
   View, Text, Image, StyleSheet, ScrollView, TouchableOpacity,
-  FlatList, Dimensions, SafeAreaView, Modal, Animated, Easing, Alert
+  FlatList, Dimensions, Modal, Animated, Easing, Alert
 } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,6 +14,7 @@ import { useRoute, useFocusEffect, useNavigation } from '@react-navigation/nativ
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '../config';
 import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
+
 const { width } = Dimensions.get('window');
 
 /* ----------------------- Helpers ----------------------- */
@@ -88,22 +89,13 @@ const timeToSortVal = (hhmm) => {
   return h * 60 + (isNaN(m) ? 0 : m);
 };
 
-/* --- "Light" helpers za smanjivanje payload-a (HTTP 413 fix) --- */
-const getUslugaCena = (u) => {
-  const c = u?.cena ?? u?.cenaUsluge ?? u?.price ?? u?.Price ?? 0;
-  return Number(c) || 0;
-};
+/* --- helpers za sesije (karata ostaje “light” kao pre) --- */
 const lightSesija = (s) => ({
   id: s?.id ?? s?.Id ?? undefined,
   datumPocetka: s?.datumPocetka ?? s?.pocetanDatum ?? undefined,
   datumKraja:   s?.datumKraja   ?? s?.krajnjeDatum ?? undefined,
   vremePocetka: s?.vremePocetka ?? s?.pocetnoVreme ?? undefined,
   vremeKraja:   s?.vremeKraja   ?? s?.krajnjeVreme ?? undefined,
-});
-const lightUsluga = (u) => ({
-  id: u?.id ?? u?.Id ?? undefined,
-  naziv: u?.naziv ?? u?.Naziv ?? '',
-  cena: getUslugaCena(u) || undefined,
 });
 
 /* --------- Jedan modal (preview → resources → confirm) --------- */
@@ -166,9 +158,10 @@ function TicketModal({
   const imaResurse = Array.isArray(resursi) && resursi.length > 0;
 
   const toggleUsluga = (usluga) => {
+    // Čuvamo CELOM objekt (sa slikom i detaljima)
     setOdabraneUsluge((prev) => {
-      const exists = prev?.some((u) => u?.naziv === usluga?.naziv);
-      if (exists) return prev.filter((u) => u?.naziv !== usluga?.naziv);
+      const exists = prev?.some((u) => (u?.id ?? u?.Id) === (usluga?.id ?? usluga?.Id) || u?.naziv === usluga?.naziv);
+      if (exists) return prev.filter((u) => ((u?.id ?? u?.Id) !== (usluga?.id ?? usluga?.Id)) && (u?.naziv !== usluga?.naziv));
       return [...(prev || []), usluga];
     });
   };
@@ -265,7 +258,9 @@ function TicketModal({
                 <View style={{ maxHeight: 180 }}>
                   <ScrollView>
                     {resursi?.length ? resursi.map((u, idx) => {
-                      const checked = odabraneUsluge?.some((x) => x?.naziv === u?.naziv);
+                      const checked = odabraneUsluge?.some((x) =>
+                        ((x?.id ?? x?.Id) === (u?.id ?? u?.Id)) || (x?.naziv === u?.naziv)
+                      );
                       return (
                         <TouchableOpacity
                           key={idx}
@@ -322,16 +317,18 @@ function TicketModal({
                   <Text style={modalStyles.label}>Količina</Text>
                   <Text style={modalStyles.value}>{qty}</Text>
                 </View>
+
                 {!!odabraneUsluge?.length && (
                   <View style={[modalStyles.lineItem, { marginTop: 6, alignItems: 'flex-start' }]}>
                     <Text style={modalStyles.label}>Usluge</Text>
                     <View style={{ flex: 1, marginLeft: 10 }}>
                       {odabraneUsluge.map((u, idx) => (
-                        <Text key={idx} style={{ color: '#22324D' }}>• {u?.naziv}</Text>
+                        <Text key={idx} style={{ color: '#22324D' }}>• {u?.naziv ?? 'Usluga'}</Text>
                       ))}
                     </View>
                   </View>
                 )}
+
                 <View style={[modalStyles.lineItem, { marginTop: 6 }]}>
                   <Text style={modalStyles.totalLbl}>Ukupno za naplatu</Text>
                   <Text style={modalStyles.totalVal}>{formatRSD( (Number(karta.cena)||0) * (Number(qty)||1) )}</Text>
@@ -340,7 +337,7 @@ function TicketModal({
 
               <View style={modalStyles.actions}>
                 <TouchableOpacity
-                  onPress={() => (busy ? null : setMode(imaResurse ? 'resources' : 'preview'))}
+                  onPress={() => (busy ? null : setMode( (resursi?.length ? 'resources' : 'preview') ))}
                   style={modalStyles.secondaryBtn}
                 >
                   <Text style={modalStyles.secondaryTxt}>Nazad</Text>
@@ -884,7 +881,7 @@ export default function StranicaDogadjaj() {
     return () => clearInterval(timer);
   }, [dogadjaj?.slike]);
 
-  // Otvaranje modala: klik na kartu → preview (zatim resources → confirm)
+  // Otvaranje modala
   const openPreview = (karta) => {
     const sveSesije = karta.sesije?.length ? karta.sesije : dogadjaj.sesije;
     const card = { ...karta, sveSesije };
@@ -906,7 +903,7 @@ export default function StranicaDogadjaj() {
     setOdabraneUsluge([]);
   };
 
-  // Potvrdi kupovinu (API) — slim payload (bez slike) da izbegnemo HTTP 413
+  // Potvrdi kupovinu — sada šaljemo CELE usluge (sa slikama i svim poljima)
   const potvrdiKupovinu = async () => {
     if (!modalKarta) return;
     try {
@@ -929,10 +926,12 @@ export default function StranicaDogadjaj() {
         kolicina = Math.min(kolicina, modalKarta.dostupneKarte);
       }
 
-      const uslugeLight = (odabraneUsluge || []).map(lightUsluga);
+      // >>> CELE usluge bez mapiranja/kratjenja <<<
+      const uslugeFull = odabraneUsluge || [];
+
       const kartaId  = modalKarta?.id ?? modalKarta?.Id ?? modalKarta?._id ?? modalKarta?.kartaId ?? modalKarta?.KartaId ?? null;
 
-      // ukupnoPara kao na web-u: cenaKarte * kolicina (backend dodaje usluge)
+      // ukupnoPara: cenaKarte * kolicina (backend doda usluge ako treba)
       const ukupnoPara = (Number(modalKarta?.cena) || 0) * (Number(kolicina) || 1);
 
       const kartaPayload = {
@@ -942,7 +941,7 @@ export default function StranicaDogadjaj() {
         lokacijadogadjaja: dogadjaj?.lokacija ?? '',
         kartaId: kartaId ?? undefined,
         sesije: sesijeLight,
-        rezervisaneUsluge: uslugeLight,
+        rezervisaneUsluge: uslugeFull, // <<< ceo objekat usluge
       };
 
       const payload = {
@@ -952,7 +951,7 @@ export default function StranicaDogadjaj() {
         dostupno: modalKarta?.dostupneKarte ?? -1,
       };
 
-      // (opciono) kopije top-level ključeva — mali overhead
+      // (opciono) kopije top-level ključeva — kompatibilnost
       payload.UkupnoPara = payload.ukupnoPara;
       payload.Kolicina   = payload.kolicina;
       payload.Karta      = kartaPayload;
@@ -966,7 +965,7 @@ export default function StranicaDogadjaj() {
       if (res.status === 413) {
         setBusy(false);
         setRezultat('greska');
-        Alert.alert('Kupovina nije uspela', 'HTTP 413 (payload prevelik). U payload ne šaljemo slike i šaljemo minimalne podatke. Ako se i dalje javlja, javi da još smanjimo (npr. samo id-ove sesija).');
+        Alert.alert('Kupovina nije uspela', 'HTTP 413 (payload prevelik). Payload sada sadrži cele usluge sa slikama.');
         return;
       }
 
@@ -988,7 +987,7 @@ export default function StranicaDogadjaj() {
 
         setBusy(false);
         setModalOpen(false);
-        setSuccessOpen(true); // success popup
+        setSuccessOpen(true);
         setOdabraneUsluge([]);
       } else {
         setRezultat(txtLower.includes('nedovoljno') ? 'nedovoljno' : 'greska');
@@ -1062,8 +1061,6 @@ export default function StranicaDogadjaj() {
     zones: zonesProcessed,
     mapType,
   });
-
-  const ukupno = (Number(modalKarta?.cena) || 0) * (Number(qty) || 1);
 
   const podDogadjaji = dogadjaj.podDogadjaji || dogadjaj.PodDogadjaji || dogadjaj.poddogadjaji || [];
 
@@ -1316,7 +1313,7 @@ export default function StranicaDogadjaj() {
         }
         qty={qty}
         setQty={setQtyClamped}
-        ukupno={ukupno}
+        ukupno={(Number(modalKarta?.cena) || 0) * (Number(qty) || 1)}
         setMode={setModeSafe}
         onClose={closeModal}
         onPotvrdi={potvrdiKupovinu}
@@ -1434,12 +1431,8 @@ const styles = StyleSheet.create({
   // Agenda button
   agendaBtn: { flexDirection:'row', alignItems:'center', backgroundColor:'#E9F0FF', borderRadius:9, paddingHorizontal:11, paddingVertical:6 },
   agendaBtnTxt: { marginLeft: 6, color:'#486BA2', fontWeight:'bold', fontSize:15 },
-
-  // ostalo
-  safe2: { flex: 1, backgroundColor: '#F8FAFF' },
 });
 
-/* Agenda modal styles */
 const agendaStyles = StyleSheet.create({
   overlay: { flex:1, backgroundColor:'rgba(0,0,0,0.25)', alignItems:'center', justifyContent:'center' },
   sheet: { width:'92%', maxHeight:'80%', backgroundColor:'#fff', borderRadius:16, padding:14, elevation:12 },
@@ -1458,13 +1451,12 @@ const agendaStyles = StyleSheet.create({
 
   item: { flexDirection:'row', alignItems:'center', paddingVertical:8, borderBottomWidth:1, borderBottomColor:'#F0F3FA' },
   itemLeft: { marginRight:10 },
-  itemImg: { width:56, height:56, borderRadius:8, backgroundColor:'#f1f5ff' },
+  itemImg: { width:56, height:56, borderRadius:8, backgroundColor: '#f1f5ff' },
   itemBody: { flex:1 },
   itemTitle: { color:'#22324D', fontWeight:'800', fontSize:15.5 },
   itemTime: { color:'#53608f', marginLeft:6, fontSize:13.5 },
 });
 
-/* Success modal styles */
 const successStyles = StyleSheet.create({
   overlay: { flex:1, backgroundColor:'rgba(0,0,0,0.25)', alignItems:'center', justifyContent:'center' },
   card: { width:'80%', backgroundColor:'#fff', borderRadius:16, padding:18, alignItems:'center' },

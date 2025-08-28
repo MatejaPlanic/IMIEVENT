@@ -265,6 +265,12 @@ const DrawerView = memo(function DrawerView({
                 <Icon name="ticket-outline" size={20} color="#7BA7D7" style={{ marginRight: 7 }} />
                 <Text style={styles.drawerSubItemText}>Moje karte</Text>
               </TouchableOpacity>
+
+              {/* ✅ NOVO: Moji resursi */}
+              <TouchableOpacity style={styles.drawerSubItem} onPress={() => { closeDrawer(); navigation.navigate('MojiResursi'); }}>
+                <Icon name="albums-outline" size={20} color="#7BA7D7" style={{ marginRight: 7 }} />
+                <Text style={styles.drawerSubItemText}>Moji resursi</Text>
+              </TouchableOpacity>
             </Collapsible>
 
             <TouchableOpacity style={styles.drawerItem} onPress={() => { closeDrawer(); navigation.navigate('Notifikacije'); }}>
@@ -353,38 +359,47 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
     return () => sub.remove();
   }, [isOpenUI, closeDrawer]);
 
-  // Profil (+ counts)
-  useEffect(() => {
-    const fetchProfil = async () => {
-      try {
-        const token = await AsyncStorage.getItem('jwt_token');
-        if (!token) return;
-        const res = await fetch(`${API_URL}/api/DajKorisnika`, { headers: { Authorization: `Bearer ${token}` } });
-        if (!res.ok) return;
-        const data = await safeJson(res);
-        const p = Array.isArray(data) ? data[0] : data; // u slučaju da dođe objekat u nizu
+  /** ✅ Refetch profila — koristi se i inicijalno i na focus */
+  const refetchProfilInfo = useCallback(async () => {
+    try {
+      const token = await AsyncStorage.getItem('jwt_token');
+      if (!token) return;
+      const res = await fetch(`${API_URL}/api/DajKorisnika`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) return;
+      const data = await safeJson(res);
+      const p = Array.isArray(data) ? data[0] : data;
 
-        if (!p) return;
+      if (!p) return;
 
-        const slika = p.slikaBase64
-          ? `data:image/jpeg;base64,${p.slikaBase64}`
-          : `https://ui-avatars.com/api/?name=${encodeURIComponent((p.ime || '') + ' ' + (p.prezime || ''))}`;
+      const slika = p.slikaBase64
+        ? `data:image/jpeg;base64,${p.slikaBase64}`
+        : `https://ui-avatars.com/api/?name=${encodeURIComponent((p.ime || '') + ' ' + (p.prezime || ''))}`;
 
-        const pratiociArr = Array.isArray(p.Pratioci) ? p.Pratioci
-          : Array.isArray(p.pratioci) ? p.pratioci : [];
-        const pracenjaArr = Array.isArray(p.Pracenja) ? p.Pracenja
-          : Array.isArray(p.pracenja) ? p.pracenja : [];
+      const pratiociArr = Array.isArray(p.Pratioci) ? p.Pratioci
+        : Array.isArray(p.pratioci) ? p.pratioci : [];
+      const pracenjaArr = Array.isArray(p.Pracenja) ? p.Pracenja
+        : Array.isArray(p.pracenja) ? p.pracenja : [];
 
-        setProfilInfo({
-          slika,
-          username: p.username || `${p.ime || ''} ${p.prezime || ''}`.trim(),
-          pratiociCount: (pratiociArr || []).length,
-          pracenjaCount: (pracenjaArr || []).length,
-        });
-      } catch {}
-    };
-    fetchProfil();
+      setProfilInfo({
+        slika,
+        username: p.username || `${p.ime || ''} ${p.prezime || ''}`.trim(),
+        pratiociCount: (pratiociArr || []).length,
+        pracenjaCount: (pracenjaArr || []).length,
+      });
+    } catch {}
   }, []);
+
+  // Inicijalno
+  useEffect(() => {
+    refetchProfilInfo();
+  }, [refetchProfilInfo]);
+
+  // ✅ Na svaki povratak na ovu stranicu — refetch (vidi promene slike/username-a odmah)
+  useFocusEffect(
+    useCallback(() => {
+      if (isLoggedIn) refetchProfilInfo();
+    }, [isLoggedIn, refetchProfilInfo])
+  );
 
   // Omiljeni (na fokus) — normalizacija na STRING ID-jeve
   useFocusEffect(

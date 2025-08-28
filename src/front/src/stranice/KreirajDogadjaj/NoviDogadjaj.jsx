@@ -11,7 +11,7 @@ function NoviDogadjaj() {
   return (
     <div className="app-root">
       <HeaderLogovan />
-      <div className="sadrzaj">
+      <div className="sadrzajj">
         <div className="kreirajdogadjaj-bgg">
         <div className="naslov-wrap">
           <button className="back-btn" onClick={() => navigate(-1)}>←</button>

@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, TextInput, StyleSheet, TouchableOpacity,
-  Image, Alert, ScrollView, Platform, Modal, SafeAreaView
+  Image, Alert, ScrollView, Platform, Modal, ActivityIndicator, Animated
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -9,53 +9,84 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { API_URL } from '../config';
 import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
+
+// Regex kao na webu
+const USER_RE = /^[a-zA-Z][a-zA-Z0-9-_]{3,23}$/;
+const PWD_RE  = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%]).{8,24}$/;
+
+/** Animirano “Sačuvaj” dugme (bez dodatnih biblioteka) */
+const AnimatedSaveButton = ({ onPress, busy=false, done=false, text="Sačuvaj", style }) => {
+  const scale = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    Animated.spring(scale, { toValue: busy ? 0.98 : 1, friction: 6, useNativeDriver: true }).start();
+  }, [busy]);
+  return (
+    <Animated.View style={{ transform: [{ scale }], alignSelf: 'stretch' }}>
+      <TouchableOpacity
+        activeOpacity={0.9}
+        onPress={busy ? undefined : onPress}
+        style={[styles.saveBtn, done && styles.saveBtnSaved, busy && styles.saveBtnBusy, style]}
+        disabled={busy}
+      >
+        {busy ? <ActivityIndicator /> : <Text style={styles.saveBtnText}>{done ? "✅ Sačuvano" : text}</Text>}
+      </TouchableOpacity>
+    </Animated.View>
+  );
+};
+
 const ProfilMobilni = ({ navigation }) => {
   const [profil, setProfil] = useState({
-    ime: '',
-    prezime: '',
-    datumRodjenja: '',
-    zanimanje: '',
-    oMeni: '',
-    brojKreiranihDogadjaja: 0,
-    brojZapracenihKorisnika: 0,
-    brojKreiranihResursa: 0,
-    brojPosecenihDogadjaja: 0,
+    ime: '', prezime: '', datumRodjenja: '', zanimanje: '', oMeni: '',
+    brojKreiranihDogadjaja: 0, brojZapracenihKorisnika: 0,
+    brojKreiranihResursa: 0, brojPosecenihDogadjaja: 0,
     profilnaSlikaBase64: null,
   });
   const [loading, setLoading] = useState(true);
+
+  // čuvanje podataka (profil)
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false); // stanje kada je sačuvano
+  const [saved, setSaved]   = useState(false);
+
+  // datum
   const [modalDateVisible, setModalDateVisible] = useState(false);
-  const [privremeniDatum, setPrivremeniDatum] = useState(null);
+  const [privremeniDatum, setPrivremeniDatum]   = useState(null);
 
-  const fetchToken = async () => {
-    return await AsyncStorage.getItem('jwt_token');
-  };
+  // forma za kredencijale
+  const [showCredsForm, setShowCredsForm] = useState(false);
+  const [credentials, setCredentials] = useState({
+    username: '', staraLozinka: '', novaLozinka: '', ponovljenaLozinka: ''
+  });
+  const [validUsername, setValidUsername] = useState(false);
+  const [validNewPwd, setValidNewPwd]     = useState(false);
+  const [validMatch, setValidMatch]       = useState(false);
+  const [showPwd, setShowPwd]             = useState({ old: false, new: false, rep: false });
+  const [credsBusy, setCredsBusy]         = useState(false);
+  const [credsSaved, setCredsSaved]       = useState(false);
+  const [credsMsg, setCredsMsg]           = useState("");
 
-  const triggerSavedState = () => {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000); // vrati na staro posle 3s
-  };
+  const togglePwd = (key) => setShowPwd(s => ({ ...s, [key]: !s[key] }));
+  const hasOldPwd = (credentials.staraLozinka || "").length > 0;
+  const canSubmitCreds = validUsername && validNewPwd && validMatch && hasOldPwd;
 
+  const fetchToken = async () => AsyncStorage.getItem('jwt_token');
+  const flashSaved = (setter) => { setter(true); setTimeout(() => setter(false), 1400); };
+
+  // učitavanje profila
   useEffect(() => {
     const fetchProfil = async () => {
       try {
         setLoading(true);
         const token = await fetchToken();
-        const res = await fetch(`${API_URL}/api/DajKorisnika`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await fetch(`${API_URL}/api/DajKorisnika`, { headers: { Authorization: `Bearer ${token}` } });
         if (!res.ok) throw new Error('Neuspešan zahtev');
         const text = await res.text();
         if (!text) throw new Error('Prazan odgovor');
         const k = JSON.parse(text);
+
         setProfil(prev => ({
           ...prev,
-          ime: k.ime || '',
-          prezime: k.prezime || '',
-          datumRodjenja: k.datumRodjenja || '',
-          zanimanje: k.zanimanje || '',
-          oMeni: k.omeni || '',
+          ime: k.ime || '', prezime: k.prezime || '', datumRodjenja: k.datumRodjenja || '',
+          zanimanje: k.zanimanje || '', oMeni: k.omeni || '',
           brojKreiranihDogadjaja: k.brojKreiranihDogadjaja || 0,
           brojZapracenihKorisnika: k.brojZapracenihKorisnika || 0,
           brojKreiranihResursa: k.brojKreiranihResursa || 0,
@@ -63,6 +94,7 @@ const ProfilMobilni = ({ navigation }) => {
           profilnaSlikaBase64: k.slikaBase64 ? k.slikaBase64 : null,
         }));
         if (k.datumRodjenja) setPrivremeniDatum(new Date(k.datumRodjenja));
+        setCredentials(c => ({ ...c, username: k.username || '' })); // inicijalni username
       } catch (err) {
         Alert.alert('Greška', 'Greška prilikom učitavanja profila');
       } finally {
@@ -72,127 +104,124 @@ const ProfilMobilni = ({ navigation }) => {
     fetchProfil();
   }, []);
 
-  const handleChange = (field, value) => {
-    setProfil(prev => ({ ...prev, [field]: value }));
-  };
+  // validacije (isto kao web)
+  useEffect(() => setValidUsername(USER_RE.test(credentials.username || "")), [credentials.username]);
+  useEffect(() => {
+    const vPwd = PWD_RE.test(credentials.novaLozinka || "");
+    setValidNewPwd(vPwd);
+    setValidMatch(!!credentials.novaLozinka && credentials.novaLozinka === (credentials.ponovljenaLozinka || ""));
+  }, [credentials.novaLozinka, credentials.ponovljenaLozinka]);
+  useEffect(() => setCredsMsg(""), [credentials.username, credentials.staraLozinka, credentials.novaLozinka, credentials.ponovljenaLozinka]);
 
+  // promene profila i kredencijala
+  const handleChange = (field, value) => setProfil(prev => ({ ...prev, [field]: value }));
+  const handleChangeCreds = (field, value) => setCredentials(prev => ({ ...prev, [field]: value }));
+
+  // promena slike
   const handlePickImage = async () => {
-    let permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permissionResult.granted) {
-      Alert.alert('Dozvola', 'Potrebna je dozvola za pristup galeriji.');
-      return;
-    }
-    let pickerResult = await ImagePicker.launchImageLibraryAsync({
-      base64: true,
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) { Alert.alert('Dozvola', 'Potrebna je dozvola za pristup galeriji.'); return; }
+    const pick = await ImagePicker.launchImageLibraryAsync({
+      base64: true, mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: true, aspect: [1,1], quality: 0.8,
     });
-
-    if (!pickerResult.canceled && pickerResult.assets && pickerResult.assets[0].base64) {
-      const novaSlika = pickerResult.assets[0].base64;
-
-      setProfil(prev => ({
-        ...prev,
-        profilnaSlikaBase64: novaSlika,
-      }));
-
-      // Odmah sačuvaj promenu slike
+    if (!pick.canceled && pick.assets && pick.assets[0].base64) {
+      const novaSlika = pick.assets[0].base64;
+      setProfil(p => ({ ...p, profilnaSlikaBase64: novaSlika }));
       try {
         setSaving(true);
         const token = await fetchToken();
-        let body = {
-          Ime: profil.ime,
-          Prezime: profil.prezime,
-          DatumRodjenja: privremeniDatum
-            ? privremeniDatum.toISOString().substring(0, 10)
-            : profil.datumRodjenja,
-          Zanimanje: profil.zanimanje,
-          Omeni: profil.oMeni,
-          SlikaBase64: novaSlika,
+        const body = {
+          Ime: profil.ime, Prezime: profil.prezime,
+          DatumRodjenja: privremeniDatum ? privremeniDatum.toISOString().substring(0,10) : profil.datumRodjenja,
+          Zanimanje: profil.zanimanje, Omeni: profil.oMeni, SlikaBase64: novaSlika,
         };
         const res = await fetch(`${API_URL}/api/UpdateKorisnika`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+          method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify(body),
         });
         if (!res.ok) throw new Error('Greška prilikom čuvanja slike');
-        triggerSavedState();
+        flashSaved(setSaved);
       } catch (e) {
         Alert.alert('Greška', 'Neuspešno čuvanje slike.');
-      } finally {
-        setSaving(false);
-      }
+      } finally { setSaving(false); }
     }
   };
 
-  let prikazDatuma = privremeniDatum
-    ? `${privremeniDatum.getFullYear()}-${(privremeniDatum.getMonth() + 1).toString().padStart(2, '0')}-${privremeniDatum.getDate().toString().padStart(2, '0')}`
+  // datum
+  const prikazDatuma = privremeniDatum
+    ? `${privremeniDatum.getFullYear()}-${(privremeniDatum.getMonth()+1).toString().padStart(2,'0')}-${privremeniDatum.getDate().toString().padStart(2,'0')}`
     : (profil.datumRodjenja || '');
+  const onChangeDate = (e, d) => { if (e.type === "dismissed") { setModalDateVisible(false); return; } setPrivremeniDatum(d || privremeniDatum); };
 
-  const openDateModal = () => setModalDateVisible(true);
-  const potvrdiDatum = () => setModalDateVisible(false);
-  const otkaziDatum = () => setModalDateVisible(false);
-
-  const onChangeDate = (event, selectedDate) => {
-    if (event.type === "dismissed") {
-      setModalDateVisible(false);
-      return;
-    }
-    setPrivremeniDatum(selectedDate || privremeniDatum);
-  };
-
+  // snimi profil
   const handleSave = async () => {
     try {
       setSaving(true);
       const token = await fetchToken();
-      let body = {
-        Ime: profil.ime,
-        Prezime: profil.prezime,
-        DatumRodjenja: privremeniDatum
-          ? privremeniDatum.toISOString().substring(0, 10)
-          : profil.datumRodjenja,
-        Zanimanje: profil.zanimanje,
-        Omeni: profil.oMeni,
-        SlikaBase64: profil.profilnaSlikaBase64,
+      const body = {
+        Ime: profil.ime, Prezime: profil.prezime,
+        DatumRodjenja: privremeniDatum ? privremeniDatum.toISOString().substring(0,10) : profil.datumRodjenja,
+        Zanimanje: profil.zanimanje, Omeni: profil.oMeni, SlikaBase64: profil.profilnaSlikaBase64,
       };
       const res = await fetch(`${API_URL}/api/UpdateKorisnika`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(body),
       });
       if (!res.ok) throw new Error('Greška prilikom čuvanja');
-      triggerSavedState();
       setProfil(prev => ({ ...prev, datumRodjenja: body.DatumRodjenja }));
+      flashSaved(setSaved);
     } catch (e) {
       Alert.alert('Greška', 'Neuspešno čuvanje podataka.');
-    } finally {
-      setSaving(false);
-    }
+    } finally { setSaving(false); }
   };
 
-  if (loading)
-    return <View style={styles.center}><Text>Učitavanje...</Text></View>;
+  // snimi kredencijale
+  const handleSaveCredentials = async () => {
+    setCredsMsg("");
+    if (!validUsername) { setCredsMsg("Neispravan username."); return; }
+    if (!hasOldPwd)     { setCredsMsg("Unesite staru lozinku."); return; }
+    if (!validNewPwd)   { setCredsMsg("Nova lozinka nije dovoljno jaka."); return; }
+    if (!validMatch)    { setCredsMsg("Lozinke se ne poklapaju."); return; }
+
+    if (credsBusy) return;
+    setCredsBusy(true);
+    try {
+      const token = await fetchToken();
+      const res = await fetch(`${API_URL}/api/PromenaLozinkeKontroler`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          StaraLozinka: credentials.staraLozinka,
+          NovaLozinka: credentials.novaLozinka,
+          PonovljenaLozinka: credentials.ponovljenaLozinka,
+          NoviUsername: credentials.username,
+        }),
+      });
+      const txt = await res.text();
+      if (res.ok) {
+        flashSaved(setCredsSaved);
+        setShowCredsForm(false);
+        setCredentials(c => ({ ...c, staraLozinka: "", novaLozinka: "", ponovljenaLozinka: "" }));
+        if (txt) Alert.alert("Uspešno", txt);
+      } else {
+        throw new Error(txt || "Greška prilikom promene kredencijala.");
+      }
+    } catch (e) {
+      setCredsMsg(e.message || "Došlo je do greške.");
+    } finally { setCredsBusy(false); }
+  };
+
+  if (loading) return <View style={styles.center}><Text>Učitavanje...</Text></View>;
 
   return (
     <SafeAreaWrapper style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container}>
         {/* Nazad */}
-        <TouchableOpacity
-          style={styles.backBtn}
-          onPress={() => navigation && navigation.goBack && navigation.goBack()}
-          activeOpacity={0.7}
-        >
+        <TouchableOpacity style={styles.backBtn} onPress={() => navigation?.goBack?.()} activeOpacity={0.7}>
           <Icon name="arrow-back" size={28} color="#4A628A" />
         </TouchableOpacity>
 
+        {/* Header / avatar */}
         <View style={styles.header}>
           <TouchableOpacity onPress={handlePickImage}>
             <Image
@@ -207,90 +236,161 @@ const ProfilMobilni = ({ navigation }) => {
           </TouchableOpacity>
         </View>
 
-        {/* Forma */}
-        <View style={styles.form}>
-          <Text style={styles.label}>Ime</Text>
-          <TextInput
-            style={styles.input}
-            value={profil.ime}
-            onChangeText={v => handleChange('ime', v)}
-            placeholder="Ime"
-          />
-          <Text style={styles.label}>Prezime</Text>
-          <TextInput
-            style={styles.input}
-            value={profil.prezime}
-            onChangeText={v => handleChange('prezime', v)}
-            placeholder="Prezime"
-          />
-
-          <Text style={styles.label}>Datum rođenja</Text>
+        {/* ---- DUGME ZA PROMENU KREDENCIJALA (toggle) ---- */}
+        <View style={styles.maxWidth}>
           <TouchableOpacity
-            style={styles.input}
-            onPress={openDateModal}
-            activeOpacity={0.7}
+            style={styles.toggleCredsBtn}
+            onPress={() => setShowCredsForm(s => !s)}
+            activeOpacity={0.8}
           >
-            <Text style={{ color: prikazDatuma ? "#22324D" : "#aaa", fontSize: 16 }}>
-              {prikazDatuma ? prikazDatuma : "Izaberi datum"}
+            <Icon name="key-outline" size={18} color="#22324D" />
+            <Text style={styles.toggleCredsText}>
+              {showCredsForm ? "Sakrij promenu kredencijala" : "Promeni kredencijale"}
             </Text>
           </TouchableOpacity>
-
-          {/* Modal */}
-          <Modal
-            visible={modalDateVisible}
-            transparent={true}
-            animationType="fade"
-            onRequestClose={() => setModalDateVisible(false)}
-          >
-            <View style={styles.modalBg}>
-              <View style={styles.modalPicker}>
-                <DateTimePicker
-                  value={privremeniDatum || (profil.datumRodjenja ? new Date(profil.datumRodjenja) : new Date())}
-                  mode="date"
-                  display={Platform.OS === "ios" ? "spinner" : "default"}
-                  onChange={onChangeDate}
-                  maximumDate={new Date()}
-                  themeVariant="light"
-                  style={{ width: 320, backgroundColor: "#fff" }}
-                />
-                <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 20 }}>
-                  <TouchableOpacity style={styles.pickerBtn} onPress={otkaziDatum}>
-                    <Text style={{ color: "#e24444", fontWeight: "bold", fontSize: 16 }}>Otkaži</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.pickerBtn} onPress={potvrdiDatum}>
-                    <Text style={{ color: "#4A628A", fontWeight: "bold", fontSize: 16 }}>Potvrdi</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
-          </Modal>
-
-          <Text style={styles.label}>Zanimanje</Text>
-          <TextInput
-            style={styles.input}
-            value={profil.zanimanje}
-            onChangeText={v => handleChange('zanimanje', v)}
-            placeholder="Vaše zanimanje"
-          />
-          <Text style={styles.label}>O meni</Text>
-          <TextInput
-            style={[styles.input, { height: 64 }]}
-            value={profil.oMeni}
-            onChangeText={v => handleChange('oMeni', v)}
-            placeholder="O sebi"
-            multiline
-          />
         </View>
 
-        <TouchableOpacity
-          style={[styles.saveBtn, saved && styles.saveBtnSaved]}
-          onPress={handleSave}
-          disabled={saving || saved}
-        >
-          <Text style={styles.saveBtnText}>
-            {saved ? '✅ Sačuvano' : saving ? 'Čuvam...' : 'Sačuvaj'}
-          </Text>
-        </TouchableOpacity>
+        {/* Forma: profil (skriva se kada je otvorena forma kredencijala) */}
+        {!showCredsForm && (
+          <View style={[styles.form, styles.maxWidth]}>
+            <Text style={styles.label}>Ime</Text>
+            <TextInput style={styles.input} value={profil.ime} onChangeText={v => handleChange('ime', v)} placeholder="Ime" />
+            <Text style={styles.label}>Prezime</Text>
+            <TextInput style={styles.input} value={profil.prezime} onChangeText={v => handleChange('prezime', v)} placeholder="Prezime" />
+
+            <Text style={styles.label}>Datum rođenja</Text>
+            <TouchableOpacity style={styles.input} onPress={() => setModalDateVisible(true)} activeOpacity={0.7}>
+              <Text style={{ color: prikazDatuma ? "#22324D" : "#aaa", fontSize: 16 }}>
+                {prikazDatuma ? prikazDatuma : "Izaberi datum"}
+              </Text>
+            </TouchableOpacity>
+
+            <Text style={styles.label}>Zanimanje</Text>
+            <TextInput style={styles.input} value={profil.zanimanje} onChangeText={v => handleChange('zanimanje', v)} placeholder="Vaše zanimanje" />
+            <Text style={styles.label}>O meni</Text>
+            <TextInput style={[styles.input, { height: 64 }]} value={profil.oMeni} onChangeText={v => handleChange('oMeni', v)} placeholder="O sebi" multiline />
+
+            <AnimatedSaveButton onPress={handleSave} busy={saving} done={saved} text="Sačuvaj" />
+          </View>
+        )}
+
+        {/* Forma: kredencijali */}
+        {showCredsForm && (
+          <View style={[styles.credsCard, styles.maxWidth]}>
+            {!!credsMsg && <Text style={styles.credsError}>{credsMsg}</Text>}
+
+            {/* Username */}
+            <Text style={styles.labelCard}>Username</Text>
+            <View style={styles.row}>
+              <TextInput
+                style={[styles.inputCard, { flex: 1 }]}
+                placeholder="Novi username"
+                value={credentials.username}
+                onChangeText={(v) => handleChangeCreds('username', v)}
+                autoCapitalize="none"
+              />
+              {validUsername ? (
+                <Icon name="checkmark-circle" size={20} color="#22c55e" style={styles.stateIcon} />
+              ) : credentials.username ? (
+                <Icon name="close-circle" size={20} color="#ef4444" style={styles.stateIcon} />
+              ) : null}
+            </View>
+            <Text style={styles.hint}>4–24 karaktera, počinje slovom. Dozvoljeno: slova, brojevi, - i _.</Text>
+
+            {/* Stara lozinka */}
+            <Text style={styles.labelCard}>Stara lozinka</Text>
+            <View style={styles.row}>
+              <TextInput
+                style={[styles.inputCard, { flex: 1 }]}
+                placeholder="Unesite staru lozinku"
+                value={credentials.staraLozinka}
+                onChangeText={(v) => handleChangeCreds('staraLozinka', v)}
+                secureTextEntry={!showPwd.old}
+                autoCapitalize="none"
+              />
+              <TouchableOpacity onPress={() => togglePwd('old')} style={styles.eyeTap} hitSlop={{top:8,bottom:8,left:8,right:8}}>
+                <Icon name={showPwd.old ? "eye-off-outline" : "eye-outline"} size={20} color="#22324D" />
+              </TouchableOpacity>
+              {hasOldPwd ? <Icon name="checkmark-circle" size={20} color="#22c55e" style={styles.stateIcon} /> : null}
+            </View>
+
+            {/* Nova lozinka */}
+            <Text style={styles.labelCard}>Nova lozinka</Text>
+            <View style={styles.row}>
+              <TextInput
+                style={[styles.inputCard, { flex: 1 }]}
+                placeholder="Unesite novu lozinku"
+                value={credentials.novaLozinka}
+                onChangeText={(v) => handleChangeCreds('novaLozinka', v)}
+                secureTextEntry={!showPwd.new}
+                autoCapitalize="none"
+              />
+              <TouchableOpacity onPress={() => togglePwd('new')} style={styles.eyeTap} hitSlop={{top:8,bottom:8,left:8,right:8}}>
+                <Icon name={showPwd.new ? "eye-off-outline" : "eye-outline"} size={20} color="#22324D" />
+              </TouchableOpacity>
+              {validNewPwd ? (
+                <Icon name="checkmark-circle" size={20} color="#22c55e" style={styles.stateIcon} />
+              ) : credentials.novaLozinka ? (
+                <Icon name="close-circle" size={20} color="#ef4444" style={styles.stateIcon} />
+              ) : null}
+            </View>
+            <Text style={styles.hint}>8–24 karaktera, malo/veliko slovo, broj i specijalan znak (!@#$%).</Text>
+
+            {/* Potvrda */}
+            <Text style={styles.labelCard}>Potvrdi novu lozinku</Text>
+            <View style={styles.row}>
+              <TextInput
+                style={[styles.inputCard, { flex: 1 }]}
+                placeholder="Potvrdite novu lozinku"
+                value={credentials.ponovljenaLozinka}
+                onChangeText={(v) => handleChangeCreds('ponovljenaLozinka', v)}
+                secureTextEntry={!showPwd.rep}
+                autoCapitalize="none"
+              />
+              <TouchableOpacity onPress={() => togglePwd('rep')} style={styles.eyeTap} hitSlop={{top:8,bottom:8,left:8,right:8}}>
+                <Icon name={showPwd.rep ? "eye-off-outline" : "eye-outline"} size={20} color="#22324D" />
+              </TouchableOpacity>
+              {validMatch && credentials.ponovljenaLozinka ? (
+                <Icon name="checkmark-circle" size={20} color="#22c55e" style={styles.stateIcon} />
+              ) : credentials.ponovljenaLozinka ? (
+                <Icon name="close-circle" size={20} color="#ef4444" style={styles.stateIcon} />
+              ) : null}
+            </View>
+
+            <AnimatedSaveButton
+              onPress={handleSaveCredentials}
+              busy={credsBusy}
+              done={credsSaved}
+              text="Sačuvaj kredencijale"
+              style={{ marginTop: 12 }}
+            />
+          </View>
+        )}
+
+        {/* Modal za datum */}
+        <Modal visible={modalDateVisible} transparent animationType="fade" onRequestClose={() => setModalDateVisible(false)}>
+          <View style={styles.modalBg}>
+            <View style={styles.modalPicker}>
+              <DateTimePicker
+                value={privremeniDatum || (profil.datumRodjenja ? new Date(profil.datumRodjenja) : new Date())}
+                mode="date"
+                display={Platform.OS === "ios" ? "spinner" : "default"}
+                onChange={onChangeDate}
+                maximumDate={new Date()}
+                themeVariant="light"
+                style={{ width: 320, backgroundColor: "#fff" }}
+              />
+              <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 20, alignSelf:'stretch' }}>
+                <TouchableOpacity style={styles.pickerBtn} onPress={() => setModalDateVisible(false)}>
+                  <Text style={{ color: "#e24444", fontWeight: "bold", fontSize: 16 }}>Otkaži</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.pickerBtn} onPress={() => setModalDateVisible(false)}>
+                  <Text style={{ color: "#4A628A", fontWeight: "bold", fontSize: 16 }}>Potvrdi</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
       </ScrollView>
     </SafeAreaWrapper>
   );
@@ -305,87 +405,53 @@ const styles = StyleSheet.create({
     paddingBottom: 50,
     minHeight: '100%',
   },
+  maxWidth: { width: '100%', alignSelf: 'center' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  backBtn: {
-    alignSelf: 'flex-start',
-    marginTop: Platform.OS === "ios" ? 6 : 14,
-    marginBottom: 7,
-    marginLeft: 0,
-    padding: 4,
-    zIndex: 100,
+  backBtn: { alignSelf: 'flex-start', marginTop: Platform.OS === "ios" ? 6 : 14, marginBottom: 7, padding: 4, zIndex: 100 },
+  header: { alignItems: 'center', marginBottom: 14, marginTop: 10, width: '100%' },
+  img: { width: 118, height: 118, borderRadius: 59, borderWidth: 2, borderColor: '#DEE5EF', backgroundColor: '#fff' },
+  promeniSliku: { color: '#4A628A', fontSize: 15, marginTop: 7, fontWeight: '500', textAlign: 'center' },
+
+  // toggle dugme
+  toggleCredsBtn: {
+    flexDirection: 'row', alignItems: 'center',
+    paddingHorizontal: 12, paddingVertical: 9,
+    borderRadius: 10, borderWidth: 1, borderColor: '#e5e7eb',
+    backgroundColor: '#fff', marginTop: 6, marginBottom: 10, alignSelf: 'flex-start',
   },
-  header: { alignItems: 'center', marginBottom: 14, marginTop: 10 },
-  img: {
-    width: 118,
-    height: 118,
-    borderRadius: 59,
-    borderWidth: 2,
-    borderColor: '#DEE5EF',
-    backgroundColor: '#fff'
-  },
-  promeniSliku: {
-    color: '#4A628A',
-    fontSize: 15,
-    marginTop: 7,
-    fontWeight: '500',
-    textAlign: 'center'
-  },
-  form: { width: '100%', marginTop: 2 },
-  label: {
-    color: '#4A628A',
-    fontWeight: 'bold',
-    marginTop: 13,
-    marginBottom: 2,
-    marginLeft: 5,
-    fontSize: 16,
-  },
+  toggleCredsText: { marginLeft: 8, color: '#22324D', fontWeight: '600' },
+
+  // forma profila
+  form: { marginTop: 2 },
+  label: { color: '#4A628A', fontWeight: 'bold', marginTop: 13, marginBottom: 6, marginLeft: 4, fontSize: 16 },
   input: {
-    backgroundColor: '#F5F5F5',
-    borderRadius: 9,
-    paddingHorizontal: 12,
-    fontSize: 16,
-    color: '#22324D',
-    height: 46,
-    borderWidth: 1,
-    borderColor: '#e5e7eb',
-    marginBottom: 2,
-    justifyContent: "center"
+    backgroundColor: '#FFFFFF', borderRadius: 10, paddingHorizontal: 12, fontSize: 16, color: '#22324D',
+    height: 48, borderWidth: 1, borderColor: '#e5e7eb', marginBottom: 6, justifyContent: "center"
   },
-  saveBtn: {
-    backgroundColor: '#4A628A',
-    paddingVertical: 13,
-    borderRadius: 11,
-    marginTop: 17,
-    width: '100%',
-    alignItems: 'center'
+
+  // save dugmad
+  saveBtn: { backgroundColor: '#4A628A', paddingVertical: 13, borderRadius: 12, marginTop: 14, alignItems: 'center' },
+  saveBtnBusy: { opacity: 0.85 },
+  saveBtnSaved: { backgroundColor: '#4CAF50' },
+  saveBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 17 },
+
+  // modal
+  modalBg: { flex: 1, backgroundColor: "rgba(0,0,0,0.25)", justifyContent: "center", alignItems: "center", padding: 16 },
+  modalPicker: { backgroundColor: "#fff", borderRadius: 16, padding: 18, alignItems: "center", width: 340, maxWidth: '100%' },
+  pickerBtn: { flex: 1, paddingVertical: 10, marginHorizontal: 10, alignItems: "center" },
+
+  // kartica kredencijala
+  credsCard: { backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: '#e5e7eb', padding: 14, marginTop: 6 },
+  credsError: { color: '#b91c1c', backgroundColor: '#fee2e2', borderColor: '#fecaca', borderWidth: 1, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, marginBottom: 10 },
+  labelCard: { color: '#22324D', fontWeight: '800', marginTop: 10, marginBottom: 6, fontSize: 18 },
+  hint: { color: '#6b7280', fontSize: 12, marginLeft: 4, marginBottom: 6 },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  inputCard: {
+    backgroundColor: '#FFFFFF', borderRadius: 10, paddingHorizontal: 12, fontSize: 16, color: '#22324D',
+    height: 48, borderWidth: 1, borderColor: '#e5e7eb', marginBottom: 6
   },
-  saveBtnSaved: {
-    backgroundColor: '#4CAF50', // zelena kad je sačuvano
-  },
-  saveBtnText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 17
-  },
-  modalBg: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.2)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  modalPicker: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 18,
-    alignItems: "center",
-    width: 340,
-  },
-  pickerBtn: {
-    flex: 1,
-    paddingVertical: 10,
-    marginHorizontal: 10,
-    alignItems: "center",
-  },
+  eyeTap: { height: 48, paddingHorizontal: 10, justifyContent: 'center', marginLeft: 6 },
+  stateIcon: { marginLeft: 6 },
 });
 
 export default ProfilMobilni;

@@ -1123,7 +1123,7 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
         setLoading(false);
         // Prilagodite proveru da li ima karata - proverite da li je niz praza
         console.log(data.karte);
-        const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
         if (token) {
           fetch(`${config.baseURL}/api/Aktivnost`, {
             method: "POST",

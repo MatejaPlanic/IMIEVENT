@@ -62,7 +62,7 @@ const VasiDogadjaji = () => {
     return () => window.removeEventListener("scroll", revealOnScroll);
   }, []);
   useEffect(() => {
-    const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
     fetch(`${config.baseURL}/api/DajKorisnikaParcijalno`, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -89,7 +89,7 @@ const VasiDogadjaji = () => {
       useEffect(() => {
       const fetchDogadjaji = async () => {
         try {
-          const token = sessionStorage.getItem("token");
+          const token = localStorage.getItem("token");
 
           const res = await fetch(`${config.baseURL}/api/SaljiDogadjaje/filtrirani`, {
             method: "POST",
@@ -118,7 +118,7 @@ const VasiDogadjaji = () => {
     useEffect(() => {
       const fetchDogadjaji = async () => {
         try {
-          const token = sessionStorage.getItem("token");
+          const token = localStorage.getItem("token");
 
           const res = await fetch(`${config.baseURL}/api/VratiParcijalnoUsluge`, {
             method: "POST",
@@ -151,7 +151,7 @@ const VasiDogadjaji = () => {
      useEffect(() => {
           const fetchAktivnosti = async () => {
               try {
-                const token = sessionStorage.getItem("token");
+                const token = localStorage.getItem("token");
 
                 const res = await fetch(`${config.baseURL}/api/Aktivnost/Poslednje`, {
                   method: "GET",
@@ -218,7 +218,7 @@ const VasiDogadjaji = () => {
      useEffect(() => {
           const fetchKupljene = async () => {
               try {
-                const token = sessionStorage.getItem("token");
+                const token = localStorage.getItem("token");
 
                 const res = await fetch(`${config.baseURL}/api/VratiKarte/Dogadjaji`, {
                   method: "GET",
@@ -325,7 +325,7 @@ const VasiDogadjaji = () => {
   const fetchPopupAktivnosti = async (page) => {
     try {
       
-      const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
       const res = await fetch(`${config.baseURL}/api/Aktivnost/Datum`, {
         method: "POST",
         headers: {

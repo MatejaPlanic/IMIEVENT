@@ -9,9 +9,7 @@ import config from "../../config";
 const HUB_URL = `${String(config.baseURL).replace(/\/$/, "")}/hubs/notifikacije`;
 
 const getToken = () =>
-  sessionStorage.getItem("token") ||
   localStorage.getItem("token") ||
-  sessionStorage.getItem("jwt_token") ||
   localStorage.getItem("jwt_token") ||
   "";
 

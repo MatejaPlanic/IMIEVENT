@@ -143,7 +143,7 @@ async function daLiImaNovca(ukupno) {
     const res = await fetch(`${config.baseURL}/api/KupiResurse`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  Authorization: `Bearer ${localStorage.getItem("token")}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ cena: Number(ukupno) }),

@@ -28,7 +28,7 @@ const KupljenaKarta = ({
   const [resErr, setResErr] = useState('');
   const rsd = (n) => `${(Number(n) || 0).toLocaleString('sr-RS')} RSD`;
   const token =
-    sessionStorage.getItem('token') ||
+  localStorage.getItem('token') ||
     localStorage.getItem('token') ||
     '';
 

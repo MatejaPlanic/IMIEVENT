@@ -145,7 +145,7 @@ function Dogadjaji() {
   }, [searchTerm,cenaFilter,datumFilter,kategorijeFilter,strana,sortiranje,lokacija]);
 
   useEffect(() => {
-    const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
     fetch(`${config.baseURL}/api/DajKorisnikaParcijalno`, {
       headers: {
         Authorization: `Bearer ${token}`,

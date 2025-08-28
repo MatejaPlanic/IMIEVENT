@@ -90,7 +90,7 @@ export default function DogadjajKlik() {
         setLoading(false);
 
         // ne čekamo – ali i ovo zaštitimo od tokena koji može nestati
-        const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
         if (token) {
           fetch(`${config.baseURL}/api/Aktivnost`, {
             method: "POST",
@@ -193,7 +193,7 @@ function TabOdogadjaju({ dogadjaj }) {
       slika: null,
     });
 useEffect(() => {
-    const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
     fetch(`${config.baseURL}/api/DajKorisnikaParcijalno`, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -465,7 +465,7 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
   };
 
   const kupiKartu = (karta) => {
-    const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
     const kolicina = kolicine[karta.naziv] || 0;
     if (kolicina <= 0) {
       alert("Molimo odaberite količinu veću od nule.");
@@ -642,7 +642,7 @@ return <div className="galerija-blank">Nema slika za prikaz.</div>;
 }
 
 function TabResursi({ resursi, tvojeUsluge,podeventovi }) {
-  const idKorisnika = sessionStorage.getItem("id");
+  const idKorisnika = localStorage.getItem("id");
   const [popupOpen, setPopupOpen] = useState(false);
   const [odabranaUsluga, setOdabranaUsluga] = useState(null);
   const [odabranaUslugalokalna, setOdabranaUslugalokalna] = useState(null);
@@ -754,7 +754,7 @@ function TabOrganizator({ kreatorId }) {
 
     fetch(`${config.baseURL}/api/DajKorisnika/po-id/${kreatorId}`, {
       headers: {
-        Authorization: "Bearer " + sessionStorage.getItem("token"),
+  Authorization: "Bearer " + localStorage.getItem("token"),
       },
       signal: ac.signal,
     })

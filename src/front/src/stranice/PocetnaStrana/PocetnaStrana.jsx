@@ -11,13 +11,13 @@ import KarticaSaDogadjajem from './KarticaSaDogadjajem';
 
 function PocetnaStrana() {
   useEffect(() => {
-      if (sessionStorage.getItem("ulogovan") === null) {
-        sessionStorage.setItem("ulogovan", "false");
+      if (localStorage.getItem("ulogovan") === null) {
+        localStorage.setItem("ulogovan", "false");
       }
 
-      if(sessionStorage.getItem("token") === null)
+      if(localStorage.getItem("token") === null)
       {
-         sessionStorage.setItem("token", "");
+         localStorage.setItem("token", "");
       }
     }, []);
 

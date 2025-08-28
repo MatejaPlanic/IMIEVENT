@@ -30,8 +30,8 @@ function HederLogovan() {
   };
 
   const handleLogout = () => {
-    sessionStorage.setItem("ulogovan", "false");
-    sessionStorage.setItem("token", "");
+    localStorage.setItem("ulogovan", "false");
+    localStorage.setItem("token", "");
     navigate("/");
   };
 

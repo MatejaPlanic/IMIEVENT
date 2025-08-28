@@ -166,7 +166,7 @@ export default function DogadjajMapaEditor() {
       const { Mapa: _drop1, mapa: _drop2, Id: _drop3, id: _drop4, ...rest } = dogadjaj || {};
       const body = { ...rest, Id: idValue, Mapa: newMapDto };
 
-      const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
       const headers = {
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),

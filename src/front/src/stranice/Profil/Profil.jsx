@@ -138,7 +138,7 @@ const handleSaveCredentials = async () => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+  Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify({
         StaraLozinka: credentials.staraLozinka,
@@ -176,10 +176,10 @@ const handleSaveCredentials = async () => {
             // FETCH PROFIL
             const res = await fetch(`${config.baseURL}/api/DajKorisnika`, {
                 headers: {
-                    Authorization: `Bearer ${sessionStorage.getItem("token")}`
+                    Authorization: `Bearer ${localStorage.getItem("token")}`
                 }
             });
-            console.log(sessionStorage.getItem("token"));
+            console.log(localStorage.getItem("token"));
             if (!res.ok) throw new Error("Neuspešan zahtev za korisnika.");
 
             const tekst = await res.text();
@@ -206,9 +206,9 @@ const handleSaveCredentials = async () => {
 
             setCredentials(c => ({...c, username: k.username || ''}));
             const intRes = await fetch(`${config.baseURL}/api/VratiInteresovanje`, {
-                headers: {
-                    Authorization: `Bearer ${sessionStorage.getItem("token")}`
-                }
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`
+        }
             });
 
             const intText = await intRes.text();
@@ -292,7 +292,7 @@ const handleSaveCredentials = async () => {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
-                    Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
                 },
                 body: JSON.stringify({
                     Ime: profil?.ime,
@@ -316,7 +316,7 @@ const handleSaveCredentials = async () => {
     try {
         const res = await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/ListaZapracenih`, {
         headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`
+  Authorization: `Bearer ${localStorage.getItem("token")}`
         }
     });
         if (!res.ok) throw new Error("Neuspešan zahtev");
@@ -332,7 +332,7 @@ const handleSaveCredentials = async () => {
     try {
         const res = await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/ListaPratilaca`, {
         headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`
+  Authorization: `Bearer ${localStorage.getItem("token")}`
         }
     });
         if (!res.ok) throw new Error("Neuspešan zahtev");

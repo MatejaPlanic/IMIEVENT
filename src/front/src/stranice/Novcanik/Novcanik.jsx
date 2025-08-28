@@ -19,7 +19,7 @@ function Novcanik() {
   const [ukupnoStanje, setUkupnoStanje] = useState(0);
 
   useEffect(() => {
-    const token = sessionStorage.getItem("token");
+    const token = localStorage.getItem("token");
     fetch(`${config.baseURL}/api/DajKorisnikaParcijalno`, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -40,7 +40,7 @@ function Novcanik() {
   }, []);
 
   function posaljiTransakciju(iznos) {
-    const token = sessionStorage.getItem("token");
+    const token = localStorage.getItem("token");
     const transakcija = {
       naziv: "Uplata na račun",
       iznos: iznos,
@@ -84,7 +84,7 @@ function Novcanik() {
 
   useEffect(() => {
     if (!korisnik.id) return;
-    const token = sessionStorage.getItem("token");
+    const token = localStorage.getItem("token");
     fetch(
       `${config.baseURL}/api/PosaljiSveTransakcije?IdKorisnika=${korisnik.id}`,
       {

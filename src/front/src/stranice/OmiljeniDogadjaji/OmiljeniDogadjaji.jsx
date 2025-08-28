@@ -9,7 +9,7 @@ import config from "../../config";
 export default function OmiljeniDogadjaji(){
     const navigate = useNavigate();
     const [omiljeni,setOmiljeni] = useState([]);
-    const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
     const [refresh, setRefresh] = useState(false);
     const handleClick = (dogadjaj) => {
     navigate(`/dogadjaj/${dogadjaj.id}`);

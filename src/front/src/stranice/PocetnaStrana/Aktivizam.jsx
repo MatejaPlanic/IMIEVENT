@@ -66,7 +66,7 @@ export default function Aktivizam() {
     try {
       const intRes = await fetch(`${config.baseURL}/api/VratiInteresovanje`, {
         headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       });
 

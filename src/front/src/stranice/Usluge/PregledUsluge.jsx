@@ -21,7 +21,7 @@ export default function PregledUsluge() {
             method: "POST",
             headers: {
                 "Content-Type": "application/json", 
-                "Authorization": "Bearer " + sessionStorage.getItem("token"),
+                "Authorization": "Bearer " + localStorage.getItem("token"),
             },
             body: JSON.stringify(uslugaPodaci),
             });
@@ -31,7 +31,7 @@ export default function PregledUsluge() {
                       method: "POST",
                       headers: {
                         "Content-Type": "application/json",
-                        Authorization: "Bearer " + sessionStorage.getItem("token"),
+                        Authorization: "Bearer " + localStorage.getItem("token"),
                       },
                       body: JSON.stringify({
                         Tip: "Kreiranje Usluga",

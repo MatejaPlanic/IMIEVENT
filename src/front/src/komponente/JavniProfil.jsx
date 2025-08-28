@@ -46,9 +46,9 @@ const JavniProfil = ({ idkorisnika }) => {
   const fetchKorisnici = async () => {
     try {
       const [resJa, resKorisnik, resPraceni] = await Promise.all([
-        fetch(`${config.baseURL}/api/DajKorisnika`, { headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } }),
-        fetch(`${config.baseURL}/api/DajKorisnika/po-id/${idkorisnika}`, { headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } }),
-        fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/ListaZapracenih`, { headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } })
+  fetch(`${config.baseURL}/api/DajKorisnika`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }),
+  fetch(`${config.baseURL}/api/DajKorisnika/po-id/${idkorisnika}`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }),
+  fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/ListaZapracenih`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } })
       ]);
 
       setJa(await resJa.json());
@@ -80,7 +80,7 @@ useEffect(() => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          Authorization: `Bearer ${localStorage.getItem("token")}`
         },
         body: JSON.stringify({ korisnikId: idkorisnika, strana: novaStrana, velicinaStrane })
       });
@@ -102,11 +102,11 @@ useEffect(() => {
 
   const dodaj = async () => {
     try {
-      await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Zaprati?korisnikZaZapracivanjeId=${idkorisnika}`, { headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } });
-      if (sessionStorage.getItem("token")) {
+  await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Zaprati?korisnikZaZapracivanjeId=${idkorisnika}`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
+  if (localStorage.getItem("token")) {
         await fetch(`${config.baseURL}/api/Aktivnost`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionStorage.getItem("token")}` },
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` },
           body: JSON.stringify({ Tip: "Pracenja", Aktinovst: `Zapratili ste korisnika: ${korisnik.username}`, datum: todayString() })
         });
       }
@@ -116,11 +116,11 @@ useEffect(() => {
 
   const izbrisi = async () => {
     try {
-      await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${idkorisnika}`, { method: "DELETE", headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } });
-      if (sessionStorage.getItem("token")) {
+  await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${idkorisnika}`, { method: "DELETE", headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
+  if (localStorage.getItem("token")) {
         await fetch(`${config.baseURL}/api/Aktivnost`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionStorage.getItem("token")}` },
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` },
           body: JSON.stringify({ Tip: "Otpracenja", Aktinovst: `Otpratili ste korisnika: ${korisnik.username}`, datum: todayString() })
         });
       }

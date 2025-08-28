@@ -27,7 +27,7 @@ export default function ListaPracenih({ open, onClose, fetchPraceni, setProfil }
     const res = await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${userId}`, {
       method: "DELETE",
       headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`
+  Authorization: `Bearer ${localStorage.getItem("token")}`
       }
     });
 

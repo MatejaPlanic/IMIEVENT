@@ -9,7 +9,7 @@ function Karte() {
 const [sveKarte,setSveKarte] = useState([]);
 
 useEffect(()=>{
-const token = sessionStorage.getItem("token");
+const token = localStorage.getItem("token");
 fetch(`${config.baseURL}/api/VratiKarte/Kupljene`,{
   headers: {
         Authorization: `Bearer ${token}`,

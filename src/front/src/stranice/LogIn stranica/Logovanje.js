@@ -59,7 +59,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
       const data = await res.json();
       const token = data.token;
       if (token) {
-        sessionStorage.setItem("token", token); 
+        localStorage.setItem("token", token); 
         postavi();
       } else {
         alert("Token nije dobijen.");
@@ -79,7 +79,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
     };
 
   const postavi = async ()=>{
-    await sessionStorage.setItem("ulogovan", "true");
+    await localStorage.setItem("ulogovan", "true");
     navigate("/pocetna");
   }
 

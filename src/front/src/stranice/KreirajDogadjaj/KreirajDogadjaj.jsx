@@ -125,6 +125,14 @@ export default function KreirajDogadjaj() {
       return;
     }
 
+      const pocetak = new Date(`${datumPocetka}T${vremePocetka}`);
+      const kraj = new Date(`${datumKraja}T${vremeKraja}`);
+
+    if (kraj < pocetak) {
+      setSesijaError("Vreme kraja ne može biti pre vremena početka.");
+      return;
+    }
+
     try {
       const response = await fetch(`${config.baseURL}/api/ProveriDatum`, {
         method: "POST",

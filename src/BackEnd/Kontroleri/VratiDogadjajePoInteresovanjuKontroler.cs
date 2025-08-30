@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Kontroleri
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/VratiPoIneresovanjima")]
     public class VratiDogadjajePoInteresovanjuKontroler : ControllerBase
     {
         private readonly DogadjajService _dogadjajService;
@@ -20,12 +20,12 @@ namespace Kontroleri
 
         [HttpPost]
         [Authorize]
-        public ActionResult<List<Dogadjaj>> VratiPoInteresovanjima([FromBody] InteresovanjaRequest zahtev)
+        public ActionResult<List<Dogadjaj>> VratiPoInteresovanjima([FromBody] InteresovanjaRequestDTO zahtev)
         {
             if (zahtev == null || zahtev.Interesovanja == null || !zahtev.Interesovanja.Any())
                 return BadRequest("Lista interesovanja je prazna.");
 
-            var dogadjaji = _dogadjajService.VratiPoInteresovanjima(zahtev.Interesovanja);
+            var dogadjaji = _dogadjajService.VratiPoInteresovanjimaAsync(zahtev.Interesovanja);
             return Ok(dogadjaji);
         }
     }

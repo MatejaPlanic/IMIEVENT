@@ -11,7 +11,7 @@ import KreiranaKarta from "../../komponente/KreiranaKarta";
 import ServicesPopup from "./ServicesPopup"; // New component for the popup
 import config from "../../config";
 function pad(n) {
-  return n < 10 ? '0' + n : n;
+  return n < 10 ? "0" + n : n;
 }
 
 function minDateString() {
@@ -32,7 +32,12 @@ const generisiVremena = (startSati, startMinuti, endSati, endMinuti) => {
   }
 
   while (currentTime <= endTime) {
-    vremena.push(currentTime.toLocaleTimeString('sr-RS', { hour: '2-digit', minute: '2-digit' }));
+    vremena.push(
+      currentTime.toLocaleTimeString("sr-RS", {
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    );
     currentTime.setMinutes(currentTime.getMinutes() + 15);
   }
   return vremena;
@@ -75,25 +80,30 @@ export default function KreirajDogadjajKarte() {
     pocetniDatumGlavnog,
     krajnjiDatumGlavnog,
     prviDatumGlavnogObj,
-    poslednjiDatumGlavnogObj
+    poslednjiDatumGlavnogObj,
   } = useMemo(() => {
     if (!dogadjaj.Sesije || dogadjaj.Sesije.length === 0) {
       return {
         pocetniDatumGlavnog: null,
         krajnjiDatumGlavnog: null,
         prviDatumGlavnogObj: null,
-        poslednjiDatumGlavnogObj: null
+        poslednjiDatumGlavnogObj: null,
       };
     }
     const pocetniDatumGlavnog = dogadjaj.Sesije[0].DatumPocetka;
-    const krajnjiDatumGlavnog = dogadjaj.Sesije[dogadjaj.Sesije.length - 1].DatumKraja;
-    const prviDatumGlavnogObj = dogadjaj.Sesije.find(s => s.DatumPocetka === pocetniDatumGlavnog);
-    const poslednjiDatumGlavnogObj = dogadjaj.Sesije.find(s => s.DatumKraja === krajnjiDatumGlavnog);
+    const krajnjiDatumGlavnog =
+      dogadjaj.Sesije[dogadjaj.Sesije.length - 1].DatumKraja;
+    const prviDatumGlavnogObj = dogadjaj.Sesije.find(
+      (s) => s.DatumPocetka === pocetniDatumGlavnog
+    );
+    const poslednjiDatumGlavnogObj = dogadjaj.Sesije.find(
+      (s) => s.DatumKraja === krajnjiDatumGlavnog
+    );
     return {
       pocetniDatumGlavnog,
       krajnjiDatumGlavnog,
       prviDatumGlavnogObj,
-      poslednjiDatumGlavnogObj
+      poslednjiDatumGlavnogObj,
     };
   }, [dogadjaj.Sesije]);
 
@@ -111,9 +121,13 @@ export default function KreirajDogadjajKarte() {
         pocetnoVremeEnd = "23:59";
       }
 
-      const [startSati, startMinuti] = pocetnoVremeStart?.split(':').map(Number);
-      const [endSati, endMinuti] = pocetnoVremeEnd?.split(':').map(Number);
-      setDostupnaVremenaPocetak(generisiVremena(startSati, startMinuti, endSati, endMinuti));
+      const [startSati, startMinuti] = pocetnoVremeStart
+        ?.split(":")
+        .map(Number);
+      const [endSati, endMinuti] = pocetnoVremeEnd?.split(":").map(Number);
+      setDostupnaVremenaPocetak(
+        generisiVremena(startSati, startMinuti, endSati, endMinuti)
+      );
 
       if (novaSesija.datumKraja && novaSesija.vremePocetka) {
         let krajnjeVremeStart, krajnjeVremeEnd;
@@ -122,21 +136,65 @@ export default function KreirajDogadjajKarte() {
 
         if (pocetniDatum.getTime() === krajnjiDatum.getTime()) {
           krajnjeVremeStart = novaSesija.vremePocetka;
-          krajnjeVremeEnd = novaSesija.datumKraja === krajnjiDatumGlavnog ? poslednjiDatumGlavnogObj?.VremeKraja?.substring(0, 5) : "23:59";
+          krajnjeVremeEnd =
+            novaSesija.datumKraja === krajnjiDatumGlavnog
+              ? poslednjiDatumGlavnogObj?.VremeKraja?.substring(0, 5)
+              : "23:59";
         } else {
           krajnjeVremeStart = "00:00";
-          krajnjeVremeEnd = novaSesija.datumKraja === krajnjiDatumGlavnog ? poslednjiDatumGlavnogObj?.VremeKraja?.substring(0, 5) : "23:59";
+          krajnjeVremeEnd =
+            novaSesija.datumKraja === krajnjiDatumGlavnog
+              ? poslednjiDatumGlavnogObj?.VremeKraja?.substring(0, 5)
+              : "23:59";
         }
 
-        const [krajStartSati, krajStartMinuti] = krajnjeVremeStart?.split(':').map(Number);
-        const [krajEndSati, krajEndMinuti] = krajnjeVremeEnd?.split(':').map(Number);
-        setDostupnaVremenaKraj(generisiVremena(krajStartSati, krajStartMinuti, krajEndSati, krajEndMinuti));
+        const [krajStartSati, krajStartMinuti] = krajnjeVremeStart
+          ?.split(":")
+          .map(Number);
+        const [krajEndSati, krajEndMinuti] = krajnjeVremeEnd
+          ?.split(":")
+          .map(Number);
+        setDostupnaVremenaKraj(
+          generisiVremena(
+            krajStartSati,
+            krajStartMinuti,
+            krajEndSati,
+            krajEndMinuti
+          )
+        );
       } else {
         setDostupnaVremenaKraj([]);
       }
     }
-  }, [novaSesija.datumPocetka, novaSesija.datumKraja, novaSesija.vremePocetka, dogadjaj.Sesije, tipKarte, pocetniDatumGlavnog, krajnjiDatumGlavnog, prviDatumGlavnogObj, poslednjiDatumGlavnogObj]);
+  }, [
+    novaSesija.datumPocetka,
+    novaSesija.datumKraja,
+    novaSesija.vremePocetka,
+    dogadjaj.Sesije,
+    tipKarte,
+    pocetniDatumGlavnog,
+    krajnjiDatumGlavnog,
+    prviDatumGlavnogObj,
+    poslednjiDatumGlavnogObj,
+  ]);
+  const trimLower = (s) => (s || "").trim().toLowerCase();
+  const toNum = (v) => Number(v ?? 0);
 
+  const keySesija = (s) =>
+    [
+      (s.datumPocetka || "").slice(0, 10),
+      (s.vremePocetka || "").slice(0, 5),
+      (s.datumKraja || "").slice(0, 10),
+      (s.vremeKraja || "").slice(0, 5),
+    ].join("|");
+
+  // upoređujemo kao skup ključeva da redosled u nizu ne pravi razliku
+  const sesijeIdenticne = (a = [], b = []) => {
+    if (a.length !== b.length) return false;
+    const A = new Set(a.map(keySesija));
+    for (const k of b.map(keySesija)) if (!A.has(k)) return false;
+    return true;
+  };
   // Funkcije za manipulaciju kartama i sesijama
   async function handleAddSesija() {
     setSesijaError("");
@@ -148,18 +206,31 @@ export default function KreirajDogadjajKarte() {
     }
 
     // Validacija da li je sesija u okviru događaja
-    if (datumPocetka < pocetniDatumGlavnog || datumKraja > krajnjiDatumGlavnog) {
+    if (
+      datumPocetka < pocetniDatumGlavnog ||
+      datumKraja > krajnjiDatumGlavnog
+    ) {
       setSesijaError("Sesija mora biti unutar datuma trajanja događaja.");
       return;
     }
 
-    if (datumPocetka === pocetniDatumGlavnog && vremePocetka < prviDatumGlavnogObj.VremePocetka.substring(0, 5)) {
-      setSesijaError("Početno vreme sesije ne može biti pre početnog vremena događaja.");
+    if (
+      datumPocetka === pocetniDatumGlavnog &&
+      vremePocetka < prviDatumGlavnogObj.VremePocetka.substring(0, 5)
+    ) {
+      setSesijaError(
+        "Početno vreme sesije ne može biti pre početnog vremena događaja."
+      );
       return;
     }
 
-    if (datumKraja === krajnjiDatumGlavnog && vremeKraja > poslednjiDatumGlavnogObj.VremeKraja.substring(0, 5)) {
-      setSesijaError("Krajnje vreme sesije ne može biti posle krajnjeg vremena događaja.");
+    if (
+      datumKraja === krajnjiDatumGlavnog &&
+      vremeKraja > poslednjiDatumGlavnogObj.VremeKraja.substring(0, 5)
+    ) {
+      setSesijaError(
+        "Krajnje vreme sesije ne može biti posle krajnjeg vremena događaja."
+      );
       return;
     }
 
@@ -171,7 +242,7 @@ export default function KreirajDogadjajKarte() {
           datumPocetka,
           vremePocetka,
           datumKraja: datumKraja || datumPocetka,
-          vremeKraja: vremeKraja || "23:59"
+          vremeKraja: vremeKraja || "23:59",
         }),
       });
 
@@ -182,7 +253,7 @@ export default function KreirajDogadjajKarte() {
         return;
       }
 
-      setNovaKarta(k => ({
+      setNovaKarta((k) => ({
         ...k,
         sesije: [
           ...(k.sesije || []),
@@ -201,23 +272,22 @@ export default function KreirajDogadjajKarte() {
         vremePocetka: "",
         vremeKraja: "",
       });
-
     } catch (err) {
       console.error(err);
       setSesijaError("Greška u komunikaciji sa serverom.");
     }
   }
   useEffect(() => {
-  if (tipKarte === "placena") {
-    updateField("Karte", karte);
-  } else {
-    updateField("Karte", [{ besplatna: true }]);
-  }
-}, [karte, tipKarte]);
+    if (tipKarte === "placena") {
+      updateField("Karte", karte);
+    } else {
+      updateField("Karte", [{ besplatna: true }]);
+    }
+  }, [karte, tipKarte]);
   function handleRemoveSesija(idx) {
-    setNovaKarta(k => ({
+    setNovaKarta((k) => ({
       ...k,
-      sesije: k.sesije.filter((_, i) => i !== idx)
+      sesije: k.sesije.filter((_, i) => i !== idx),
     }));
   }
 
@@ -235,7 +305,10 @@ export default function KreirajDogadjajKarte() {
       setKartaError("Morate uneti cenu veću od 0 za plaćenu kartu.");
       return;
     }
-    if (novaKarta.tipBrojaKarata === "ograniceno" && (!novaKarta.dostupneKarte || novaKarta.dostupneKarte <= 0)) {
+    if (
+      novaKarta.tipBrojaKarata === "ograniceno" &&
+      (!novaKarta.dostupneKarte || novaKarta.dostupneKarte <= 0)
+    ) {
       setKartaError("Morate uneti broj dostupnih karata veći od 0.");
       return;
     }
@@ -244,9 +317,35 @@ export default function KreirajDogadjajKarte() {
       return;
     }
 
-    const brojKarata = novaKarta.tipBrojaKarata === "neograniceno" ? null : novaKarta.dostupneKarte;
+    if (tipCene === "placena") {
+      const nazivNew = trimLower(novaKarta.naziv);
+      const cenaNew = toNum(novaKarta.cena);
 
-    setKarte(prev => [
+      const duplikat = (karte || []).some((k) => {
+        if (k?.besplatna) return false; // ignorišemo besplatne
+        const nazivOld = trimLower(k.naziv);
+        const cenaOld = toNum(k.cena);
+        return (
+          nazivOld === nazivNew &&
+          cenaOld === cenaNew &&
+          sesijeIdenticne(k.sesije || [], novaKarta.sesije || [])
+        );
+      });
+
+      if (duplikat) {
+        setKartaError(
+          "Postoji već plaćena karta sa istim nazivom, cenom i identičnim terminima (datum/vreme)."
+        );
+        return;
+      }
+    }
+
+    const brojKarata =
+      novaKarta.tipBrojaKarata === "neograniceno"
+        ? null
+        : novaKarta.dostupneKarte;
+
+    setKarte((prev) => [
       ...prev,
       {
         naziv: novaKarta.naziv,
@@ -254,37 +353,51 @@ export default function KreirajDogadjajKarte() {
         besplatna: tipCene === "besplatna",
         dostupneKarte: brojKarata,
         sesije: novaKarta.sesije,
-        usluge: novaKarta.usluge, 
+        usluge: novaKarta.usluge,
       },
     ]);
 
-    setNovaKarta({ naziv: "", cena: "", dostupneKarte: "", tipBrojaKarata: "ograniceno", sesije: [], usluge: [] });
+    setNovaKarta({
+      naziv: "",
+      cena: "",
+      dostupneKarte: "",
+      tipBrojaKarata: "ograniceno",
+      sesije: [],
+      usluge: [],
+    });
     setTipCene("placena");
-    setNovaSesija({ datumPocetka: "", datumKraja: "", vremePocetka: "", vremeKraja: "" });
+    setNovaSesija({
+      datumPocetka: "",
+      datumKraja: "",
+      vremePocetka: "",
+      vremeKraja: "",
+    });
     setSaveError("");
   }
 
   function handleRemoveKarta(idx) {
-    setKarte(prev => prev.filter((_, i) => i !== idx));
+    setKarte((prev) => prev.filter((_, i) => i !== idx));
     setSaveError("");
   }
 
   function handleNext() {
-  setSaveError("");
+    setSaveError("");
 
-  if (tipKarte === "placena") {
-    if (karte.length === 0) {
-      setSaveError("Za plaćene karte morate dodati bar jednu kartu pre nastavka.");
-      return;
+    if (tipKarte === "placena") {
+      if (karte.length === 0) {
+        setSaveError(
+          "Za plaćene karte morate dodati bar jednu kartu pre nastavka."
+        );
+        return;
+      }
+      updateField("Karte", karte);
+    } else {
+      updateField("Karte", [{ besplatna: true }]);
     }
-    updateField("Karte", karte);
-  } else {
-    updateField("Karte", [{ besplatna: true }]);
+
+    navigate("/kreiraj-dogadjaj-mediji");
   }
 
-  navigate("/kreiraj-dogadjaj-mediji");
-}
-  
   // Handlers for the Services Popup
   const handleOpenServicesPopup = () => {
     setUslugaPopup(true);
@@ -295,10 +408,9 @@ export default function KreirajDogadjajKarte() {
   };
 
   const handleSaveServices = (selectedServices) => {
-    setNovaKarta(k => ({ ...k, usluge: selectedServices }));
+    setNovaKarta((k) => ({ ...k, usluge: selectedServices }));
     handleCloseServicesPopup();
   };
-
 
   return (
     <div className="karte-page">
@@ -306,7 +418,9 @@ export default function KreirajDogadjajKarte() {
       <div className="karte-bg">
         <div className="karte-content">
           <div className="karte-title-row">
-            <button className="karte-back" onClick={() => navigate(-1)}>&larr;</button>
+            <button className="karte-back" onClick={() => navigate(-1)}>
+              &larr;
+            </button>
             <h1 className="karte-title">Kreiraj svoj događaj</h1>
           </div>
           <div className="karte-progressbar">
@@ -331,29 +445,49 @@ export default function KreirajDogadjajKarte() {
             </div>
           </div>
           <div className="karte-type-section">
-            <div className="karte-type-label">Izaberite tip karte koju želite da pravite</div>
+            <div className="karte-type-label">
+              Izaberite tip karte koju želite da pravite
+            </div>
             <div className="karte-type-row">
               <div
-                className={`karte-type-card${tipKarte === "placena" ? " active" : ""}`}
-                onClick={() => { setTipKarte("placena"); setSaveError(""); }}
+                className={`karte-type-card${
+                  tipKarte === "placena" ? " active" : ""
+                }`}
+                onClick={() => {
+                  setTipKarte("placena");
+                  setSaveError("");
+                }}
                 tabIndex={0}
               >
                 <div className="karte-type-ikonica">
                   <IoTicketOutline size={60} color="#4363ad" />
                 </div>
                 <div className="karte-type-title">Plaćena karta</div>
-                <div className="karte-type-desc">Prodaja ulaznica za tvoj događaj</div>
+                <div className="karte-type-desc">
+                  Prodaja ulaznica za tvoj događaj
+                </div>
               </div>
               <div
-                className={`karte-type-card${tipKarte === "besplatna" ? " active" : ""}`}
-                onClick={() => { setTipKarte("besplatna"); setSaveError(""); }}
+                className={`karte-type-card${
+                  tipKarte === "besplatna" ? " active" : ""
+                }`}
+                onClick={() => {
+                  setTipKarte("besplatna");
+                  setSaveError("");
+                }}
                 tabIndex={0}
               >
                 <div className="karte-type-ikonica">
-                  <img src={free} alt="Besplatna karta" className="karte-type-ikonica-img" />
+                  <img
+                    src={free}
+                    alt="Besplatna karta"
+                    className="karte-type-ikonica-img"
+                  />
                 </div>
                 <div className="karte-type-title">Besplatan ulazak</div>
-                <div className="karte-type-desc">Događaj bez naplate karata</div>
+                <div className="karte-type-desc">
+                  Događaj bez naplate karata
+                </div>
               </div>
             </div>
           </div>
@@ -362,23 +496,37 @@ export default function KreirajDogadjajKarte() {
             <>
               <form onSubmit={handleAddKarta} className="karte-sale-form">
                 <div className="karte-sale-section">
-                  <div className="karte-sale-label">Napravite karte za prodaju</div>
+                  <div className="karte-sale-label">
+                    Napravite karte za prodaju
+                  </div>
                   <div className="karte-sale-list">
                     <div className="karte-sale-item">
-                      <div className="karte-sale-row" style={{ alignItems: "center", gap: 10 }}>
+                      <div
+                        className="karte-sale-row"
+                        style={{ alignItems: "center", gap: 10 }}
+                      >
                         <input
                           className="karte-sale-input"
                           type="text"
                           name="naziv"
                           placeholder="Naziv karte (npr. Ulaz trodnevna)"
                           value={novaKarta.naziv}
-                          onChange={e => {
-                            setNovaKarta(k => ({ ...k, naziv: e.target.value }));
+                          onChange={(e) => {
+                            setNovaKarta((k) => ({
+                              ...k,
+                              naziv: e.target.value,
+                            }));
                             setKartaError("");
                           }}
                           style={{ flex: 1 }}
                         />
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 8,
+                          }}
+                        >
                           <input
                             className="karte-sale-input"
                             type="number"
@@ -386,15 +534,25 @@ export default function KreirajDogadjajKarte() {
                             name="cena"
                             placeholder="Cena"
                             value={novaKarta.cena}
-                            onChange={e => {
-                              setNovaKarta(k => ({ ...k, cena: e.target.value }));
+                            onChange={(e) => {
+                              setNovaKarta((k) => ({
+                                ...k,
+                                cena: e.target.value,
+                              }));
                               setKartaError("");
                             }}
                             style={{ width: "90px" }}
                             disabled={tipCene === "besplatna"}
                           />
                           <div style={{ display: "flex", gap: 8 }}>
-                            <label style={{ display: "flex", alignItems: "center", gap: 4 }} className="radio-label">
+                            <label
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 4,
+                              }}
+                              className="radio-label"
+                            >
                               <input
                                 type="radio"
                                 name="tipCene"
@@ -402,11 +560,19 @@ export default function KreirajDogadjajKarte() {
                                 checked={tipCene === "placena"}
                                 onChange={() => {
                                   setTipCene("placena");
-                                  setNovaKarta(k => ({ ...k, cena: "" }));
+                                  setNovaKarta((k) => ({ ...k, cena: "" }));
                                 }}
-                              /> Plaćena
+                              />{" "}
+                              Plaćena
                             </label>
-                            <label style={{ display: "flex", alignItems: "center", gap: 4 }} className="radio-label">
+                            <label
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 4,
+                              }}
+                              className="radio-label"
+                            >
                               <input
                                 type="radio"
                                 name="tipCene"
@@ -414,9 +580,10 @@ export default function KreirajDogadjajKarte() {
                                 checked={tipCene === "besplatna"}
                                 onChange={() => {
                                   setTipCene("besplatna");
-                                  setNovaKarta(k => ({ ...k, cena: "0" }));
+                                  setNovaKarta((k) => ({ ...k, cena: "0" }));
                                 }}
-                              /> Besplatna
+                              />{" "}
+                              Besplatna
                             </label>
                           </div>
                         </div>
@@ -429,8 +596,12 @@ export default function KreirajDogadjajKarte() {
                           value={novaSesija.datumPocetka}
                           min={pocetniDatumGlavnog || minDateString()}
                           max={krajnjiDatumGlavnog}
-                          onChange={e => {
-                            setNovaSesija(s => ({ ...s, datumPocetka: e.target.value, datumKraja: "" }));
+                          onChange={(e) => {
+                            setNovaSesija((s) => ({
+                              ...s,
+                              datumPocetka: e.target.value,
+                              datumKraja: "",
+                            }));
                             setSesijaError("");
                             setKartaError("");
                           }}
@@ -439,16 +610,21 @@ export default function KreirajDogadjajKarte() {
                           className="karte-sale-input"
                           name="vremePocetka"
                           value={novaSesija.vremePocetka}
-                          onChange={e => {
-                            setNovaSesija(s => ({ ...s, vremePocetka: e.target.value }));
+                          onChange={(e) => {
+                            setNovaSesija((s) => ({
+                              ...s,
+                              vremePocetka: e.target.value,
+                            }));
                             setSesijaError("");
                             setKartaError("");
                           }}
                           disabled={!novaSesija.datumPocetka}
                         >
                           <option value="">Vreme početka</option>
-                          {dostupnaVremenaPocetak.map(vreme => (
-                            <option key={vreme} value={vreme}>{vreme}</option>
+                          {dostupnaVremenaPocetak.map((vreme) => (
+                            <option key={vreme} value={vreme}>
+                              {vreme}
+                            </option>
                           ))}
                         </select>
                         <input
@@ -456,10 +632,17 @@ export default function KreirajDogadjajKarte() {
                           type="date"
                           name="datumKraja"
                           value={novaSesija.datumKraja}
-                          min={novaSesija.datumPocetka || pocetniDatumGlavnog || minDateString()}
+                          min={
+                            novaSesija.datumPocetka ||
+                            pocetniDatumGlavnog ||
+                            minDateString()
+                          }
                           max={krajnjiDatumGlavnog}
-                          onChange={e => {
-                            setNovaSesija(s => ({ ...s, datumKraja: e.target.value }));
+                          onChange={(e) => {
+                            setNovaSesija((s) => ({
+                              ...s,
+                              datumKraja: e.target.value,
+                            }));
                             setSesijaError("");
                             setKartaError("");
                           }}
@@ -468,16 +651,23 @@ export default function KreirajDogadjajKarte() {
                           className="karte-sale-input"
                           name="vremeKraja"
                           value={novaSesija.vremeKraja}
-                          onChange={e => {
-                            setNovaSesija(s => ({ ...s, vremeKraja: e.target.value }));
+                          onChange={(e) => {
+                            setNovaSesija((s) => ({
+                              ...s,
+                              vremeKraja: e.target.value,
+                            }));
                             setSesijaError("");
                             setKartaError("");
                           }}
-                          disabled={!novaSesija.datumKraja || !novaSesija.vremePocetka}
+                          disabled={
+                            !novaSesija.datumKraja || !novaSesija.vremePocetka
+                          }
                         >
                           <option value="">Vreme kraja</option>
-                          {dostupnaVremenaKraj.map(vreme => (
-                            <option key={vreme} value={vreme}>{vreme}</option>
+                          {dostupnaVremenaKraj.map((vreme) => (
+                            <option key={vreme} value={vreme}>
+                              {vreme}
+                            </option>
                           ))}
                         </select>
                         <button
@@ -490,61 +680,148 @@ export default function KreirajDogadjajKarte() {
                         </button>
                       </div>
                       {sesijaError && (
-                        <div style={{
-                          color: "#c3362d",
-                          fontSize: 15,
-                          margin: "7px 0 0 4px",
-                          fontWeight: 600
-                        }}>
+                        <div
+                          style={{
+                            color: "#c3362d",
+                            fontSize: 15,
+                            margin: "7px 0 0 4px",
+                            fontWeight: 600,
+                          }}
+                        >
                           {sesijaError}
                         </div>
                       )}
-                      <div style={{ marginTop: 4, display: "flex", flexWrap: "wrap", gap: 8 }}>
+                      <div
+                        style={{
+                          marginTop: 4,
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: 8,
+                        }}
+                      >
                         {novaKarta.sesije?.map((ses, i) => (
-                          <div key={i} style={{ background: "#eaf0fd", borderRadius: 8, padding: "4px 10px", display: "flex", alignItems: "center", gap: 7, fontSize: 15 }}>
-                            <span>{ses.datumPocetka}{ses.datumKraja ? ` - ${ses.datumKraja}` : ""}</span>
-                            <span>{ses.vremePocetka} - {ses.vremeKraja}</span>
-                            <button type="button" onClick={() => handleRemoveSesija(i)} style={{ background: "none", border: "none", color: "#be2a2a", cursor: "pointer" }}>
+                          <div
+                            key={i}
+                            style={{
+                              background: "#eaf0fd",
+                              borderRadius: 8,
+                              padding: "4px 10px",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 7,
+                              fontSize: 15,
+                            }}
+                          >
+                            <span>
+                              {ses.datumPocetka}
+                              {ses.datumKraja ? ` - ${ses.datumKraja}` : ""}
+                            </span>
+                            <span>
+                              {ses.vremePocetka} - {ses.vremeKraja}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveSesija(i)}
+                              style={{
+                                background: "none",
+                                border: "none",
+                                color: "#be2a2a",
+                                cursor: "pointer",
+                              }}
+                            >
                               <FiTrash2 size={15} />
                             </button>
                           </div>
                         ))}
                       </div>
 
-                      <div className="karte-sale-row" style={{ marginTop: 12, justifyContent: "space-between" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <div
+                        className="karte-sale-row"
+                        style={{
+                          marginTop: 12,
+                          justifyContent: "space-between",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 8,
+                          }}
+                        >
                           <input
                             className="karte-sale-input"
                             type="number"
                             min={1}
                             name="dostupneKarte"
-                            placeholder={novaKarta.tipBrojaKarata === "neograniceno" ? "Neograničeno" : "Broj karata"}
+                            placeholder={
+                              novaKarta.tipBrojaKarata === "neograniceno"
+                                ? "Neograničeno"
+                                : "Broj karata"
+                            }
                             value={novaKarta.dostupneKarte}
-                            onChange={e => {
-                              setNovaKarta(k => ({ ...k, dostupneKarte: e.target.value }));
+                            onChange={(e) => {
+                              setNovaKarta((k) => ({
+                                ...k,
+                                dostupneKarte: e.target.value,
+                              }));
                               setKartaError("");
                             }}
                             style={{ width: "150px" }}
-                            disabled={novaKarta.tipBrojaKarata === "neograniceno"}
+                            disabled={
+                              novaKarta.tipBrojaKarata === "neograniceno"
+                            }
                           />
-                          <div className="radio-group" style={{ display: "flex", gap: 8 }}>
-                            <label style={{ display: "flex", alignItems: "center", gap: 4 }} className="radio-label">
+                          <div
+                            className="radio-group"
+                            style={{ display: "flex", gap: 8 }}
+                          >
+                            <label
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 4,
+                              }}
+                              className="radio-label"
+                            >
                               <input
                                 type="radio"
                                 name="tipBrojaKarata"
                                 value="ograniceno"
-                                checked={novaKarta.tipBrojaKarata === "ograniceno"}
-                                onChange={() => setNovaKarta(k => ({ ...k, tipBrojaKarata: "ograniceno" }))}
+                                checked={
+                                  novaKarta.tipBrojaKarata === "ograniceno"
+                                }
+                                onChange={() =>
+                                  setNovaKarta((k) => ({
+                                    ...k,
+                                    tipBrojaKarata: "ograniceno",
+                                  }))
+                                }
                               />
                               Ograničeno
                             </label>
-                            <label style={{ display: "flex", alignItems: "center", gap: 4 }} className="radio-label">
+                            <label
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 4,
+                              }}
+                              className="radio-label"
+                            >
                               <input
                                 type="radio"
                                 name="tipBrojaKarata"
                                 value="neograniceno"
-                                checked={novaKarta.tipBrojaKarata === "neograniceno"}
-                                onChange={() => setNovaKarta(k => ({ ...k, tipBrojaKarata: "neograniceno", dostupneKarte: "" }))}
+                                checked={
+                                  novaKarta.tipBrojaKarata === "neograniceno"
+                                }
+                                onChange={() =>
+                                  setNovaKarta((k) => ({
+                                    ...k,
+                                    tipBrojaKarata: "neograniceno",
+                                    dostupneKarte: "",
+                                  }))
+                                }
                               />
                               Neograničeno
                             </label>
@@ -570,12 +847,14 @@ export default function KreirajDogadjajKarte() {
                       </div>
                       {/* PRIKAZ NOVE GREŠKE ZA KARTU */}
                       {kartaError && (
-                        <div style={{
-                          color: "#c3362d",
-                          fontSize: 15,
-                          margin: "7px 0 0 4px",
-                          fontWeight: 600
-                        }}>
+                        <div
+                          style={{
+                            color: "#c3362d",
+                            fontSize: 15,
+                            margin: "7px 0 0 4px",
+                            fontWeight: 600,
+                          }}
+                        >
                           {kartaError}
                         </div>
                       )}
@@ -589,7 +868,11 @@ export default function KreirajDogadjajKarte() {
                     <div className="karte-sale-label">Dodate karte</div>
                     <div className="karte-sale-list">
                       {karte.map((k, idx) => (
-                        <div key={idx} className="karte-sale-item" style={{ background: "#f6fbff" }}>
+                        <div
+                          key={idx}
+                          className="karte-sale-item"
+                          style={{ background: "#f6fbff" }}
+                        >
                           <KreiranaKarta
                             naziv={k.naziv}
                             cena={k.cena}
@@ -599,7 +882,11 @@ export default function KreirajDogadjajKarte() {
                           <button
                             type="button"
                             className="karte-sale-trash"
-                            style={{ background: "#ffeaea", color: "#c94a4a", marginTop: 8 }}
+                            style={{
+                              background: "#ffeaea",
+                              color: "#c94a4a",
+                              marginTop: 8,
+                            }}
                             onClick={() => handleRemoveKarta(idx)}
                           >
                             <FiTrash2 style={{ marginRight: 4 }} />
@@ -616,25 +903,32 @@ export default function KreirajDogadjajKarte() {
 
           {tipKarte === "besplatna" && (
             <div className="karte-sale-section">
-              <div className="karte-sale-label" style={{ marginTop: 22, marginBottom: 18 }}>
+              <div
+                className="karte-sale-label"
+                style={{ marginTop: 22, marginBottom: 18 }}
+              >
                 Događaj je besplatan, nije potrebno definisati karte.
               </div>
             </div>
           )}
           {saveError && (
-              <div
-                style={{
-                  color: "#c3362d",
-                  fontSize: 15,
-                  margin: "0 0 10px 0",
-                  fontWeight: 600
-                }}
-              >
-                {saveError}
-              </div>
-            )}
+            <div
+              style={{
+                color: "#c3362d",
+                fontSize: 15,
+                margin: "0 0 10px 0",
+                fontWeight: 600,
+              }}
+            >
+              {saveError}
+            </div>
+          )}
           <div className="form-btn-row right">
-            <button className="submit-btn big" type="button" onClick={handleNext}>
+            <button
+              className="submit-btn big"
+              type="button"
+              onClick={handleNext}
+            >
               Sačuvaj i nastavi
             </button>
           </div>

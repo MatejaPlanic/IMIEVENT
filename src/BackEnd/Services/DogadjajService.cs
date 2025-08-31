@@ -7,6 +7,7 @@ using MongoDB.Driver;
 using RadSaBazom;
 using System.Linq;
 
+
 namespace BackEnd.Services
 {
     public class DogadjajService
@@ -14,6 +15,8 @@ namespace BackEnd.Services
         private readonly IMongoCollection<Dogadjaj> _dogadjaji;
         private readonly IMongoCollection<Korisnik> _korisnici;
         private readonly IMongoCollection<Notifikacija> _notifikacije;
+        
+
 
 
         public DogadjajService()
@@ -32,16 +35,16 @@ namespace BackEnd.Services
 
             await _dogadjaji.InsertOneAsync(dogadjaj);
 
-            // Pretpostavljamo da dogadjaj.KorisnikId sadrži ID korisnika koji kreira događaj
+            
             var kreatorId = dogadjaj.KorisnikId;
 
-            // Pronalazimo korisnika koji je kreator
+            
             var kreator = await _korisnici.Find(k => k.Id == kreatorId).FirstOrDefaultAsync();
 
             if (kreator == null)
                 return;
 
-            // Pronalazimo sve korisnike koji prate ovog kreatora
+            
             var pratioci = await _korisnici.Find(k => k.Pracenja.Contains(kreatorId)).ToListAsync();
 
             foreach (var pratilac in pratioci)
@@ -59,6 +62,15 @@ namespace BackEnd.Services
                 await _notifikacije.InsertOneAsync(notifikacija);
             }
         }
+        public async Task<List<Dogadjaj>> VratiPoInteresovanjimaAsync(List<string> interesovanja)
+        {
+            var filter = Builders<Dogadjaj>.Filter.AnyIn(d => d.Kategorija, interesovanja);
+            var dogadjaji = await _dogadjaji.Find(filter).ToListAsync();
+            return dogadjaji;
+        }
+
+
+
         public async Task<bool> AzurirajDogadjaj(Dogadjaj dogadjaj)
         {
             if (string.IsNullOrEmpty(dogadjaj.Id))

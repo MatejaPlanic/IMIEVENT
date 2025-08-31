@@ -12,6 +12,7 @@ import { FiDollarSign, FiKey } from "react-icons/fi";
 import config from "../../config";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck, faTimes, faInfoCircle, faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
+import Loader, { CenteredLoader } from "../../komponente/Loader";
 const USER_RE = /^[a-zA-Z][a-zA-Z0-9-_]{3,23}$/;
 const PWD_RE  = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%]).{8,24}$/;
 
@@ -309,7 +310,17 @@ const handleSaveCredentials = async () => {
         }
     };
 
-    if (loading) return <div className="profil-loading">Učitavanje...</div>;
+  if (loading) return (
+    <>
+      <HederLogovan />
+      <div className="profil-loading">
+        <CenteredLoader text="Učitavanje profila…" minHeight={400} />
+      </div>
+      
+      <Footer />
+      
+    </>
+  );
 
     
     async function fetchPraceni() {

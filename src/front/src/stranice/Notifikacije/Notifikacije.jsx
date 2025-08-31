@@ -2,9 +2,11 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom";
 import * as signalR from "@microsoft/signalr";
 import HederLogovan from "../../komponente/HederLogovan";
+
 import Footer from "../../komponente/Footer";
 import "./Notifikacije.css";
 import config from "../../config";
+import Loader, { CenteredLoader } from "../../komponente/Loader";
 
 const HUB_URL = `${String(config.baseURL).replace(/\/$/, "")}/hubs/notifikacije`;
 
@@ -308,7 +310,7 @@ useEffect(() => {
           <div className="Noti_lista">
             {loading ? (
               <div className="Noti_učitavanje_omotač">
-                <div className="Noti_spinner" />
+                <CenteredLoader text="Učitavanje notifikacija…" minHeight={160} />
               </div>
             ) : items.length === 0 ? (
               <div className="Noti_prazan_omotač">

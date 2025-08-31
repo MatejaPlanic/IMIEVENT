@@ -16,7 +16,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .HederLogovan-header {
   background: linear-gradient(135deg, #4A628A, #74e4f852);
   color: white;
-  padding: 0;
+  padding: 0.5rem 1.5rem;
   position: sticky;
   top: 0;
   z-index: 1000;
@@ -92,7 +92,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .HederLogovan-right {
   display: flex;
   align-items: center;
-  gap: 15px; /* Koristimo gap za razmak između elemenata */
+  gap: 28px; /* veći razmak izmedju dugmadi i ikonice grupe */
 }
 
 /* DUGMAD (LOGIN, REGISTER) */
@@ -127,7 +127,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 }
 
 /* Pomeri kompletan blok ikonica malo ulevo tako sto cemo gurnuti ga od desne ivice */
-.HederLogovan-right .HederLogovan-icons { margin-right: 12px; }
+.HederLogovan-right .HederLogovan-icons { margin-right: 12px; margin-left: 16px; }
 .HederLogovan-right .HederLogovan-buttons { margin-right: 8px; }
 
 .HederLogovan-icons a,

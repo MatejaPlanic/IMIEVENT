@@ -6,6 +6,7 @@ import { useDogadjaj } from "./DogadjajContext";
 import "./IzgledDogadjaj.css";
 import PrikazDogadjajMape from "./PrikazDogadjajMape";
 import config from "../../config";
+import Loader from "../../komponente/Loader";
 // Helper za lep prikaz datuma/vremena
 function formatDatumSesije(s) {
   if (!s) return "";
@@ -178,6 +179,11 @@ export default function IzgledDogadjaj() {
       {console.log(dogadjaj)}
       <HederLogovan />
       <div className="sadrzaj">
+        {loading && (
+          <div style={{ display: 'grid', placeItems: 'center', minHeight: '40vh' }}>
+            <Loader text="Čuvanje događaja…" />
+          </div>
+        )}
         <div id="izlged-dogadjajbg">
           <div id="izlged-content">
             <div id="izgled-title-row">

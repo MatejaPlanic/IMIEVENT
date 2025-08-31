@@ -3,6 +3,7 @@ import "./JavniProfil.css";
 import profil from './profil.png';
 import config from "../config";
 import arsenal from "./arsenal.jpg";
+import Loader, { CenteredLoader } from "./Loader";
 
 function StatCard({ label, value, onClick }) {
   return (
@@ -128,7 +129,9 @@ useEffect(() => {
     } catch (err) { console.error(err); }
   };
 
-  if (!korisnik) return <div style={{ textAlign: "center", marginTop: "5vh" }}>Učitavanje...</div>;
+  if (!korisnik) return (
+    <CenteredLoader text="Učitavanje profila…" minHeight={320} />
+  );
 
   const datum = korisnik.datumRodjenja ? new Date(korisnik.datumRodjenja).toLocaleDateString() : "";
 
@@ -213,7 +216,9 @@ useEffect(() => {
               <button className="pp-close" onClick={() => setShowDogadjaji(false)}>✕</button>
             </div>
 
-            {loading && <div className="pp-state">Učitavam…</div>}
+            {loading && (
+              <div className="pp-state"><CenteredLoader text="Učitavanje događaja…" minHeight={160} /></div>
+            )}
             {error && !loading && <div className="pp-err">{error}</div>}
 
             {!loading && !error && dogadjaji.length > 0 && (

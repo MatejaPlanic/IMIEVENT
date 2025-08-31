@@ -4,6 +4,7 @@ import './UslugeStranica.css';
 import HederLogovan from '../../komponente/HederLogovan';
 import { useFetcher } from 'react-router-dom';
 import config from '../../config';
+import Loader, { CenteredLoader } from '../../komponente/Loader';
 const UslugeStranica = () => {
   const [pretraga, setPretraga] = useState('');
   const [kategorija, setKategorija] = useState('');
@@ -13,6 +14,7 @@ const UslugeStranica = () => {
       setStrana(1);
     }, [pretraga,kategorija,lokacija]);
   const [uslugePodaci,setUslugePodaci] =useState([]);
+  const [loading, setLoading] = useState(false);
   const velicinaStrane = 12;
   const sveKategorije = [
     "Fotografisanje",
@@ -69,6 +71,7 @@ const UslugeStranica = () => {
 const fetchFiltered = async () => {
 setImaJos(false);
 try{
+  setLoading(true);
     const res = await fetch(`${config.baseURL}/api/VratiParcijalnoUsluge`,{
       method:"POST",
       headers: {"Content-Type":"application/json"},
@@ -84,11 +87,12 @@ try{
 
     const data=await res.json();
     setUslugePodaci(data.usluge);
-    setImaJos(data.hasNextPage)
+  setImaJos(data.hasNextPage)
 }
 catch(err){
 
 }
+finally{ setLoading(false); }
 
 console.log(kategorija);
 };
@@ -130,14 +134,13 @@ fetchFiltered();
 
    
       <div className="kartice">
-        {uslugePodaci.map(usluga => {
-          console.log(usluga);
-          
-                  return(
-          <UslugaKartica key={usluga.id} usluga={usluga} />
-                  );
-          })}
-          
+        {loading ? (
+          <CenteredLoader text="Učitavanje usluga…" />
+        ) : (
+          uslugePodaci.map(usluga => (
+            <UslugaKartica key={usluga.id} usluga={usluga} />
+          ))
+        )}
       </div>
       
       

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import HederLogovan from "../../komponente/HederLogovan";
+import Loader, { CenteredLoader } from "../../komponente/Loader";
 import Footer from "../../komponente/Footer";
 import { MapContainer, TileLayer, Polygon, Marker, Popup, ZoomControl } from "react-leaflet";
 import L from "leaflet";
@@ -123,7 +124,7 @@ export default function DogadjajKlik() {
     return (
       <>
         <HederLogovan />
-        <div className="main-1200"><div className="tab-sadrzaj">Učitavanje...</div></div>
+        <div className="main-1200"><div className="tab-sadrzaj"><CenteredLoader text="Učitavanje detalja…" minHeight={240} /></div></div>
         <Footer />
       </>
     );
@@ -774,7 +775,7 @@ function TabOrganizator({ kreatorId }) {
 
   if (greska)
     return <div className="org-blank">Organizator nije pronađen ili nemate pristup.</div>;
-  if (!org) return <div className="org-loading">Učitavanje...</div>;
+  if (!org) return <div className="org-loading"><CenteredLoader text="Učitavanje organizatora…" minHeight={160} /></div>;
   return (
     <div className="org-card">
       <img

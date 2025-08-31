@@ -4,6 +4,7 @@ import { useParams } from "react-router-dom";
 import "./DogadjajUredi.css";
 import UlogovanHeder from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
+import Loader, { CenteredLoader } from "../../komponente/Loader";
 import UslugaKartica from "../../komponente/UslugaKartica";
 import { v4 as uuidv4 } from 'uuid';
 import { useNavigate } from "react-router-dom";
@@ -1301,7 +1302,13 @@ const posaljiDogadjaj = async () => {
     novaSesijapod?.krajnjeVreme
   );
 
-  if (loading) return <p>Učitavanje...</p>;
+  if (loading) return (
+    <>
+      <UlogovanHeder />
+      <CenteredLoader text="Učitavanje uređivanja…" minHeight={320} />
+      <Footer />
+    </>
+  );
   if (!dogadjaj) return <p>Nema podataka</p>;
 
   return (

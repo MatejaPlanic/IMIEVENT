@@ -1,4 +1,5 @@
 import HederLogovan from "../../komponente/HederLogovan";
+import Loader, { CenteredLoader } from "../../komponente/Loader";
 import Footer from "../../komponente/Footer";
 import SearchBar from "../PocetnaStrana/SearchBar";
 import "./Dogadjaji.css";
@@ -249,7 +250,10 @@ function Dogadjaji() {
             </div>
 
             <div className="dogadjaji-grid">
-              {dogadjaji.map((dogadjaj, i) => {
+              {loading ? (
+                <CenteredLoader text="Učitavanje događaja…" />
+              ) : (
+              dogadjaji.map((dogadjaj, i) => {
                const prvaSesija = dogadjaj.sesija;
             const datumDetalj = prvaSesija
               ? new Date(prvaSesija.datumPocetka).toLocaleDateString("sr-RS", {
@@ -287,7 +291,8 @@ function Dogadjaji() {
                     onClickFun={korisnik.id == dogadjaj.idKorisnika ? ()=>navigate(`/dogadjaj-uredjivanje/${dogadjaj.id}`) : ()=>navigate(`/dogadjaj/${dogadjaj.id}`)}
                   />
                 );
-              })}
+              })
+              )}
             </div>
             <div className="pagination-buttons" style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
             {!loading&&strana > 1 && (

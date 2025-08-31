@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
+import Loader, { CenteredLoader } from "../../komponente/Loader";
 import MapaDogadjaja from "../KreirajDogadjaj/MapaDogadjaja";
 import "./DogadjajMapaEditor.css";
 import config from "../../config"
@@ -228,8 +229,7 @@ export default function DogadjajMapaEditor() {
 
         {loading ? (
           <div className="dme-card">
-            <div className="dme-skeleton" />
-            <div className="dme-skeleton small" />
+            <CenteredLoader text="Učitavanje mape…" minHeight={240} />
           </div>
         ) : (
           <div className="dme-card">

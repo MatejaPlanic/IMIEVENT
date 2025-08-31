@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import './KupljenaKarta.css';
 import kartaSlika from './arsenal.jpg';
 import config from '../config';
@@ -125,6 +125,19 @@ const openResources = async (e) => {
     setEmailStatus({ msg: '', type: '' });
   };
 
+  // Zaključaj skrol stranice dok je popup otvoren, da ostane uvek centriran
+  useEffect(() => {
+    if (zoomData) {
+      const prev = document.body.style.overflow;
+      document.body.dataset.prevOverflow = prev;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = document.body.dataset.prevOverflow || '';
+        delete document.body.dataset.prevOverflow;
+      };
+    }
+  }, [zoomData]);
+
   // Download: koristi preview (uvek radi), pa po želji fallback na stampaj/{narudzbenica}
   const handleDownloadPdf = async (e) => {
     e?.stopPropagation?.();
@@ -212,11 +225,14 @@ const openResources = async (e) => {
   // ===== UI =====
   const CardContent = () => (
     <div className="event-pass">
-      <div className="event-pass-image">
-        <img
-          src={SlikaDogadjaja !== '' ? SlikaDogadjaja : kartaSlika}
-          alt={nazivDogadjaja || 'Dogadjaj'}
-        />
+      <div
+        className="event-pass-image"
+        style={{
+          backgroundImage: `url(${SlikaDogadjaja !== '' ? SlikaDogadjaja : kartaSlika})`
+        }}
+      >
+        {/* zadržavamo img radi fallback-a/SEO, ali ga vizuelno ne prikazujemo */}
+        <img src={SlikaDogadjaja !== '' ? SlikaDogadjaja : kartaSlika} alt={nazivDogadjaja || 'Dogadjaj'} aria-hidden="true" />
       </div>
       <div className="event-pass-info">
         <h2 className="event-pass-title">EVENT PASS</h2>
@@ -259,7 +275,7 @@ const BackContent = () => (
       </div>
       <div className="back-right">
         {qrCode ? (
-          <img src={qrCode} alt="QR Karta" style={{ width: '200px' }} />
+           <img className="qr-img" src={qrCode} alt="QR Karta" />
         ) : (
           <p>Učitavanje...</p>
         )}
@@ -325,7 +341,7 @@ const BackContent = () => (
 
       {/* Popup */}
       {zoomData && (
-        <div className="popup-overlay">
+        <div className="popup-overlay" onClick={handleClose}>
           <div
             className="zoomed-card"
             style={{
@@ -334,9 +350,9 @@ const BackContent = () => (
               width: zoomData.width,
               height: zoomData.height
             }}
-            onClick={handleClose}
+            onClick={(e) => e.stopPropagation()}
           >
-            <div className="zoomed-inner" onClick={(e) => e.stopPropagation()}>
+            <div className="zoomed-inner">
               <div className="flip-container">
                 <div className={`flip-card ${flipped ? 'flipped' : ''}`}>
                   <div className="flip-front">

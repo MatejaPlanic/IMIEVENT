@@ -155,7 +155,7 @@ const styles = {
     boxShadow: "0 14px 34px rgba(41, 72, 122, 0.22)",
   },
   card: {
-    background: "linear-gradient(135deg, c#b4ec313b, #64d3ff41)",
+    background: "linear-gradient(135deg, #b4ec313b, #64d3ff41)",
     color: "#22324f",
     border: "1px solid #cfe0ff",
     borderRadius: 18,

@@ -1,61 +1,70 @@
-/* GLOBALNI STILOVI */
-* {
-  padding: 0;
-  margin: 0;
+/* Global safeguard to prevent horizontal overflow creating right-side gaps */
+html, body { max-width: 100%; overflow-x: hidden; }
+
+/* GLOBALNI STILOVI (SCOPOVANO NA HederLogovan) */
+.HederLogovan-header, .HederLogovan-header * {
   box-sizing: border-box;
 }
 
-body {
-  font-family: Arial, sans-serif;
-}
-
-a {
+.HederLogovan-header a {
   text-decoration: none;
   color: white;
+  font: inherit;
 }
 
 /* HEADER I NAVIGACIJA */
-header {
+.HederLogovan-header {
   background: linear-gradient(135deg, #4A628A, #74e4f852);
   color: white;
-  padding: 1.5rem 0;
+  padding: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  
+  font-weight: 500;
 }
 
-.containeri {
-  max-width: 1440px;
+/* Neutralize strong/bold inside header so all items share same weight */
+.HederLogovan-header b { font-weight: inherit; }
+
+/* Ensure all clickable items inherit the same font */
+.HederLogovan-header button { font: inherit; }
+
+.HederLogovan-container {
   width: 100%;
-  margin: 0 auto;
-  padding: 0 1rem;
+  margin: 0;
+  padding: 12px 20px; /* malo veci unutrasnji razmak od ivica */
 }
 
-.containeri nav {
+.HederLogovan-nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
 }
 
 /* LOGO SEKCIJA */
-.containeri .logo {
+.HederLogovan-logo {
   font-size: 1.2rem;
   cursor: pointer;
   display: flex;
   align-items: center;
 }
 
-.containeri .logo img {
+.HederLogovan-logo img {
   width: 35px;
   height: 40px;
   margin-right: 10px;
 }
 
-.containeri .logo h2 {
+.HederLogovan-logo h2 {
   font-weight: bold;
   font-size: 20px;
   color: #b9e5e8;
 }
 
 /* LEVI LINKOVI (GLAVNI NAV) */
-.containeri .linkovi {
+.HederLogovan-links {
   display: flex;
   list-style: none;
   justify-content: center;
@@ -64,36 +73,36 @@ header {
   padding: 0;
 }
 
-.containeri .linkovi li {
+.HederLogovan-links li {
   margin: 0 0.5rem;
 }
 
-.containeri .linkovi li a {
+.HederLogovan-links li a {
   font-size: 1.3rem;
   padding: 0.7rem 1rem;
   border-radius: 10px;
   transition: color 0.3s ease-in-out;
 }
 
-.containeri .linkovi li a:hover {
+.HederLogovan-links li a:hover {
   color: #e7d84f;
 }
 
 /* DESNA SEKCIJA (DUGMAD, IKONE) */
-.containeri .desno {
+.HederLogovan-right {
   display: flex;
   align-items: center;
   gap: 15px; /* Koristimo gap za razmak između elemenata */
 }
 
 /* DUGMAD (LOGIN, REGISTER) */
-.desno .dugmad {
+.HederLogovan-buttons {
   display: flex;
   gap: 20px;
-  padding-right: 10vh;
+  padding-right: 0; /* uklonjeno da ne pravi prazan prostor desno */
 }
 
-.dugmad button {
+.HederLogovan-buttons button {
   background-color: #4A628A;
   color: white;
   border: none;
@@ -101,21 +110,28 @@ header {
   border-radius: 8px;
   cursor: pointer;
   transition: background-color 0.3s ease-in-out;
+  font-family: inherit;
+  font-weight: 500;
 }
 
-.dugmad button:hover {
+.HederLogovan-buttons button:hover {
   background-color: #6486bc;
 }
 
 /* SEKCIJA SA IKONAMA I NALOGOM */
-.containeri .ikonice {
+.HederLogovan-icons {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 24px; /* malo veci razmak izmedju ikonica */
+  padding-right: 0; /* smanji odmak od desne ivice */
 }
 
-.containeri .ikonice a,
-.containeri .ikonice button {
+/* Pomeri kompletan blok ikonica malo ulevo tako sto cemo gurnuti ga od desne ivice */
+.HederLogovan-right .HederLogovan-icons { margin-right: 12px; }
+.HederLogovan-right .HederLogovan-buttons { margin-right: 8px; }
+
+.HederLogovan-icons a,
+.HederLogovan-icons button {
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -125,24 +141,25 @@ header {
   transition: color 0.3s ease-in-out;
 }
 
-.containeri .ikonice a:hover,.containeri .ikonice button:hover {
+.HederLogovan-icons a:hover, .HederLogovan-icons button:hover {
   color: #657ba1;
 }
-.ikonice button{
+
+.HederLogovan-icons button{
   border:0px;
   background-color: white;
 
 }
-.ikonice button:hover{
+.HederLogovan-icons button:hover{
   cursor: pointer;
   
 }
 /* DROPDOWN ZA NALOG */
-.nalog-dropdown {
+.HederLogovan-account {
   position: relative;
 }
 
-.nalog-ikonica {
+.HederLogovan-accountToggle {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -151,7 +168,7 @@ header {
 }
 
 /* Dropdown meni - skriven po default-u */
-.nalog-dropdown {
+.HederLogovan-account {
     position: relative;
     /* Dodatni stil ako je potrebno */
 }
@@ -160,137 +177,251 @@ header {
 /* Vaš postojeći CSS za header, dugmad, itd. */
 
 /* GLAVNI STIL ZA DROPDOWN MENI */
-.nalog-meni {
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    /* Inicijalno stanje za sakriveni meni */
-    transform: translateX(-50%) translateY(0px); /* Početna pozicija */
-    background-color: white;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    border-radius: 8px;
-    display: flex;
-    flex-direction: column;
-    padding: 10px 0;
-    min-width: 150px;
-    z-index: 99;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    /* Postavljamo tranzicije za sve animirane svojstva */
-    transition: 
-        opacity 0.3s ease-out, 
-        transform 0.3s ease-out,
-        visibility 0.3s ease-out; /* Dodajemo tranziciju i za visibility */
+.HederLogovan-accountMenu {
+  position: absolute;
+  top: 100%;
+  left: auto;
+  right: 0;
+  /* Align right edge of menu with right edge of profile icon */
+  transform: none;
+  background-color: white;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0;
+  min-width: 150px;
+  z-index: 99;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: 
+    opacity 0.3s ease-out, 
+    transform 0.3s ease-out,
+    visibility 0.3s ease-out;
 }
 
 /* Stanje kada je meni VIDLJIV */
-.nalog-meni.visible {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    /* Finalna pozicija kada je otvoren - spuštanje */
-    transform: translateX(-50%) translateY(10px); 
+.HederLogovan-accountMenu.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  /* Only drop down, no horizontal shift */
+  transform: translateY(10px);
 }
 
 /* Stil za linkove unutar menija */
-.nalog-meni a,.nalog-meni button {
+.HederLogovan-accountMenu a, .HederLogovan-accountMenu button {
     color: #333;
     padding: 10px 20px;
     text-decoration: none;
-    font-size: 0.9em;
-    font-weight: 500;
+  font-size: inherit;
+  font-weight: inherit;
     transition: background-color 0.2s;
 }
 
-.nalog-meni a:hover,.nalog-meni button:hover {
+.HederLogovan-accountMenu a:hover, .HederLogovan-accountMenu button:hover {
     background-color: #f0f0f0;
 }
 
-
-.nalog-ikonica a:hover {
+.HederLogovan-accountToggle a:hover {
   color: #333; /* ili neka druga boja */
 }
-.strelica {
+.HederLogovan-caret {
   transition: transform 0.3s ease;
 }
 
-.nalog-dropdown:hover .strelica {
+.HederLogovan-account:hover .HederLogovan-caret {
   transform: rotate(180deg);
 }
 
 /* IKONICA ZA HAMBURGER MENI (MOBILE) */
-.containeri .icon {
+.HederLogovan-hamburger {
   font-size: 1.5rem;
   cursor: pointer;
   display: none; /* Sakrijemo je po defaultu na desktopu */
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+/* Mobile drawer link styles */
+.HederLogovan-mobileLink {
+  display: block;
+  color: #ffffff;
+  background: transparent;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin: 6px 0;
+  font-family: inherit;
+  font-weight: 500;
+}
+.HederLogovan-mobileLink:hover {
+  background: rgba(255,255,255,0.08);
+}
+.HederLogovan-mobileLink.button {
+  background: transparent;
+}
+.HederLogovan-mobileLink.button,
+.HederLogovan-mobileLink.sub,
+button.HederLogovan-mobileLink {
+  border: none;
+  outline: none;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  cursor: pointer;
+}
+.HederLogovan-mobileLink.active {
+  color: #FFC15E;
+  background: rgba(255,255,255,0.12);
+}
+.HederLogovan-mobileLink.dropdown {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.HederLogovan-mobileSubLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 8px;
+  margin-top: 4px;
+}
+.HederLogovan-mobileLink.sub {
+  background: transparent;
+}
+.HederLogovan-caret.open {
+  transform: rotate(180deg);
+}
+.HederLogovan-mobileLink.dropdown .HederLogovan-caret {
+  color: #ffffff;
 }
 
 /* RESPONSIVNI DIZAJN (ISPOD 1024px) */
 @media (max-width: 1024px) {
-  .containeri .icon {
+  .HederLogovan-hamburger {
     display: block; /* Prikaži hamburger ikonu */
   }
 
-  .containeri .linkovi {
-    /* Stilovi za skrivanje/prikaz menija */
-    flex-direction: column;
-    justify-content: flex-start; /* Bolje poravnanje za kolone */
-    background-color: #4a628a;
-    position: absolute;
-    width: 350px;
-    height: 100vh; /* Da se prostire do kraja ekrana */
-    top: 80px; /* Pomeri ispod hedera */
-    right: -350px; /* Sakrij sa desne strane */
-    z-index: 10;
-    transition: right 0.3s ease-in-out; /* Dodato za glatku animaciju */
-    text-align: left;
-    padding-top: 20px;
+  .HederLogovan-links {
+  flex-direction: column;
+  justify-content: flex-start;
+  background: linear-gradient(135deg, #4A628A, #74e4f852);
+  position: fixed;
+  width: min(78vw, 320px);
+  height: 100dvh;
+  top: 0;
+  right: 0;
+  z-index: 1001;
+  transition: transform 240ms ease;
+  text-align: left;
+  padding: 16px;
+  transform: translateX(100%);
   }
 
-  .containeri .linkovi.active {
-    right: 0; /* Prikazuje meni sa desne strane */
+  .HederLogovan-links.active {
+  transform: translateX(0);
   }
 
-  .containeri .linkovi li {
+  .HederLogovan-links li {
     width: 100%;
-    margin: 10px 0;
+  margin: 6px 0;
   }
   
-  .containeri .linkovi li a {
-    font-size: 1.2rem;
-    padding: 15px;
-    display: block;
+  .HederLogovan-links li a {
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
     width: 100%;
     text-align: left;
+    padding: 12px 14px;
+    background: rgba(255,255,255,0.06);
+    color: #ffffff;
+    border-radius: 12px;
+    margin: 6px 0;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.08s ease;
+    backdrop-filter: saturate(140%) blur(1.5px);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.08) inset;
   }
+  .HederLogovan-links li a:hover {
+    background: rgba(255,255,255,0.12);
+  }
+  .HederLogovan-links li a:active { transform: translateY(1px); }
+  /* Override active style in mobile for unified look */
+  .HederLogovan-links li a.active-link-levo {
+  color: #FFC15E !important;
+  font-weight: 600;
+  background: rgba(255,255,255,0.18);
+  }
+  /* Normalize bold inside items so all look identical */
+  .HederLogovan-links li a b,
+  .HederLogovan-mobileLink b { font-weight: inherit; }
   
   /* Sakrivamo dugmad i ikone na mobilnom */
-  .desno .dugmad,
-  .ikonice {
-    display: none;
-  }
+  .HederLogovan-buttons,
+  .HederLogovan-icons { display: none; }
   
   /* Prikaz ikonica unutar mobilnog menija */
-  .containeri .linkovi.active .ikonice {
+  .HederLogovan-mobileOnly .HederLogovan-mobileStack { display: flex; flex-direction: column; gap: 8px; }
+
+  /* Match mobile-only links/buttons to the same polished style */
+  .HederLogovan-mobileLink {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding-left: 15px;
-    margin-top: 20px;
-    gap: 15px;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 6px 0;
+    color: #fff;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.08s ease;
+    backdrop-filter: saturate(140%) blur(1.5px);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.08) inset;
+    border: none;
   }
+  .HederLogovan-mobileLink:hover { background: rgba(255,255,255,0.12); }
+  .HederLogovan-mobileLink:active { transform: translateY(1px); }
+  .HederLogovan-mobileLink.active { color: #FFC15E; background: rgba(255,255,255,0.18); }
+  /* Drawer header */
+  .HederLogovan-drawerHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 4px 14px 4px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.18);
+  }
+  .HederLogovan-drawerBrand { display: flex; align-items: center; gap: 10px; }
+  .HederLogovan-drawerLogo { width: 28px; height: 32px; object-fit: contain; }
+  .HederLogovan-drawerTitle { color: #fff; font-size: 1.05rem; font-weight: 600; letter-spacing: 0.3px; }
+  .HederLogovan-drawerClose { background: transparent; color: #fff; border: none; font-size: 1.1rem; padding: 6px; border-radius: 6px; cursor: pointer; }
+  .HederLogovan-drawerClose:hover { background: rgba(255,255,255,0.08); }
 }
 .active-link {
   color: #4a628a !important;
   font-weight: 600;
 }
 
-.nalog-ikonica.active-link a {
+.HederLogovan-accountToggle.active-link a {
   color: #4a628a !important;
 }
 
 .active-link-levo{
 color: #FFC15E !important;
   font-weight: 600;
+}
+
+/* Backdrop for drawer */
+.HederLogovan-backdrop{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  backdrop-filter: blur(2px);
+  z-index: 1000;
 }

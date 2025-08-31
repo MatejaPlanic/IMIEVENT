@@ -6,8 +6,8 @@ import {
   MdOutlineAccountCircle,
   MdOutlineNotifications,
 } from "react-icons/md";
-import { useState, useRef } from "react";
-import { FaBars, FaChevronDown } from "react-icons/fa";
+import { useEffect, useState, useRef } from "react";
+import { FaBars, FaChevronDown, FaTimes } from "react-icons/fa";
 import { LuStar } from "react-icons/lu";
 
 function HederLogovan() {
@@ -22,12 +22,27 @@ function HederLogovan() {
   };
 
   const [isOpen, setIsOpen] = useState(false);
+  const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
   const [isNalogHovered, setIsNalogHovered] = useState(false);
   const timeoutRef = useRef(null);
 
-  const toggleMenu = () => {
-    setIsOpen(!isOpen);
-  };
+  const toggleMenu = () => setIsOpen((v) => !v);
+
+  // Close drawer on route change or resize to desktop; lock body scroll when open
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setIsOpen(false);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = isOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
 
   const handleLogout = () => {
     localStorage.setItem("ulogovan", "false");
@@ -47,10 +62,10 @@ function HederLogovan() {
   };
 
   return (
-    <header>
-      <div className="containeri">
-        <nav>
-          <div className="logo">
+    <header className={`HederLogovan-header ${isOpen ? "nav-open" : ""}`}>
+      <div className="HederLogovan-container">
+        <nav className="HederLogovan-nav">
+          <div className="HederLogovan-logo">
             <Link to="/pocetna">
               <img src={logo} alt="" />
             </Link>
@@ -61,11 +76,27 @@ function HederLogovan() {
             </h2>
           </div>
 
-          <ul className={isOpen ? "linkovi active" : "linkovi"}>
+          <ul className={isOpen ? "HederLogovan-links active" : "HederLogovan-links"}>
+            {isOpen && (
+              <li className="HederLogovan-drawerHeader">
+                <div className="HederLogovan-drawerBrand">
+                  <img src={logo} alt="IMI Event" className="HederLogovan-drawerLogo" />
+                  <span className="HederLogovan-drawerTitle">Meni</span>
+                </div>
+                <button
+                  className="HederLogovan-drawerClose"
+                  aria-label="Zatvori meni"
+                  onClick={() => setIsOpen(false)}
+                >
+                  <FaTimes />
+                </button>
+              </li>
+            )}
             <li>
               <Link
                 to="/kalendar"
                 className={isActive("/kalendar") ? "active-link-levo" : ""}
+                onClick={() => setIsOpen(false)}
               >
                 <b>Kalendar</b>
               </Link>
@@ -74,6 +105,7 @@ function HederLogovan() {
               <Link
                 to="/dogadjaji"
                 className={isActive("/dogadjaji") ? "active-link-levo" : ""}
+                onClick={() => setIsOpen(false)}
               >
                 <b>Događaji</b>
               </Link>
@@ -82,14 +114,87 @@ function HederLogovan() {
               <Link
                 to="/sve-usluge"
                 className={isActive("/sve-usluge") ? "active-link-levo" : ""}
+                onClick={() => setIsOpen(false)}
               >
                 <b>Usluge</b>
               </Link>
             </li>
+            {isOpen && (
+              <li className="HederLogovan-mobileOnly">
+                <div className="HederLogovan-mobileStack">
+                  <Link 
+                    to="/vasi-dogadjaji" 
+                    className={`HederLogovan-mobileLink ${isActive('/vasi-dogadjaji') ? 'active' : ''}`}
+                    onClick={() => setIsOpen(false)}
+                  >
+                    Vaši Događaji
+                  </Link>
+                  <button 
+                    onClick={() => { setIsOpen(false); funkcijaDogadjaj(); }} 
+                    className="HederLogovan-mobileLink button"
+                  >
+                    Kreiraj Resurs
+                  </button>
+                  <Link 
+                    to="/omiljeni-dogadjaji" 
+                    className={`HederLogovan-mobileLink ${isActive('/omiljeni-dogadjaji') ? 'active' : ''}`}
+                    onClick={() => setIsOpen(false)}
+                  >
+                    Omiljeno
+                  </Link>
+                  <Link 
+                    to="/notifikacije" 
+                    className={`HederLogovan-mobileLink ${isActive('/notifikacije') ? 'active' : ''}`}
+                    onClick={() => setIsOpen(false)}
+                  >
+                    Notifikacije
+                  </Link>
+                  <button 
+                    className="HederLogovan-mobileLink dropdown" 
+                    onClick={(e) => { e.stopPropagation(); setMobileProfileOpen(v => !v); }}
+                    aria-expanded={mobileProfileOpen}
+                  >
+                    <span>Profil</span>
+                    <FaChevronDown size={14} className={`HederLogovan-caret ${mobileProfileOpen ? 'open' : ''}`} />
+                  </button>
+                  {mobileProfileOpen && (
+                    <div className="HederLogovan-mobileSubLinks">
+                      <Link 
+                        to="/profil" 
+                        className={`HederLogovan-mobileLink sub ${isActive('/profil') ? 'active' : ''}`}
+                        onClick={() => setIsOpen(false)}
+                      >
+                        Profil
+                      </Link>
+                      <Link 
+                        to="/karte" 
+                        className={`HederLogovan-mobileLink sub ${isActive('/karte') ? 'active' : ''}`}
+                        onClick={() => setIsOpen(false)}
+                      >
+                        Moje karte
+                      </Link>
+                      <Link 
+                        to="/interesovanja" 
+                        className={`HederLogovan-mobileLink sub ${isActive('/interesovanja') ? 'active' : ''}`}
+                        onClick={() => setIsOpen(false)}
+                      >
+                        Interesovanja
+                      </Link>
+                      <button 
+                        onClick={() => { handleLogout(); setIsOpen(false); }}
+                        className="HederLogovan-mobileLink sub"
+                      >
+                        Odjavi se
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </li>
+            )}
           </ul>
 
-          <div className="desno">
-            <div className="dugmad">
+          <div className="HederLogovan-right">
+            <div className="HederLogovan-buttons">
               <button onClick={() => navigate("/vasi-dogadjaji")}>
                 <b>Vaši Događaji</b>
               </button>
@@ -97,7 +202,7 @@ function HederLogovan() {
                 <b>Kreiraj Resurs</b>
               </button>
             </div>
-            <div className="ikonice">
+            <div className="HederLogovan-icons">
               <Link
                 to="/omiljeni-dogadjaji"
                 className={isActive("/omiljeni-dogadjaji") ? "active-link" : ""}
@@ -116,12 +221,12 @@ function HederLogovan() {
                 <b>Notifikacije</b>
               </Link>
               <div
-                className="nalog-dropdown"
+                className="HederLogovan-account"
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
               >
                 <div
-                  className={`nalog-ikonica ${
+                  className={`HederLogovan-accountToggle ${
                     isActive("/profil") ||
                     isActive("/karte") ||
                     isActive("/interesovanja")
@@ -136,10 +241,10 @@ function HederLogovan() {
                     />
                     <b>Nalog</b>
                   </a>
-                  <FaChevronDown size={14} className="strelica" />
+                  <FaChevronDown size={14} className="HederLogovan-caret" />
                 </div>
                 <div
-                  className={`nalog-meni ${isNalogHovered ? "visible" : ""}`}
+                  className={`HederLogovan-accountMenu ${isNalogHovered ? "visible" : ""}`}
                 >
                   <Link
                     to="/profil"
@@ -165,10 +270,11 @@ function HederLogovan() {
             </div>
           </div>
 
-          <div className="icon" onClick={toggleMenu}>
+          <button className="HederLogovan-hamburger" aria-label="Otvori meni" aria-expanded={isOpen} onClick={toggleMenu}>
             <FaBars />
-          </div>
+          </button>
         </nav>
+        {isOpen && <div className="HederLogovan-backdrop" onClick={() => setIsOpen(false)} />}
       </div>
     </header>
   );

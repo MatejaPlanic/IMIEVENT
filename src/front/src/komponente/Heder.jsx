@@ -21,14 +21,14 @@ function Heder(){
     };
 
     return(
-        <header>
+        <header className={isOpen ? 'nav-open' : ''}>
         <div className="container">
         <nav>
             <div className="logo">
               <Link to="/"><img src={logo} alt=""  /></Link>
                 <h2>IMI<br />Event</h2>
             </div>
-            <ul className={isOpen ? "linkovi active" : "linkovi"}>
+            <ul className={isOpen ? "linkovi active" : "linkovi"} onClick={() => setIsOpen(false)}>
                 <li><Link to="/kalendar"><b>Kalendar</b></Link></li>
                 <li><Link to="/dogadjaji"><b>Događaji</b></Link></li>
                 <li><Link to="/sve-usluge"><b>Usluge</b></Link></li>
@@ -40,10 +40,11 @@ function Heder(){
             </div>
             
 
-            <div className="icn" onClick={toggleMenu}>
+            <button className="icn" aria-label="Otvori meni" aria-expanded={isOpen} onClick={toggleMenu}>
                 <FaBars />
-            </div>
+            </button>
         </nav>
+        {isOpen && <div className="nav-backdrop" onClick={() => setIsOpen(false)} />}
         </div>
         </header>
     );

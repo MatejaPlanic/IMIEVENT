@@ -7,6 +7,7 @@ import Footer from '../../komponente/Footer'
 import InteresovanjaZuto from '../../komponente/DogadjajiInteresovanja';
 import './Aktivizam.css'
 import KarticaSaDogadjajem from './KarticaSaDogadjajem';
+import './PocetnaStrana.css';
 import { useNavigate } from "react-router-dom";
 
 function PocetnaStrana() {
@@ -29,12 +30,11 @@ function PocetnaStrana() {
 
   return (
     <div id='pocetna'>
-      <div>
-      <Heder></Heder>
-     
-      <Kategorije/>
-      <Aktivizam/>
-      <InteresovanjaZuto/>
+      <Heder />
+      <div className="pocetna-container">
+        <Kategorije/>
+        <Aktivizam/>
+        <InteresovanjaZuto/>
       </div>
       <Footer></Footer>
     </div>

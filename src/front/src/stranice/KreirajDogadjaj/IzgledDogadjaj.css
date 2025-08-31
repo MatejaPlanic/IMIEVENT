@@ -206,10 +206,7 @@
 
 .modal-bg {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0; /* avoids 100vw/100vh overflow */
   background-color: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(2px);
   display: flex;

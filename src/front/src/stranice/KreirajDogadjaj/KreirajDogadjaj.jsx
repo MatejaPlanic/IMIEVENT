@@ -16,43 +16,65 @@ import "./KreirajDogadjaj.css";
 import config from "../../config";
 
 const gradovi = [
-  "Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Zrenjanin",
-  "Pančevo", "Čačak", "Novi Pazar", "Kraljevo", "Smederevo", "Leskovac",
-  "Užice", "Valjevo", "Vranje", "Šabac", "Požarevac", "Sombor",
-  "Pirot", "Zaječar", "Drugo"
+  "Beograd",
+  "Novi Sad",
+  "Niš",
+  "Kragujevac",
+  "Subotica",
+  "Zrenjanin",
+  "Pančevo",
+  "Čačak",
+  "Novi Pazar",
+  "Kraljevo",
+  "Smederevo",
+  "Leskovac",
+  "Užice",
+  "Valjevo",
+  "Vranje",
+  "Šabac",
+  "Požarevac",
+  "Sombor",
+  "Pirot",
+  "Zaječar",
+  "Drugo",
 ];
 
 const LOKACIJE_KOORDINATE = {
-  "Beograd": [44.8125, 20.4612],
+  Beograd: [44.8125, 20.4612],
   "Novi Sad": [45.255, 19.845],
-  "Niš": [43.3209, 21.8958],
-  "Kragujevac": [44.0128, 20.9110],
-  "Subotica": [46.1003, 19.6657],
-  "Zrenjanin": [45.3836, 20.3991],
-  "Pančevo": [44.8708, 20.6403],
-  "Čačak": [43.8914, 20.3497],
+  Niš: [43.3209, 21.8958],
+  Kragujevac: [44.0128, 20.911],
+  Subotica: [46.1003, 19.6657],
+  Zrenjanin: [45.3836, 20.3991],
+  Pančevo: [44.8708, 20.6403],
+  Čačak: [43.8914, 20.3497],
   "Novi Pazar": [43.1367, 20.5122],
-  "Kraljevo": [43.7244, 20.6870],
-  "Smederevo": [44.6636, 20.9275],
-  "Leskovac": [42.9981, 21.9461],
-  "Užice": [43.8546, 19.8488],
-  "Valjevo": [44.2751, 19.8980],
-  "Vranje": [42.5514, 21.8956],
-  "Šabac": [44.7503, 19.6906],
-  "Požarevac": [44.6213, 21.1878],
-  "Sombor": [45.7742, 19.1121],
-  "Pirot": [43.1531, 22.5859],
-  "Zaječar": [43.9036, 22.2736],
-  "Drugo": [44.8125, 20.4612]
+  Kraljevo: [43.7244, 20.687],
+  Smederevo: [44.6636, 20.9275],
+  Leskovac: [42.9981, 21.9461],
+  Užice: [43.8546, 19.8488],
+  Valjevo: [44.2751, 19.898],
+  Vranje: [42.5514, 21.8956],
+  Šabac: [44.7503, 19.6906],
+  Požarevac: [44.6213, 21.1878],
+  Sombor: [45.7742, 19.1121],
+  Pirot: [43.1531, 22.5859],
+  Zaječar: [43.9036, 22.2736],
+  Drugo: [44.8125, 20.4612],
 };
 
 const kategorijeOpcije = {
-  'Muzika': ['Koncerti', 'Festivali', 'Klubovi', 'Klasika'],
-  'Sport i rekreacija': ['Utakmice', 'Turniri', 'Trke', 'Planinarenje'],
-  'Edukacija i karijera': ['Konferencije', 'Radionice', 'Seminari', 'Umrežavanje'],
-  'Umetnost i kultura': ['Pozorište', 'Izložbe', 'Film', 'Balet'],
-  'Zabava i noćni život': ['Žurke', 'Kvizovi', 'Karaoke', 'Standup'],
-  'Drugo':[]
+  Muzika: ["Koncerti", "Festivali", "Klubovi", "Klasika"],
+  "Sport i rekreacija": ["Utakmice", "Turniri", "Trke", "Planinarenje"],
+  "Edukacija i karijera": [
+    "Konferencije",
+    "Radionice",
+    "Seminari",
+    "Umrežavanje",
+  ],
+  "Umetnost i kultura": ["Pozorište", "Izložbe", "Film", "Balet"],
+  "Zabava i noćni život": ["Žurke", "Kvizovi", "Karaoke", "Standup"],
+  Drugo: [],
 };
 
 function getKoordinateZaLokaciju(lokacija) {
@@ -65,7 +87,15 @@ function minDateString() {
   const today = new Date();
   return today.toISOString().slice(0, 10);
 }
-function pad(n) { return n < 10 ? '0' + n : n; }
+function maxDateString() {
+  const now = new Date();
+  const y = now.getFullYear() + 5;
+  // ograniči do kraja te godine
+  return `${y}-12-31`;
+}
+function pad(n) {
+  return n < 10 ? "0" + n : n;
+}
 function nowTimeString() {
   const now = new Date();
   return `${pad(now.getHours())}:${pad(now.getMinutes())}`;
@@ -77,8 +107,12 @@ export default function KreirajDogadjaj() {
   const { dogadjaj, updateField, updateSesije } = useDogadjaj();
 
   // KATEGORIJE - glavno i privremeno stanje (da se pamti tek na sacuvaj)
-  const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj.Kategorija || []);
-  const [privremeneKategorije, setPrivremeneKategorije] = useState(dogadjaj.Kategorija || []);
+  const [izabraneKategorije, setIzabraneKategorije] = useState(
+    dogadjaj.Kategorija || []
+  );
+  const [privremeneKategorije, setPrivremeneKategorije] = useState(
+    dogadjaj.Kategorija || []
+  );
   const [popupOtvoren, setPopupOtvoren] = useState(false);
 
   // Dodatna stanja za greške
@@ -116,7 +150,8 @@ export default function KreirajDogadjaj() {
   useEffect(() => {
     if (
       location.state &&
-      (!dogadjaj.Mapa || JSON.stringify(dogadjaj.Mapa) !== JSON.stringify(location.state))
+      (!dogadjaj.Mapa ||
+        JSON.stringify(dogadjaj.Mapa) !== JSON.stringify(location.state))
     ) {
       updateField("Mapa", location.state);
     }
@@ -133,8 +168,8 @@ export default function KreirajDogadjaj() {
       return;
     }
 
-      const pocetak = new Date(`${datumPocetka}T${vremePocetka}`);
-      const kraj = new Date(`${datumKraja}T${vremeKraja}`);
+    const pocetak = new Date(`${datumPocetka}T${vremePocetka}`);
+    const kraj = new Date(`${datumKraja}T${vremeKraja}`);
 
     if (kraj < pocetak) {
       setSesijaError("Vreme kraja ne može biti pre vremena početka.");
@@ -149,7 +184,7 @@ export default function KreirajDogadjaj() {
           datumPocetka,
           vremePocetka,
           datumKraja,
-          vremeKraja
+          vremeKraja,
         }),
       });
 
@@ -161,15 +196,22 @@ export default function KreirajDogadjaj() {
 
       const result = await response.json();
 
-      updateSesije([...(dogadjaj.Sesije || []), {
-        DatumPocetka: result.sesija.datumPocetka.split("T")[0],
-        VremePocetka: result.sesija.vremePocetka,
-        DatumKraja: result.sesija.datumKraja.split("T")[0],
-        VremeKraja: result.sesija.vremeKraja,
-      }]);
+      updateSesije([
+        ...(dogadjaj.Sesije || []),
+        {
+          DatumPocetka: result.sesija.datumPocetka.split("T")[0],
+          VremePocetka: result.sesija.vremePocetka,
+          DatumKraja: result.sesija.datumKraja.split("T")[0],
+          VremeKraja: result.sesija.vremeKraja,
+        },
+      ]);
 
-      setNovaSesija({ datumPocetka: "", vremePocetka: "", datumKraja: "", vremeKraja: "" });
-
+      setNovaSesija({
+        datumPocetka: "",
+        vremePocetka: "",
+        datumKraja: "",
+        vremeKraja: "",
+      });
     } catch (err) {
       setSesijaError("Greška u komunikaciji sa serverom.");
       console.error(err);
@@ -250,7 +292,10 @@ export default function KreirajDogadjaj() {
         <div className="kreirajdogadjaj-bg">
           <div className="kreirajdogadjaj-content">
             <div className="kreirajdogadjaj-title-row">
-              <button className="kreirajdogadjaj-back" onClick={() => navigate(-1)}>
+              <button
+                className="kreirajdogadjaj-back"
+                onClick={() => navigate(-1)}
+              >
                 &larr;
               </button>
               <h1 className="kreirajdogadjaj-title">Kreiraj svoj događaj</h1>
@@ -292,9 +337,7 @@ export default function KreirajDogadjaj() {
                       placeholder="Unesite naziv vašeg događaja"
                     />
                     {nazivError && (
-                      <div className="error-message">
-                        {nazivError}
-                      </div>
+                      <div className="error-message">{nazivError}</div>
                     )}
                   </div>
                   <div className="form-col">
@@ -310,9 +353,7 @@ export default function KreirajDogadjaj() {
                       style={{ cursor: "pointer", background: "#f6f6fa" }}
                     />
                     {kategorijaError && (
-                      <div className="error-message">
-                        {kategorijaError}
-                      </div>
+                      <div className="error-message">{kategorijaError}</div>
                     )}
                   </div>
                 </div>
@@ -328,7 +369,14 @@ export default function KreirajDogadjaj() {
 
                   {dogadjaj.Sesije && dogadjaj.Sesije.length > 0 && (
                     <>
-                      <div className="sesija-heder" style={{ marginBottom: 8, fontWeight: '600', color: '#333' }}>
+                      <div
+                        className="sesija-heder"
+                        style={{
+                          marginBottom: 8,
+                          fontWeight: "600",
+                          color: "#333",
+                        }}
+                      >
                         <span style={{ marginRight: 12 }}>Datum početka</span>
                         <span style={{ marginRight: 12 }}>Vreme početka</span>
                         <span style={{ marginRight: 12 }}>Datum kraja</span>
@@ -338,10 +386,21 @@ export default function KreirajDogadjaj() {
                         {dogadjaj.Sesije.map((sesija, i) => (
                           <div key={i} className="sesija-item">
                             <div className="sesija-info">
-                              <span><FiCalendar className="icon" /> {sesija.DatumPocetka}</span>
-                              <span><FiClock className="icon" /> {sesija.VremePocetka}</span>
-                              <span><FiCalendar className="icon" /> {sesija.DatumKraja}</span>
-                              <span><FiClock className="icon" /> {sesija.VremeKraja}</span>
+                              <span>
+                                <FiCalendar className="icon" />{" "}
+                                {sesija.DatumPocetka}
+                              </span>
+                              <span>
+                                <FiClock className="icon" />{" "}
+                                {sesija.VremePocetka}
+                              </span>
+                              <span>
+                                <FiCalendar className="icon" />{" "}
+                                {sesija.DatumKraja}
+                              </span>
+                              <span>
+                                <FiClock className="icon" /> {sesija.VremeKraja}
+                              </span>
                               <button
                                 type="button"
                                 className="sesija-remove-btn"
@@ -365,11 +424,15 @@ export default function KreirajDogadjaj() {
                           name="datumPocetka"
                           value={novaSesija.datumPocetka}
                           min={minDateString()}
+                          max={maxDateString()}
                           onChange={(e) => {
                             setNovaSesija((s) => ({
                               ...s,
                               datumPocetka: e.target.value,
-                              vremeKraja: s.vremeKraja && s.vremeKraja < s.vremePocetka ? "" : s.vremeKraja
+                              vremeKraja:
+                                s.vremeKraja && s.vremeKraja < s.vremePocetka
+                                  ? ""
+                                  : s.vremeKraja,
                             }));
                             setSesijaError("");
                           }}
@@ -389,11 +452,16 @@ export default function KreirajDogadjaj() {
                               ? nowTimeString()
                               : undefined
                           }
-                          onChange={(e) =>{
+                          onChange={(e) => {
                             setNovaSesija((s) => ({
                               ...s,
                               vremePocetka: e.target.value,
-                              vremeKraja: s.vremeKraja && e.target.value && s.vremeKraja < e.target.value ? "" : s.vremeKraja
+                              vremeKraja:
+                                s.vremeKraja &&
+                                e.target.value &&
+                                s.vremeKraja < e.target.value
+                                  ? ""
+                                  : s.vremeKraja,
                             }));
                             setSesijaError("");
                           }}
@@ -409,11 +477,15 @@ export default function KreirajDogadjaj() {
                           name="datumKraja"
                           value={novaSesija.datumKraja}
                           min={novaSesija.datumPocetka || minDateString()}
-                          onChange={(e) =>{
+                          max={maxDateString()}
+                          onChange={(e) => {
                             setNovaSesija((s) => ({
                               ...s,
                               datumKraja: e.target.value,
-                              vremeKraja: s.vremeKraja && s.vremeKraja < s.vremePocetka ? "" : s.vremeKraja
+                              vremeKraja:
+                                s.vremeKraja && s.vremeKraja < s.vremePocetka
+                                  ? ""
+                                  : s.vremeKraja,
                             }));
                             setSesijaError("");
                           }}
@@ -429,10 +501,10 @@ export default function KreirajDogadjaj() {
                           name="vremeKraja"
                           value={novaSesija.vremeKraja}
                           min={novaSesija.vremePocetka || undefined}
-                          onChange={(e) =>{
+                          onChange={(e) => {
                             setNovaSesija((s) => ({
                               ...s,
-                              vremeKraja: e.target.value
+                              vremeKraja: e.target.value,
                             }));
                             setSesijaError("");
                           }}
@@ -454,9 +526,7 @@ export default function KreirajDogadjaj() {
                     </div>
                   </div>
                   {sesijaError && (
-                    <div className="error-message">
-                      {sesijaError}
-                    </div>
+                    <div className="error-message">{sesijaError}</div>
                   )}
                 </div>
               </div>
@@ -465,37 +535,48 @@ export default function KreirajDogadjaj() {
                 <div className="form-row">
                   <div className="form-col">
                     <label>
-                      Gde će se vaš događaj održati <span className="required">*</span>
+                      Gde će se vaš događaj održati{" "}
+                      <span className="required">*</span>
                     </label>
                     <select
                       name="lokacija"
                       value={lokacijaLocal}
                       onChange={(e) => {
-                        setLokacijaLocal(e.target.value);         // lokalno odmah
-                        updateField("Lokacija", e.target.value);   // i u kontekstu
+                        setLokacijaLocal(e.target.value); // lokalno odmah
+                        updateField("Lokacija", e.target.value); // i u kontekstu
                       }}
                     >
                       <option value="">Izaberite lokaciju</option>
                       {gradovi.map((grad) => (
-                        <option value={grad} key={grad}>{grad}</option>
+                        <option value={grad} key={grad}>
+                          {grad}
+                        </option>
                       ))}
                     </select>
                     {lokacijaError && (
-                      <div className="error-message">
-                        {lokacijaError}
-                      </div>
+                      <div className="error-message">{lokacijaError}</div>
                     )}
                   </div>
                 </div>
                 <div className="map-feature-card">
-                  <button type="button" className="map-feature-btn" onClick={otvoriMapu}>
+                  <button
+                    type="button"
+                    className="map-feature-btn"
+                    onClick={otvoriMapu}
+                  >
                     <FiMapPin style={{ marginRight: 8, marginBottom: -2 }} />
-                    {dogadjaj.Mapa ? "Izmeni mapu događaja" : "Dodaj mapu događaja"}
+                    {dogadjaj.Mapa
+                      ? "Izmeni mapu događaja"
+                      : "Dodaj mapu događaja"}
                   </button>
                   {dogadjaj.Mapa && (
                     <span className="map-saved-status">
                       <FiCheckCircle
-                        style={{ color: "#27c66d", marginRight: 5, marginBottom: -2 }}
+                        style={{
+                          color: "#27c66d",
+                          marginRight: 5,
+                          marginBottom: -2,
+                        }}
                       />
                       Sačuvano
                     </span>
@@ -517,9 +598,7 @@ export default function KreirajDogadjaj() {
                       rows={4}
                     />
                     {opisError && (
-                      <div className="error-message">
-                        {opisError}
-                      </div>
+                      <div className="error-message">{opisError}</div>
                     )}
                   </div>
                 </div>

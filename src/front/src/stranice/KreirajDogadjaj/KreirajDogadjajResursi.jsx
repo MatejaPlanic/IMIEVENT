@@ -547,7 +547,7 @@ const [checkedMap, setCheckedMap] = useState({});
             </div>
 
             <div className="resursi-odabir-wrap">
-              <h2>Dodajte vec napravljen resurs</h2>
+              <h2>Dodajte već napravljen resurs</h2>
               <div className="resurs-kartica dodaj" onClick={() => setModalOpen(true)}>
                 <div className="resurs-dodaj-ikonica">
                   <FiPlus size={34} />
@@ -597,7 +597,7 @@ const [checkedMap, setCheckedMap] = useState({});
             </div>
 
               <div className="resursi-odabir-wrap">
-                <h2>Dodajte vas resurs</h2>
+                <h2>Dodajte vaš resurs</h2>
               <div className="resurs-kartica dodaj" onClick={()=>setKreirajUsluguOpen(true)}>
                 <div className="resurs-dodaj-ikonica">
                   <FiPlus size={34} />

@@ -66,6 +66,8 @@ function Dogadjaji() {
   const [imaJos, setImaJos] = useState(false);
   const [strana, setStrana] = useState(1);
   const [sortiranje, setSortiranje] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFiltersCount = (cenaFilter ? 1 : 0) + (datumFilter ? 1 : 0) + (kategorijeFilter?.length || 0);
 
   useEffect(() => {
   setStrana(1);
@@ -168,15 +170,27 @@ function Dogadjaji() {
   return (
     <div className="app-root">
       <HederLogovan />
-      <div className="sadrzaj">
+  <div className="sadrzaj">
         <div id="search-bar">
           <SearchBar onChangeSearch={setSearchTerm} onLocationChange={setLokacija} />
         </div>
 
         <div className="dogadjaji-layout">
           <div className="filteri-levo">
-            <h3>Filteri</h3>
+            <button
+              className="filteri-toggle"
+              onClick={() => setFiltersOpen((v) => !v)}
+              aria-expanded={filtersOpen}
+              aria-controls="filters-content"
+            >
+              <span>Filteri</span>
+              {activeFiltersCount > 0 && (
+                <span className="filteri-badge" aria-label={`Aktivnih filtera: ${activeFiltersCount}`}>{activeFiltersCount}</span>
+              )}
+              <span className={`filteri-caret ${filtersOpen ? 'open' : ''}`} aria-hidden="true">▾</span>
+            </button>
 
+            <div id="filters-content" className={`filteri-sadrzaj ${filtersOpen ? 'open' : ''}`}>
             <div className="filter-grupa">
               <p className="filter-naslov">Cena</p>
               <label><input type="checkbox" checked={cenaFilter === "Besplatno"}  onChange={() =>
@@ -237,16 +251,20 @@ function Dogadjaji() {
                 setDatumFilter(datumFilter === "Ovog meseca" ? "" : "Ovog meseca")
               }/> Ovog meseca</label>
             </div>
+            </div>
           </div>
 
           <div className="dogadjaji-desno">
             <div className="sortiranje">
-              <label>Sortiraj po</label>
-              <select value={sortiranje} onChange={(e) => setSortiranje(e.target.value)}>
-                <option value="">Izaberi</option>
-                <option value="cena">Cena</option>
-                <option value="datum">Datum</option>
-              </select>
+              <label className="sort-label">Sortiraj po</label>
+              <div className="sort-select-wrap">
+                <select className="sort-select" value={sortiranje} onChange={(e) => setSortiranje(e.target.value)} aria-label="Sortiraj po">
+                  <option value="">Izaberi</option>
+                  <option value="cena">Cena</option>
+                  <option value="datum">Datum</option>
+                </select>
+                <span className="sort-caret" aria-hidden="true">▾</span>
+              </div>
             </div>
 
             <div className="dogadjaji-grid">
@@ -307,7 +325,7 @@ function Dogadjaji() {
             )}
           </div>
           </div>
-        </div>
+  </div>
       </div>
       <Footer />
     </div>

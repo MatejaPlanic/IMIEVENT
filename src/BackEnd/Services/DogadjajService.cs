@@ -248,9 +248,40 @@ namespace BackEnd.Services
             return (dogadjaji, hasNextPage);
         }
 
+        public async Task<bool> ObrisiDogadjajAsync(string dogadjajId, string? userId = null)
+        {
+            if (string.IsNullOrWhiteSpace(dogadjajId))
+                return false;
 
 
+            var dog = await _dogadjaji
+                .Find(d => d.Id == dogadjajId)
+                .FirstOrDefaultAsync();
 
+            if (dog == null)
+                return false;
+
+            if (!string.IsNullOrEmpty(userId) && dog.KorisnikId != userId)
+                return false;
+
+            var delRes = await _dogadjaji.DeleteOneAsync(d => d.Id == dogadjajId);
+
+            await _notifikacije.DeleteManyAsync(n => n.IdDogadjaja == dogadjajId);
+
+            var korisnikFilter = Builders<Korisnik>.Filter.Eq(k => k.Id, dog.KorisnikId);
+            
+            await _korisnici.UpdateOneAsync(
+                korisnikFilter,
+                Builders<Korisnik>.Update.Inc(k => k.BrojKreiranihDogadjaja, -1)
+            );
+
+            await _korisnici.UpdateOneAsync(
+                korisnikFilter,
+                Builders<Korisnik>.Update.Max(k => k.BrojKreiranihDogadjaja, 0)
+            );
+
+            return delRes.DeletedCount > 0;
+        }
     }
 }
 

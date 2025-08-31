@@ -9,7 +9,8 @@ const UslugaKartica = ({ usluga, izgled="",DodajResurs=false}) => {
   const datum = prvaSesija
                     ? new Date(prvaSesija.datum).toLocaleDateString()
                     : "";
-  const skraceniTekst = usluga.opis.length > 30 ? usluga.opis.slice(0, 30) + "..." : usluga.opis;
+  const opis = (usluga && typeof usluga.opis === 'string') ? usluga.opis : '';
+  const skraceniTekst = opis.length > 30 ? opis.slice(0, 30) + "..." : opis;
                     return(
   <div className={izgled ? izgled : "usluga-karticaa"} onClick={DodajResurs ? null : ()=>navigate(`/usluga/${usluga.id}`) }>
     <h2>{usluga.naziv}</h2>

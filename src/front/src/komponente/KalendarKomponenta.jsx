@@ -55,7 +55,7 @@ const KalendarKomponenta = () => {
     const godina = currentMonth.getFullYear();
     const mesec = currentMonth.getMonth() + 1;
 
-    const token = sessionStorage.getItem("token"); 
+  const token = localStorage.getItem("token"); 
 
     const headers = {
         "Content-Type": "application/json"

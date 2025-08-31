@@ -60,7 +60,7 @@ const Interesovanja = () => {
     fetch(`${config.baseURL}/api/UpdateKorisnika`, {
     method: "PUT",
     headers: {
-      "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
+  "Authorization": `Bearer ${localStorage.getItem("token")}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(korisnikZaSlanje)
@@ -80,7 +80,7 @@ const Interesovanja = () => {
       const res = await fetch(`${config.baseURL}/api/VratiInteresovanje`, {
         method: "GET",
         headers: {
-          "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
+          "Authorization": `Bearer ${localStorage.getItem("token")}`,
         },
       });
 

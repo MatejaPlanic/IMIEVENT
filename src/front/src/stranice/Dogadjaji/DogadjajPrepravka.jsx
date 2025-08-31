@@ -4,6 +4,7 @@ import { useParams } from "react-router-dom";
 import "./DogadjajUredi.css";
 import UlogovanHeder from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
+import Loader, { CenteredLoader } from "../../komponente/Loader";
 import UslugaKartica from "../../komponente/UslugaKartica";
 import { v4 as uuidv4 } from 'uuid';
 import { useNavigate } from "react-router-dom";
@@ -25,15 +26,240 @@ const FiGrid3X3 = (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" 
 
 
 const styles = `
-/* ------------------ OSNOVNE DEFINICIJE I VARIJABLE ------------------ */
-/* Definišemo CSS varijable za boje, senke, razmake i zaobljenja.
-   Ovo olakšava održavanje i omogućava brze promene dizajna. */
+/* ------------------ VARS & ANIMATIONS ------------------ */
+:root {
+  --overlay-bg: rgba(0, 0, 0, 0.45);
+  --popup-bg: #ffffff;
+  --popup-radius: 14px;
+  --popup-shadow: 0 14px 40px rgba(0, 0, 0, 0.22);
+  --text-color: #111827; /* slate-900 */
+  --muted-color: #6b7280; /* gray-500 */
+  --primary: #2563eb;     /* blue-600 */
+  --primary-hover: #1d4ed8; /* blue-700 */
+  --btn-muted: #f3f4f6;    /* gray-100 */
+  --btn-muted-hover: #e5e7eb; /* gray-200 */
+}
 
+@keyframes popup-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popup-pop-in {
+  0% { transform: translateY(6px) scale(0.98); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* ------------------ Provera čuvanja popup ------------------ */
+.ProveraCuvanja_popup_overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--overlay-bg);
+  z-index: 5000;
+  animation: popup-fade-in 120ms ease-out;
+  backdrop-filter: blur(2px);
+}
+
+.ProveraCuvanja_popup_content {
+  width: min(460px, 92vw);
+  background: var(--popup-bg);
+  color: var(--text-color);
+  border-radius: var(--popup-radius);
+  box-shadow: var(--popup-shadow);
+  padding: 22px 20px;
+  text-align: center;
+  animation: popup-pop-in 140ms ease-out;
+}
+
+.ProveraCuvanja_popup_content h3 {
+  margin: 0 0 8px 0;
+  font-size: 1.15rem;
+}
+
+.ProveraCuvanja_popup_content p {
+  margin: 0 0 14px 0;
+  color: var(--muted-color);
+}
+
+.ProveraCuvanja_dugmad {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.ProveraCuvanja_dugmad button {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 10px 16px;
+  border-radius: 10px;
+  transition: background-color 160ms ease, color 160ms ease, transform 60ms ease, box-shadow 200ms ease;
+}
+
+.ProveraCuvanja_dugmad .btn-da {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+}
+.ProveraCuvanja_dugmad .btn-da:hover {
+  background: var(--primary-hover);
+}
+.ProveraCuvanja_dugmad .btn-da:active {
+  transform: translateY(1px);
+}
+
+.ProveraCuvanja_dugmad .btn-ne {
+  background: var(--btn-muted);
+  color: var(--text-color);
+}
+.ProveraCuvanja_dugmad .btn-ne:hover {
+  background: var(--btn-muted-hover);
+}
+
+.ProveraCuvanja_dugmad button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.45);
+  outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+  .ProveraCuvanja_dugmad { flex-direction: column; }
+  .ProveraCuvanja_dugmad button { width: 100%; }
+}
+
+/* ------------------ Sub-event modal (parity with create flow) ------------------ */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--overlay-bg);
+  z-index: 5000; /* above other popups */
+  animation: popup-fade-in 120ms ease-out;
+  backdrop-filter: blur(2px);
+}
+
+.sub-modal-card {
+  width: min(880px, 96vw);
+  background: var(--popup-bg);
+  color: var(--text-color);
+  border-radius: var(--popup-radius);
+  box-shadow: var(--popup-shadow);
+  animation: popup-pop-in 140ms ease-out;
+  display: flex;
+  flex-direction: column;
+}
+
+.sub-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.sub-modal-body {
+  padding: 16px 18px;
+}
+
+.sub-modal-footer {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 14px 18px 18px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.sub-section { margin-bottom: 14px; }
+.sub-label { display: block; font-weight: 600; margin-bottom: 6px; }
+.sub-label .req { color: #dc2626; }
+.sub-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  outline: none;
+}
+.sub-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+
+.sub-row { display: flex; align-items: center; gap: 10px; }
+.sub-row.space-between { justify-content: space-between; }
+.sub-row.end { justify-content: flex-end; }
+
+.sub-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 900px) { .sub-grid-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .sub-grid-4 { grid-template-columns: 1fr; } }
+
+.sub-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.sub-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9999px;
+  background: #f3f4f6;
+  color: #111827;
+}
+.sub-chip-remove {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 700;
+  color: #6b7280;
+}
+.sub-chip-remove:hover { color: #111827; }
+
+.sub-muted { color: var(--muted-color); font-size: .95rem; }
+.sub-error { color: #dc2626; font-weight: 600; }
+.mt { margin-top: 8px; }
+
+.btn-primary {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 10px 16px;
+  border-radius: 10px;
+  transition: background-color 160ms ease, color 160ms ease, transform 60ms ease, box-shadow 200ms ease;
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+}
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-primary:active { transform: translateY(1px); }
+
+.btn-ghost {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--btn-muted);
+  color: var(--text-color);
+}
+.btn-ghost:hover { background: var(--btn-muted-hover); }
 `;
 
 export default function DogadjajUredi() {
   const navigate=useNavigate();
   const { id } = useParams();
+  const [prikazProvereCuvanja,setPrikazProvereCuvanja] = useState(false);
   const [dogadjaj, setDogadjaj] = useState(null);
   const [prikazKarte,setPrikazKarte] = useState(true);
   const [prikazResurs,setPrikazResurs] = useState(false);
@@ -43,10 +269,13 @@ export default function DogadjajUredi() {
   const [showUslugePopup, setShowUslugePopup] = useState(false);
 const [selektovaneUsluge, setSelektovaneUsluge] = useState([]);
   const [otvorenUslugePopup, setOtvorenUslugePopup] = useState(null);
-    const [nazivPodDogadjaja, setNazivPodDogadjaja] = useState("");
-    const [opisPodDogadjaja, setOpisPodDogadjaja] = useState("");
-    const [slikaPodDogadjaja, setSlikaPodDogadjaja] = useState(null);
-    const [sesijePodDogadjaja, setSesijePodDogadjaja] = useState([]);
+  const [nazivPodDogadjaja, setNazivPodDogadjaja] = useState("");
+  const [opisPodDogadjaja, setOpisPodDogadjaja] = useState("");
+  const [slikaPodDogadjaja, setSlikaPodDogadjaja] = useState(null);
+  const [sesijePodDogadjaja, setSesijePodDogadjaja] = useState([]);
+  const [podErr, setPodErr] = useState("");
+  const [sesijaErr, setSesijaErr] = useState("");
+  const [editPodId, setEditPodId] = useState(null); // null => create, otherwise edit
     const [novaSesijapod, setNovaSesijapod] = useState({
       pocetanDatum: "",
       pocetnoVreme: "",
@@ -111,6 +340,7 @@ const [selektovaneUsluge, setSelektovaneUsluge] = useState([]);
     return { ...prev, usluge: noveUsluge };
   });
 };
+
 
 useEffect(() => {
   syncKarteSaUslugama();
@@ -233,16 +463,11 @@ const PregledLokalne = (usluga,idx) => {
 
 };
 function updatePodDogadjaji(noviPodDogadjaji) {
-     setDogadjaj(prev => ({
-  ...prev,
-  podDogadjaji: [
-    ...(prev.podDogadjaji || []),
-    ...noviPodDogadjaji.filter(
-      novi => !(prev.podDogadjaji || []).some(stari => stari.id === novi.id)
-    )
-  ]
-}));
-  }
+  setDogadjaj(prev => ({
+    ...prev,
+    podDogadjaji: noviPodDogadjaji
+  }));
+}
 // Funkcija za otvaranje popup-a za dodavanje usluge
 const handleAddServiceClick = () => {
   setIsAddServicePopupOpen(true);
@@ -284,8 +509,10 @@ const [kolicinaUsluge,setKolicinaUsluge] =useState(0);
 const [lokalniResursi,setLokalniResursi]=useState(null);
 const [KreirajUsluguOpen,setKreirajUsluguOpen]=useState(false)
 function handleAddTvojaUsluga(usluga) {
+  console.log(usluga);
   const noviNiz = [...(dogadjaj.tvojeUsluge || []), usluga];
   dogadjaj.tvojeUsluge=noviNiz;
+  
   console.log(dogadjaj.tvojeUsluge,"aaa");
 }
 
@@ -345,6 +572,7 @@ function handleAddResurs(resurs, paketi) {
 
   // ažuriraj usluge
   dogadjaj.usluge = noviNiz;
+  
   console.log(dogadjaj.usluge, "aaaaa");
 
   // resetuj izabrane pakete i checkboxe
@@ -359,20 +587,49 @@ const handleRemoveKarta = (index) => {
   setDogadjaj({ ...dogadjaj, karte: updatedKarte });
 };
 function handleAddPodDogadjaj() {
-    const noviPodDogadjaj = {
-      id: uuidv4(),
-      naziv: nazivPodDogadjaja,
-      opis: opisPodDogadjaja,
-      slika: slikaPodDogadjaja,
-      sesije: sesijePodDogadjaja,
-    };
-    setPodDogadjaji((prev) => [...prev, noviPodDogadjaj]);
-    updatePodDogadjaji([...podDogadjaji, noviPodDogadjaj]);
+    // Validacija kao u create flow
+    if (!nazivPodDogadjaja.trim()) {
+      setPodErr("Unesite naziv poddogađaja.");
+      return;
+    }
+    if (sesijePodDogadjaja.length === 0) {
+      setPodErr("Dodajte barem jednu sesiju poddogađaja.");
+      return;
+    }
+    setPodErr("");
+
+    if (editPodId) {
+      // update existing
+      const updated = podDogadjaji.map(p => p.id === editPodId ? {
+        ...p,
+        naziv: nazivPodDogadjaja,
+        opis: opisPodDogadjaja,
+        slika: slikaPodDogadjaja,
+        sesije: sesijePodDogadjaja,
+      } : p);
+      setPodDogadjaji(updated);
+      updatePodDogadjaji(updated);
+    } else {
+      // create new
+      const noviPodDogadjaj = {
+        id: uuidv4(),
+        naziv: nazivPodDogadjaja,
+        opis: opisPodDogadjaja,
+        slika: slikaPodDogadjaja,
+        sesije: sesijePodDogadjaja,
+      };
+      const next = [...podDogadjaji, noviPodDogadjaj];
+      setPodDogadjaji(next);
+      updatePodDogadjaji(next);
+    }
     setKreirajPodDogadjajOpen(false);
     setNazivPodDogadjaja("");
     setOpisPodDogadjaja("");
     setSlikaPodDogadjaja(null);
     setSesijePodDogadjaja([]);
+    setSesijaErr("");
+    setPodErr("");
+    setEditPodId(null);
   }
 
   function handleRemovePodDogadjaj(id) {
@@ -862,11 +1119,12 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
         setPrivremeneKategorije(data?.kategorija);
         setPodDogadjaji(data?.podDogadjaji);
         setIzabraneKategorije(data?.kategorija);
+        
         setDogadjaj(data);
         setLoading(false);
         // Prilagodite proveru da li ima karata - proverite da li je niz praza
         console.log(data.karte);
-        const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
         if (token) {
           fetch(`${config.baseURL}/api/Aktivnost`, {
             method: "POST",
@@ -938,47 +1196,60 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
       });
     }
   };
-  const posaljiDogadjaj = async () => {
-    if(nemaKarata)
+const posaljiDogadjaj = async () => {
+  if(nemaKarata)
       dogadjaj.karte=null;
+    console.log(dogadjaj);
+    var cenaUsluga = 0;
+   
+    for(var i=0; i<dogadjaj.usluge.length; i++){
+      for(var j=0; j<dogadjaj.usluge[i].izabraniPaket.length; j++){
+        console.log(dogadjaj.usluge[i].izabraniPaket[j].cenaUsluge,"Cena usluge paketa");
+      cenaUsluga += (dogadjaj.usluge[i].izabraniPaket[j].cenaUsluge || 0);
+    }
+    }
+    console.log(cenaUsluga,"Cena usluga");
+    dogadjaj.cenaUsluga=cenaUsluga;
   try {
-    const response = await fetch(`${config.baseURL}/api/dogadjaj`, {
+    // napravi plain klon (skida reaktivne reference)
+    const payload = JSON.parse(JSON.stringify(dogadjaj));
+
+    if (nemaKarata) payload.karte = null;
+
+    // --- NORMALIZACIJA MAPE ---
+    // ako nema mape uopšte, pošalji null da ne trigeruje Mapa.EventId validaciju
+    if (!payload.mapa || Object.keys(payload.mapa).length === 0) {
+      payload.mapa = null;
+    } else {
+      // obezbedi EventId
+      const evtId = payload.mapa.eventId || payload.mapa.EventId || payload.id;
+      // backend često čita PascalCase – postavi ga eksplicitno
+      payload.mapa.EventId = evtId;
+      // (opciono) ukloni camelCase duplikat da bude čisto
+      delete payload.mapa.eventId;
+    }
+    // ---------------------------
+
+    const res = await fetch(`${config.baseURL}/api/dogadjaj`, {
       method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(dogadjaj), // šalješ ceo objekat
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
     });
 
-    if (!response.ok) {
-      const errText = await response.text();
-      throw new Error("Greška: " + errText);
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(errText || "Neuspešan zahtev");
     }
 
-    const data = await response.json();
-    
-    alert(data.poruka); // možeš staviti toast umesto alert
-    const token = sessionStorage.getItem("token");
-        if (token) {
-          fetch(`${config.baseURL}/api/Aktivnost`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: "Bearer " + token,
-            },
-            body: JSON.stringify({
-              Tip: "Izmena",
-              Aktinovst: `Izmenili ste dogadjaj: ${dogadjaj.naziv}`,
-              datum: todayString(),
-            }),
-          }).catch(() => {});
-        }
-    return data;
+    const data = await res.json();
+    alert(data.poruka || "Uspešno sačuvano!");
+    // ... ostatak tvog koda (Aktivnost itd.)
   } catch (error) {
     console.error("❌ Došlo je do greške:", error);
     alert("Greška prilikom slanja događaja!");
   }
 };
+
   const handleRemoveSesija = (index) => {
     setDogadjaj({
       ...dogadjaj,
@@ -986,7 +1257,58 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
     });
   };
 
-  if (loading) return <p>Učitavanje...</p>;
+  // Sub-event helpers (parity with create flow)
+  const handleRemoveSesijaPod = (idx) => {
+    setSesijePodDogadjaja((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setSlikaPodDogadjaja(reader.result);
+    reader.readAsDataURL(file);
+  };
+
+  const closeSubEventModal = () => {
+  // reset form
+  setNazivPodDogadjaja("");
+  setOpisPodDogadjaja("");
+  setSlikaPodDogadjaja(null);
+  setSesijePodDogadjaja([]);
+  setNovaSesijapod({ pocetanDatum: "", pocetnoVreme: "", krajnjiDatum: "", krajnjeVreme: "" });
+  setPodErr("");
+  setSesijaErr("");
+    setEditPodId(null);
+    setKreirajPodDogadjajOpen(false);
+  };
+
+  const openEditPod = (pod) => {
+    setEditPodId(pod.id);
+    setNazivPodDogadjaja(pod.naziv || "");
+    setOpisPodDogadjaja(pod.opis || "");
+    setSlikaPodDogadjaja(pod.slika || null);
+    setSesijePodDogadjaja(pod.sesije || []);
+    setPodErr("");
+    setSesijaErr("");
+    setNovaSesijapod({ pocetanDatum: "", pocetnoVreme: "", krajnjiDatum: "", krajnjeVreme: "" });
+    setKreirajPodDogadjajOpen(true);
+  };
+
+  const sesijaSpremna = Boolean(
+    novaSesijapod?.pocetanDatum &&
+    novaSesijapod?.pocetnoVreme &&
+    novaSesijapod?.krajnjiDatum &&
+    novaSesijapod?.krajnjeVreme
+  );
+
+  if (loading) return (
+    <>
+      <UlogovanHeder />
+      <CenteredLoader text="Učitavanje uređivanja…" minHeight={320} />
+      <Footer />
+    </>
+  );
   if (!dogadjaj) return <p>Nema podataka</p>;
 
   return (
@@ -996,8 +1318,8 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
       <div className="dogadjaj-uredi">
         <div className="page-wrapper">
           <div className="vrhPregledaDogadjaja">
-  <button className="btn zeleno" onClick={() => posaljiDogadjaj()}>
-    Pošalji
+  <button className="btn zeleno" onClick={() => setPrikazProvereCuvanja(true)}>
+    Sačuvaj izmene
   </button>
   <button className="btn plavo" onClick={() => navigate(`/dogadjaj/${dogadjaj.id}`)}>
     Pogledaj kao korisnik
@@ -1644,24 +1966,30 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
             <div className="usluge-wrapper card">
               <div className="usluge-header">
                 <h3>Poddogadjaji</h3>
-                <button className="add-service-btn"  title="Dodaj uslugu" onClick={() => setKreirajPodDogadjajOpen(true)}>
-                  <FiPlusCircle size={20} /> Dodaj desavanje
+                <button className="add-service-btn"  title="Dodaj poddogađaj" onClick={() => setKreirajPodDogadjajOpen(true)}>
+                  <FiPlusCircle size={20} /> Kreiraj poddogađaj
                 </button>
               </div>
               {dogadjaj.podDogadjaji && dogadjaj.podDogadjaji.length > 0 ? (
                 <div className="usluge-list">
                   {dogadjaj.podDogadjaji.map((poddogadjaj) => (
                     <div key={poddogadjaj.id } className="usluga-card">
-                      <h4>{poddogadjaj.naziv}</h4>
-                      <p><strong>Opis:</strong> {poddogadjaj.opis}</p>
-                      {poddogadjaj.sesije.map((sesija)=>
-                      <p><strong>Sesija:</strong>{sesija.pocetanDatum}{sesija.pocetnoVreme}{sesija.krajnjiDatum}{sesija.krajnjeVreme}</p>
-                      )}
+                      <div className="usluga-card-header" style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                        <h4>{poddogadjaj.naziv}</h4>
+                        <div className="pod-actions" style={{display:'flex',gap:'8px'}}>
+                          <button className="btn-ghost" title="Uredi" onClick={() => openEditPod(poddogadjaj)}>Uredi</button>
+                          <button className="btn-ghost" title="Obriši" onClick={() => handleRemovePodDogadjaj(poddogadjaj.id)}>Obriši</button>
+                        </div>
+                      </div>
+                      {poddogadjaj.opis && <p><strong>Opis:</strong> {poddogadjaj.opis}</p>}
+                      {poddogadjaj.sesije.map((sesija, idx) => (
+                        <p key={idx}><strong>Sesija:</strong> {sesija.pocetanDatum} {sesija.pocetnoVreme} — {sesija.krajnjiDatum} {sesija.krajnjeVreme}</p>
+                      ))}
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="no-services">Nema dostupnih usluga za ovaj događaj.</p>
+                <p className="no-services">Nema poddogađaja za ovaj događaj.</p>
               )}
             </div>
 
@@ -1899,7 +2227,7 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
 <button
   className="modal-zatvori-btn"
   onClick={() => handleAddResurs(usluga, izabraniPaketi)}
-  disabled={izabraniPaket?.length === 0}
+  disabled={izabraniPaketi?.length === 0}
 >
   Potvrdi
 </button>
@@ -2007,90 +2335,139 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
 </div>
 )}
 {kreirajPodDogadjajOpen && (
-       <div className="KreirajPodDogadjaj_modal_bg" onClick={() => setKreirajPodDogadjajOpen(false)}>
-  <div className="KreirajPodDogadjaj_modal_sadrzaj" onClick={(e) => e.stopPropagation()}>
-    <h2>Kreiraj poddogađaj</h2>
-    <div className="KreirajPodDogadjaj_form_polje">
-      <label>Naziv:</label>
-      <input
-        type="text"
-        value={nazivPodDogadjaja}
-        onChange={(e) => setNazivPodDogadjaja(e.target.value)}
-      />
-    </div>
-    <div className="KreirajPodDogadjaj_form_polje">
-      <label>Opis:</label>
-      <textarea
-        value={opisPodDogadjaja}
-        onChange={(e) => setOpisPodDogadjaja(e.target.value)}
-      />
-    </div>
-    
-    <div className="KreirajPodDogadjaj_sesije_sekcija">
-      <h3>Sesije poddogađaja</h3>
-      <div className="KreirajPodDogadjaj_sesije_lista">
-        {sesijePodDogadjaja.map((sesija, index) => (
-          <div key={index} className="KreirajPodDogadjaj_sesija_stavka">
-            {sesija.pocetanDatum} {sesija.pocetnoVreme} - {sesija.krajnjiDatum} {sesija.krajnjeVreme}
+  <div className="modal-bg" onClick={closeSubEventModal}>
+    <div className="sub-modal-card" onClick={(e) => e.stopPropagation()}>
+      <div className="sub-modal-header">
+        <h2>Kreiraj poddogađaj</h2>
+        <button className="btn-ghost" onClick={() => setKreirajPodDogadjajOpen(false)}>✕</button>
+      </div>
+
+      <div className="sub-modal-body">
+        <div className="sub-section">
+          <label className="sub-label">Naziv <span className="req">*</span></label>
+          <input
+            className="sub-input"
+            type="text"
+            value={nazivPodDogadjaja}
+            onChange={(e) => { setNazivPodDogadjaja(e.target.value); setPodErr(""); }}
+            placeholder="Unesite naziv poddogađaja"
+          />
+        </div>
+
+        <div className="sub-section">
+          <label className="sub-label">Opis</label>
+          <textarea
+            className="sub-input"
+            value={opisPodDogadjaja}
+            onChange={(e) => setOpisPodDogadjaja(e.target.value)}
+            placeholder="(Opcionalno) Dodajte kratak opis"
+          />
+        </div>
+
+        <div className="sub-section">
+          <label className="sub-label">Slika</label>
+          <input className="sub-input" type="file" onChange={handleImageChange} />
+        </div>
+
+        <div className="sub-section">
+          <div className="sub-row space-between">
+            <h3>Sesije poddogađaja</h3>
+            {sesijaErr && <div className="sub-error">{sesijaErr}</div>}
           </div>
-        ))}
+
+          <div className="sub-chips">
+            {sesijePodDogadjaja.map((sesija, index) => (
+              <div key={index} className="sub-chip">
+                <span>
+                  {sesija.pocetanDatum} {sesija.pocetnoVreme} — {sesija.krajnjiDatum} {sesija.krajnjeVreme}
+                </span>
+                <button
+                  type="button"
+                  className="sub-chip-remove"
+                  title="Ukloni sesiju"
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleRemoveSesijaPod(index); }}
+                  aria-label="Ukloni sesiju"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+            {sesijePodDogadjaja.length === 0 && (
+              <div className="sub-muted">Još uvek nema sesija.</div>
+            )}
+          </div>
+
+          <div className="sub-grid-4">
+            <div>
+              <label className="sub-label small">Početni datum</label>
+              <select
+                className="sub-input"
+                value={novaSesijapod.pocetanDatum}
+                onChange={(e) => { setNovaSesijapod({ ...novaSesijapod, pocetanDatum: e.target.value, pocetnoVreme: "", krajnjiDatum: "", krajnjeVreme: "" }); setSesijaErr(""); }}
+              >
+                <option value="">Izaberi</option>
+                {jedinstveniDatumi.map((d, i) => <option key={i} value={d}>{d}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="sub-label small">Početno vreme</label>
+              <select
+                className="sub-input"
+                value={novaSesijapod.pocetnoVreme}
+                onChange={(e) => { setNovaSesijapod({ ...novaSesijapod, pocetnoVreme: e.target.value, krajnjeVreme: "" }); setSesijaErr(""); }}
+                disabled={!novaSesijapod.pocetanDatum}
+              >
+                <option value="">Izaberi</option>
+                {dostupnaVremenaPocetak.map(v => <option key={v} value={v}>{v}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="sub-label small">Krajnji datum</label>
+              <select
+                className="sub-input"
+                value={novaSesijapod.krajnjiDatum}
+                onChange={(e) => { setNovaSesijapod({ ...novaSesijapod, krajnjiDatum: e.target.value, krajnjeVreme: "" }); setSesijaErr(""); }}
+                disabled={!novaSesijapod.pocetanDatum}
+              >
+                <option value="">Izaberi</option>
+                {jedinstveniDatumi.filter(d => d >= novaSesijapod.pocetanDatum).map((d, i) => <option key={i} value={d}>{d}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="sub-label small">Krajnje vreme</label>
+              <select
+                className="sub-input"
+                value={novaSesijapod.krajnjeVreme}
+                onChange={(e) => { setNovaSesijapod({ ...novaSesijapod, krajnjeVreme: e.target.value }); setSesijaErr(""); }}
+                disabled={!novaSesijapod.krajnjiDatum || !novaSesijapod.pocetnoVreme}
+              >
+                <option value="">Izaberi</option>
+                {dostupnaVremenaKraj.map(v => <option key={v} value={v}>{v}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <div className="sub-row end">
+            <button
+              className="btn-primary"
+              onClick={handleAddSesijapod}
+              disabled={!sesijaSpremna}
+              title={!sesijaSpremna ? "Popunite sva polja za sesiju" : "Dodaj sesiju"}
+            >
+              + Dodaj sesiju
+            </button>
+          </div>
+        </div>
+
+        {podErr && <div className="sub-error mt">{podErr}</div>}
       </div>
-      <div className="KreirajPodDogadjaj_dodaj_sesiju_forma">
-        <label>Početni datum:</label>
-        <select
-          value={novaSesijapod.pocetanDatum}
-          onChange={(e) => setNovaSesijapod({ ...novaSesijapod, pocetanDatum: e.target.value, pocetnoVreme: "", krajnjiDatum: "", krajnjeVreme: "" })}
-        >
-          <option value="">Izaberi datum</option>
-          {jedinstveniDatumi.map((datum, index) => (
-            <option key={index} value={datum}>
-              {datum}
-            </option>
-          ))}
-        </select>
-        <label>Početno vreme:</label>
-        <select
-          value={novaSesijapod.pocetnoVreme}
-          onChange={(e) => setNovaSesijapod({ ...novaSesijapod, pocetnoVreme: e.target.value, krajnjeVreme: "" })}
-        >
-          <option value="">Izaberi vreme</option>
-          {dostupnaVremenaPocetak.map((vreme) => (
-            <option key={vreme} value={vreme}>{vreme}</option>
-          ))}
-        </select>
-        <label>Krajnji datum:</label>
-        <select
-          value={novaSesijapod.krajnjiDatum}
-          onChange={(e) => setNovaSesijapod({ ...novaSesijapod, krajnjiDatum: e.target.value, krajnjeVreme: "" })}
-        >
-          <option value="">Izaberi datum</option>
-          {jedinstveniDatumi.filter(d => d >= novaSesijapod.pocetanDatum).map((datum, index) => (
-            <option key={index} value={datum}>
-              {datum}
-            </option>
-          ))}
-        </select>
-        <label>Krajnje vreme:</label>
-        <select
-          value={novaSesijapod.krajnjeVreme}
-          onChange={(e) => setNovaSesijapod({ ...novaSesijapod, krajnjeVreme: e.target.value })}
-        >
-          <option value="">Izaberi vreme</option>
-          {dostupnaVremenaKraj.map((vreme) => (
-            <option key={vreme} value={vreme}>{vreme}</option>
-          ))}
-        </select>
-        <button onClick={handleAddSesijapod}>Dodaj sesiju</button>
+
+      <div className="sub-modal-footer">
+        <button className="btn-primary" onClick={handleAddPodDogadjaj}>{editPodId ? 'Sačuvaj izmene' : 'Kreiraj poddogađaj'}</button>
+        <button className="btn-ghost" onClick={() => setKreirajPodDogadjajOpen(false)}>Otkaži</button>
       </div>
     </div>
-
-    <div className="KreirajPodDogadjaj_modal_dugmad">
-      <button onClick={handleAddPodDogadjaj}>Kreiraj poddogađaj</button>
-      <button onClick={() => setKreirajPodDogadjajOpen(false)}>Zatvori</button>
-    </div>
-
   </div>
-</div>
 )}
       </div>
       <IzborKategorijaPopup
@@ -2221,6 +2598,34 @@ const [izabraneKategorije, setIzabraneKategorije] = useState(dogadjaj?.kategorij
     </div>
   </div>
 </div>
+)}
+{prikazProvereCuvanja && (
+  <div className="ProveraCuvanja_popup_overlay" onClick={() => setPrikazProvereCuvanja(false)}>
+    <div className="ProveraCuvanja_popup_content" onClick={(e) => e.stopPropagation()}>
+      <h3>Potvrda čuvanja</h3>
+      <p>Da li ste sigurni da želite da sačuvate izmene?</p>
+      <div className="ProveraCuvanja_poruka">
+        <p>Ova akcija se ne može poništiti.</p>
+      </div>
+      <div className="ProveraCuvanja_dugmad">
+        <button
+          className="btn-da"
+          onClick={() => {
+            posaljiDogadjaj();
+            setPrikazProvereCuvanja(false);
+          }}
+        >
+          Da
+        </button>
+        <button
+          className="btn-ne"
+          onClick={() => setPrikazProvereCuvanja(false)}
+        >
+          Ne
+        </button>
+      </div>
+    </div>
+  </div>
 )}
       <Footer />
     </>

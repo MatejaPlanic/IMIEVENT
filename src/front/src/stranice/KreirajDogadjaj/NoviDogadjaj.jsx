@@ -11,8 +11,8 @@ function NoviDogadjaj() {
   return (
     <div className="app-root">
       <HeaderLogovan />
-      <div className="sadrzaj">
-        <div className="kreirajdogadjaj-bg">
+      <div className="sadrzajj">
+        <div className="kreirajdogadjaj-bgg">
         <div className="naslov-wrap">
           <button className="back-btn" onClick={() => navigate(-1)}>←</button>
           <h1 className="kreiraj-naslov">Šta kreiraš?</h1>
@@ -24,6 +24,7 @@ function NoviDogadjaj() {
           >
             <TbCalendarStar size={85} className="kartica-ikonica" />
             <div className="kartica-tekst">Događaj</div>
+            <div className="kartica-opis">Kreiraj novi događaj sa vremenom, lokacijom, zonama i kartama.</div>
           </div>
           <div
             className="kartica"
@@ -31,6 +32,7 @@ function NoviDogadjaj() {
           >
             <FaRegCalendarPlus size={85} className="kartica-ikonica" />
             <div className="kartica-tekst">Usluga</div>
+            <div className="kartica-opis">Dodaj uslugu sa opisom i cenama koje nudiš organizatorima.</div>
           </div>
         </div>
 

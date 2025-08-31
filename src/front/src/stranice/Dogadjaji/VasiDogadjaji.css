@@ -45,10 +45,30 @@
 
 .grid-karticaa {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 30px 30px;
+  /* Responsive tracks for event/purchased sections */
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  justify-items: center;
+  align-items: stretch;
   width: 100%;
 }
+
+/* Usluge: use same sizing behavior as on Usluge page */
+.sekcija[data-id="usluge"] .grid-karticaa {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  justify-content: initial;
+  justify-items: stretch;
+}
+/* Override card width inside this section to let grid define the size */
+.sekcija[data-id="usluge"] .usluga-karticaa {
+  width: 100%;
+  max-width: none;
+}
+/* Smaller typography for service cards only in this section */
+.sekcija[data-id="usluge"] .usluga-karticaa h2 { font-size: 16px; }
+.sekcija[data-id="usluge"] .usluga-karticaa .datum,
+.sekcija[data-id="usluge"] .usluga-karticaa .lokacija { font-size: 12px; }
+.sekcija[data-id="usluge"] .usluga-karticaa p { font-size: 13px; }
 
 .center {
   text-align: center;
@@ -79,7 +99,8 @@
   padding: 12px 16px;
   background-color: #e9f2ff;
   position: sticky;
-  top: 0;
+  /* Stick below the header to avoid overlap */
+  top: 78px;
   z-index: 10;
   border-bottom: 1px solid #ddd;
   justify-content: center;
@@ -220,14 +241,14 @@
 
 
 /* Animacije */
+/* Reveal content should be visible by default; keep light translate for animation only */
 .reveal {
-  opacity: 0;
-  transform: translateY(60px);
-  transition: all 0.8s ease;
+  opacity: 1;
+  transform: none;
+  transition: transform 0.6s ease;
 }
 
 .reveal.active {
-  opacity: 1;
   transform: translateY(0);
 }
 
@@ -255,18 +276,25 @@
     width: 100%;
     border-radius: 8px;
   }
+  .hero-section {
+    padding: 80px 16px;
+  }
+  .sekcija {
+    padding: 40px 16px;
+  }
 }
 
 .lista-sa-navigacijom {
   box-shadow: 4px 4px 4px rgb(203, 203, 203);
-  display: flex;
+  /* Arrows flank a centered grid */
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  justify-content: space-between;
   width: 100%;
   margin-top: 30px;
   padding: 20px 0px;
   border-radius: 20px;
-  gap: 20px;
+  gap: 12px;
   margin-bottom: 30px;
   min-height: 300px;
 }
@@ -291,13 +319,36 @@
   padding: 0 1rem;
 }
 
+/* Small screen tweaks for better centering and spacing */
+@media (max-width: 992px) {
+  .grid-karticaa {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .lista-sa-navigacijom p {
+    font-size: 1.75rem;
+    padding: 0 0.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid-karticaa {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  .lista-sa-navigacijom {
+    gap: 8px;
+    padding: 16px 0;
+  }
+  .lista-sa-navigacijom p {
+    font-size: 1.5rem;
+    padding: 0 0.5rem;
+  }
+}
+
 .popup-backdrop {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0; /* avoids 100vw/100vh overflow */
   background-color: rgba(0,0,0,0.6);
-  width: 100vw;
-  height: 100vh;
   z-index: 1000;
   display: flex;
   justify-content: center;
@@ -306,34 +357,99 @@
 
 .popup-content-aktivnosti {
   background: white;
-  padding: 30px;
-  border-radius: 12px;
-  max-height: 80%;
-  width: 90%;
-  max-width: 800px;
-  overflow-y: auto;
+  padding: 0;
+  border-radius: 14px;
+  width: min(92vw, 860px);
+  max-height: min(86vh, 820px);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+}
+.popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #eee;
+}
+.popup-header h2 { margin: 0; font-size: 20px; }
+.popup-close {
+  appearance: none;
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 8px;
 }
 .category-item:hover{
   cursor: pointer;
 }
 
 .lista-sa-navigacijomm {
-  box-shadow: 0px 4px 4px 4px rgb(203, 203, 203);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  position: relative;
   width: 100%;
-  margin-top: 30px;
-  padding: 20px 0px;
-  border-radius: 20px;
-  gap: 20px;
-  margin-bottom: 30px;
+  padding: 8px 44px 12px; /* space for overlay arrows */
+  box-sizing: border-box;
 }
 
 
 .lista-sa-navigacijomm p {
-  font-size: 2rem;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  font-size: 1.4rem;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: rgba(255,255,255,0.95);
+  border-radius: 9999px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
   cursor: pointer;
   user-select: none;
-  padding: 0 1rem;
+  color: #333;
+}
+.lista-sa-navigacijomm p:first-of-type { left: 8px; }
+.lista-sa-navigacijomm p:last-of-type { right: 8px; }
+.lista-sa-navigacijomm p:hover { background: white; }
+
+/* Constrain the activities list to scroll inside the popup */
+.popup-content-aktivnosti .aktivnosti-lista {
+  max-height: 60vh;
+  overflow: auto;
+  padding-right: 8px;
+}
+
+/* Loading state */
+.lista-sa-navigacijomm.loading { min-height: 220px; display: flex; align-items: center; justify-content: center; }
+.popup-loading { display: grid; place-items: center; gap: 10px; color: #444; }
+.popup-spinner {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 3px solid #e5e7eb; border-top-color: #4A628A;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.popup-footer {
+  padding: 10px 16px;
+  border-top: 1px solid #eee;
+  text-align: right;
+  color: #666;
+  font-size: 14px;
+}
+
+/* Softer list item styling */
+.aktivnost-kartica {
+  background: #f9fafb;
+  border: 1px solid #eee;
+  box-shadow: none;
+}
+
+@media (max-width: 600px) {
+  .popup-content-aktivnosti { width: 96vw; max-height: 88vh; }
+  .popup-header { padding: 12px 14px; }
+  .lista-sa-navigacijomm { margin: 12px; padding: 12px 8px; gap: 12px; }
+  .lista-sa-navigacijomm p { font-size: 1.6rem; padding: 0 0.6rem; }
 }

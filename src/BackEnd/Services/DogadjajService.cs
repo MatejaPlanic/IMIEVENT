@@ -7,6 +7,7 @@ using MongoDB.Driver;
 using RadSaBazom;
 using System.Linq;
 
+
 namespace BackEnd.Services
 {
     public class DogadjajService
@@ -14,6 +15,8 @@ namespace BackEnd.Services
         private readonly IMongoCollection<Dogadjaj> _dogadjaji;
         private readonly IMongoCollection<Korisnik> _korisnici;
         private readonly IMongoCollection<Notifikacija> _notifikacije;
+        
+
 
 
         public DogadjajService()
@@ -32,16 +35,16 @@ namespace BackEnd.Services
 
             await _dogadjaji.InsertOneAsync(dogadjaj);
 
-            // Pretpostavljamo da dogadjaj.KorisnikId sadrži ID korisnika koji kreira događaj
+            
             var kreatorId = dogadjaj.KorisnikId;
 
-            // Pronalazimo korisnika koji je kreator
+            
             var kreator = await _korisnici.Find(k => k.Id == kreatorId).FirstOrDefaultAsync();
 
             if (kreator == null)
                 return;
 
-            // Pronalazimo sve korisnike koji prate ovog kreatora
+            
             var pratioci = await _korisnici.Find(k => k.Pracenja.Contains(kreatorId)).ToListAsync();
 
             foreach (var pratilac in pratioci)
@@ -59,29 +62,88 @@ namespace BackEnd.Services
                 await _notifikacije.InsertOneAsync(notifikacija);
             }
         }
+        public async Task<List<Dogadjaj>> VratiPoInteresovanjimaAsync(List<string> interesovanja)
+        {
+            var filter = Builders<Dogadjaj>.Filter.AnyIn(d => d.Kategorija, interesovanja);
+            var dogadjaji = await _dogadjaji.Find(filter).ToListAsync();
+            return dogadjaji;
+        }
+
+
+
         public async Task<bool> AzurirajDogadjaj(Dogadjaj dogadjaj)
         {
             if (string.IsNullOrEmpty(dogadjaj.Id))
                 return false;
 
             var filter = Builders<Dogadjaj>.Filter.Eq(d => d.Id, dogadjaj.Id);
+            
+            var rezultat = _dogadjaji.Find(filter).FirstOrDefault();
+           
+            var rez = false;
+            if (rezultat.CenaUsluga != dogadjaj.CenaUsluga)
+            {
 
-            var update = Builders<Dogadjaj>.Update
-                .Set(d => d.Naziv, dogadjaj.Naziv)
-                .Set(d => d.Sesije, dogadjaj.Sesije)
-                .Set(d => d.Lokacija, dogadjaj.Lokacija)
-                .Set(d => d.Opis, dogadjaj.Opis)
-                .Set(d => d.Usluge, dogadjaj.Usluge)
-                .Set(d => d.Karte, dogadjaj.Karte)
-                .Set(d => d.Slike, dogadjaj.Slike)
-                .Set(d => d.Mapa, dogadjaj.Mapa)
-                .Set(d => d.TvojeUsluge, dogadjaj.TvojeUsluge)
-                .Set(d => d.Kategorija, dogadjaj.Kategorija)
-                .Set(d=>d.PodDogadjaji, dogadjaj.PodDogadjaji);
+                var RazlikaCena = rezultat.CenaUsluga - dogadjaj.CenaUsluga;
+              
+                Console.WriteLine(RazlikaCena);
+                if (RazlikaCena > 0)
+                {
+                    var transakcija = new Transakcija
+                    {
+                        Id = ObjectId.GenerateNewId().ToString(),
+                        Naziv = $"Dodali ste nove Usluge za: {dogadjaj.Naziv})",
+                        Iznos = RazlikaCena,
+                        Datum = DateTime.Today,
+                    };
+                    Console.WriteLine("Uslog je u skidanje");
 
-            var result = await _dogadjaji.UpdateOneAsync(filter, update);
+                    var odg = await KonekcijaiRadSaBazom.DodajTransakcijuUNovcanikuAsync(dogadjaj.KorisnikId, transakcija);
+                    rez = odg != null;
+                }
+                else if (RazlikaCena <= 0)
+                {
+                    Console.WriteLine("Uslog je u dodavanje");
+                    var transakcija = new Transakcija
+                    {
+                        Id = ObjectId.GenerateNewId().ToString(),
+                        Naziv = $"Sklonili ste Usluge za: {dogadjaj.Naziv})",
+                        Iznos = RazlikaCena,
+                        Datum = DateTime.Today,
+                    };
 
-            return result.ModifiedCount >= 0;
+
+                    var odg = await KonekcijaiRadSaBazom.DodajTransakcijuUNovcanikuAsync(dogadjaj.KorisnikId, transakcija);
+                    rez = odg != null;
+                }
+            }
+            else rez = true;
+
+
+
+            if (rez!=false)
+            {
+                var update = Builders<Dogadjaj>.Update
+                    .Set(d => d.Naziv, dogadjaj.Naziv)
+                    .Set(d => d.Sesije, dogadjaj.Sesije)
+                    .Set(d => d.Lokacija, dogadjaj.Lokacija)
+                    .Set(d => d.Opis, dogadjaj.Opis)
+                    .Set(d => d.Usluge, dogadjaj.Usluge)
+                    .Set(d => d.Karte, dogadjaj.Karte)
+                    .Set(d => d.Slike, dogadjaj.Slike)
+                    .Set(d => d.Mapa, dogadjaj.Mapa)
+                    .Set(d => d.TvojeUsluge, dogadjaj.TvojeUsluge)
+                    .Set(d => d.Kategorija, dogadjaj.Kategorija)
+                    .Set(d => d.PodDogadjaji, dogadjaj.PodDogadjaji)
+                    .Set(d => d.CenaUsluga, dogadjaj.CenaUsluga);
+
+
+
+                var result = await _dogadjaji.UpdateOneAsync(filter, update);
+
+                return result.ModifiedCount >= 0;
+            }
+            else return false;
         }
 
 
@@ -186,9 +248,40 @@ namespace BackEnd.Services
             return (dogadjaji, hasNextPage);
         }
 
+        public async Task<bool> ObrisiDogadjajAsync(string dogadjajId, string? userId = null)
+        {
+            if (string.IsNullOrWhiteSpace(dogadjajId))
+                return false;
 
 
+            var dog = await _dogadjaji
+                .Find(d => d.Id == dogadjajId)
+                .FirstOrDefaultAsync();
 
+            if (dog == null)
+                return false;
+
+            if (!string.IsNullOrEmpty(userId) && dog.KorisnikId != userId)
+                return false;
+
+            var delRes = await _dogadjaji.DeleteOneAsync(d => d.Id == dogadjajId);
+
+            await _notifikacije.DeleteManyAsync(n => n.IdDogadjaja == dogadjajId);
+
+            var korisnikFilter = Builders<Korisnik>.Filter.Eq(k => k.Id, dog.KorisnikId);
+            
+            await _korisnici.UpdateOneAsync(
+                korisnikFilter,
+                Builders<Korisnik>.Update.Inc(k => k.BrojKreiranihDogadjaja, -1)
+            );
+
+            await _korisnici.UpdateOneAsync(
+                korisnikFilter,
+                Builders<Korisnik>.Update.Max(k => k.BrojKreiranihDogadjaja, 0)
+            );
+
+            return delRes.DeletedCount > 0;
+        }
     }
 }
 

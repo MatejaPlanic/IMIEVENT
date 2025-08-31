@@ -623,3 +623,323 @@ position: fixed;
         grid-column: span 1;
     }
 }
+
+/* Overlay */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 16, 28, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+}
+
+/* Kartica */
+.sub-modal-card {
+  width: min(880px, 92vw);
+  max-height: 86vh;
+  overflow: auto;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+  padding: 18px 18px 14px;
+}
+
+/* Header / Footer */
+.sub-modal-header,
+.sub-modal-footer {
+  display: flex;
+  align-items: center;
+}
+.sub-modal-header {
+  justify-content: space-between;
+  border-bottom: 1px solid #eef1f6;
+  padding-bottom: 8px;
+}
+.sub-modal-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #24324b;
+}
+
+.sub-modal-body {
+  padding: 12px 2px;
+}
+
+.sub-modal-footer {
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid #eef1f6;
+  padding-top: 10px;
+}
+
+/* Inputs */
+.sub-section { margin: 10px 0 14px; }
+.sub-label { display:block; font-weight:600; margin-bottom:6px; color:#2b3b56; }
+.sub-label .req { color:#c3362d; margin-left:4px; }
+.sub-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #dfe5f0;
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .15s ease;
+  background: #fbfdff;
+}
+.sub-input:focus { border-color: #4363ad; }
+
+/* Grid za sesije */
+.sub-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+@media (max-width: 900px){
+  .sub-grid-4 { grid-template-columns: 1fr 1fr; }
+}
+
+/* Chips */
+.sub-chips { display:flex; gap:8px; flex-wrap:wrap; margin: 8px 0; }
+.sub-chip {
+  background: #eaf0fd;
+  color: #27406b;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+/* Buttons */
+.btn-primary {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #4363ad;
+  color: #fff;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-primary:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.btn-ghost {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f3f6fc;
+  color: #334e7b;
+  border: 1px solid #e3e9f5;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Helpers */
+.sub-row { display:flex; align-items:center; gap:10px; }
+.sub-row.space-between { justify-content: space-between; }
+.sub-row.end { justify-content: flex-end; }
+.sub-error {
+  color: #c3362d;
+  font-weight: 700;
+}
+.sub-muted { color:#7d8aa5; font-size: 14px; }
+.mt { margin-top: 8px; }
+.sub-modal-header .btn-ghost {
+  line-height: 1;
+  font-size: 18px;
+}
+
+.sub-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sub-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #eef3ff;
+  color: #1f2a44;
+  border: 1px solid #d9e4ff;
+  border-radius: 999px;
+  padding: 6px 10px 6px 12px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.sub-chip-remove {
+  appearance: none;
+  border: none;
+  background: #ffeded;
+  color: #b52222;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+}
+
+.sub-chip-remove:hover {
+  background: #ffdcdc;
+}
+
+.sub-chip-remove:focus {
+  outline: 2px solid #7aa2ff;
+  outline-offset: 2px;
+}
+/* === Resurs kartica (small) – poboljšan layout za duge naslove === */
+.resurs-kartica.small {
+  position: relative;
+  display: grid;
+  grid-template-columns: 72px 1fr;     /* slika | sadržaj */
+  gap: 12px;
+  align-items: start;
+  padding: 12px 48px 12px 12px;        /* desno ostavljen prostor za X */
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid rgba(0,0,0,.06);
+  box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  transition: box-shadow .15s ease, transform .12s ease, border-color .15s ease;
+  cursor: pointer;
+  min-height: 88px;                    /* stabilnija visina */
+}
+
+.resurs-kartica.small:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0,0,0,.08);
+  border-color: rgba(0,0,0,.08);
+}
+
+/* Slika unutar postojeće <img class="resurs-slika" /> */
+.resurs-kartica.small .resurs-slika,
+.resurs-kartica.small .resurs-slika-placeholder {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #f3f4f6;
+  border: 1px solid rgba(0,0,0,.06);
+}
+
+/* Telo */
+.resurs-kartica.small .resurs-info {
+  min-width: 0;                        /* omogućava text-overflow unutar grida */
+}
+
+/* Naslov – do 3 reda, bez ružnog prelamanja */
+.resurs-kartica.small .resurs-naziv {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;               /* ⟵ promeni na 2 ako želiš još kompaktnije */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0 0 4px 0;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.25;
+  color: #111827;
+  word-break: break-word;              /* rešenje za jako duge reči */
+}
+
+/* Podnaslov */
+.resurs-kartica.small .resurs-paket {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;               /* do 2 reda */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #6b7280;
+}
+
+/* Cena (ako postoji) – bedž desno dole */
+.resurs-kartica.small .resurs-cena {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #111827;
+  font-weight: 700;
+  font-size: 13px;
+  border: 1px solid rgba(0,0,0,.06);
+  white-space: nowrap;
+}
+
+/* X dugme – više ne prelazi preko naslova */
+.resurs-kartica.small .ukloni-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(0,0,0,.10);
+  background: #fff;
+  color: #374151;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background .12s, color .12s, box-shadow .12s, transform .12s;
+  z-index: 1;                          /* iznad slike/teksta */
+}
+.resurs-kartica.small .ukloni-btn:hover {
+  background: #c20000;
+  color: #111827;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+.resurs-kartica.small .ukloni-btn:active { transform: scale(.96); }
+
+/* Mobile fine-tune */
+@media (max-width: 520px) {
+  .resurs-kartica.small {
+    grid-template-columns: 64px 1fr;
+    padding: 10px 44px 10px 10px;
+    border-radius: 12px;
+    min-height: 80px;
+  }
+  .resurs-kartica.small .resurs-slika,
+  .resurs-kartica.small .resurs-slika-placeholder {
+    width: 64px; height: 64px; border-radius: 10px;
+  }
+  .resurs-kartica.small .resurs-naziv { font-size: 15px; -webkit-line-clamp: 2; }
+  .resurs-kartica.small .resurs-paket { font-size: 12px; }
+  .resurs-kartica.small .ukloni-btn { width: 26px; height: 26px; top: 6px; right: 6px; }
+  .resurs-kartica.small .resurs-cena { font-size: 12px; padding: 3px 8px; right: 10px; bottom: 10px; }
+}
+
+.sesije-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  .sesija-item { background: #0f1115; border-color: rgba(255,255,255,.08); color: #e5e7eb; }
+}
+.sesija-item {
+  padding: 8px 12px;
+  border: 1px solid rgba(0,0,0,.12);
+  border-radius: 8px;          /* svetlo plava pozadina */
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: black;              /* tamno siva */
+}
+
+.sesija-item:hover {
+  background: #dbeafe;          /* još jača plava kad hoveruješ */
+  border-color: rgba(0,0,0,.18);
+}
+
+
+
+

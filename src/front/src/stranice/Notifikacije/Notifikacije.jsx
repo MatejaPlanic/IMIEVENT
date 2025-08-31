@@ -2,16 +2,16 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom";
 import * as signalR from "@microsoft/signalr";
 import HederLogovan from "../../komponente/HederLogovan";
+
 import Footer from "../../komponente/Footer";
 import "./Notifikacije.css";
 import config from "../../config";
+import Loader, { CenteredLoader } from "../../komponente/Loader";
 
 const HUB_URL = `${String(config.baseURL).replace(/\/$/, "")}/hubs/notifikacije`;
 
 const getToken = () =>
-  sessionStorage.getItem("token") ||
   localStorage.getItem("token") ||
-  sessionStorage.getItem("jwt_token") ||
   localStorage.getItem("jwt_token") ||
   "";
 
@@ -68,15 +68,21 @@ export default function Notifikacije() {
   const followedSetRef = useRef(new Set());
   const connRef = useRef(null);
   const bannerTimer = useRef(null);
-
+  const prevTitleRef = useRef(document.title);
+  useEffect(() => {
+  return () => {
+    document.title = prevTitleRef.current || "App";
+  };
+}, []);
   const unreadCount = useMemo(
     () => (Number.isFinite(badge) ? badge : items.filter((x) => !x.procitano).length),
     [badge, items]
   );
 
-  useEffect(() => {
-    document.title = unreadCount > 0 ? `(${unreadCount}) Notifikacije` : "Notifikacije";
-  }, [unreadCount]);
+useEffect(() => {
+  document.title =
+    unreadCount > 0 ? `(${unreadCount}) Notifikacije` : "Notifikacije";
+}, [unreadCount]);
 
   const fetchUserByIdCached = useCallback(async (id) => {
     if (!id) return null;
@@ -304,7 +310,7 @@ export default function Notifikacije() {
           <div className="Noti_lista">
             {loading ? (
               <div className="Noti_učitavanje_omotač">
-                <div className="Noti_spinner" />
+                <CenteredLoader text="Učitavanje notifikacija…" minHeight={160} />
               </div>
             ) : items.length === 0 ? (
               <div className="Noti_prazan_omotač">

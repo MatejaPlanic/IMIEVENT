@@ -3,6 +3,7 @@ import "./JavniProfil.css";
 import profil from './profil.png';
 import config from "../config";
 import arsenal from "./arsenal.jpg";
+import Loader, { CenteredLoader } from "./Loader";
 
 function StatCard({ label, value, onClick }) {
   return (
@@ -37,7 +38,7 @@ const JavniProfil = ({ idkorisnika }) => {
   const titleOf = (x) => x?.naziv || x?.nazivDogadjaja || x?.nazivResursa || "Bez naziva";
   const subOf = (x) => x?.lokacijaDogadjaja || x?.lokacija || x?.opis || "";
   const imgOf = (x) => {
-    const b64 = x?.slikaBase64 || x?.slikaDogadjaja || x?.SlikaDogadjaja || null;
+    const b64 = x?.slikaBase64 || x?.slikaDogadjaja || x?.SlikaDogadjaja || x?.slika || null;
     return b64 ? (b64.startsWith("data:") ? b64 : `data:image/png;base64,${b64}`) : null;
   };
 
@@ -46,9 +47,9 @@ const JavniProfil = ({ idkorisnika }) => {
   const fetchKorisnici = async () => {
     try {
       const [resJa, resKorisnik, resPraceni] = await Promise.all([
-        fetch(`${config.baseURL}/api/DajKorisnika`, { headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } }),
-        fetch(`${config.baseURL}/api/DajKorisnika/po-id/${idkorisnika}`, { headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } }),
-        fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/ListaZapracenih`, { headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } })
+  fetch(`${config.baseURL}/api/DajKorisnika`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }),
+  fetch(`${config.baseURL}/api/DajKorisnika/po-id/${idkorisnika}`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }),
+  fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/ListaZapracenih`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } })
       ]);
 
       setJa(await resJa.json());
@@ -80,7 +81,7 @@ useEffect(() => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem("token")}`
+          Authorization: `Bearer ${localStorage.getItem("token")}`
         },
         body: JSON.stringify({ korisnikId: idkorisnika, strana: novaStrana, velicinaStrane })
       });
@@ -102,11 +103,11 @@ useEffect(() => {
 
   const dodaj = async () => {
     try {
-      await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Zaprati?korisnikZaZapracivanjeId=${idkorisnika}`, { headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } });
-      if (sessionStorage.getItem("token")) {
+  await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Zaprati?korisnikZaZapracivanjeId=${idkorisnika}`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
+  if (localStorage.getItem("token")) {
         await fetch(`${config.baseURL}/api/Aktivnost`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionStorage.getItem("token")}` },
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` },
           body: JSON.stringify({ Tip: "Pracenja", Aktinovst: `Zapratili ste korisnika: ${korisnik.username}`, datum: todayString() })
         });
       }
@@ -116,11 +117,11 @@ useEffect(() => {
 
   const izbrisi = async () => {
     try {
-      await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${idkorisnika}`, { method: "DELETE", headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } });
-      if (sessionStorage.getItem("token")) {
+  await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${idkorisnika}`, { method: "DELETE", headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
+  if (localStorage.getItem("token")) {
         await fetch(`${config.baseURL}/api/Aktivnost`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionStorage.getItem("token")}` },
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` },
           body: JSON.stringify({ Tip: "Otpracenja", Aktinovst: `Otpratili ste korisnika: ${korisnik.username}`, datum: todayString() })
         });
       }
@@ -128,7 +129,9 @@ useEffect(() => {
     } catch (err) { console.error(err); }
   };
 
-  if (!korisnik) return <div style={{ textAlign: "center", marginTop: "5vh" }}>Učitavanje...</div>;
+  if (!korisnik) return (
+    <CenteredLoader text="Učitavanje profila…" minHeight={320} />
+  );
 
   const datum = korisnik.datumRodjenja ? new Date(korisnik.datumRodjenja).toLocaleDateString() : "";
 
@@ -213,7 +216,9 @@ useEffect(() => {
               <button className="pp-close" onClick={() => setShowDogadjaji(false)}>✕</button>
             </div>
 
-            {loading && <div className="pp-state">Učitavam…</div>}
+            {loading && (
+              <div className="pp-state"><CenteredLoader text="Učitavanje događaja…" minHeight={160} /></div>
+            )}
             {error && !loading && <div className="pp-err">{error}</div>}
 
             {!loading && !error && dogadjaji.length > 0 && (

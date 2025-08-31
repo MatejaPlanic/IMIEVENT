@@ -1,4 +1,4 @@
-.body .usluga-karticaa {
+.usluga-karticaa {
   border: 1px solid #ddd;
   padding: 16px;
   border-radius: 10px;
@@ -8,6 +8,9 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  width: 300px; /* static size for services */
+  max-width: 300px;
+  box-sizing: border-box;
   
 }
 
@@ -47,7 +50,8 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  width: 220px;
+  width: 280px;
+  max-width: 280px;
   min-height: 140px;
    max-width: 100%;
   word-wrap: break-word;
@@ -78,4 +82,9 @@
   color: #4a628a;
   line-height: 1.4;
   
+}
+
+@media (max-width: 480px) {
+  .usluga-karticaa { max-width: 100%; }
+  .Izbor { max-width: 100%; }
 }

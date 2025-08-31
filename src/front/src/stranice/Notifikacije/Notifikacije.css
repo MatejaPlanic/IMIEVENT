@@ -4,7 +4,8 @@
 .Noti_kontejner {
     background-color: #f0f2f5;
     min-height: 100vh;
-    padding-top: 70px; /* Razmak od gornjeg hedera */
+    padding-top: 70px;
+    padding-bottom: 70px; /* Razmak od gornjeg hedera */
     font-family: Arial, sans-serif;
 }
 

@@ -14,22 +14,26 @@ a{
 }
 
 header{
-    background-color: #4A628A;
+    background: linear-gradient(135deg, #4A628A, #dca752);
     color: white;
-    padding: 1rem 0;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
 }
 
 .container{
-    max-width: 1440px;
     width: 100%;
-    margin: 0 auto;
-    padding: 0 1rem;
+    margin: 0;
+    padding: 0;
 }
 
 .container nav{
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
 }
 
 .container nav .logo{
@@ -37,18 +41,20 @@ header{
     cursor: pointer;
     display: flex;
     flex-direction: row;
+    align-items: center;
+    justify-content: center;
 }
 
 .container .logo img {
-  width: 40px;
-  height: 50px;
+ width: 35px;
+  height: 40px;
   margin-right: 10px;
 }
 
 
 
 .container button {
-  background-color: #FFC107;
+  background-color: #4A628A;
   color: white;
   border: none;
   padding: 10px 20px; 
@@ -74,7 +80,10 @@ header{
 .container .linkovi{
     display: flex;
     list-style: none;
-    
+}
+
+.container .linkovi li:hover a{
+    color: #FFC107;
 }
 
 .container .likovi li{
@@ -93,6 +102,11 @@ header{
     font-size: 1.5rem;
     cursor: pointer;
     display: none;
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 8px;
+    padding: 6px 10px;
 }
 
 @media (max-width: 900px){
@@ -102,25 +116,46 @@ header{
 
     .container .linkovi{
         flex-direction: column;
-        justify-content: space-evenly;
-        background-color: #4A628A;
-        position: absolute;
-        width: 250px;
-        height: 250px;
-        top: -800px;
+        justify-content: flex-start;
+        background: #2e3c57;
+        position: fixed;
+        width: min(78vw, 320px);
+        height: 100dvh;
+        top: 0;
         right: 0;
-        z-index: 10;
-        align-items: center;
+        padding: 80px 16px 16px;
+        z-index: 1001;
+        align-items: flex-start;
+        gap: 8px;
+        transform: translateX(100%);
+        transition: transform 240ms ease;
     }
     .container .linkovi li{
         width: 100%;
-        text-align: center;
+        text-align: left;
     }
     .container .linkovi li:hover a{
        color: #FFC107;
     }
 
     .linkovi.active{
-        top: 80px;
+        transform: translateX(0);
     }
+}
+
+.loginHeder:hover{
+      color: #4a628a !important;
+}
+
+.registerHeder:hover{
+    background-color:#6486bc !important;
+}
+
+/* Backdrop for off-canvas */
+.nav-backdrop{
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(2px);
+    z-index: 1000;
 }

@@ -54,5 +54,6 @@ namespace BackEnd.DTO
 
         public List<DogadjajTvojaUsluga>? TvojeUsluge { get; set; }
         public List<DogadjajPodDogadjaj>? PodDogadjaji { get; set; }
+        public double CenaUsluga { get; set; } = 0;
     }
 }

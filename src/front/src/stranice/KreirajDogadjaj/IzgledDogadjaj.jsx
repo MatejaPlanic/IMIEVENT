@@ -6,6 +6,7 @@ import { useDogadjaj } from "./DogadjajContext";
 import "./IzgledDogadjaj.css";
 import PrikazDogadjajMape from "./PrikazDogadjajMape";
 import config from "../../config";
+import Loader from "../../komponente/Loader";
 // Helper za lep prikaz datuma/vremena
 function formatDatumSesije(s) {
   if (!s) return "";
@@ -118,7 +119,7 @@ export default function IzgledDogadjaj() {
       const res = await fetch(`${config.baseURL}/api/PrimajDogadjaj`, {
         method: "POST",
         headers: {
-          Authorization: "Bearer " + sessionStorage.getItem("token"),
+          Authorization: "Bearer " + localStorage.getItem("token"),
         },
         body: formData,
       });
@@ -132,7 +133,7 @@ export default function IzgledDogadjaj() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: "Bearer " + sessionStorage.getItem("token"),
+          Authorization: "Bearer " + localStorage.getItem("token"),
         },
         body: JSON.stringify({
           Tip: "Kreiranje Dogadjaja",
@@ -178,6 +179,11 @@ export default function IzgledDogadjaj() {
       {console.log(dogadjaj)}
       <HederLogovan />
       <div className="sadrzaj">
+        {loading && (
+          <div style={{ display: 'grid', placeItems: 'center', minHeight: '40vh' }}>
+            <Loader text="Čuvanje događaja…" />
+          </div>
+        )}
         <div id="izlged-dogadjajbg">
           <div id="izlged-content">
             <div id="izgled-title-row">

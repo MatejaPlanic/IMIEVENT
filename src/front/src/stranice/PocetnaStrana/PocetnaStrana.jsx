@@ -7,28 +7,34 @@ import Footer from '../../komponente/Footer'
 import InteresovanjaZuto from '../../komponente/DogadjajiInteresovanja';
 import './Aktivizam.css'
 import KarticaSaDogadjajem from './KarticaSaDogadjajem';
-
+import './PocetnaStrana.css';
+import { useNavigate } from "react-router-dom";
 
 function PocetnaStrana() {
-  useEffect(() => {
-      if (sessionStorage.getItem("ulogovan") === null) {
-        sessionStorage.setItem("ulogovan", "false");
-      }
+  const navigate = useNavigate();
 
-      if(sessionStorage.getItem("token") === null)
+  useEffect(() => {
+    if(localStorage.getItem("ulogovan") === "true")
       {
-         sessionStorage.setItem("token", "");
+         navigate("/pocetna");
+      }
+      if (localStorage.getItem("ulogovan") === null) {
+        localStorage.setItem("ulogovan", "false");
+      }
+      
+      if(localStorage.getItem("token") === null)
+      {
+         localStorage.setItem("token", "");
       }
     }, []);
 
   return (
     <div id='pocetna'>
-      <div>
-      <Heder></Heder>
-     
-      <Kategorije/>
-      <Aktivizam/>
-      <InteresovanjaZuto/>
+      <Heder />
+      <div className="pocetna-container">
+        <Kategorije/>
+        <Aktivizam/>
+        <InteresovanjaZuto/>
       </div>
       <Footer></Footer>
     </div>

@@ -18,7 +18,7 @@ export default function EventCard({
   onZvezdicaKlik = () => {}
 }) {
   const [omiljeniDogadjajiId, setOmiljeniDogadjajiId] = useState([]);
-  const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
 
   useEffect(() => {
     fetch(`${config.baseURL}/api/OmiljeniDogadjaji/VratiOmiljene`, {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import HederLogovan from "../../komponente/HederLogovan";
+import Loader, { CenteredLoader } from "../../komponente/Loader";
 import Footer from "../../komponente/Footer";
 import { MapContainer, TileLayer, Polygon, Marker, Popup, ZoomControl } from "react-leaflet";
 import L from "leaflet";
@@ -90,7 +91,7 @@ export default function DogadjajKlik() {
         setLoading(false);
 
         // ne čekamo – ali i ovo zaštitimo od tokena koji može nestati
-        const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
         if (token) {
           fetch(`${config.baseURL}/api/Aktivnost`, {
             method: "POST",
@@ -123,7 +124,7 @@ export default function DogadjajKlik() {
     return (
       <>
         <HederLogovan />
-        <div className="main-1200"><div className="tab-sadrzaj">Učitavanje...</div></div>
+        <div className="main-1200"><div className="tab-sadrzaj"><CenteredLoader text="Učitavanje detalja…" minHeight={240} /></div></div>
         <Footer />
       </>
     );
@@ -193,7 +194,7 @@ function TabOdogadjaju({ dogadjaj }) {
       slika: null,
     });
 useEffect(() => {
-    const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
     fetch(`${config.baseURL}/api/DajKorisnikaParcijalno`, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -465,7 +466,7 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
   };
 
   const kupiKartu = (karta) => {
-    const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
     const kolicina = kolicine[karta.naziv] || 0;
     if (kolicina <= 0) {
       alert("Molimo odaberite količinu veću od nule.");
@@ -642,7 +643,7 @@ return <div className="galerija-blank">Nema slika za prikaz.</div>;
 }
 
 function TabResursi({ resursi, tvojeUsluge,podeventovi }) {
-  const idKorisnika = sessionStorage.getItem("id");
+  const idKorisnika = localStorage.getItem("id");
   const [popupOpen, setPopupOpen] = useState(false);
   const [odabranaUsluga, setOdabranaUsluga] = useState(null);
   const [odabranaUslugalokalna, setOdabranaUslugalokalna] = useState(null);
@@ -754,7 +755,7 @@ function TabOrganizator({ kreatorId }) {
 
     fetch(`${config.baseURL}/api/DajKorisnika/po-id/${kreatorId}`, {
       headers: {
-        Authorization: "Bearer " + sessionStorage.getItem("token"),
+  Authorization: "Bearer " + localStorage.getItem("token"),
       },
       signal: ac.signal,
     })
@@ -774,7 +775,7 @@ function TabOrganizator({ kreatorId }) {
 
   if (greska)
     return <div className="org-blank">Organizator nije pronađen ili nemate pristup.</div>;
-  if (!org) return <div className="org-loading">Učitavanje...</div>;
+  if (!org) return <div className="org-loading"><CenteredLoader text="Učitavanje organizatora…" minHeight={160} /></div>;
   return (
     <div className="org-card">
       <img

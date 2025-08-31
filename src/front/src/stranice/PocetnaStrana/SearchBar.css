@@ -1,8 +1,10 @@
 .search-bar-container {
   text-align: center;
-  background: linear-gradient(to bottom, #8393a8, #eef6f7); 
+background: linear-gradient(50deg, #4A628A, #74e4f852);
   padding: 40px 2vh;
   padding-bottom: 10px;
+
+ 
 }
 
 .subtitle {

@@ -21,30 +21,30 @@ function Heder(){
     };
 
     return(
-        <header>
+        <header className={isOpen ? 'nav-open' : ''}>
         <div className="container">
         <nav>
             <div className="logo">
               <Link to="/"><img src={logo} alt=""  /></Link>
                 <h2>IMI<br />Event</h2>
             </div>
-            <ul className={isOpen ? "linkovi active" : "linkovi"}>
-                <li><Link to="/kalendar">Kalendar</Link></li>
-                <li><Link to="/dogadjaji">Događaji</Link></li>
-                <li><Link to="/sve-usluge">Usluge</Link></li>
+            <ul className={isOpen ? "linkovi active" : "linkovi"} onClick={() => setIsOpen(false)}>
+                <li><Link to="/kalendar"><b>Kalendar</b></Link></li>
+                <li><Link to="/dogadjaji"><b>Događaji</b></Link></li>
+                <li><Link to="/sve-usluge"><b>Usluge</b></Link></li>
             </ul>
 
             <div className="desno">
-              <button onClick={funkcijaDogadjaj}>Kreiraj <br /> Događaj</button>
-              <Link to="/login">Log in</Link>
-              <button><Link to="/signup">Sign up</Link></button>
+              <Link to="/login" className='loginHeder'><b>Log in</b></Link>
+              <button className='registerHeder'><Link to="/signup" ><b>Sign up</b></Link></button>
             </div>
             
 
-            <div className="icn" onClick={toggleMenu}>
+            <button className="icn" aria-label="Otvori meni" aria-expanded={isOpen} onClick={toggleMenu}>
                 <FaBars />
-            </div>
+            </button>
         </nav>
+        {isOpen && <div className="nav-backdrop" onClick={() => setIsOpen(false)} />}
         </div>
         </header>
     );

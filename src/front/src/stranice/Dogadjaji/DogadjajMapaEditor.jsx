@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
+import Loader, { CenteredLoader } from "../../komponente/Loader";
 import MapaDogadjaja from "../KreirajDogadjaj/MapaDogadjaja";
 import "./DogadjajMapaEditor.css";
 import config from "../../config"
@@ -166,7 +167,7 @@ export default function DogadjajMapaEditor() {
       const { Mapa: _drop1, mapa: _drop2, Id: _drop3, id: _drop4, ...rest } = dogadjaj || {};
       const body = { ...rest, Id: idValue, Mapa: newMapDto };
 
-      const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
       const headers = {
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -228,8 +229,7 @@ export default function DogadjajMapaEditor() {
 
         {loading ? (
           <div className="dme-card">
-            <div className="dme-skeleton" />
-            <div className="dme-skeleton small" />
+            <CenteredLoader text="Učitavanje mape…" minHeight={240} />
           </div>
         ) : (
           <div className="dme-card">

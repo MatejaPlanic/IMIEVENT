@@ -1,8 +1,35 @@
+/* ====== Osnove / promenljive / reset ====== */
 @import url('https://fonts.googleapis.com/css?family=Montserrat:400,600,700&display=swap');
-body, .kreirajdogadjaj-page, .kreirajdogadjaj-content, input, select, textarea, button {
+
+:root{
+  --bg:#f4f6fa;
+  --card:#fff;
+  --text:#393643;
+  --muted:#b6b6b6;
+  --line:#d1d3db;
+  --primary:#4A628A;
+  --primary-dark:#365099;
+  --shadow:0 8px 32px #0001;
+  --radius:12px;
+  --space:clamp(12px, 2.2vw, 24px);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body,
+.kreirajdogadjaj-page,
+.kreirajdogadjaj-content,
+input, select, textarea, button {
   font-family: 'Montserrat', Arial, sans-serif !important;
 }
 
+body { background: var(--bg); margin: 0; color: var(--text); }
+
+/* ====== Stranica / container ====== */
 .kreirajdogadjaj-page {
   min-height: 100vh;
   display: flex;
@@ -10,180 +37,193 @@ body, .kreirajdogadjaj-page, .kreirajdogadjaj-content, input, select, textarea, 
 }
 
 .kreirajdogadjaj-bg {
-  background: #f4f6fa;
+  background: var(--bg);
   flex: 1;
   width: 100%;
   display: flex;
   justify-content: center;
   min-height: calc(100vh - 120px);
   box-sizing: border-box;
-  padding-top: 32px;
-  padding-bottom: 32px;
+  padding: clamp(16px, 3vw, 40px); /* ostaju bočne margine i na mobilu */
 }
 
 .kreirajdogadjaj-content {
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 8px 32px #0001;
-  padding: 38px 42px 28px 42px;
-  width: 950px;
-  max-width: 98vw;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  /* širina koja se ne zalepi za ivice + fluidno */
+  width: 100%;
+  max-width: clamp(320px, 92vw, 1100px);
+  padding: clamp(18px, 3.2vw, 42px);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-/* Naslov */
+/* ====== Naslov ====== */
 .kreirajdogadjaj-title-row {
   display: flex;
   align-items: center;
   gap: 14px;
   margin-bottom: 14px;
 }
+
 .kreirajdogadjaj-back {
   background: none;
   border: none;
-  font-size: 2rem;
+  font-size: clamp(1.6rem, 1.2vw + 1.2rem, 2rem);
   color: #393643;
   cursor: pointer;
 }
+
 .kreirajdogadjaj-title {
-  font-size: 2.4rem;
+  font-size: clamp(1.4rem, 1.2vw + 1.2rem, 2.4rem);
   font-weight: 800;
   color: #393643;
   letter-spacing: 0.6px;
   margin: 0;
-  font-family: 'Montserrat', Arial, sans-serif;
 }
 
-/* Progress bar */
+/* ====== Progress bar ====== */
 .kreirajdogadjaj-progressbar {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0;
-  margin-bottom: 34px;
-  margin-top: 0;
+  margin: 8px 0 26px 0;
   width: 100%;
+  flex-wrap: wrap;           /* može u novi red na malim ekranima */
+  row-gap: 8px;
 }
+
 .progress-item {
   display: flex;
   flex-direction: column;
   align-items: center;
   min-width: 70px;
   z-index: 2;
+  flex: 0 1 auto;
 }
+
 .progress-circle {
-  width: 28px;
-  height: 28px;
+  width: clamp(26px, 3vw, 34px);
+  height: clamp(26px, 3vw, 34px);
   background: #ededf2;
   border: 2.5px solid #d1d3db;
   border-radius: 50%;
   color: #b6b6b6;
   font-weight: 700;
-  font-size: 1.13rem;
+  font-size: clamp(.9rem, 0.5vw + .75rem, 1.13rem);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 7px;
+  margin-bottom: 6px;
   transition: border 0.2s, background 0.2s, color 0.2s;
-  font-family: 'Montserrat', Arial, sans-serif;
 }
+
 .progress-item.active .progress-circle {
   background: #fff;
-  border-color: #4A628A;
+  border-color: var(--primary);
   color: #21385c;
 }
+
 .progress-label {
-  font-size: 1.07rem;
-  color: #b6b6b6;
+  font-size: clamp(.85rem, .35vw + .8rem, 1.07rem);
+  color: var(--muted);
   font-weight: 600;
   text-align: center;
   margin-top: 0px;
   min-width: 50px;
-  font-family: 'Montserrat', Arial, sans-serif;
 }
+
 .progress-item.active .progress-label {
   color: #21385c;
   font-weight: 700;
 }
+
 .progress-line {
   flex: 1;
   height: 2.5px;
-  background: #d1d3db;
+  background: var(--line);
   margin: 0 3px 13px 3px;
   border-radius: 2px;
   z-index: 1;
 }
 
-/* Kartica za svaku sekciju */
+/* Na vrlo malom ekranu sakrij linije da se ne lome ružno */
+@media (max-width: 640px) {
+  .progress-line { display: none; }
+  .progress-item { min-width: 25%; } /* 4 stavke u dva reda po potrebi */
+}
+
+/* ====== Kartice (sekcije) ====== */
 .formcard {
   background: #fafbfc;
   border: 1.5px solid #e6e7ed;
   border-radius: 10px;
   box-shadow: 0 1px 8px #0001;
   margin-bottom: 20px;
-  padding: 30px 28px 18px 28px;
+  padding: clamp(16px, 2.2vw, 30px);
   display: flex;
   flex-direction: column;
   gap: 0;
 }
+
 .formcard-title {
-  font-size: 1.33rem;
+  font-size: clamp(1.1rem, .5vw + 1rem, 1.33rem);
   font-weight: 700;
   color: #1c2342;
-  margin-bottom: 22px;
+  margin-bottom: clamp(14px, 1.2vw, 22px);
   letter-spacing: 0.12px;
   text-align: left;
-  font-family: 'Montserrat', Arial, sans-serif;
 }
-.formcard-title.blue-title {
-  color: #2151b8;
-}
-.formcard-content {
-  width: 100%;
-}
+.formcard-title.blue-title { color: #2151b8; }
 
-/* Datum & vreme kartica */
+.formcard-content { width: 100%; }
+
+/* ====== Datum & vreme kartica ====== */
 .datetime-card {
   border: 1.5px solid #e6e7ed;
   background: #fff;
   border-radius: 10px;
-  padding: 22px 18px 14px 18px;
+  padding: clamp(14px, 2vw, 22px);
   margin-bottom: 8px;
   box-shadow: 0 1px 8px #0001;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
+
 .datetime-header-row {
   display: flex;
   align-items: center;
   margin-bottom: 7px;
 }
+
 .datetime-label {
-  font-size: 1.07rem;
+  font-size: clamp(.95rem, .35vw + .9rem, 1.07rem);
   color: #253e7d;
   font-weight: 600;
   margin-left: 4px;
-  font-family: 'Montserrat', Arial, sans-serif;
 }
+
 .datetime-row {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-top: 10px;
+  flex-wrap: wrap; /* ne cepa layout kad nema mesta */
 }
+
 .datetime-field {
-  flex: 1;
+  flex: 1 1 220px; /* minimalna širina po polju, posle se lomi u novi red */
   display: flex;
   align-items: center;
 }
-.datetime-plus {
-  display: flex;
-  align-items: center;
-}
+
+.datetime-plus { display: flex; align-items: center; }
+
 .plus-btn {
   background: #edf2fa;
   border: 1.4px solid #b2bad7;
@@ -195,39 +235,38 @@ body, .kreirajdogadjaj-page, .kreirajdogadjaj-content, input, select, textarea, 
   transition: background 0.15s, border 0.16s;
   justify-content: center;
   align-items: center;
-  font-family: 'Montserrat', Arial, sans-serif;
   margin-bottom: 4px;
 }
-.plus-btn:hover {
-  background: #d5e6fa;
-  border-color: #4A628A;
-}
+.plus-btn:hover { background: #d5e6fa; border-color: var(--primary); }
 
-/* Redovi forme */
+/* ====== Redovi forme (grid) ====== */
 .form-row {
-  display: flex;
-  gap: 22px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0,1fr));
+  gap: clamp(12px, 2vw, 22px);
   margin-bottom: 6px;
 }
+
 .form-col {
-  flex: 1;
+  grid-column: span 6;      /* 2 kolone by default */
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
+
+@media (max-width: 900px) {
+  .form-col { grid-column: span 12; } /* na tabletu/mobilu jedna kolona */
+}
+
 label {
-  font-size: 1.07rem;
+  font-size: clamp(.95rem, .3vw + .9rem, 1.07rem);
   color: #222;
   margin-bottom: 4px;
   font-weight: 500;
   text-align: left;
-  font-family: 'Montserrat', Arial, sans-serif;
 }
-.required {
-  color: #be2a2a;
-  font-size: 1.1em;
-  vertical-align: middle;
-}
+.required { color: #be2a2a; font-size: 1.1em; vertical-align: middle; }
+
 .kreirajdogadjaj-form input,
 .kreirajdogadjaj-form select,
 .kreirajdogadjaj-form textarea {
@@ -239,22 +278,19 @@ label {
   background: #fff;
   outline: none;
   transition: border 0.18s;
-  font-family: 'Montserrat', Arial, sans-serif;
+  width: 100%;          /* punu širinu kolone, bez preliva */
   resize: none;
 }
 .kreirajdogadjaj-form input:focus,
 .kreirajdogadjaj-form select:focus,
 .kreirajdogadjaj-form textarea:focus {
-  border: 1.2px solid #4A628A;
+  border: 1.2px solid var(--primary);
 }
-.input-icon-wrap {
-  position: relative;
-  width: 100%;
-}
+
+.input-icon-wrap { position: relative; width: 100%; }
 .input-icon {
   position: absolute;
-  top: 50%;
-  left: 10px;
+  top: 50%; left: 10px;
   transform: translateY(-50%);
   color: #888;
 }
@@ -268,66 +304,43 @@ label {
   outline: none;
   transition: border 0.2s ease;
 }
-.input-icon-wrap input:focus {
-  border-color: #007bff;
+.input-icon-wrap input:focus { border-color: #007bff; }
+
+/* ====== Dugme ====== */
+.form-btn-row.right {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: clamp(14px, 2.2vw, 30px);
 }
 
-/* Dugme */
-.form-btn-row.right {
-  justify-content: flex-end;
-  margin-top: 30px;
-}
 .submit-btn.big {
-  font-size: 1.17rem;
+  font-size: clamp(1rem, .5vw + .9rem, 1.17rem);
   font-weight: 700;
   background: #4363ad;
   color: #fff;
   border-radius: 8px;
-  padding: 18px 56px;
+  padding: clamp(12px, 1.2vw + 10px, 18px) clamp(28px, 3vw, 56px);
   border: none;
   box-shadow: 0 2px 16px #4977c14d;
   transition: background 0.15s, transform 0.13s;
   letter-spacing: 1.1px;
   margin-right: 4px;
-  font-family: 'Montserrat', Arial, sans-serif;
 }
-.submit-btn.big:hover {
-  background: #365099;
-  transform: translateY(-1px) scale(1.03);
+.submit-btn.big:hover { background: var(--primary-dark); transform: translateY(-1px) scale(1.03); }
+
+/* Na uskim ekranima dugme preko cele širine, ali zadržavamo padding container-a */
+@media (max-width: 680px) {
+  .form-btn-row.right { justify-content: stretch; }
+  .submit-btn.big { width: 100%; margin: 0; }
 }
 
-@media (max-width: 1100px) {
-  .kreirajdogadjaj-content {
-    width: 98vw;
-    padding: 16px 0 16px 0;
-  }
-  .form-row, .datetime-row {
-    flex-direction: column;
-    gap: 8px;
-    align-items: stretch;
-  }
-  .formcard {
-    padding: 16px 4vw 10px 4vw;
-  }
-  .datetime-card {
-    padding: 13px 6vw 10px 6vw;
-  }
-  .submit-btn.big {
-    width: 100%;
-    padding: 14px 0;
-    margin: 0;
-  }
-  .form-btn-row.right {
-    margin-top: 16px;
-    justify-content: stretch;
-  }
-}
+/* ====== Uklanjanje / sitna dugmad ====== */
 .datetime-remove-btn {
   background: #f7e9e9;
   border: none;
   color: #b03939;
   border-radius: 7px;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   margin-left: 10px;
   padding: 6px 10px;
   cursor: pointer;
@@ -336,13 +349,12 @@ label {
   align-items: center;
   justify-content: center;
 }
-.datetime-remove-btn:hover {
-  background: #e5c7c7;
-}
+.datetime-remove-btn:hover { background: #e5c7c7; }
+
+/* ====== Mapa (CTA) ====== */
 .map-feature-card {
-  display: flex;
   margin-top: 22px;
-  padding: 20px 28px;
+  padding: clamp(14px, 2vw, 20px) clamp(18px, 2.4vw, 28px);
   border-radius: 18px;
   background: #f5f7fb;
   box-shadow: 0 2px 16px 0 rgba(74, 98, 138, 0.10);
@@ -393,27 +405,27 @@ label {
 @media (max-width: 600px) {
   .map-feature-card {
     flex-direction: column;
-    align-items: stretch;
     gap: 10px;
-    padding: 13px 8px;
+    padding: 13px 12px; /* zadržava unutrašnji padding i na mobilu */
   }
 }
 
-
+/* ====== Lista sesija ====== */
 .sesija-lista {
   display: flex;
   flex-direction: column;
   gap: 0px;
-
 }
 
 .sesija-item {
   display: flex;
   justify-content: space-between;
   background: #f6f6fa;
-  padding: 10px;
+  padding: clamp(8px, 1.2vw, 10px);
   border-radius: 6px;
   margin-bottom: 8px;
+  gap: 12px;
+  flex-wrap: wrap; /* spreči prelivanje */
 }
 
 .error-message {
@@ -426,36 +438,34 @@ label {
 
 .sesija-item:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 
 .sesija-info {
   display: flex;
-  gap: 50px;
+  gap: clamp(12px, 3.2vw, 50px);
   align-items: center;
   font-size: 14px;
+  flex-wrap: wrap; /* da se slomi u više redova kad je usko */
 }
 
 .sesija-info span {
   display: flex;
   align-items: center;
   gap: 4px;
-  min-width:105px;
+  min-width: 105px;
   justify-content: center;
 }
 
-.sesija-heder{
+.sesija-heder {
   display: flex;
-  max-width: 105px;
-  margin-left: 35px;
-  gap: 77px;
+  max-width: 100%;
+  margin-left: 0;
+  gap: clamp(14px, 5vw, 77px);
+  flex-wrap: wrap;
 }
 
-.sesija-info .icon {
-  margin-right: 5px;
-  color: #007bff;
-}
-
+.sesija-info .icon { margin-right: 5px; color: #007bff; }
 
 .sesija-remove-btn {
   background: #f8ebeb;
@@ -469,12 +479,7 @@ label {
   align-items: center;
   transition: background 0.15s ease, color 0.15s ease;
 }
-
-.sesija-remove-btn:hover {
-  background: #f3dede;
-  color: #a12f2f;
-}
-
+.sesija-remove-btn:hover { background: #f3dede; color: #a12f2f; }
 
 .datetime-row-new {
   background: #f5f7fb;
@@ -484,3 +489,85 @@ label {
   margin-top: 10px;
 }
 
+/* ====== Breakpoint “tablet” (<=1100px) – umesto da rastegnemo 98vw, čuvamo padding ====== */
+@media (max-width: 1100px) {
+  .kreirajdogadjaj-content {
+    max-width: 94vw; /* zadržava vazduh oko kartice */
+    padding: clamp(16px, 3vw, 28px);
+  }
+  .datetime-row {
+    flex-direction: row;      /* ostaje row, ali uz wrap */
+    align-items: stretch;
+  }
+}
+
+/* ====== Dodatne fine-tune tačke ====== */
+@media (max-width: 820px) {
+  .kreirajdogadjaj-title-row { gap: 10px; }
+  .progress-item { min-width: 80px; }
+}
+
+@media (max-width: 540px) {
+  .progress-item { min-width: 50%; }   /* 2 u redu */
+  .kreirajdogadjaj-title { line-height: 1.2; }
+}
+/* Drži FAB/+ u okviru kartice i prelama ga pametno */
+.kreirajdogadjaj-content .datetime-card { 
+  position: relative; 
+}
+
+/* Polja za novu sesiju kao grid da se lepo lome */
+.datetime-row-new{
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr)); /* 4 kolone dok ima prostora */
+  gap: 10px;
+  align-items: center;
+}
+
+/* + dugme NE sme da bude absolutno ovde – neka ide u tok layout-a */
+.datetime-row-new .plus-btn,
+.datetime-card .plus-btn.fab,
+.datetime-card .add-session-fab,
+.datetime-card .floating-plus {
+  position: static !important;     /* pregazi i inline stil, ako ga ima */
+  right: auto !important;
+  top: auto !important;
+  transform: none !important;
+  justify-self: end;               /* drži ga desno kad ima mesta */
+  align-self: center;
+}
+
+/* Polja punom širinom svoje kolone, bez prelivanja */
+.datetime-row-new input,
+.datetime-row-new select {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Tablet: 2 kolone + dugme u novi red desno */
+@media (max-width: 1024px){
+  .datetime-row-new{
+    grid-template-columns: repeat(2, minmax(150px, 1fr));
+  }
+  .datetime-row-new .plus-btn,
+  .datetime-card .plus-btn.fab,
+  .datetime-card .add-session-fab,
+  .datetime-card .floating-plus {
+    grid-column: 1 / -1;       /* ceo red ispod polja */
+    justify-self: end;         /* i dalje desno unutar kartice */
+    margin-top: 6px;
+  }
+}
+
+/* Telefon: jedna kolona, dugme preko cele širine */
+@media (max-width: 560px){
+  .datetime-row-new{
+    grid-template-columns: 1fr;
+  }
+  .datetime-row-new .plus-btn,
+  .datetime-card .plus-btn.fab,
+  .datetime-card .add-session-fab,
+  .datetime-card .floating-plus {
+    justify-self: stretch;     /* zauzmi širinu */
+  }
+}

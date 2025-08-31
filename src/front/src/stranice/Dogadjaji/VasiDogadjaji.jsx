@@ -14,6 +14,7 @@ import { FiActivity } from "react-icons/fi";
 import { FaRegCalendarPlus } from "react-icons/fa6";
 import UslugaKartica from "../../komponente/UslugaKartica";
 import Footer from "../../komponente/Footer";
+import Loader, { CenteredLoader } from "../../komponente/Loader";
 import { FaUserPlus, FaUserMinus,FaPencilAlt  } from 'react-icons/fa';
 import config from "../../config";
 const categoryMap = {
@@ -37,6 +38,7 @@ const VasiDogadjaji = () => {
   const [stranaAktivnosti, setStranaAktivnosti] = useState(1);
   const [hasNextAktivnosti, setHasNextAktivnosti] = useState(false);
   const [popupAktivnosti, setPopupAktivnosti] = useState([]);
+  const [loadingAktivnosti, setLoadingAktivnosti] = useState(false);
 
   useEffect(() => {
     const elements = document.querySelectorAll(".reveal");
@@ -57,7 +59,7 @@ const VasiDogadjaji = () => {
     return () => window.removeEventListener("scroll", revealOnScroll);
   }, []);
   useEffect(() => {
-    const token = sessionStorage.getItem("token");
+  const token = localStorage.getItem("token");
     fetch(`${config.baseURL}/api/DajKorisnikaParcijalno`, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -84,7 +86,7 @@ const VasiDogadjaji = () => {
       useEffect(() => {
       const fetchDogadjaji = async () => {
         try {
-          const token = sessionStorage.getItem("token");
+          const token = localStorage.getItem("token");
 
           const res = await fetch(`${config.baseURL}/api/SaljiDogadjaje/filtrirani`, {
             method: "POST",
@@ -113,7 +115,7 @@ const VasiDogadjaji = () => {
     useEffect(() => {
       const fetchDogadjaji = async () => {
         try {
-          const token = sessionStorage.getItem("token");
+          const token = localStorage.getItem("token");
 
           const res = await fetch(`${config.baseURL}/api/VratiParcijalnoUsluge`, {
             method: "POST",
@@ -128,8 +130,17 @@ const VasiDogadjaji = () => {
           });
 
           const data = await res.json();
-          setUsluge(data.usluge);
-          setUslugaPage(data.hasNextPage);
+          // Log and handle different shapes safely
+          console.log('Usluge API odgovor:', data);
+          const list = Array.isArray(data?.usluge)
+            ? data.usluge
+            : Array.isArray(data)
+              ? data
+              : Array.isArray(data?.items)
+                ? data.items
+                : [];
+          setUsluge(list);
+          setUslugaPage(Boolean(data?.hasNextPage));
         } catch (error) {
           console.error("Greška prilikom preuzimanja događaja:", error);
         }
@@ -146,7 +157,7 @@ const VasiDogadjaji = () => {
      useEffect(() => {
           const fetchAktivnosti = async () => {
               try {
-                const token = sessionStorage.getItem("token");
+                const token = localStorage.getItem("token");
 
                 const res = await fetch(`${config.baseURL}/api/Aktivnost/Poslednje`, {
                   method: "GET",
@@ -213,7 +224,7 @@ const VasiDogadjaji = () => {
      useEffect(() => {
           const fetchKupljene = async () => {
               try {
-                const token = sessionStorage.getItem("token");
+                const token = localStorage.getItem("token");
 
                 const res = await fetch(`${config.baseURL}/api/VratiKarte/Dogadjaji`, {
                   method: "GET",
@@ -319,8 +330,8 @@ const VasiDogadjaji = () => {
 
   const fetchPopupAktivnosti = async (page) => {
     try {
-      
-      const token = sessionStorage.getItem("token");
+      setLoadingAktivnosti(true);
+  const token = localStorage.getItem("token");
       const res = await fetch(`${config.baseURL}/api/Aktivnost/Datum`, {
         method: "POST",
         headers: {
@@ -342,6 +353,9 @@ const VasiDogadjaji = () => {
     } catch (error) {
       console.error("Greška prilikom fetch-a aktivnosti:", error);
     }
+    finally {
+      setLoadingAktivnosti(false);
+    }
   };
 
   const otvoriPopup = () => {
@@ -349,6 +363,25 @@ const VasiDogadjaji = () => {
     fetchPopupAktivnosti(1);
     setShowAktivnostiPopup(true);
   };
+
+  // Body scroll lock while popup is open
+  useEffect(() => {
+    if (showAktivnostiPopup) {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => { document.body.style.overflow = prev; };
+    }
+  }, [showAktivnostiPopup]);
+
+  // Close on Escape key
+  useEffect(() => {
+    if (!showAktivnostiPopup) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowAktivnostiPopup(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showAktivnostiPopup]);
 
   const idiLevoAktivnosti = () => {
     if (stranaAktivnosti > 1) {
@@ -461,13 +494,13 @@ const VasiDogadjaji = () => {
           <p onClick={() => idiLevo(stranaUsluga, setStranaUsluga)}>‹</p>
 
           <div className="grid-karticaa">
-            {usluge.length > 0 ? (
-              usluge.map((usluga) => (
-                <UslugaKartica key={usluga.id} usluga={usluga} />
-              ))
-            ) : (
-              <p className="nema-dogadjaja">Trenutno nemate usluga</p>
-            )}
+                {usluge && usluge.length > 0 ? (
+                  usluge.map(usluga => (
+                    <UslugaKartica key={usluga.id} usluga={usluga} />
+                  ))
+                ) : (
+                  <div style={{textAlign:'center', color:'#555', padding:'16px'}}>Nema dostupnih usluga.</div>
+                )}
           </div>
 
           <p onClick={() => idiDesno(stranaUsluga, setStranaUsluga, nextPageUsluga)}>›</p>
@@ -563,26 +596,34 @@ const VasiDogadjaji = () => {
       </section>
        {showAktivnostiPopup && (
         <div className="popup-backdrop" onClick={() => setShowAktivnostiPopup(false)}>
-          <div className="popup-content-aktivnosti " onClick={(e) => e.stopPropagation()}>
-            <h2>Aktivnosti po datumu</h2>
-            <div className="lista-sa-navigacijomm">
+          <div className="popup-content-aktivnosti" onClick={(e) => e.stopPropagation()}>
+            <div className="popup-header">
+              <h2>Aktivnosti po datumu</h2>
+              <button className="popup-close" aria-label="Zatvori" onClick={() => setShowAktivnostiPopup(false)}>×</button>
+            </div>
+            <div className={`lista-sa-navigacijomm${loadingAktivnosti ? ' loading' : ''}`}>
               <p onClick={idiLevoAktivnosti}>‹</p>
-              <div className="aktivnosti-lista">
-                {popupAktivnosti.map((a, i) => (
-                  <div key={i} className="aktivnost-kartica">
-                    <div className="aktivnost-levo">
-                      <div className="datum">{a.datum}</div>
-                      {a.ikona}
+              {loadingAktivnosti ? (
+                <div className="popup-loading">
+                  <CenteredLoader text="Učitavanje aktivnosti…" minHeight={200} />
+                </div>
+              ) : (
+                <div className="aktivnosti-lista">
+                  {popupAktivnosti.map((a, i) => (
+                    <div key={i} className="aktivnost-kartica">
+                      <div className="aktivnost-levo">
+                        <div className="datum">{a.datum}</div>
+                        {a.ikona}
+                      </div>
+                      <div className="aktivnost-desno">{a.tekst}</div>
                     </div>
-                    <div className="aktivnost-desno">{a.tekst}</div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
               <p onClick={idiDesnoAktivnosti}>›</p>
             </div>
-            <div className="center">
-              <button className="dodaj-dugme" onClick={() => setShowAktivnostiPopup(false)}>Zatvori</button>
-            </div>
+            <div className="popup-footer">Strana {stranaAktivnosti}</div>
+            {/* Bottom close removed — use header X or backdrop click */}
           </div>
         </div>
       )}

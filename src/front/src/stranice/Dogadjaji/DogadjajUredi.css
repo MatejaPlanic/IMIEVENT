@@ -2098,3 +2098,224 @@ label {
     font-size: 1.5rem;
   }
 }
+
+/* ---- Naslovna slika događaja (cover) ---- */
+.event-cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #f3f4f6;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.event-cover:hover { border-color: var(--primary); }
+.event-cover-placeholder {
+  font-weight: 600;
+  color: var(--muted-color);
+  user-select: none;
+  text-align: center;
+  padding: 8px 12px;
+}
+.event-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.event-cover-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(0,0,0,.6);
+  color: #fff;
+  border: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.event-cover-hint {
+  margin-top: 6px;
+  color: var(--muted-color);
+  font-size: .92rem;
+}
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0);
+  white-space: nowrap; border: 0;
+}
+/* --- Galerija slika događaja --- */
+.gallery-block { margin-top: 16px; }
+.gallery-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.gallery-grid {
+  display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px;
+}
+@media (max-width: 900px){ .gallery-grid{ grid-template-columns:repeat(3,1fr);} }
+@media (max-width: 600px){ .gallery-grid{ grid-template-columns:repeat(2,1fr);} }
+
+.gallery-item { position:relative; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; }
+.gallery-thumb { display:block; width:100%; aspect-ratio:1/1; object-fit:cover; }
+.gallery-actions {
+  position:absolute; inset:auto 6px 6px 6px; display:flex; gap:6px; flex-wrap:wrap;
+}
+.gallery-actions button{
+  border:0; cursor:pointer; padding:6px 8px; border-radius:8px;
+  background:rgba(17,24,39,.72); color:#fff; font-weight:600; font-size:.85rem;
+}
+.gallery-actions button:hover{ background:rgba(17,24,39,.9); }
+
+.gallery-move { position:absolute; top:6px; right:6px; display:flex; gap:6px; }
+.gallery-move button{
+  border:0; cursor:pointer; padding:4px 8px; border-radius:9999px;
+  background:rgba(255,255,255,.85); color:#111827; font-weight:700;
+}
+.gallery-move button:hover{ background:#fff; }
+
+.gallery-badge {
+  position:absolute; top:6px; left:6px; background:#2563eb; color:#fff;
+  font-size:.75rem; font-weight:700; padding:3px 8px; border-radius:9999px;
+  box-shadow:0 6px 14px rgba(37,99,235,.25);
+}
+
+.gallery-add { margin-top:10px; display:flex; gap:10px; }
+.gallery-add button{
+  border:0; cursor:pointer; padding:10px 14px; border-radius:10px;
+  background:var(--btn-muted); font-weight:700; color:#111827;
+}
+.gallery-add button:hover{ background:var(--btn-muted-hover); }
+
+/* ---------- GALERIJA SLIKA ---------- */
+.gallery-block{ margin-top:14px; }
+.gallery-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+
+.gallery-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap:12px;
+}
+
+.gallery-item{
+  position:relative;
+  border-radius:12px;
+  overflow:hidden;
+  background:#f3f4f6;
+  /* da kartica ne kolabira kad nema slike */
+  min-height:100px;
+}
+
+.gallery-thumb{
+  width:100%;
+  aspect-ratio: 4 / 3;      /* sve iste visine */
+  object-fit:cover;         /* iseči višak, ne razvlači */
+  display:block;
+}
+
+.gallery-badge{
+  position:absolute; left:8px; top:8px;
+  background:rgba(0,0,0,.65); color:#fff;
+  font-weight:700; font-size:12px;
+  padding:6px 8px; border-radius:8px;
+}
+
+.gallery-move{
+  position:absolute; right:8px; top:8px;
+  display:flex; gap:6px;
+}
+.gallery-move button{
+  appearance:none; border:0; cursor:pointer;
+  padding:6px 8px; border-radius:9999px;
+  background:rgba(255,255,255,.85);
+  box-shadow:0 2px 8px rgba(0,0,0,.15);
+  font-weight:700;
+}
+
+.gallery-actions{
+  position:absolute; left:8px; right:8px; bottom:8px;
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;
+}
+.gallery-actions button{
+  appearance:none; border:0; cursor:pointer;
+  padding:8px 10px; border-radius:10px;
+  background:rgba(17,24,39,.85); color:#fff;
+  font-weight:700;
+  backdrop-filter:blur(3px);
+}
+.gallery-actions button svg{ vertical-align:text-bottom; }
+
+.gallery-add{ margin-top:10px; }
+.gallery-add button{
+  appearance:none; border:0; cursor:pointer;
+  padding:10px 14px; border-radius:10px;
+  background:#eef2ff; font-weight:700;
+}
+
+/* ---------- GALERIJA: manji thumbovi sa 3 dugmeta ---------- */
+/* Thumb širina – ostavi oko 200px kao na slici */
+:root{ --gal-thumb-w: 180px; } /* po potrebi 180–220px */
+
+/* Grid sa fiksnim kolonama, bez razvlačenja jedne slike na 100% */
+.gallery-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--gal-thumb-w), var(--gal-thumb-w)));
+  justify-content:flex-start;
+  gap:12px;
+}
+
+.gallery-item{
+  position:relative;
+  width:var(--gal-thumb-w);
+  border-radius:12px;
+  overflow:hidden;
+  background:#f3f4f6;
+}
+
+.gallery-thumb{
+  width:100%;
+  aspect-ratio:16/9;         /* kompaktna visina */
+  object-fit:cover;
+  display:block;
+}
+
+/* ── Dugmad: 2 reda (1 + 2) ─────────────────────────────── */
+.gallery-actions{
+  position:absolute; left:8px; right:8px; bottom:8px;
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:8px;
+}
+
+/* 1. dugme (Postavi naslovnu) preko cele širine */
+.gallery-actions button:nth-child(1){ grid-column: 1 / -1; }
+
+.gallery-actions button{
+  padding:6px 8px;
+  font-size:12px; font-weight:700;
+  border:0; border-radius:10px; cursor:pointer;
+  background:rgba(17,24,39,.85); color:#fff;
+  backdrop-filter:blur(3px);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+
+/* Strelice gore desno ostaju male „pill“ dugmiće */
+.gallery-move{
+  position:absolute; top:8px; right:8px;
+  display:flex; gap:6px;
+}
+.gallery-move button{
+  padding:4px 6px; border:0; cursor:pointer;
+  border-radius:9999px; background:rgba(255,255,255,.9);
+}
+
+/* Malo kompaktnije na baš uskim ekranima */
+@media (max-width: 600px){
+  :root{ --gal-thumb-w: 140px; }
+  .gallery-actions button{ font-size:11px; padding:5px 7px; }
+}
+

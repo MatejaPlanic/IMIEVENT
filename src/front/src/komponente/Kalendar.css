@@ -1,12 +1,12 @@
 #kalendar {
   width: 100%;
-  max-width: 1000px;
+  max-width: 1100px;
   margin: 40px auto;
   font-family: 'Segoe UI', sans-serif;
-  padding: 1rem;
-  background-color: white;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  border-radius: 12px;
+  padding: 1rem 1.25rem 1.25rem;
+  background: linear-gradient(180deg, #ffffff, #fafafa);
+  box-shadow: 0 10px 40px rgba(2, 6, 23, 0.10);
+  border-radius: 14px;
 }
 
 #kalendar-header {
@@ -14,12 +14,13 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
-  padding: 0 1rem;
+  padding: 0 0.5rem;
 }
 
 #kalendar-naslov {
-  font-size: 1.8rem;
-  font-weight: 600;
+  font-size: clamp(1.3rem, 2.4vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: 0.2px;
   cursor: pointer;
 }
 
@@ -57,7 +58,7 @@
   padding: 12px 0;
   text-transform: uppercase;
   color: #3b82f6;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   border-right: 1px solid #e2e8f0;
   border-bottom: 1px solid #e2e8f0;
   text-align: center;
@@ -72,23 +73,24 @@
   font-size: 0.95rem;
   color: #0f172a;
   position: relative;
+  transition: background-color .2s ease, box-shadow .2s ease, transform .05s ease;
 }
 
 .kalendar-dan:hover {
   background-color: #e0f2fe;
+  box-shadow: inset 0 0 0 1px rgba(59,130,246,0.25);
   cursor: pointer;
 }
 
 .danas {
-  border: 2px solid #3b82f6;
+  outline: 2px solid #ef4444; /* red */
+  outline-offset: -2px;
   border-radius: 6px;
-  color: black;
 }
 
 .izabrani-dan {
-  border: 2px solid #3b82f6;
-  border-radius: 6px;
-  color: black;
+  box-shadow: 0 0 0 2px #3b82f6 inset, 0 4px 16px rgba(59,130,246,0.15);
+  border-radius: 8px;
 }
 
 .drugi-mesec {
@@ -112,20 +114,18 @@
 .mesec-dugme {
   flex: 1 1 100px;
   max-width: 120px;
-  background-color: #3b82f6;
+  background: linear-gradient(180deg, #3b82f6, #2563eb);
   color: white;
   border: none;
   padding: 8px 14px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
-.mesec-dugme:hover {
-  background-color: #2563eb;
-}
+.mesec-dugme:hover { filter: brightness(1.03) saturate(1.05); }
 
 #kalendar-legend {
   padding: 0 1rem 0.5rem 1rem;
@@ -152,7 +152,7 @@
   position: absolute;
   bottom: 6px;
   right: 6px;
-  background-color: rgba(0, 0, 0, 0.6);
+  background-color: rgba(2, 6, 23, 0.6);
   color: white;
   font-size: 0.75rem;
   font-weight: 700;
@@ -174,6 +174,7 @@
 #dogadjaji-lista h3{
   align-self: center;
   margin-top: 1vw;
+  font-weight: 800;
 }
 
 #dogadjaji-klik-kalendar {
@@ -181,4 +182,44 @@
   flex-wrap: wrap;
   justify-content: flex-start; 
   gap: 34px;
+}
+
+/* Auth modal (landing) */
+.auth-modal-backdrop{ position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(2px); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.auth-modal{ background: #fff; width: min(520px, 96vw); border-radius: 14px; box-shadow: 0 20px 60px rgba(2,6,23,.25); padding: 20px 20px 16px; position: relative; }
+.auth-modal h3{ margin: 0 0 6px; font-size: 1.25rem; font-weight: 700; color: #111827; }
+.auth-modal p{ margin: 0 0 14px; color: #4b5563; }
+.auth-modal-actions{ display:flex; gap: 10px; justify-content: flex-end; }
+.auth-modal-close{ position:absolute; top: 8px; right: 10px; background: transparent; border: none; font-size: 20px; cursor: pointer; color: #6b7280; }
+
+/* Filter/toggle */
+#kalendar-filter { padding: 0 .75rem; display: flex; justify-content: flex-start; }
+.toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+.toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tgl-text { font-size: .92rem; }
+.tgl-track { position: relative; width: 48px; height: 28px; background: #e5e7eb; border-radius: 999px; transition: background .2s ease; box-shadow: inset 0 1px 2px rgba(0,0,0,.05); }
+.tgl-thumb { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); transition: transform .2s ease; }
+.toggle input:checked + .tgl-track { background: #3b82f6; }
+.toggle input:checked + .tgl-track .tgl-thumb { transform: translateX(20px); }
+
+/* Responsive breakpoints */
+@media (max-width: 920px) {
+  #kalendar { padding: .75rem 1rem 1rem; }
+  .kalendar-dan { min-height: 90px; font-size: .9rem; }
+  .kalendar-dan-naslov { padding: 10px 0; font-size: .78rem; }
+}
+
+@media (max-width: 680px) {
+  #kalendar-grid { grid-template-columns: repeat(7, minmax(36px, 1fr)); }
+  .kalendar-dan { padding: 8px; min-height: 74px; }
+  .broj-dogadjaja { width: 20px; height: 20px; line-height: 20px; font-size: .7rem; }
+  .mesec-dugme { max-width: 110px; padding: 7px 12px; }
+}
+
+@media (max-width: 520px) {
+  #kalendar { border-radius: 12px; }
+  #kalendar-header { gap: 8px; }
+  #kalendar-naslov, .kalendar-naslov-input { font-size: 1.3rem; }
+  .kalendar-dan { min-height: 64px; }
+  #dogadjaji-klik-kalendar { gap: 20px; }
 }

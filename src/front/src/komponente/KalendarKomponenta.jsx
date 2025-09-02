@@ -158,13 +158,17 @@ const KalendarKomponenta = () => {
       </div>
       
       <div id="kalendar-filter">
-        <label>
+        <label className="toggle">
           <input
             type="checkbox"
             checked={isPratimChecked}
             onChange={() => setIsPratimChecked(!isPratimChecked)}
+            aria-label="Prikaži samo događaje od korisnika koje pratim"
           />
-          Prikaži samo događaje od korisnika koje pratim
+          <span className="tgl-track" aria-hidden="true">
+            <span className="tgl-thumb" />
+          </span>
+          <span className="tgl-text">Prikaži samo događaje od korisnika koje pratim</span>
         </label>
       </div>
 
@@ -181,13 +185,14 @@ const KalendarKomponenta = () => {
           const jeAktivanMesec = isSameMonth(dan, currentMonth);
           const trebaBojiti = brojDogadjaja > 0;
           const jeIzabraniDan = danStr === izabraniDan;
+          const jeDanas = isToday(dan);
 
           return (
             <div
               key={danStr}
               className={`kalendar-dan ${
                 !jeAktivanMesec ? "drugi-mesec" : ""
-              } ${jeIzabraniDan ? "izabrani-dan" : ""}`}
+              } ${jeIzabraniDan ? "izabrani-dan" : ""} ${jeDanas ? "danas" : ""}`}
               style={{
                 backgroundColor: trebaBojiti
                   ? bojaPoBrojuFiksno(brojDogadjaja)
@@ -195,6 +200,8 @@ const KalendarKomponenta = () => {
                 cursor: "pointer",
               }}
               title={`${brojDogadjaja} događaja`}
+              aria-selected={jeIzabraniDan}
+              aria-current={jeDanas ? 'date' : undefined}
               onClick={() => handleDanKlik(danStr)}
             >
               {format(dan, "d")}

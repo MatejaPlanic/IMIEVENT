@@ -14,13 +14,18 @@ a{
 }
 
 header{
-    background: linear-gradient(135deg, #4A628A, #D2F6FD);
+    background: linear-gradient(135deg, #4A628A, #74e4f852);
     color: white;
     padding: 0;
     position: sticky;
     top: 0;
     z-index: 1000;
+    font-weight: 500;
 }
+
+/* Neutralize bold tags and ensure consistent button typography inside header */
+header b { font-weight: inherit; }
+header button { font: inherit; }
 
 .container{
     width: 100%;
@@ -33,7 +38,7 @@ header{
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    padding: 10px 12px;
+    padding: 12px 20px;
 }
 
 .container nav .logo{
@@ -53,16 +58,20 @@ header{
 
 
 
-.container button {
-  background-color: #4A628A;
-  color: white;
-  border: none;
-  padding: 10px 20px; 
-  border-radius: 8px;
-  margin-right: 20px;
-  cursor: pointer;
-  margin-left: 20px;
+/* Specific header Register button to avoid collisions */
+.hederRegisterBtn {
+    background-color: #4A628A;
+    color: #ffffff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    margin-right: 12px;
+    cursor: pointer;
+    margin-left: 12px;
+    transition: background-color .2s ease;
 }
+.hederRegisterBtn:hover { background-color: #6486bc; }
+.hederRegisterBtn a { color: inherit; display: inline-block; }
 
 .container .desno{
   display: flex;
@@ -80,11 +89,11 @@ header{
 .container .linkovi{
     display: flex;
     list-style: none;
+    margin: 0;
+    padding: 0;
 }
 
-.container .linkovi li:hover a{
-    color: #FFC107;
-}
+.container .linkovi li:hover a{ color: #e7d84f; }
 
 .container .likovi li{
     margin: 0 0.5rem;
@@ -96,6 +105,13 @@ header{
     padding: 0.7rem 1rem;
     display: block;
     border-radius: 10px;
+}
+
+/* Auth links/buttons */
+.loginHeder{
+    color: #ffffff;
+    padding: 10px 12px;
+    border-radius: 8px;
 }
 
 .icn{
@@ -117,26 +133,43 @@ header{
     .container .linkovi{
         flex-direction: column;
         justify-content: flex-start;
-        background: #2e3c57;
+        background: linear-gradient(135deg, #4A628A, #74e4f852);
         position: fixed;
         width: min(78vw, 320px);
         height: 100dvh;
         top: 0;
         right: 0;
-        padding: 80px 16px 16px;
+        padding: 16px;
         z-index: 1001;
         align-items: flex-start;
         gap: 8px;
         transform: translateX(100%);
         transition: transform 240ms ease;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
     }
     .container .linkovi li{
         width: 100%;
         text-align: left;
     }
-    .container .linkovi li:hover a{
-       color: #FFC107;
+    .container .linkovi li a{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        text-align: left;
+        padding: 12px 14px;
+        background: rgba(255,255,255,0.06);
+        color: #ffffff;
+        border-radius: 12px;
+        margin: 6px 0;
+        transition: background .2s ease, color .2s ease, transform .08s ease;
+        backdrop-filter: saturate(140%) blur(1.5px);
+        box-shadow: 0 1px 0 rgba(0,0,0,0.08) inset;
     }
+    .container .linkovi li a:hover{ background: rgba(255,255,255,0.12); color: #fff; }
 
     .linkovi.active{
         transform: translateX(0);
@@ -147,9 +180,7 @@ header{
       color: #4a628a !important;
 }
 
-.registerHeder:hover{
-    background-color:#6486bc !important;
-}
+/* Removed old .registerHeder hover; replaced with .hederRegisterBtn */
 
 /* Backdrop for off-canvas */
 .nav-backdrop{

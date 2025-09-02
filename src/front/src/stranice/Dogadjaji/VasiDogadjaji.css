@@ -100,7 +100,7 @@
   background-color: #e9f2ff;
   position: sticky;
   /* Stick below the header to avoid overlap */
-  top: 78px;
+ top: var(--header-height, 64px);
   z-index: 10;
   border-bottom: 1px solid #ddd;
   justify-content: center;

@@ -1,26 +1,32 @@
 
 .usluge-stranica {
   display: flex;
-  gap: 20px;
+  gap: 16px;
   padding: 20px;
 }
 
 /* Filteri levo */
 .filteri {
-  width: 250px;
-  border-right: 1px solid #ddd;
+  width: 250px;               /* visual width */
+  flex: 0 0 250px;            /* fixed flex-basis to prevent shifting */
+  min-width: 250px;           /* hard stop */
+  max-width: 250px;           /* hard stop */
   padding-right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: 80vh;           /* contain vertical growth */
+  overflow-y: auto;           /* scroll inside sidebar instead of pushing layout */
+  padding-right: 10px;        /* room for scrollbar */
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable both-edges; /* avoid content jump when scrollbar appears */
 }
 
 .filteri h3 {
   margin-bottom: 10px;
 }
 
-.filteri label {
-  display: block;
-  margin-top: 15px;
-  font-weight: bold;
-}
+.filteri label { display:block; margin-top: 10px; font-weight: 600; }
 
 .filteri input,
 .filteri select {
@@ -30,13 +36,35 @@
   box-sizing: border-box;
 }
 
+/* Match toggle/filters styles from Events */
+.filteri-toggle{
+  padding:10px 12px; border:1px solid #e5e7eb; border-radius:10px; background:#fff; color:#111827;
+  box-shadow: 0 2px 6px rgba(0,0,0,.06); font-weight:600; cursor:pointer;
+  display:flex; align-items:center; gap:10px; justify-content: space-between;
+}
+.filteri-toggle:hover{ border-color:#d1d5db; }
+.filteri-badge{ background:#4A628A; color:#fff; border-radius:999px; padding:2px 8px; font-size:.8rem; font-weight:700; }
+.filteri-caret{ transition: transform .2s ease; }
+.filteri-caret.open{ transform: rotate(180deg); }
+.filteri-sadrzaj{ max-height:0; overflow:hidden; transition:max-height .25s ease; }
+.filteri-sadrzaj.open{ max-height:none; overflow:visible; }
+.filter-grupa { display:flex; flex-direction:column; gap:10px; }
+.filter-naslov { font-weight:700; border-bottom:1px solid #eee; padding-bottom:6px; color:#111827; }
+.filter-grupa + .filter-grupa .filter-naslov{ margin-top:14px; }
+.filter-naslov{ margin-bottom:8px; }
+
+/* Responsive: stack on small screens */
+@media (max-width: 900px){
+  .usluge-stranica{ flex-direction: column; }
+  .filteri{ width: 100%; flex: 0 0 auto; min-width: 0; max-width: none; padding-right: 0; max-height: none; overflow: visible; }
+}
+
 /* Kartice desno */
 .kartice {
   flex: 1; 
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
-  max-height: 180px;
 } 
 
 
@@ -48,6 +76,14 @@
   box-shadow: 1px 1px 4px rgba(197, 187, 55, 0.623);
   background-color: #f6ffd480;
   
+}
+
+/* Responsive columns for stable sizing */
+@media (max-width: 1200px){
+  .kartice{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+@media (max-width: 640px){
+  .kartice{ grid-template-columns: 1fr; gap: 12px; }
 }
 
 .usluga-kartica h2 {

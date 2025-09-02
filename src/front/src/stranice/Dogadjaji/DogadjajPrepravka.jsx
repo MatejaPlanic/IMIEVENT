@@ -469,6 +469,8 @@ const styles = `
 
 export default function DogadjajUredi() {
   const navigate = useNavigate();
+  const [prikazPotvrdeBrisanja, setPrikazPotvrdeBrisanja] = useState(false);
+  const [uspesnoObrisan, setUspesnoObrisan] = useState(false);
   const { id } = useParams();
   const [prikazProvereCuvanja, setPrikazProvereCuvanja] = useState(false);
   const [dogadjaj, setDogadjaj] = useState(null);
@@ -1383,7 +1385,28 @@ const getDogadjajCoverSrc = (d) => {
 
     setNoveSesijePoKarti(updatedSesije);
   };
-
+  const  obrisiDogadjaj = (id) => {
+    
+    const token = localStorage.getItem("token");
+       
+              
+    (async() => {
+    const res = await fetch(`${config.baseURL}/api/dogadjaj/obrisi`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json",
+                Authorization: "Bearer " + token,
+      },
+      body: JSON.stringify({ IdDogadjaja: id }),
+    });
+    if(!res)
+      console.log("Greska pri brisanju");
+    if(res.ok)
+    {
+      console.log("Uspesno obrisano");
+      navigate("/pocetna");
+    }
+  })();
+  };
   const handleAddSesijaKarti = (karteIdx) => {
     const novaSesija = noveSesijePoKarti[karteIdx];
     if (!novaSesija) return;
@@ -1853,6 +1876,12 @@ const getDogadjajCoverSrc = (d) => {
               onClick={() => navigate(`/dogadjaj/${dogadjaj.id}`)}
             >
               Pogledaj kao korisnik
+            </button>
+            <button
+              className="btn crveno"
+              onClick={() => setPrikazPotvrdeBrisanja(true)}
+            >
+              Obriši događaj
             </button>
           </div>
           <div className="form-grid">
@@ -3720,6 +3749,43 @@ const getDogadjajCoverSrc = (d) => {
                 Ne
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {/* Popup za potvrdu brisanja događaja */}
+      {prikazPotvrdeBrisanja && !uspesnoObrisan && (
+        <div className="popup-overlay" onClick={() => setPrikazPotvrdeBrisanja(false)}>
+          <div className="popup-content" onClick={e => e.stopPropagation()}>
+            <h3>Potvrda brisanja</h3>
+            <p>Da li ste sigurni da želite da obrišete ovaj događaj?</p>
+            <div className="popup-buttons">
+              <button
+                className="btn-da"
+                onClick={() => {
+                  setUspesnoObrisan(true);
+                  setTimeout(() => {
+                    setPrikazPotvrdeBrisanja(false);
+                    setUspesnoObrisan(false);
+                    obrisiDogadjaj(dogadjaj.id);
+                  }, 1200);
+                }}
+              >
+                Da, obriši
+              </button>
+              <button
+                className="btn-ne"
+                onClick={() => setPrikazPotvrdeBrisanja(false)}
+              >
+                Otkaži
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {prikazPotvrdeBrisanja && uspesnoObrisan && (
+        <div className="popup-overlay">
+          <div className="popup-content">
+            <h3>Uspešno izbrisan događaj</h3>
           </div>
         </div>
       )}

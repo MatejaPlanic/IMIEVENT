@@ -48,16 +48,16 @@ function SearchBar({ onChangeSearch, onLocationChange }) {
 
   return (
     <div className="search-bar-container">
-      <p className="subtitle">Najbolji događaji na jednom mestu</p>
 
       <div className="search-bar">
-        <div className="search-icon">
-          <img src={lupa} style={{ width: "30px", height: "30px" }} />
+        <div className="search-icon" aria-hidden="true">
+          <img className="sb-icon sb-icon-search" src={lupa} alt="" />
         </div>
         <input
           type="text"
           placeholder="Pretraži događaje..."
           className="search-input"
+          aria-label="Pretraži događaje"
           onChange={handleChange}
         />
 
@@ -65,18 +65,12 @@ function SearchBar({ onChangeSearch, onLocationChange }) {
           <div
             className="location-display"
             onClick={() => setDropdownOtvoren(!dropdownOtvoren)}
+            role="button"
+            tabIndex={0}
           >
-            <img
-              src={lokacija}
-              style={{ width: "20px", height: "25px", marginRight: "20px" }}
-            />
+            <img className="sb-icon sb-icon-location" src={lokacija} alt="" />
             <span>{trenutnaLokacija}</span>
-            <img
-              id="strelica-searchbar"
-              src={strelica}
-              style={{ width: "20px", height: "15px", marginLeft: "10px" }}
-              className={dropdownOtvoren ? "rotate" : ""}
-            />
+            <img id="strelica-searchbar" className={`sb-icon sb-icon-caret ${dropdownOtvoren ? 'rotate' : ''}`} src={strelica} alt="" />
           </div>
 
           {dropdownOtvoren && (

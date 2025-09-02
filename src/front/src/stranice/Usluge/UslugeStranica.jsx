@@ -9,6 +9,7 @@ const UslugeStranica = () => {
   const [pretraga, setPretraga] = useState('');
   const [kategorija, setKategorija] = useState('');
   const [lokacija, setLokacija] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [strana,setStrana] = useState(1);
     useEffect(() => {
       setStrana(1);
@@ -66,6 +67,7 @@ const UslugeStranica = () => {
   "Zaječar",
   "Drugo"];
   const [imaJos, setImaJos] = useState(false);
+  const activeFiltersCount = (pretraga ? 1 : 0) + (kategorija ? 1 : 0) + (lokacija ? 1 : 0);
 
 
 const fetchFiltered = async () => {
@@ -110,30 +112,50 @@ fetchFiltered();
     <div className="usluge-stranica">
       {/* Leva strana: filteri */}
       <div className="filteri">
-        
+        <button
+          className="filteri-toggle"
+          onClick={() => setFiltersOpen(v => !v)}
+          aria-expanded={filtersOpen}
+          aria-controls="filters-content"
+        >
+          <span>Filteri</span>
+          {activeFiltersCount > 0 && (
+            <span className="filteri-badge" aria-label={`Aktivnih filtera: ${activeFiltersCount}`}>{activeFiltersCount}</span>
+          )}
+          <span className={`filteri-caret ${filtersOpen ? 'open' : ''}`} aria-hidden="true">▾</span>
+        </button>
 
-        <label>Pretraga:</label>
-        <input
-          type="text"
-          value={pretraga}
-          onChange={(e) => setPretraga(e.target.value)}
-        />
-        {console.log(sveKategorije)}
-        <label>Kategorija:</label>
-        <select value={kategorija} onChange={(e) => setKategorija(e.target.value)}>
-          <option value="">Sve</option>
-          {sveKategorije.map((kat, i) => <option key={i} value={kat}>{kat}</option>)}
-        </select>
+        <div id="filters-content" className={`filteri-sadrzaj ${filtersOpen ? 'open' : ''}`}>
+          <div className="filter-grupa">
+            <p className="filter-naslov">Pretraga</p>
+            <input
+              type="text"
+              value={pretraga}
+              onChange={(e) => setPretraga(e.target.value)}
+              placeholder="Pretraži usluge"
+            />
+          </div>
 
-        <label>Lokacija:</label>
-        <select value={lokacija} onChange={(e) => setLokacija(e.target.value)}>
-          <option value="">Sve</option>
-          {sveLokacije.map((lok, i) => <option key={i} value={lok}>{lok}</option>)}
-        </select>
+          <div className="filter-grupa">
+            <p className="filter-naslov">Kategorija</p>
+            <select value={kategorija} onChange={(e) => setKategorija(e.target.value)}>
+              <option value="">Sve</option>
+              {sveKategorije.map((kat, i) => <option key={i} value={kat}>{kat}</option>)}
+            </select>
+          </div>
+
+          <div className="filter-grupa">
+            <p className="filter-naslov">Lokacija</p>
+            <select value={lokacija} onChange={(e) => setLokacija(e.target.value)}>
+              <option value="">Sve</option>
+              {sveLokacije.map((lok, i) => <option key={i} value={lok}>{lok}</option>)}
+            </select>
+          </div>
+        </div>
       </div>
 
    
-      <div className="kartice">
+  <div className="kartice">
         {loading ? (
           <CenteredLoader text="Učitavanje usluga…" />
         ) : (

@@ -16,6 +16,11 @@ namespace BackEnd.Kontroleri
         public int mesec { get; set; }
         public bool isPratimChecked { get; set; } 
     }
+    public class GodinaJavno
+    {
+        public int godina { get; set; }
+        public int mesec { get; set; }
+    }
 
     [Route("api/DodajDatume")]
     [ApiController]
@@ -41,6 +46,16 @@ namespace BackEnd.Kontroleri
             }
             var dogadjaji = KonekcijaiRadSaBazom.VratiDogadjajePoMesecu(godina.godina, godina.mesec, godina.isPratimChecked, id);
 
+            return Ok(dogadjaji);
+        }
+
+        // Public endpoint: no auth, returns all events for month (no following filter)
+        [HttpPost("MesecPublic")]
+        [AllowAnonymous]
+        public IActionResult DajDogadjajeJavno([FromBody] GodinaJavno req)
+        {
+            if (req == null) return BadRequest("Nedostaju podaci");
+            var dogadjaji = KonekcijaiRadSaBazom.VratiDogadjajePoMesecu(req.godina, req.mesec, false, null);
             return Ok(dogadjaji);
         }
 

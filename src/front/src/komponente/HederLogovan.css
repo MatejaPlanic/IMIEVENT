@@ -322,6 +322,10 @@ button.HederLogovan-mobileLink {
   text-align: left;
   padding: 16px;
   transform: translateX(100%);
+  overflow-y: auto;               /* enable vertical scroll inside drawer */
+  -webkit-overflow-scrolling: touch; /* smooth scrolling on iOS */
+  overscroll-behavior: contain;   /* prevent body scroll chaining */
+  scrollbar-gutter: stable;       /* avoid content shift when scrollbar appears */
   }
 
   .HederLogovan-links.active {
@@ -421,7 +425,7 @@ color: #FFC15E !important;
 .HederLogovan-backdrop{
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.45);
+  
   backdrop-filter: blur(2px);
   z-index: 1000;
 }

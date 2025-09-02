@@ -5,6 +5,14 @@
 
 }
 
+/* Sticky search bar under the header */
+#search-bar{
+  position: sticky;
+  top: var(--header-height, 64px);
+  z-index: 900; /* below header (1000) but above content */
+
+}
+
 .filteri-levo {
   
   width: 10%;
@@ -12,6 +20,7 @@
   display: flex;
   flex-direction: column;
   gap: 25px;
+  
 }
 
 /* Filters toggle and collapsible content */
@@ -25,7 +34,7 @@
 .filteri-caret{ transition: transform .2s ease; }
 .filteri-caret.open{ transform: rotate(180deg); }
 .filteri-sadrzaj{ max-height:0; overflow:hidden; transition:max-height .25s ease; }
-.filteri-sadrzaj.open{ max-height:1000px; }
+.filteri-sadrzaj.open{ max-height:none; overflow:visible; }
 
 .filteri-levo h3{ margin:0 0 8px; font-size:1.1rem; color:#111827 }
 
@@ -179,7 +188,7 @@
 /* Responsive tweaks */
 @media (max-width: 900px){
   .dogadjaji-layout{ flex-direction: column; gap:16px; }
-  .filteri-levo{ width:100%; flex:0 0 auto; }
+  .filteri-levo{ width:100%; flex:0 0 auto; max-height: none; overflow: visible; padding-right: 0; }
   .dogadjaji-desno{ padding:12px 0;   border-left: 0px solid #bdbdbd;}
 }
 

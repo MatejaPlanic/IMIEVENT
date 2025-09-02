@@ -76,6 +76,23 @@ function Dogadjaji() {
   const velicinaStrane = 15;
   const [loading, setLoading] = useState(false);
 
+  // Keep a CSS variable of header height so the search bar can stick under it
+  useEffect(() => {
+    const header = document.querySelector('.HederLogovan-header');
+    if (!header) return;
+    const apply = () => {
+      document.documentElement.style.setProperty('--header-height', `${header.offsetHeight}px`);
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    try { ro.observe(header); } catch {}
+    window.addEventListener('resize', apply);
+    return () => {
+      try { ro.disconnect(); } catch {}
+      window.removeEventListener('resize', apply);
+    };
+  }, []);
+
     useEffect(() => {
     let datumOd = null;
     let datumDo = null;

@@ -9,7 +9,6 @@ import { useLocation } from "react-router-dom";
 function Kalendar() {
   const location = useLocation();
 
-  // (Opcionalno) Ako baš želiš rebuild grupisanja na serveru – pozovi ga SVAKI put kad uđeš na stranicu
   useEffect(() => {
     const ac = new AbortController();
     (async () => {

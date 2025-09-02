@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using BackEnd.DTO;
 using BackEnd.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BackEnd.Kontroleri
 {
@@ -29,6 +30,26 @@ namespace BackEnd.Kontroleri
             return Ok(new { poruka = "Događaj uspešno ažuriran.", id = dogadjaj.Id });
         }
 
-        
+        public class ObrisiDogadjajRequest
+        {
+            public string IdDogadjaja { get; set; } = string.Empty;
+        }
+
+
+        [Authorize]
+        [HttpPost("obrisi")]
+        public async Task<IActionResult> ObrisiDogadjajBody([FromBody] ObrisiDogadjajRequest req)
+        {
+            if (req == null || string.IsNullOrWhiteSpace(req.IdDogadjaja))
+                return BadRequest("Nedostaje idDogadjaja.");
+
+            var uspesno = await _dogadjajService.ObrisiDogadjajAsync(req.IdDogadjaja);
+            if (!uspesno)
+                return NotFound("Događaj nije pronađen ili nije obrisan.");
+
+            return Ok(new { poruka = "Događaj uspešno obrisan.", id = req.IdDogadjaja });
+        }
+
+
     }
 }

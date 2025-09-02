@@ -11,11 +11,6 @@ import { BiSearchAlt } from "react-icons/bi";
 import { BiHistory } from "react-icons/bi";
 import { AiOutlineStar } from "react-icons/ai";
 import { FiActivity } from "react-icons/fi";
-import koncerti from '../PocetnaStrana/slike/concert.jpg';
-import javninastup from '../PocetnaStrana/slike/office.webp';
-import sport from '../PocetnaStrana/slike/jokic.png';
-import umetnost from '../PocetnaStrana/slike/slika1.png';
-import planinarenje from '../PocetnaStrana/slike/tara.jpg';
 import { FaRegCalendarPlus } from "react-icons/fa6";
 import UslugaKartica from "../../komponente/UslugaKartica";
 import Footer from "../../komponente/Footer";
@@ -429,68 +424,75 @@ const VasiDogadjaji = () => {
       </div>
 
       <section ref={sekcijaRefs.dogadjaji} data-id="dogadjaji" className="sekcija reveal">
-        <h2> Moji događaji</h2>
-            <div className="lista-sa-navigacijom">
-             <p onClick={()=>idiLevo(strana,setStrana)}>‹</p>
-            <div className="grid-karticaa">
-              {dogadjaji.length > 0 && (
-                dogadjaji.map((dogadjaj, i) => {
-                  const prvaSesija = dogadjaj.sesija;
-                 const datumDetalj = prvaSesija
-                ? new Date(prvaSesija.datumPocetka.slice(0, 10)).toLocaleDateString(
-                    "sr-RS",
-                    {
-                      day: "2-digit",
-                      month: "2-digit",
-                    }
-                  )
-                : "";
+        <h2>Moji događaji</h2>
 
-              const datum = prvaSesija
-                ? new Date(prvaSesija.datumPocetka.slice(0, 10)).toLocaleDateString(
-                    "sr-RS",
-                    {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    }
-                  )
-                : "";
+        <div className="lista-sa-navigacijom">
+          <p onClick={() => idiLevo(strana, setStrana)}>‹</p>
 
-                  const cena = dogadjaj.karta?.cena ?? "Besplatno";
+          <div className="grid-karticaa">
+            {dogadjaji.length > 0 ? (
+              dogadjaji.map((dogadjaj, i) => {
+                const prvaSesija = dogadjaj.sesija;
 
-                  const imageBase64 = dogadjaj.slika
-                    ? `data:image/jpeg;base64,${dogadjaj.slika}`
-                    : undefined;
+                const datumDetalj = prvaSesija
+                  ? new Date(prvaSesija.datumPocetka.slice(0, 10)).toLocaleDateString(
+                      "sr-RS",
+                      { day: "2-digit", month: "2-digit" }
+                    )
+                  : "";
 
-                  return (
-                    <EventCard
-                      key={i}
-                      id={dogadjaj.id}
-                      title={dogadjaj.naziv ? dogadjaj.naziv : "Dogadjaj"}
-                      tip={dogadjaj.kategorija}
-                      lokacija={dogadjaj.lokacija}
-                      date={datum}
-                      datumDetalj={datumDetalj}
-                      cena={cena}
-                      image={imageBase64}
-                      onClickFun={() => navigate(`/dogadjaj/${dogadjaj.id}`)}
-                    />
-                  );
-                })
-              )}
-            </div>
-           <p onClick={()=>idiDesno(strana,setStrana,hasNextPage)}>›</p>
-        </div>      
+                const datum = prvaSesija
+                  ? new Date(prvaSesija.datumPocetka.slice(0, 10)).toLocaleDateString(
+                      "sr-RS",
+                      { day: "numeric", month: "long", year: "numeric" }
+                    )
+                  : "";
+
+                const cena = dogadjaj.karta?.cena ?? "Besplatno";
+
+                const imageBase64 = dogadjaj.slika
+                  ? `data:image/jpeg;base64,${dogadjaj.slika}`
+                  : undefined;
+
+                return (
+                  <EventCard
+                    key={i}
+                    id={dogadjaj.id}
+                    title={dogadjaj.naziv || "Dogadjaj"}
+                    tip={dogadjaj.kategorija}
+                    lokacija={dogadjaj.lokacija}
+                    date={datum}
+                    datumDetalj={datumDetalj}
+                    cena={cena}
+                    image={imageBase64}
+                    onClickFun={() => navigate(`/dogadjaj/${dogadjaj.id}`)}
+                  />
+                );
+              })
+            ) : (
+              <p className="nema-dogadjaja">Trenutno nemate događaja</p>
+            )}
+          </div>
+
+          <p onClick={() => idiDesno(strana, setStrana, hasNextPage)}>›</p>
+        </div>
+
         <div className="center">
-          <button className="dodaj-dugme" onClick={()=> navigate("/kreiraj-dogadjaj")}>+ Dodaj novi događaj</button>
+          <button
+            className="dodaj-dugme"
+            onClick={() => navigate("/kreiraj-dogadjaj")}
+          >
+            + Dodaj novi događaj
+          </button>
         </div>
       </section>
 
       <section ref={sekcijaRefs.usluge} data-id="usluge" className="sekcija reveal">
-        <h2> Moje usluge</h2>
+        <h2>Moje usluge</h2>
+
         <div className="lista-sa-navigacijom">
-          <p onClick={()=>idiLevo(stranaUsluga,setStranaUsluga)}>‹</p>
+          <p onClick={() => idiLevo(stranaUsluga, setStranaUsluga)}>‹</p>
+
           <div className="grid-karticaa">
                 {usluge && usluge.length > 0 ? (
                   usluge.map(usluga => (
@@ -500,12 +502,17 @@ const VasiDogadjaji = () => {
                   <div style={{textAlign:'center', color:'#555', padding:'16px'}}>Nema dostupnih usluga.</div>
                 )}
           </div>
-          <p onClick={()=>idiDesno(stranaUsluga,setStranaUsluga,nextPageUsluga)}>›</p>
+
+          <p onClick={() => idiDesno(stranaUsluga, setStranaUsluga, nextPageUsluga)}>›</p>
         </div>
-         <div className="center">
-          <button className="dodaj-dugme" onClick={()=> navigate("/usluge")}>+ Dodaj novu uslugu</button>
+
+        <div className="center">
+          <button className="dodaj-dugme" onClick={() => navigate("/usluge")}>
+            + Dodaj novu uslugu
+          </button>
         </div>
       </section>
+
 
       <section ref={sekcijaRefs.aktivnosti} data-id="aktivnosti" className="sekcija">
         <h2> Aktivnosti</h2>
@@ -530,7 +537,7 @@ const VasiDogadjaji = () => {
       </section>
 
        <section ref={sekcijaRefs.kupljeni} data-id="kupljeni" className="sekcija">
-        <h2> Karte dogadjaji </h2>
+        <h2> Karte događaji </h2>
          <div className="lista-sa-navigacijom">
           <p onClick={()=>idiLevo(stranaUsluga,setStranaUsluga)}>‹</p>
           <div className="grid-karticaa">
@@ -584,7 +591,7 @@ const VasiDogadjaji = () => {
           <p onClick={()=>idiDesno(stranaUsluga,setStranaUsluga,nextPageUsluga)}>›</p>
         </div>
          <div className="center">
-          <button className="dodaj-dugme" onClick={()=> navigate("/dogadjaji")}>Poseti dogadjaje</button>
+          <button className="dodaj-dugme" onClick={()=> navigate("/dogadjaji")}>Poseti događaje</button>
         </div>
       </section>
        {showAktivnostiPopup && (

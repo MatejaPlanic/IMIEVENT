@@ -78,7 +78,7 @@ export default function Aktivizam() {
               </div>
             ))
           ) : (
-            <div className="no-results">Nema dogadjaja</div>
+            <div className="no-results">Nema događaja za datu kategoriju</div>
           )}
         </div>
         <p>›</p>

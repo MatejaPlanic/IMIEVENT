@@ -117,8 +117,8 @@
 }
 /* --- GRID RASPORED --- */
 .form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 2rem;
 }
 
@@ -1031,7 +1031,38 @@ label {
 .mapa-dugme.zeleno:hover {
   background-color: #218838;
 }
-
+.vrhPregledaDogadjaja .btn.crveno,
+.btn.crveno,
+.dme-btn.crveno,
+.mapa-dugme.crveno {
+  background-color: #c43838;
+}
+.vrhPregledaDogadjaja .btn.crveno:hover,
+.btn.crveno:hover,
+.dme-btn.crveno:hover,
+.mapa-dugme.crveno:hover {
+  background-color: #e61313;
+}
+.btn-da{
+  border: 0px;
+  padding: 10px;
+  border-radius: 10px;
+  background-color: #42c1865e;
+  cursor: pointer;
+}
+.btn-da:hover {
+  background-color: #40ec9c5e;
+}
+.btn-ne{
+  background-color: #b13b3b70;
+  border: 0px;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.btn-ne:hover {
+  background-color: #d6161670;
+}
 /* Sivo (sekundarno/otkaži) */
 .btn.sivo,
 .dme-btn.sivo,

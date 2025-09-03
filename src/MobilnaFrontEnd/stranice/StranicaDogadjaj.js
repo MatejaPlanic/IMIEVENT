@@ -608,6 +608,7 @@ function AgendaModal({ visible, onClose, podDogadjaji }) {
 }
 
 /* ---------- Leaflet HTML builder (WebView) ---------- */
+/* DODATO: postMessage signalizacija RN-u da ugasi/uključi scroll dok korisnik interaguje sa mapom */
 function buildLeafletHtml(payload) {
   const safeJson = JSON.stringify(payload).replace(/<\/(script)/gi, '<\\/$1'); // safety
   return `<!DOCTYPE html>
@@ -628,6 +629,7 @@ function buildLeafletHtml(payload) {
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function(){
+  function send(m){ try{ window.ReactNativeWebView && window.ReactNativeWebView.postMessage(m); }catch(e){} }
   const DATA = ${safeJson};
   const center = (DATA.center && isFinite(DATA.center.latitude) && isFinite(DATA.center.longitude))
     ? [Number(DATA.center.latitude), Number(DATA.center.longitude)]
@@ -687,6 +689,15 @@ function buildLeafletHtml(payload) {
   }
 
   L.control.zoom({ position: 'topright' }).addTo(map);
+
+  // === Dodati slušači za interakciju: šalju poruke RN-u ===
+  var mapEl = document.getElementById('map');
+  if (mapEl) {
+    ['touchstart','pointerdown','mousedown'].forEach(ev => mapEl.addEventListener(ev, function(){ send('MAP_TOUCH_START'); }, {passive:true}));
+    ['touchend','touchcancel','pointerup','pointercancel','mouseup','mouseleave'].forEach(ev => mapEl.addEventListener(ev, function(){ send('MAP_TOUCH_END'); }, {passive:true}));
+  }
+  map.on('dragstart zoomstart movestart', function(){ send('MAP_TOUCH_START'); });
+  map.on('dragend zoomend moveend', function(){ send('MAP_TOUCH_END'); });
 })();
 </script>
 </body>
@@ -709,6 +720,9 @@ export default function StranicaDogadjaj() {
   const [slikaIdx, setSlikaIdx] = useState(0);
   const [mapType, setMapType] = useState('standard'); // 'standard' | 'satellite'
   const [omiljen, setOmiljen] = useState(false);
+
+  // UPRAVLJANJE SCROLL-om STRANICE dok se mapa pomera
+  const [pageScrollEnabled, setPageScrollEnabled] = useState(true);
 
   // Follow state za organizatora
   const [praceniIds, setPraceniIds] = useState([]);
@@ -1087,7 +1101,7 @@ export default function StranicaDogadjaj() {
 
   return (
     <SafeAreaWrapper style={styles.safe}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 30 }} scrollEnabled={pageScrollEnabled}>
         {/* Galerija */}
         <View>
           <FlatList
@@ -1181,6 +1195,11 @@ export default function StranicaDogadjaj() {
                 domStorageEnabled
                 automaticallyAdjustContentInsets={false}
                 scrollEnabled={false}
+                onMessage={(e) => {
+                  const msg = String(e.nativeEvent.data || '');
+                  if (msg === 'MAP_TOUCH_START') setPageScrollEnabled(false);
+                  if (msg === 'MAP_TOUCH_END')   setPageScrollEnabled(true);
+                }}
               />
             </View>
           )}
@@ -1206,7 +1225,7 @@ export default function StranicaDogadjaj() {
           </View>
         </View>
 
-        {/* Karte */}
+        {/* Karte (CELO POLJE KLIKABINO) */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Karte</Text>
           <View style={styles.sectionBox}>
@@ -1221,7 +1240,13 @@ export default function StranicaDogadjaj() {
                 const soldOut = karta.dostupneKarte != null && karta.dostupneKarte <= 0;
 
                 return (
-                  <View key={i} style={styles.kartaCardBeautiful}>
+                  <TouchableOpacity
+                    key={i}
+                    activeOpacity={0.9}
+                    onPress={() => (soldOut ? null : openPreview(karta))}
+                    disabled={soldOut}
+                    style={[styles.kartaCardBeautiful, soldOut && { opacity: 0.5 }]}
+                  >
                     <View style={{ flex: 1 }}>
                       <Text style={styles.kartaNazivBeautiful}>{karta.naziv}</Text>
                       <Text style={styles.kartaTipBeautiful}>{karta.tip}</Text>
@@ -1240,14 +1265,11 @@ export default function StranicaDogadjaj() {
                       {karta.dostupneKarte != null ? <Text style={[styles.kartaDatumBeautiful, { marginTop: 4 }]}>Dostupno: {karta.dostupneKarte}</Text> : null}
                     </View>
 
-                    <TouchableOpacity
-                      onPress={() => (soldOut ? null : openPreview(karta))}
-                      style={[styles.kartaIconBtn, soldOut && { opacity: 0.5 }]}
-                      activeOpacity={0.7}
-                    >
+                    {/* Ikonica sada samo vizuelno */}
+                    <View style={styles.kartaIconBtn}>
                       <Ionicons name="cash-outline" size={26} color="#4A628A" />
-                    </TouchableOpacity>
-                  </View>
+                    </View>
+                  </TouchableOpacity>
                 );
               })
             )}

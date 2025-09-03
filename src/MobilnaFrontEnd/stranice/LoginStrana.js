@@ -13,9 +13,10 @@ import {
   Image,
   Platform
 } from 'react-native';
+import { CommonActions } from '@react-navigation/native';3
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api, API_URL } from '../config';
-
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 const LoginStrana = ({ navigation, setIsLoggedIn }) => {
   const [email, setEmail] = useState('');
   const [pwd, setPwd] = useState('');
@@ -59,8 +60,12 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
         await AsyncStorage.setItem('jwt_token', data.token);
         await AsyncStorage.setItem('ulogovan', 'true');
         setIsLoggedIn && setIsLoggedIn(true);
-        // PROMENI naziv rute ako kod tebe nije "PocetniStrana"
-        navigation.navigate('PocetniStrana');
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 0,
+            routes: [{ name: 'Pocetna' }],
+          })
+        );
       }
     } catch (err) {
       Alert.alert('Greška', 'Greška pri logovanju!');
@@ -71,7 +76,7 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFF' }}>
+    <SafeAreaWrapper style={{ flex: 1, backgroundColor: '#F8FAFF' }}>
       <StatusBar barStyle="dark-content" backgroundColor="#F8FAFF" />
       <ScrollView
         contentContainerStyle={styles.scrollWrap}
@@ -129,7 +134,7 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
           </TouchableOpacity>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 };
 

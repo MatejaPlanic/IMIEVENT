@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api, API_URL } from '../config'; // Import API URL from config
-
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 /** Paleta iz tvoje aplikacije */
 const COLORS = {
   bg: '#F8FAFF',
@@ -147,7 +147,7 @@ export default function SearchScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaWrapper style={styles.safe}>
       {/* Search bar */}
       <View style={styles.searchBar}>
         <Ionicons name="search" size={20} color="#9AA5BF" />
@@ -190,7 +190,7 @@ export default function SearchScreen({ navigation }) {
           keyboardShouldPersistTaps="handled"
         />
       )}
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 }
 

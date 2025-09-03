@@ -15,7 +15,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { API_URL } from '../config';
-
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 /* Paleta */
 const COLORS = {
   bg: '#F8FAFF',
@@ -257,7 +257,7 @@ export default function Pracenja() {
   const inFollowersTab = activeTab === 'Pratioci';
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaWrapper style={styles.safe}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.7}>
@@ -304,7 +304,7 @@ export default function Pracenja() {
           }
         />
       )}
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 }
 

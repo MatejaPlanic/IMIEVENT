@@ -108,7 +108,7 @@ export default function Profil() {
         credentials.novaLozinka === (credentials.ponovljenaLozinka || "")
     );
   }, [credentials.novaLozinka, credentials.ponovljenaLozinka]);
-
+  
   // Resetuj grešku kad korisnik upisuje
   useEffect(() => {
     setErrMsg("");
@@ -303,13 +303,19 @@ export default function Profil() {
     setSlikaPromena("Nova slika je izabrana.");
   };
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setProfil((p) => ({
-      ...p,
-      [name]: value,
-    }));
-  };
+  // helper – ostavlja samo slova (bilo koje azbuke)
+const onlyLetters = (s = "") =>
+  s.normalize("NFC").replace(/[^\p{L}]/gu, "");
+
+const handleChange = (e) => {
+  const { name, value } = e.target;
+  const cleaned = (name === "ime" || name === "prezime")
+    ? onlyLetters(value)
+    : value;
+
+  setProfil((p) => ({ ...p, [name]: cleaned }));
+};
+
 
   useEffect(() => {
     if (poruka) {
@@ -434,6 +440,13 @@ export default function Profil() {
                   name="ime"
                   value={profil.ime}
                   onChange={handleChange}
+                  onBeforeInput={(e) => {
+                    if (e.data && /[^\p{L}]/u.test(e.data)) e.preventDefault();
+                  }}
+                  onPaste={(e) => {
+                    const txt = e.clipboardData.getData("text");
+                    if (/[^\p{L}]/u.test(txt)) e.preventDefault();
+                  }}
                   placeholder="Unesite ime"
                 />
               </div>
@@ -444,6 +457,13 @@ export default function Profil() {
                   name="prezime"
                   value={profil.prezime}
                   onChange={handleChange}
+                  onBeforeInput={(e) => {
+                    if (e.data && /[^\p{L}]/u.test(e.data)) e.preventDefault();
+                  }}
+                  onPaste={(e) => {
+                    const txt = e.clipboardData.getData("text");
+                    if (/[^\p{L}]/u.test(txt)) e.preventDefault();
+                  }}
                   placeholder="Unesite prezime"
                 />
               </div>

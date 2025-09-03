@@ -13,6 +13,7 @@ import {
   Image,
   Platform
 } from 'react-native';
+import { CommonActions } from '@react-navigation/native';3
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api, API_URL } from '../config';
 import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
@@ -59,8 +60,12 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
         await AsyncStorage.setItem('jwt_token', data.token);
         await AsyncStorage.setItem('ulogovan', 'true');
         setIsLoggedIn && setIsLoggedIn(true);
-        // PROMENI naziv rute ako kod tebe nije "PocetniStrana"
-        navigation.navigate('Pocetna');
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 0,
+            routes: [{ name: 'Pocetna' }],
+          })
+        );
       }
     } catch (err) {
       Alert.alert('Greška', 'Greška pri logovanju!');

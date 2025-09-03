@@ -1,8 +1,31 @@
-import React from "react";
-import { View, Text, Image, TouchableOpacity, StyleSheet, SafeAreaView } from "react-native";
-import {api, API_URL} from '../config';
+import React, { useEffect } from "react";
+import { View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { CommonActions } from "@react-navigation/native";
 import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
+
+const TOKEN_KEY = 'jwt_token';
+
 const PocetniEkran = ({ navigation }) => {
+  // Ako postoji token → preskoči landing i idi na "Pocetna"
+  useEffect(() => {
+    (async () => {
+      try {
+        const t = await AsyncStorage.getItem(TOKEN_KEY);
+        if (t) {
+          navigation.dispatch(
+            CommonActions.reset({
+              index: 0,
+              routes: [{ name: 'Pocetna' }],
+            })
+          );
+        }
+      } catch (e) {
+        // ignore
+      }
+    })();
+  }, [navigation]);
+
   return (
     <SafeAreaWrapper style={styles.safe}>
       <View style={styles.container}>
@@ -35,80 +58,29 @@ const PocetniEkran = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: "#F8FAFF",
-  },
+  safe: { flex: 1, backgroundColor: "#F8FAFF" },
   container: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 24,
-    backgroundColor: "#F8FAFF",
+    flex: 1, justifyContent: "center", alignItems: "center",
+    paddingHorizontal: 24, backgroundColor: "#F8FAFF",
   },
   logo: {
-    width: 250,
-    height: 250,
-    marginBottom: 12,
-    marginTop: -60,
-    borderRadius: 32,
-    // shadow
-    shadowColor: "#1C2B46",
-    shadowOffset: { width: 0, height: 7 },
-    shadowOpacity: 0.16,
-    shadowRadius: 15,
-    elevation: 6,
+    width: 250, height: 250, marginBottom: 12, marginTop: -60, borderRadius: 32,
+    shadowColor: "#1C2B46", shadowOffset: { width: 0, height: 7 },
+    shadowOpacity: 0.16, shadowRadius: 15, elevation: 6,
   },
-    title: {
-  fontSize: 32,
-  fontWeight: "bold",
-  color: "#4A628A",
-  letterSpacing: 1,
-  marginBottom: 2,
-    },
-  desc: {
-    color: "#7BA7D7",
-    fontSize: 18,
-    fontWeight: "500",
-    letterSpacing: 0.2,
-    textAlign: "center",
-  },
+  title: { fontSize: 32, fontWeight: "bold", color: "#4A628A", letterSpacing: 1, marginBottom: 2 },
+  desc: { color: "#7BA7D7", fontSize: 18, fontWeight: "500", letterSpacing: 0.2, textAlign: "center" },
   buttonPrimary: {
-    backgroundColor: "#4A628A",
-    width: "93%",
-    borderRadius: 17,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 16,
-    marginBottom: 17,
-    shadowColor: "#4A628A",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.10,
-    shadowRadius: 6,
-    elevation: 3,
+    backgroundColor: "#4A628A", width: "93%", borderRadius: 17, alignItems: "center",
+    justifyContent: "center", paddingVertical: 16, marginBottom: 17, shadowColor: "#4A628A",
+    shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.10, shadowRadius: 6, elevation: 3,
   },
-  buttonPrimaryText: {
-    color: "#fff",
-    fontWeight: "700",
-    fontSize: 20,
-    letterSpacing: 0.5,
-  },
+  buttonPrimaryText: { color: "#fff", fontWeight: "700", fontSize: 20, letterSpacing: 0.5 },
   buttonOutline: {
-    backgroundColor: "#F8FAFF",
-    width: "93%",
-    borderRadius: 17,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 16,
-    borderWidth: 2,
-    borderColor: "#4A628A",
+    backgroundColor: "#F8FAFF", width: "93%", borderRadius: 17, alignItems: "center",
+    justifyContent: "center", paddingVertical: 16, borderWidth: 2, borderColor: "#4A628A",
   },
-  buttonOutlineText: {
-    color: "#4A628A",
-    fontWeight: "700",
-    fontSize: 20,
-    letterSpacing: 0.5,
-  },
+  buttonOutlineText: { color: "#4A628A", fontWeight: "700", fontSize: 20, letterSpacing: 0.5 },
 });
 
 export default PocetniEkran;

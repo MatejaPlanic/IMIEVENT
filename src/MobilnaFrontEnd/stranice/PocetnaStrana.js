@@ -351,14 +351,20 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
   }, [drawerX, afterClose]);
 
   // BACK zatvara drawer
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (isOpenUI) { closeDrawer(); return true; }
-      return false;
-    });
-    return () => sub.remove();
-  }, [isOpenUI, closeDrawer]);
-
+  useFocusEffect(
+    useCallback(() => {
+      const onBack= () =>{
+        if(isOpenUI){
+          closeDrawer();
+          return true;
+        }
+        BackHandler.exitApp();
+        return true;
+      };
+      const sub=BackHandler.addEventListener('hardwareBackPress', onBack);
+      return () => sub.remove();
+    }, [isOpenUI, closeDrawer])
+  );
   /** ✅ Refetch profila — koristi se i inicijalno i na focus */
   const refetchProfilInfo = useCallback(async () => {
     try {

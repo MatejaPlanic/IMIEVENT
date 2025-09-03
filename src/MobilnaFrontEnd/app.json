@@ -8,10 +8,10 @@
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/logo.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
+        "image": "./assets/logo.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#F8FAFF"
+      },
     "ios": {
       "supportsTablet": true
     },

@@ -209,7 +209,7 @@ const normalizeTicket = (raw) => {
     narudzbenica,
     username: raw.username || raw.Username || '',
     slika: img,
-    qrCode, // <--- sad imamo direktno prikazivi QR (data URL)
+    qrCode, // <--- direktno prikazivi QR (data URL)
     qrValue: (narudzbenica || dbId || '').toString(),
   };
 };
@@ -261,7 +261,7 @@ const buildPreviewPayload = (t) => {
     username: t.username || '',
     narudzbenica: t.narudzbenica || '',
     idDogadjaja: '',
-    qrCode: t.qrCode || '', // <--- VAŽNO: šaljemo QR da i /preview ima QR
+    qrCode: t.qrCode || '', // <--- šaljemo QR i u /preview
     sesije: [
       {
         datumPocetka: startDate || '',
@@ -272,6 +272,31 @@ const buildPreviewPayload = (t) => {
     ],
   };
 };
+
+/* ---------- ANDROID: snimi u izabrani folder (npr. Downloads) preko SAF ---------- */
+async function saveToDownloadsAndroid(srcFileUri, filename) {
+  try {
+    const SAF = FileSystem.StorageAccessFramework;
+    const permissions = await SAF.requestDirectoryPermissionsAsync();
+    if (!permissions.granted) {
+      return { ok: false, reason: 'Korisnik nije izabrao folder' };
+    }
+    const base64 = await FileSystem.readAsStringAsync(srcFileUri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+    const dest = await SAF.createFileAsync(
+      permissions.directoryUri,
+      filename,
+      'application/pdf'
+    );
+    await FileSystem.writeAsStringAsync(dest, base64, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+    return { ok: true, uri: dest };
+  } catch (e) {
+    return { ok: false, error: e?.message || 'SAF greška' };
+  }
+}
 
 /* ---------------- Ekran ---------------- */
 
@@ -287,7 +312,7 @@ export default function MojeKarte({ navigation }) {
   const [eventQuery, setEventQuery] = useState('');
 
   const [savingPdf, setSavingPdf] = useState(false);
-  const [isSharing, setIsSharing] = useState(false); // <-- novo
+  const [isSharing, setIsSharing] = useState(false); // samo za "Podeli"
 
   useEffect(() => {
     let mounted = true;
@@ -351,6 +376,7 @@ export default function MojeKarte({ navigation }) {
 
   const grouped = useMemo(() => groupByDateAsc(filteredTickets), [filteredTickets]);
 
+  /* ---------------- "Sačuvaj kao PDF" – stvarno čuva PDF ---------------- */
   const saveTicketPdf = async (ticket) => {
     if (!ticket) return;
 
@@ -361,11 +387,14 @@ export default function MojeKarte({ navigation }) {
 
     const token = await AsyncStorage.getItem('jwt_token');
     const fileKey = key || 'preview';
-    const fileUri = `${FileSystem.documentDirectory}karta_${fileKey}.pdf`;
+    const fileName = `karta_${fileKey}.pdf`;
+    const fileUri = `${FileSystem.documentDirectory}${fileName}`;
 
     try {
       setSavingPdf(true);
 
+      // 1) Pokušaj direktan .stampaj/{key} ako postoji key
+      let savedUri = null;
       if (key) {
         const url = `${PDF_ROUTE}/stampaj/${encodeURIComponent(key)}`;
         const res = await FileSystem.downloadAsync(url, fileUri, {
@@ -373,60 +402,56 @@ export default function MojeKarte({ navigation }) {
         });
 
         if (res.status === 200) {
-          const canShare = await Sharing.isAvailableAsync();
-          if (canShare) {
-            await Sharing.shareAsync(res.uri, {
-              UTI: 'com.adobe.pdf',
-              mimeType: 'application/pdf',
-              dialogTitle: `karta_${fileKey}.pdf`,
-            });
-          } else {
-            Alert.alert('Sačuvano', `PDF je sačuvan:\n${res.uri}`);
+          savedUri = res.uri; // fajl sačuvan u app dokumentima
+        } else {
+          // nije 200 – pokušaj da pročitaš poruku, osim 404, pa padaj na preview
+          const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+          if (r.status !== 404) {
+            const txt = await r.text();
+            throw new Error(txt || `Greška ${r.status}`);
           }
+        }
+      }
+
+      // 2) Fallback na POST /preview – radi i bez key-a
+      if (!savedUri) {
+        const payload = buildPreviewPayload(ticket);
+        const r2 = await fetch(`${PDF_ROUTE}/preview`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (!r2.ok) {
+          const txt = await r2.text();
+          throw new Error(txt || `Greška ${r2.status}`);
+        }
+
+        const ab = await r2.arrayBuffer();
+        const base64 = arrayBufferToBase64(ab);
+        await FileSystem.writeAsStringAsync(fileUri, base64, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+        savedUri = fileUri;
+      }
+
+      // 3) (Android) – ponudi korisniku da izabere folder (npr. Downloads) i snimi tamo
+      if (Platform.OS === 'android') {
+        const res = await saveToDownloadsAndroid(savedUri, fileName);
+        if (res.ok) {
+          Alert.alert('Sačuvano', 'PDF je sačuvan u izabranom folderu.');
           return;
         }
-
-        // nije 200 – pokušaj da pročitaš poruku, osim 404
-        const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-        if (r.status !== 404) {
-          const txt = await r.text();
-          throw new Error(txt || `Greška ${r.status}`);
-        }
-        // 404 -> padamo na preview
+        // Ako korisnik ne izabere folder, ili dođe do greške, bar ostaje kopija u dokumentima aplikacije:
+        Alert.alert('Sačuvano', `PDF je sačuvan u aplikaciji:\n${savedUri}`);
+        return;
       }
 
-      // === FALLBACK NA POST /preview ===
-      const payload = buildPreviewPayload(ticket);
-      const r2 = await fetch(`${PDF_ROUTE}/preview`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!r2.ok) {
-        const txt = await r2.text();
-        throw new Error(txt || `Greška ${r2.status}`);
-      }
-
-      const ab = await r2.arrayBuffer();
-      const base64 = arrayBufferToBase64(ab);
-      await FileSystem.writeAsStringAsync(fileUri, base64, {
-        encoding: FileSystem.EncodingType.Base64,
-      });
-
-      const canShare2 = await Sharing.isAvailableAsync();
-      if (canShare2) {
-        await Sharing.shareAsync(fileUri, {
-          UTI: 'com.adobe.pdf',
-          mimeType: 'application/pdf',
-          dialogTitle: `karta_${fileKey}.pdf`,
-        });
-      } else {
-        Alert.alert('Sačuvano', `PDF je sačuvan:\n${fileUri}`);
-      }
+      // 4) iOS – sačuvano u aplikaciji; korisnik može kroz Files app (App sandbox) ili “Podeli” dugme
+      Alert.alert('Sačuvano', `PDF je sačuvan u aplikaciji:\n${savedUri}`);
     } catch (e) {
       Alert.alert('Greška', e?.message || 'Neuspešno preuzimanje PDF-a.');
     } finally {
@@ -434,7 +459,7 @@ export default function MojeKarte({ navigation }) {
     }
   };
 
-  // 🔗 Direktni SHARE kroz ikonicu
+  // 🔗 Direktni SHARE kroz ikonicu (ostaje share)
   const shareTicketPdf = async (ticket) => {
     if (!ticket) return;
 
@@ -994,7 +1019,7 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 7,
     alignItems: 'center',
-    overflow: 'hidden',      // da ništa ne viri van
+    overflow: 'hidden',
   },
   modalTopBar: {
     width: '100%',
@@ -1042,15 +1067,14 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
 
-  // NOVO: red akcija prilagođen da ništa ne viri
+  // red akcija
   modalActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'stretch',    // zauzmi celu širinu
+    alignSelf: 'stretch',
     justifyContent: 'space-between',
     marginTop: 14,
   },
-  // levi blok sa dva velika dugmeta (QR + PDF)
   actionsLeft: {
     flexDirection: 'row',
     flex: 1,

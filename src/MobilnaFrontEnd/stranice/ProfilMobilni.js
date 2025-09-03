@@ -9,6 +9,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { API_URL } from '../config';
 import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
+import TopHeader from '../komponente/TopHeader';
 
 // Regex kao na webu
 const USER_RE = /^[a-zA-Z][a-zA-Z0-9-_]{3,23}$/;
@@ -217,9 +218,11 @@ const ProfilMobilni = ({ navigation }) => {
     <SafeAreaWrapper style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container}>
         {/* Nazad */}
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation?.goBack?.()} activeOpacity={0.7}>
-          <Icon name="arrow-back" size={28} color="#4A628A" />
-        </TouchableOpacity>
+        <TopHeader
+          title="Profil"
+          onBack={() => navigation.goBack()}
+          right={<View style={{ width: 38 }} /> } // ili bilo šta
+        />
 
         {/* Header / avatar */}
         <View style={styles.header}>

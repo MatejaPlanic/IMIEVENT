@@ -10,6 +10,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import KarticaPocetna from '../komponente/KarticaPocetna';
 import { API_URL } from '../config';
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 
 import Animated, {
   useSharedValue,
@@ -612,7 +613,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
   }));
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaWrapper style={styles.safe}>
       {/* HEADER sa logoom */}
       <View style={styles.headerRow}>
         <Image
@@ -732,7 +733,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
         navigation={navigation}
         setIsLoggedIn={setIsLoggedIn}
       />
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 };
 

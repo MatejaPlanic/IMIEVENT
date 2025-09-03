@@ -9,7 +9,7 @@ import KarticaPocetna from '../komponente/KarticaPocetna';
 import { Ionicons } from '@expo/vector-icons';
 import { API_URL } from '../config';
 import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
-
+import TopHeader from '../komponente/TopHeader';
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = 260;
 const SR_MESECI = [
@@ -194,6 +194,11 @@ export default function KalendarMobilni({ navigation }) {
   return (
     <SafeAreaWrapper style={{ flex: 1, backgroundColor: colors.background, paddingTop: Platform.OS === 'ios' ? 55 : 22 }}>
       {/* Header */}
+      <TopHeader
+      title="Kalendar"
+      onBack={() => navigation.goBack()}
+      right={<View style={{ width: 38 }} /> } // ili bilo šta
+      />
       <View style={[styles.headerRow, { backgroundColor: colors.background }]}>
         <TouchableOpacity onPress={() => setCurrentMonth(addMonths(currentMonth, -1))} style={styles.headerBtnIcon}>
           <Ionicons name="chevron-back" size={27} color={colors.primary} />

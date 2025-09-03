@@ -42,42 +42,25 @@ const formatDateTime = (iso) => {
   }
 };
 
-// ✅ bezbedno parsiranje: radi i ako server vrati text/plain, "", 204/404, itd.
+// ✅ bezbedno parsiranje
 const safeJson = async (res) => {
   if (!res) return null;
   if (res.status === 204) return null;
   const txt = await res.text().catch(() => "");
   if (!txt) return null;
-  try {
-    return JSON.parse(txt);
-  } catch {
-    return null;
-  }
+  try { return JSON.parse(txt); } catch { return null; }
 };
 
-// ✅ “pluck” niz notifikacija iz najčešćih oblika odgovora
+// ✅ “pluck”
 const pluckNotifications = (raw) => {
   if (!raw) return [];
   if (Array.isArray(raw)) return raw;
-  const keys = [
-    "notifikacije",
-    "Notifikacije",
-    "items",
-    "Items",
-    "data",
-    "Data",
-    "result",
-    "Result",
-    "value",
-    "Value",
-  ];
-  for (const k of keys) {
-    if (Array.isArray(raw?.[k])) return raw[k];
-  }
+  const keys = ["notifikacije","Notifikacije","items","Items","data","Data","result","Result","value","Value"];
+  for (const k of keys) if (Array.isArray(raw?.[k])) return raw[k];
   return [];
 };
 
-// ✅ normalize svih varijanti polja
+// ✅ normalize
 const normalizeN = (n) => ({
   id: n.id ?? n.Id ?? n._id ?? String(Math.random()),
   sadrzaj: n.sadrzaj ?? n.Sadrzaj ?? "",
@@ -246,7 +229,6 @@ export default function Notifikacije() {
       const raw = await safeJson(res);
       let data = pluckNotifications(raw).map(normalizeN);
 
-      // Ako server vraća u nekom drugom polju (fallback)
       if (!data.length && raw && raw?.moje && Array.isArray(raw.moje)) {
         data = raw.moje.map(normalizeN);
       }
@@ -256,9 +238,7 @@ export default function Notifikacije() {
 
       setItems(data);
       setBadge(data.filter((x) => !x.procitano).length);
-    } catch (e) {
-      // Ako želiš vidljiv signal kad API padne:
-      // Alert.alert("Greška", "Nije moguće učitati notifikacije.");
+    } catch {
       setItems([]);
       setBadge(0);
     } finally {
@@ -276,14 +256,10 @@ export default function Notifikacije() {
         { method: "POST", headers: { Authorization: `Bearer ${token}` } }
       );
       setItems((prev) => prev.map((x) => (x.id === id ? { ...x, procitano: true } : x)));
-      setBadge((b) => {
-        const curr = Number.isFinite(b) ? b : 0;
-        return Math.max(0, curr - 1);
-      });
+      setBadge((b) => Math.max(0, (Number.isFinite(b) ? b : 0) - 1));
     } catch {}
   }, []);
 
-  // ✅ usklađeno sa ostatkom app-a (ranije si koristio { dogadjajId })
   const openLinked = useCallback((it) => {
     if (it.idDogadjaja) nav.navigate('StranicaDogadjaj', { id: it.idDogadjaja });
     else if (it.idKreatora) nav.navigate("ProfilJavni", { id: String(it.idKreatora) });
@@ -317,7 +293,6 @@ export default function Notifikacije() {
           setItems((prev) => [n, ...prev]);
           setBadge((b) => (Number.isFinite(b) ? b + (n.procitano ? 0 : 1) : 1));
 
-          // prikaz bannera samo za događaje kreatora koje već pratim
           if (!isPurchase(n) && isEvent(n) && n.idKreatora && followedSetRef.current.has(String(n.idKreatora))) {
             const evName = (n.sadrzaj || "").split(":").slice(1).join(":").trim();
             const title = evName ? `Novi događaj: ${evName}` : `Novi događaj`;
@@ -330,14 +305,9 @@ export default function Notifikacije() {
           if (typeof unread === "number" && unread >= 0) setBadge(unread);
         });
 
-        await connection.start().catch(() => {
-          // nema veze, i bez socket-a radi fetchAll
-        });
-
+        await connection.start().catch(() => {});
         connRef.current = connection;
-      } catch {
-        // ignore
-      }
+      } catch {}
     };
 
     setup();
@@ -403,8 +373,19 @@ export default function Notifikacije() {
     <SafeAreaWrapper style={styles.safe}>
       {Banner}
 
+      {/* HEADER sa back dugmetom + zadržan badge desno */}
       <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => nav.goBack()}
+          activeOpacity={0.8}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
+          <Ionicons name="chevron-back" size={24} color="#4A628A" />
+        </TouchableOpacity>
+
         <Text style={styles.title}>Notifikacije</Text>
+
         <View style={styles.badgeWrap}>
           <Ionicons name="mail-unread-outline" size={18} color="#486BA2" />
           <Text style={styles.badgeTxt}>{unreadCount}</Text>
@@ -454,6 +435,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 6,
+  },
+  backBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#EAF0FF",
+    borderWidth: 1,
+    borderColor: "#DDE6FB",
   },
   title: { fontSize: 22, fontWeight: "800", color: "#22324D" },
   badgeWrap: {

@@ -24,6 +24,7 @@ const PWD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%]).{8,24}$/;
 
 const RegisterStrana = ({ navigation }) => {
   const userRef = useRef();
+
   const [username, setUsername] = useState('');
   const [validUsername, setValidUsername] = useState(false);
   const [usernameFocus, setUsernameFocus] = useState(false);
@@ -47,9 +48,11 @@ const RegisterStrana = ({ navigation }) => {
 
   useEffect(() => { setValidUsername(USER_REGEX.test(username)); }, [username]);
   useEffect(() => { setValidEmail(EMAIL_REGEX.test(email)); }, [email]);
+
+  // >>> KLJUČNA IZMJENA: validMatch je true samo kad su OBA polja popunjena i jednaka
   useEffect(() => {
     setValidPwd(PWD_REGEX.test(pwd));
-    setValidMatch(pwd === matchPwd && pwd !== '');
+    setValidMatch(pwd.length > 0 && matchPwd.length > 0 && pwd === matchPwd);
   }, [pwd, matchPwd]);
 
   // Automatsko zatvaranje popupa i navigacija
@@ -91,6 +94,13 @@ const RegisterStrana = ({ navigation }) => {
         setEmail('');
         setPwd('');
         setMatchPwd('');
+
+        // >>> BITNO: “spusti” sve fokuse da se poruke ne prikazuju na praznim poljima
+        setUsernameFocus(false);
+        setEmailFocus(false);
+        setPwdFocus(false);
+        setMatchFocus(false);
+
         setShowPopup(true);
       } else {
         Alert.alert('Greška', 'Greška na serveru!');
@@ -132,6 +142,7 @@ const RegisterStrana = ({ navigation }) => {
             <TextInput
               style={[
                 styles.input,
+                // crveni okvir samo kad nešto postoji i ne valja
                 usernameFocus && username.length > 0 && !validUsername ? styles.inputError : null
               ]}
               ref={userRef}
@@ -144,7 +155,7 @@ const RegisterStrana = ({ navigation }) => {
               autoCapitalize="none"
               returnKeyType="next"
             />
-            {usernameFocus && username && !validUsername && (
+            {usernameFocus && username.length > 0 && !validUsername && (
               <Text style={styles.errorText}>
                 4-24 karaktera, mora početi slovom. Dozvoljeni su slova, brojevi, - i _.
               </Text>
@@ -152,7 +163,7 @@ const RegisterStrana = ({ navigation }) => {
           </View>
 
           <View style={styles.inputHolder}>
-            <View className="inputLabelRow" style={styles.inputLabelRow}>
+            <View style={styles.inputLabelRow}>
               <Text style={styles.inputLabel}>Email</Text>
               <CheckIcon visible={email.length === 0 ? null : validEmail} />
             </View>
@@ -171,7 +182,7 @@ const RegisterStrana = ({ navigation }) => {
               onBlur={() => setEmailFocus(false)}
               returnKeyType="next"
             />
-            {emailFocus && email && !validEmail && (
+            {emailFocus && email.length > 0 && !validEmail && (
               <Text style={styles.errorText}>Unesi validan email (primer: neko@mail.com)</Text>
             )}
           </View>
@@ -182,7 +193,10 @@ const RegisterStrana = ({ navigation }) => {
               <CheckIcon visible={pwd.length === 0 ? null : validPwd} />
             </View>
             <TextInput
-              style={[styles.input, pwdFocus && pwd.length > 0 && !validPwd ? styles.inputError : null]}
+              style={[
+                styles.input,
+                pwdFocus && pwd.length > 0 && !validPwd ? styles.inputError : null
+              ]}
               placeholder="Šifra"
               placeholderTextColor="#B2BDD8"
               value={pwd}
@@ -192,7 +206,7 @@ const RegisterStrana = ({ navigation }) => {
               onBlur={() => setPwdFocus(false)}
               returnKeyType="next"
             />
-            {pwdFocus && !validPwd && (
+            {pwdFocus && pwd.length > 0 && !validPwd && (
               <Text style={styles.errorText}>
                 8-24 karaktera. Malo/veliko slovo, broj, specijalni znak (!@#$%).
               </Text>
@@ -218,7 +232,8 @@ const RegisterStrana = ({ navigation }) => {
               onBlur={() => setMatchFocus(false)}
               returnKeyType="done"
             />
-            {matchFocus && !validMatch && (
+            {/* >>> KLJUČNA IZMJENA: poruku prikazuj tek kada nešto postoji u polju */}
+            {matchFocus && matchPwd.length > 0 && !validMatch && (
               <Text style={styles.errorText}>Šifra i potvrda moraju biti iste!</Text>
             )}
           </View>

@@ -25,11 +25,11 @@ const DodajNovac = ({ onClose, onSubmit }) => {
   const handleSubmit = () => {
     const broj = parseFloat(iznos);
     if (isNaN(broj) || broj <= 0) {
-      notify("Unesite validan iznos veći od 0.");
+      notify("Unesite validan iznos veći od 0 RSD.");
       return;
     }
-    if(broj>10000){
-      notify("Unesite iznos manji od 10000.");
+    if(broj>=10000){
+      notify("Možete dodati najviše 10,000 RSD.");
       return;
     }
     onSubmit(broj);

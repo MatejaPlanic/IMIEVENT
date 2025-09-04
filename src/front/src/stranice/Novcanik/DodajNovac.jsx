@@ -1,13 +1,35 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./DodajNovac.css";
 
 const DodajNovac = ({ onClose, onSubmit }) => {
   const [iznos, setIznos] = useState("");
+  const [toastMsg, setToastMsg] = useState("");
+  const [showToast, setShowToast] = useState(false);
+  const toastTimerRef = useRef(null);
+
+  const notify = (msg) => {
+    setToastMsg(msg);
+    setShowToast(true);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setShowToast(false);
+    }, 5000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const handleSubmit = () => {
     const broj = parseFloat(iznos);
     if (isNaN(broj) || broj <= 0) {
-      alert("Unesite validan iznos veći od 0.");
+      notify("Unesite validan iznos veći od 0.");
+      return;
+    }
+    if(broj>10000){
+      notify("Unesite iznos manji od 10000.");
       return;
     }
     onSubmit(broj);
@@ -30,6 +52,21 @@ const DodajNovac = ({ onClose, onSubmit }) => {
         </button>
         <button className="popup-close" onClick={onClose}><span>×</span></button>
       </div>
+      {showToast && (
+        <div className="wallet-toast" role="alert" aria-live="assertive">
+          <div className="wallet-toast-content">
+            <div className="wallet-toast-icon">⚠️</div>
+            <div className="wallet-toast-text">{toastMsg}</div>
+            <button
+              className="wallet-toast-close"
+              onClick={() => setShowToast(false)}
+              aria-label="Zatvori obaveštenje"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

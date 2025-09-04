@@ -49,7 +49,7 @@ export default function ProfilUsluge() {
     <>
       <HederLogovan />
 
-      <div className="ProfilUsluge">
+  <div className="ProfilUsluge ProfilUsluge--blue">
         <div className="Uslugaa">
           <div className="Usluga">
             <div className="Slikaklasa">

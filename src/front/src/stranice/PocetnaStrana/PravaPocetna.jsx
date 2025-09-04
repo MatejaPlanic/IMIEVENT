@@ -8,7 +8,6 @@ export default function PravaPocetna() {
   const navigate = useNavigate();
   const [hovered, setHovered] = useState(null);
 
-  
 
   return (
     <div id="pocetna-prava" style={styles.page}>
@@ -33,8 +32,14 @@ export default function PravaPocetna() {
             onBlur={() => setHovered(null)}
             onClick={() => navigate("/kreiraj-dogadjaj")}
           >
-            <div style={styles.cardHead}><span style={styles.emoji}>🎉</span><h3 style={styles.cardTitle}>Kreiraj događaj</h3></div>
-            <p style={styles.cardDesc}>Postavi naziv, vreme, lokaciju, zone i cene karata. Objavi kada bude spreman.</p>
+            <div style={styles.cardHead}>
+              <span style={styles.emoji}>🎉</span>
+              <h3 style={styles.cardTitle}>Kreiraj događaj</h3>
+            </div>
+            <p style={styles.cardDesc}>
+              Postavi naziv, vreme, lokaciju, zone i cene karata. Objavi kada
+              bude spreman.
+            </p>
             <div style={styles.cardHint}>Akcija: započni kreiranje</div>
           </button>
 
@@ -50,8 +55,13 @@ export default function PravaPocetna() {
             onBlur={() => setHovered(null)}
             onClick={() => navigate("/dogadjaji")}
           >
-            <div style={styles.cardHead}><span style={styles.emoji}>📅</span><h3 style={styles.cardTitle}>Pogledaj događaje</h3></div>
-            <p style={styles.cardDesc}>Pregledaj sve događaje, uređuj detalje, karte i pod-događaje.</p>
+            <div style={styles.cardHead}>
+              <span style={styles.emoji}>📅</span>
+              <h3 style={styles.cardTitle}>Pogledaj događaje</h3>
+            </div>
+            <p style={styles.cardDesc}>
+              Pregledaj sve događaje, uređuj detalje, karte i pod-događaje.
+            </p>
             <div style={styles.cardHint}>Akcija: otvori listu događaja</div>
           </button>
 
@@ -67,8 +77,14 @@ export default function PravaPocetna() {
             onBlur={() => setHovered(null)}
             onClick={() => navigate("/profil")}
           >
-            <div style={styles.cardHead}><span style={styles.emoji}>👤</span><h3 style={styles.cardTitle}>Moj profil</h3></div>
-            <p style={styles.cardDesc}>Ažuriraj podatke, lozinku i sliku profila. Pogledaj statistiku naloga.</p>
+            <div style={styles.cardHead}>
+              <span style={styles.emoji}>👤</span>
+              <h3 style={styles.cardTitle}>Moj profil</h3>
+            </div>
+            <p style={styles.cardDesc}>
+              Ažuriraj podatke, lozinku i sliku profila. Pogledaj statistiku
+              naloga.
+            </p>
             <div style={styles.cardHint}>Akcija: uredi profil</div>
           </button>
 
@@ -84,8 +100,13 @@ export default function PravaPocetna() {
             onBlur={() => setHovered(null)}
             onClick={() => navigate("/usluge")}
           >
-            <div style={styles.cardHead}><span style={styles.emoji}>🛠️</span><h3 style={styles.cardTitle}>Kreiraj uslugu</h3></div>
-            <p style={styles.cardDesc}>Dodaj novu uslugu sa opisom i cenama koje nudiš organizatorima.</p>
+            <div style={styles.cardHead}>
+              <span style={styles.emoji}>🛠️</span>
+              <h3 style={styles.cardTitle}>Kreiraj uslugu</h3>
+            </div>
+            <p style={styles.cardDesc}>
+              Dodaj novu uslugu sa opisom i cenama koje nudiš organizatorima.
+            </p>
             <div style={styles.cardHint}>Akcija: dodaj uslugu</div>
           </button>
 
@@ -101,8 +122,13 @@ export default function PravaPocetna() {
             onBlur={() => setHovered(null)}
             onClick={() => navigate("/sve-usluge")}
           >
-            <div style={styles.cardHead}><span style={styles.emoji}>🧾</span><h3 style={styles.cardTitle}>Pogledaj usluge</h3></div>
-            <p style={styles.cardDesc}>Pregled svih usluga koje se mogu unajmiti u kreiranju događaja.</p>
+            <div style={styles.cardHead}>
+              <span style={styles.emoji}>🧾</span>
+              <h3 style={styles.cardTitle}>Pogledaj usluge</h3>
+            </div>
+            <p style={styles.cardDesc}>
+              Pregled svih usluga koje se mogu unajmiti u kreiranju događaja.
+            </p>
             <div style={styles.cardHint}>Akcija: otvori listu usluga </div>
           </button>
 
@@ -118,8 +144,14 @@ export default function PravaPocetna() {
             onBlur={() => setHovered(null)}
             onClick={() => navigate("/vasi-dogadjaji")}
           >
-            <div style={styles.cardHead}><span style={styles.emoji}>📝</span><h3 style={styles.cardTitle}>Pogledaj svoje resurse</h3></div>
-            <p style={styles.cardDesc}>Pogledaj sve događaje, usluge koje si kreirao, kao i aktivnosti i događaje za koje si kupio karte.</p>
+            <div style={styles.cardHead}>
+              <span style={styles.emoji}>📝</span>
+              <h3 style={styles.cardTitle}>Pogledaj svoje resurse</h3>
+            </div>
+            <p style={styles.cardDesc}>
+              Pogledaj sve događaje, usluge koje si kreirao, kao i aktivnosti i
+              događaje za koje si kupio karte.
+            </p>
             <div style={styles.cardHint}>Akcija: pogledaj svoje resurse</div>
           </button>
         </section>
@@ -144,11 +176,22 @@ const styles = {
       "radial-gradient(1500px 1000px at 100% 100%,  rgba(95, 231, 255, 0.49), transparent 60%)," +
       "linear-gradient(135deg, #fbfbff, #eef3ff)",
   },
-  main: { flex: 1, width: "100%", maxWidth: 1100, margin: "0 auto", padding: "40px 20px" },
+  main: {
+    flex: 1,
+    width: "100%",
+    maxWidth: 1100,
+    margin: "0 auto",
+    padding: "40px 20px",
+  },
   hero: { textAlign: "center", margin: "10px 0 20px" },
   title: { fontSize: 36, margin: 0, color: "#233454" },
   subtitle: { color: "#51658c", marginTop: 8, fontWeight: 500 },
-  grid: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 20, marginTop: 24 },
+  grid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    gap: 20,
+    marginTop: 24,
+  },
   cardHover: {
     background: "linear-gradient(135deg, #d3ad456c, #2b76d865)",
     border: "1px solid #bed3ff",
@@ -166,12 +209,17 @@ const styles = {
     cursor: "pointer",
     position: "relative",
     boxShadow: "0 10px 26px rgba(41, 72, 122, 0.14)",
-    transition: "transform .12s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease",
+    transition:
+      "transform .12s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease",
   },
   cardHead: { display: "flex", alignItems: "center", gap: 12, marginBottom: 8 },
   emoji: { fontSize: 30, lineHeight: 1 },
   cardTitle: { margin: 0, fontSize: 24, fontWeight: 800, color: "#1f2e4a" },
-  cardDesc: { margin: "8px 0 16px", color: "#425a86", fontSize: 16, lineHeight: 1.5 },
+  cardDesc: {
+    margin: "8px 0 16px",
+    color: "#425a86",
+    fontSize: 16,
+    lineHeight: 1.5,
+  },
   cardHint: { color: "#6486bc", fontWeight: 600, fontSize: 13 },
- 
 };

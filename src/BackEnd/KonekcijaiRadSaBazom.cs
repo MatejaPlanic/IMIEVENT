@@ -846,6 +846,23 @@ namespace RadSaBazom
 
         }
 
+        public static async Task ObrisiDogadjajIzKalendaraAsync(string dogadjajId)
+        {
+            // skini dogadjaj iz svih dana gde se pojavljuje
+            var filter = Builders<DanDogadjaji>.Filter.ElemMatch(
+                d => d.Dogadjaji, p => p.Id == dogadjajId
+            );
+
+            var pull = Builders<DanDogadjaji>.Update.PullFilter(
+                d => d.Dogadjaji, p => p.Id == dogadjajId
+            );
+
+            await kolekcijaKalendar.UpdateManyAsync(filter, pull);
+
+            // ukloni prazne dane
+            await kolekcijaKalendar.DeleteManyAsync(d => d.Dogadjaji.Count == 0);
+        }
+
         public static void DodajAktivnost(string aktivnost, string tip, string datum, string idKorisnika)
         {
             var filter = Builders<Korisnik>.Filter.Eq(k => k.Id, idKorisnika);

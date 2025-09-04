@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, TextInput, FlatList, Text, StyleSheet } from 'react-native';
 import {api, API_URL } from '../config'; // Import API URL from config
-
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 const PretragaDogadjaja = () => {
   const [termin, setTermin] = useState('');
   const [dogadjaji, setDogadjaji] = useState([]);
@@ -23,7 +23,7 @@ const PretragaDogadjaja = () => {
   }, [termin]); 
 
   return (
-    <View style={styles.container}>
+    <SafeAreaWrapper style={styles.container}>
       <TextInput
         style={styles.input}
         placeholder="Pretraži događaje..."
@@ -41,7 +41,7 @@ const PretragaDogadjaja = () => {
           </View>
         )}
       />
-    </View>
+    </SafeAreaWrapper>
   );
 };
 

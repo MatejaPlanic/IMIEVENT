@@ -1,14 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity,
-  Dimensions, Platform, Modal, useColorScheme
+  Dimensions, Platform, Modal, useColorScheme, Alert
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import KarticaPocetna from '../komponente/KarticaPocetna';
 import { Ionicons } from '@expo/vector-icons';
 import { API_URL } from '../config';
-
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
+import TopHeader from '../komponente/TopHeader';
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = 260;
 const SR_MESECI = [
@@ -16,21 +17,18 @@ const SR_MESECI = [
   'Jul', 'Avgust', 'Septembar', 'Oktobar', 'Novembar', 'Decembar'
 ];
 
+/* ----------------- Helpers ----------------- */
 function formatDatumLat(dt) {
   if (!dt) return '';
   const d = typeof dt === 'string' ? new Date(dt + 'T00:00:00') : dt;
   return `${d.getDate()}. ${SR_MESECI[d.getMonth()]} ${d.getFullYear()}.`;
 }
-function formatMonthTitle(date) {
-  return `${SR_MESECI[date.getMonth()]} ${date.getFullYear()}`;
-}
-function addMonths(date, count) {
-  return new Date(date.getFullYear(), date.getMonth() + count, 1);
-}
+function formatMonthTitle(date) { return `${SR_MESECI[date.getMonth()]} ${date.getFullYear()}`; }
+function addMonths(date, count) { return new Date(date.getFullYear(), date.getMonth() + count, 1); }
 function generateCalendarDays(date) {
   let start = new Date(date.getFullYear(), date.getMonth(), 1);
   let dayOfWeek = start.getDay();
-  if (dayOfWeek === 0) dayOfWeek = 7; // nedelja -> 7
+  if (dayOfWeek === 0) dayOfWeek = 7;
   start.setDate(start.getDate() - (dayOfWeek - 1));
   let days = [];
   for (let i = 0; i < 42; i++) {
@@ -39,16 +37,10 @@ function generateCalendarDays(date) {
   }
   return days;
 }
-function isSameMonth(a, b) {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
-}
+function isSameMonth(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth(); }
 function isToday(date) {
   let now = new Date();
-  return (
-    now.getDate() === date.getDate() &&
-    now.getMonth() === date.getMonth() &&
-    now.getFullYear() === date.getFullYear()
-  );
+  return now.getDate() === date.getDate() && now.getMonth() === date.getMonth() && now.getFullYear() === date.getFullYear();
 }
 function formatDayStr(d) {
   const month = `${d.getMonth() + 1}`.padStart(2, '0');
@@ -58,15 +50,8 @@ function formatDayStr(d) {
 function getMinimalPrice(dogadjaj) {
   let cene = [];
   if (dogadjaj.karte && typeof dogadjaj.karte === 'object') {
-    const karteArr = Array.isArray(dogadjaj.karte)
-      ? dogadjaj.karte
-      : Object.values(dogadjaj.karte);
-    cene = karteArr
-      .map(k => {
-        if (!k || isNaN(parseInt(k.cena))) return null;
-        return parseInt(k.cena);
-      })
-      .filter(x => x !== null && !isNaN(x));
+    const karteArr = Array.isArray(dogadjaj.karte) ? dogadjaj.karte : Object.values(dogadjaj.karte);
+    cene = karteArr.map(k => (k && !isNaN(parseInt(k.cena)) ? parseInt(k.cena) : null)).filter(x => x !== null && !isNaN(x));
   } else if (dogadjaj.karta && dogadjaj.karta.cena) {
     cene = [parseInt(dogadjaj.karta.cena) || 0];
   }
@@ -75,10 +60,14 @@ function getMinimalPrice(dogadjaj) {
   return min > 0 ? `${min} RSD` : 'Besplatno';
 }
 function isPastDate(date) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = new Date(); today.setHours(0,0,0,0);
   return date < today;
 }
+const getId = (d) => {
+  const raw = d?.id ?? d?.Id ?? d?._id ?? d?.ID ?? d?.dogadjajId ?? d?.DogadjajId;
+  return raw != null ? String(raw) : '';
+};
+/* ------------------------------------------- */
 
 export default function KalendarMobilni({ navigation }) {
   const scheme = useColorScheme();
@@ -111,16 +100,63 @@ export default function KalendarMobilni({ navigation }) {
   const [showMonthPicker, setShowMonthPicker] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(currentMonth.getMonth());
   const [selectedYear, setSelectedYear] = useState(currentMonth.getFullYear());
-
-  // NEW: filter – prikaži samo događaje korisnika koje pratim
   const [onlyFollowing, setOnlyFollowing] = useState(false);
 
+  // ✅ Omiljeni ID-jevi (stringovi)
+  const [omiljeniDogadjaji, setOmiljeniDogadjaji] = useState([]);
+
+  // Dohvati omiljene ID-jeve
+  const fetchFavoritesIds = useCallback(async () => {
+    try {
+      const token = await AsyncStorage.getItem('jwt_token');
+      if (!token) { setOmiljeniDogadjaji([]); return; }
+      const res = await fetch(`${API_URL}/api/OmiljeniDogadjaji/VratiOmiljene`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const ids = await res.json();
+      if (Array.isArray(ids)) {
+        setOmiljeniDogadjaji(ids.map(x => String(x)));
+      } else {
+        setOmiljeniDogadjaji([]);
+      }
+    } catch {
+      setOmiljeniDogadjaji([]);
+    }
+  }, []);
+
+  // Toggle omiljeni — potpis (dogadjajId, noviStatus) kao u KarticaPocetna
+  const handleToggleOmiljeni = useCallback(async (dogadjajId, noviStatus) => {
+    const id = String(dogadjajId || '');
+    if (!id) return;
+    try {
+      const token = await AsyncStorage.getItem('jwt_token');
+      if (!token) {
+        Alert.alert('Prijava', 'Morate biti prijavljeni da biste menjali omiljene.');
+        return;
+      }
+      if (noviStatus) {
+        const res = await fetch(`${API_URL}/api/OmiljeniDogadjaji/Dodaj?dogadjajId=${encodeURIComponent(id)}`, {
+          method: 'POST', headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setOmiljeniDogadjaji(prev => (prev.includes(id) ? prev : [...prev, id]));
+      } else {
+        const res = await fetch(`${API_URL}/api/OmiljeniDogadjaji/UkloniOmiljeni?dogadjajId=${encodeURIComponent(id)}`, {
+          method: 'DELETE', headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setOmiljeniDogadjaji(prev => prev.filter(x => x !== id));
+      }
+    } catch (e) {
+      Alert.alert('Greška', e?.message || 'Nije uspelo menjanje omiljenih.');
+    }
+  }, []);
+
+  // Fetch kalendarskih podataka za izabrani mesec (+ filter onlyFollowing)
   useEffect(() => {
     const run = async () => {
       const godina = currentMonth.getFullYear();
       const mesec = currentMonth.getMonth() + 1;
-
-      // header sa tokenom (kao na webu)
       const token = await AsyncStorage.getItem('jwt_token');
       const headers = { 'Content-Type': 'application/json' };
       if (token) headers.Authorization = `Bearer ${token}`;
@@ -150,11 +186,19 @@ export default function KalendarMobilni({ navigation }) {
     run();
   }, [currentMonth, onlyFollowing]);
 
+  // Učitaj favorite ID-jeve na mount i kad se promeni mesec/filter
+  useEffect(() => { fetchFavoritesIds(); }, [fetchFavoritesIds, currentMonth, onlyFollowing]);
+
   const calendarDays = generateCalendarDays(currentMonth);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: Platform.OS === 'ios' ? 55 : 22 }}>
+    <SafeAreaWrapper style={{ flex: 1, backgroundColor: colors.background, paddingTop: Platform.OS === 'ios' ? 55 : 22 }}>
       {/* Header */}
+      <TopHeader
+      title="Kalendar"
+      onBack={() => navigation.goBack()}
+      right={<View style={{ width: 38 }} /> } // ili bilo šta
+      />
       <View style={[styles.headerRow, { backgroundColor: colors.background }]}>
         <TouchableOpacity onPress={() => setCurrentMonth(addMonths(currentMonth, -1))} style={styles.headerBtnIcon}>
           <Ionicons name="chevron-back" size={27} color={colors.primary} />
@@ -208,9 +252,7 @@ export default function KalendarMobilni({ navigation }) {
               dropdownIconColor={colors.text}
               onValueChange={(itemValue) => setSelectedMonth(itemValue)}
             >
-              {SR_MESECI.map((m, i) => (
-                <Picker.Item label={m} value={i} key={i} color={colors.text} />
-              ))}
+              {SR_MESECI.map((m, i) => (<Picker.Item label={m} value={i} key={i} color={colors.text} />))}
             </Picker>
 
             <Picker
@@ -319,17 +361,25 @@ export default function KalendarMobilni({ navigation }) {
                   dogadjaj.slika
                     ? { uri: `data:image/jpeg;base64,${dogadjaj.slika}` }
                     : require('../assets/default.png');
+
                 const price = getMinimalPrice(dogadjaj);
                 const dateRange = formatDatumLat(izabraniDan);
+                const dogId = getId(dogadjaj);
+                const fav = !!(dogId && omiljeniDogadjaji.includes(dogId));
+
                 return (
-                  <View key={dogadjaj.id || idx} style={{ width: CARD_WIDTH, marginBottom: 15, alignItems: 'center', alignSelf: 'center' }}>
+                  <View key={dogId || idx} style={{ width: CARD_WIDTH, marginBottom: 15, alignItems: 'center', alignSelf: 'center' }}>
                     <KarticaPocetna
                       backgroundImage={base64Image}
                       title={dogadjaj.naziv || dogadjaj.title || 'Dogadjaj'}
                       location={dogadjaj.lokacija || dogadjaj.location || ''}
                       dateRange={dateRange}
                       price={price}
-                      onPress={() => navigation.navigate('Dogadjaj', { id: dogadjaj.id })}
+                      onPress={() => dogId && navigation.navigate('StranicaDogadjaj', { id: dogId })}
+                      // ✅ ključno: isti propovi kao svuda
+                      dogadjajId={dogId}
+                      omiljen={fav}
+                      onToggleOmiljeni={handleToggleOmiljeni}
                     />
                   </View>
                 );
@@ -342,7 +392,7 @@ export default function KalendarMobilni({ navigation }) {
           )}
         </View>
       )}
-    </View>
+    </SafeAreaWrapper>
   );
 }
 

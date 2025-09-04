@@ -1,10 +1,30 @@
-import React from "react";
-import { View, Text, Image, TouchableOpacity, StyleSheet, SafeAreaView } from "react-native";
-import {api, API_URL} from '../config';
+import React, { useEffect } from "react";
+import { View, Text, Image, TouchableOpacity, StyleSheet, Platform } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { CommonActions } from "@react-navigation/native";
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
+
+const TOKEN_KEY = 'jwt_token';
 
 const PocetniEkran = ({ navigation }) => {
+  useEffect(() => {
+    (async () => {
+      try {
+        const t = await AsyncStorage.getItem(TOKEN_KEY);
+        if (t) {
+          navigation.dispatch(
+            CommonActions.reset({
+              index: 0,
+              routes: [{ name: 'Pocetna' }],
+            })
+          );
+        }
+      } catch {}
+    })();
+  }, [navigation]);
+
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaWrapper style={styles.safe}>
       <View style={styles.container}>
         <Image
           source={require("../assets/logo.png")}
@@ -30,15 +50,12 @@ const PocetniEkran = ({ navigation }) => {
           <Text style={styles.buttonOutlineText}>Registracija</Text>
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 };
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: "#F8FAFF",
-  },
+  safe: { flex: 1, backgroundColor: "#F8FAFF" },
   container: {
     flex: 1,
     justifyContent: "center",
@@ -46,33 +63,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     backgroundColor: "#F8FAFF",
   },
+
+  // ⬇️ NEMA senke ni elevation-a (Android), nema ni borderRadius (da ne pravi halo)
   logo: {
     width: 250,
     height: 250,
     marginBottom: 12,
     marginTop: -60,
-    borderRadius: 32,
-    // shadow
-    shadowColor: "#1C2B46",
-    shadowOffset: { width: 0, height: 7 },
-    shadowOpacity: 0.16,
-    shadowRadius: 15,
-    elevation: 6,
+    // Ako IKADA poželiš senku samo na iOS-u, otkomentariši ispod:
+    // ...(Platform.OS === 'ios' ? {
+    //   shadowColor: "#1C2B46",
+    //   shadowOffset: { width: 0, height: 7 },
+    //   shadowOpacity: 0.16,
+    //   shadowRadius: 15,
+    // } : {}),
   },
-    title: {
-  fontSize: 32,
-  fontWeight: "bold",
-  color: "#4A628A",
-  letterSpacing: 1,
-  marginBottom: 2,
-    },
-  desc: {
-    color: "#7BA7D7",
-    fontSize: 18,
-    fontWeight: "500",
-    letterSpacing: 0.2,
-    textAlign: "center",
-  },
+
+  title: { fontSize: 32, fontWeight: "bold", color: "#4A628A", letterSpacing: 1, marginBottom: 2 },
+  desc: { color: "#7BA7D7", fontSize: 18, fontWeight: "500", letterSpacing: 0.2, textAlign: "center" },
+
   buttonPrimary: {
     backgroundColor: "#4A628A",
     width: "93%",
@@ -83,16 +92,11 @@ const styles = StyleSheet.create({
     marginBottom: 17,
     shadowColor: "#4A628A",
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.10,
+    shadowOpacity: Platform.OS === 'ios' ? 0.10 : 0, // senka samo na iOS
     shadowRadius: 6,
-    elevation: 3,
+    elevation: 0, // bez Android senke
   },
-  buttonPrimaryText: {
-    color: "#fff",
-    fontWeight: "700",
-    fontSize: 20,
-    letterSpacing: 0.5,
-  },
+  buttonPrimaryText: { color: "#fff", fontWeight: "700", fontSize: 20, letterSpacing: 0.5 },
   buttonOutline: {
     backgroundColor: "#F8FAFF",
     width: "93%",
@@ -103,12 +107,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "#4A628A",
   },
-  buttonOutlineText: {
-    color: "#4A628A",
-    fontWeight: "700",
-    fontSize: 20,
-    letterSpacing: 0.5,
-  },
+  buttonOutlineText: { color: "#4A628A", fontWeight: "700", fontSize: 20, letterSpacing: 0.5 },
 });
 
 export default PocetniEkran;

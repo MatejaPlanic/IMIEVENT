@@ -20,7 +20,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '../config';
 import { Animated as RNA } from 'react-native';
 import Animated, { FadeInDown, FadeOutUp, LinearTransition } from 'react-native-reanimated';
-
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
@@ -252,7 +252,7 @@ export default function OmiljeniDogadjaji() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaWrapper style={styles.safe}>
       {/* Header */}
       <View style={styles.headerRow}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
@@ -282,7 +282,7 @@ export default function OmiljeniDogadjaji() {
           ) : null
         }
       />
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 }
 

@@ -269,7 +269,7 @@ namespace BackEnd.Services
             await _notifikacije.DeleteManyAsync(n => n.IdDogadjaja == dogadjajId);
 
             var korisnikFilter = Builders<Korisnik>.Filter.Eq(k => k.Id, dog.KorisnikId);
-            
+            await KonekcijaiRadSaBazom.ObrisiDogadjajIzKalendaraAsync(dogadjajId);
             await _korisnici.UpdateOneAsync(
                 korisnikFilter,
                 Builders<Korisnik>.Update.Inc(k => k.BrojKreiranihDogadjaja, -1)

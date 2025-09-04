@@ -9,26 +9,7 @@ import React, { useState, useEffect } from "react";
 import config from '../../config';
 import Footer from '../../komponente/Footer';
 function PocetnaLogovan() {
-   useEffect(() => {
-      const pozoviApi = async () => {
-        try {
-          const response = await fetch(`${config.baseURL}/api/DodajDatume`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          });
-  
-          if (response.ok) {
-            const data = await response.text();
-          } else {
-            alert("GRESKA PRILIKOM GRUPISANJA DOGADJAJA")
-          }
-        } catch (error) {}
-      };
-  
-      pozoviApi();
-    }, []);
+
   return (
     <div id='pocetna'>
       <div>

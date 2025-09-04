@@ -15,7 +15,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import {api, API_URL} from '../config';
-
+import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
 // Paleta – boje kao u tvojoj aplikaciji
 const C = {
   bg: '#F8FAFF',
@@ -144,15 +144,15 @@ export default function Interesovanja() {
 
   if (loading) {
     return (
-      <SafeAreaView style={[styles.safe, { alignItems: 'center', justifyContent: 'center' }]}>
+      <SafeAreaWrapper style={[styles.safe, { alignItems: 'center', justifyContent: 'center' }]}>
         <ActivityIndicator size="large" color={C.primary} />
         <Text style={{ color: C.sub, marginTop: 10 }}>Učitavanje…</Text>
-      </SafeAreaView>
+      </SafeAreaWrapper>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaWrapper style={styles.safe}>
       {/* HEADER */}
       <View style={styles.headerRow}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.7}>
@@ -258,7 +258,7 @@ export default function Interesovanja() {
           )}
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </SafeAreaWrapper>
   );
 }
 

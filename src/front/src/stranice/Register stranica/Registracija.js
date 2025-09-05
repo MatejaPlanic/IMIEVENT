@@ -180,7 +180,7 @@ function Registracija () {
             <p id="uidnote" className={ user && !validName ? "instructions" : "offscreen"}>
               <FontAwesomeIcon icon={faInfoCircle} />
               4 do 24 karaktera. <br></br>
-              Mora da pocne sa slovom<br />
+              Mora da počne sa slovom<br />
               Slova,Brojevi,crte i znakovi su dozvoljeni.
             </p>
 

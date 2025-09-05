@@ -1004,6 +1004,10 @@ label {
   color: white;
 }
 
+.form-group-hidden{
+  display: none;
+}
+
 /* Plavo (primarno) */
 .vrhPregledaDogadjaja .btn.plavo,
 .btn.plavo,

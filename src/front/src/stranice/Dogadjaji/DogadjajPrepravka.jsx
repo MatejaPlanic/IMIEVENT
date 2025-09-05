@@ -1933,7 +1933,7 @@ const getDogadjajCoverSrc = (d) => {
                   style={{ cursor: "pointer", background: "#f6f6fa" }}
                 />
               </div>
-              <div className="form-group">
+              <div className={coverPreview ? "form-group" : "form-group-hidden"}>
                 <label>Naslovna slika</label>
                 <div className="event-cover" onClick={handleCoverClick}>
                   {coverPreview ? (

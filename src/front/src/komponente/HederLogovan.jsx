@@ -94,6 +94,15 @@ function HederLogovan() {
             )}
             <li>
               <Link
+                to="/pocetna"
+                className={isActive("/pocetna") ? "active-link-levo" : ""}
+                onClick={() => setIsOpen(false)}
+              >
+                <b>Početna</b>
+              </Link>
+            </li>
+            <li>
+              <Link
                 to="/kalendar"
                 className={isActive("/kalendar") ? "active-link-levo" : ""}
                 onClick={() => setIsOpen(false)}

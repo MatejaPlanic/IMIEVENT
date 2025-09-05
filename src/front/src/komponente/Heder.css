@@ -171,9 +171,9 @@ header button { font: inherit; }
     }
     .container .linkovi li a:hover{ background: rgba(255,255,255,0.12); color: #fff; }
 
-    .linkovi.active{
-        transform: translateX(0);
-    }
+        .linkovi.active{
+            transform: translateX(0);
+        }
 }
 
 .loginHeder:hover{
@@ -189,4 +189,10 @@ header button { font: inherit; }
     background: rgba(0,0,0,0.45);
     backdrop-filter: blur(2px);
     z-index: 1000;
+}
+
+/* Ensure mobile drawer/backdrop not shown on desktop even if state lingers */
+@media (min-width: 901px){
+    .container .linkovi{ position: static; width: auto; height: auto; transform: none !important; background: transparent; padding: 0; overflow: visible; }
+    .nav-backdrop{ display: none !important; }
 }

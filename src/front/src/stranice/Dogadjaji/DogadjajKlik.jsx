@@ -8,6 +8,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./DogadjajKlik.css";
 import config from "../../config"
+import profilslika from "./profil.png"
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl:
@@ -206,7 +207,7 @@ useEffect(() => {
           id: data.id,
           username: data.username,
           email: data.email,
-          slika: data.slika,
+          slika: data.slika? data.slika : profilslika,
         });
       })
       .catch((err) => {
@@ -810,11 +811,12 @@ function TabOrganizator({ kreatorId }) {
   if (!org) return <div className="org-loading"><CenteredLoader text="Učitavanje organizatora…" minHeight={160} /></div>;
   return (
     <div className="org-card">
+      {console.log(org)}
       <img
         src={
-          org.slikaBase64
+          org.slikaBase64 !="nema"
             ? `data:image/jpeg;base64,${org.slikaBase64}`
-            : "https://ui-avatars.com/api/?name=" + encodeURIComponent(org.ime || org.username || "Korisnik")
+            : profilslika
         }
         alt="Organizator"
         className="org-img"

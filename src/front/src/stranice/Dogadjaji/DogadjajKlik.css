@@ -489,7 +489,7 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  width: 20%;
+
   flex-wrap: wrap;
 }
 

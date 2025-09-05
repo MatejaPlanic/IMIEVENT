@@ -303,7 +303,7 @@ button.HederLogovan-mobileLink {
 }
 
 /* RESPONSIVNI DIZAJN (ISPOD 1024px) */
-@media (max-width: 1024px) {
+@media (max-width: 1240px) {
   .HederLogovan-hamburger {
     display: block; /* Prikaži hamburger ikonu */
   }

@@ -20,21 +20,24 @@ namespace Backend.Helper
         public string GenerateJWTToken(Korisnik user)
         {
             var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.NameIdentifier, user.Id),
-            new Claim(ClaimTypes.Name, user.Username ?? ""),
-            new Claim(ClaimTypes.Email, user.Email ?? ""),
-        };
+               {
+                   new Claim(ClaimTypes.NameIdentifier, user.Id ?? string.Empty),
+                   new Claim(ClaimTypes.Name, user.Username ?? string.Empty),
+                   new Claim(ClaimTypes.Email, user.Email ?? string.Empty),
+                   new Claim(ClaimTypes.Role, user.Organizator.HasValue && user.Organizator.Value ? "Organizator" : "User")
+               };
+
             var jwtToken = new JwtSecurityToken(
                 claims: claims,
                 notBefore: DateTime.UtcNow,
                 expires: DateTime.UtcNow.AddDays(30),
                 signingCredentials: new SigningCredentials(
                     new SymmetricSecurityKey(
-                       Encoding.UTF8.GetBytes(_configuration["ApplicationSettings:JWT_Secret"])
-                        ),
+                        Encoding.UTF8.GetBytes(_configuration["ApplicationSettings:JWT_Secret"])
+                    ),
                     SecurityAlgorithms.HmacSha256Signature)
-                );
+            );
+
             return new JwtSecurityTokenHandler().WriteToken(jwtToken);
         }
     }

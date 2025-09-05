@@ -37,6 +37,9 @@ function Registracija () {
 
   const [showPopup, setShowPopup] = useState(false);
 
+  // Rola korisnika (Korisnik / Organizator)
+  const [rola, setRola] = useState("Korisnik");
+
   const [korisnik, setKorisnik] = useState({
     username: '',
     email: '',
@@ -96,7 +99,10 @@ function Registracija () {
       body: JSON.stringify({
         username: user,
         email: email,
-        sifra: pwd
+        sifra: pwd,
+        // Nova polja vezana za rolu (backend može ignorisati ako nije podržano)
+        uloga: rola,
+        jeOrganizator: rola === "Organizator"
       })
     })
       .then(async (res) => {
@@ -105,6 +111,7 @@ function Registracija () {
           setEmail('');
           setPwd('');
           setMatchPwd('');
+          setRola('Korisnik');
           // Postavite stanje da prikaže pop-up
           setShowPopup(true);
           // Očistite formu
@@ -260,6 +267,19 @@ function Registracija () {
               <FontAwesomeIcon icon={faInfoCircle} />
               Mora se podudarati sa šifrom
             </p>
+            {/* Rola korisnika */}
+            <label htmlFor="rola">
+              Izaberite tip naloga:
+            </label>
+            <select
+              id="rola"
+              value={rola}
+              onChange={(e) => setRola(e.target.value)}
+              className="role-select"
+            >
+              <option value="Korisnik">Običan korisnik</option>
+              <option value="Organizator">Organizator</option>
+            </select>
             <button className="submit-btn" disabled={!validName || !validEmail || !validPwd || !validMatch ? true : false}>
               Kreiraj Nalog
             </button>

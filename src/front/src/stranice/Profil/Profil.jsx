@@ -36,6 +36,7 @@ function StatCard({ label, value, onClick }) {
 }
 
 export default function Profil() {
+  const [isOrganizator, setIsOrganizator] = useState(false);
   const [slikaPromena, setSlikaPromena] = useState("");
   const [openPraceni, setOpenPraceni] = useState(false);
   const [openPratioci, setOpenPratioci] = useState(false);
@@ -223,6 +224,35 @@ export default function Profil() {
   useEffect(() => {
     async function fetchProfil() {
       try {
+        // Ucitaj rolu iz JWT
+        const token = localStorage.getItem("token");
+        if (token) {
+          try {
+            const base64Url = token.split(".")[1];
+            const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+            const jsonPayload = decodeURIComponent(
+              atob(base64)
+                .split("")
+                .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+                .join("")
+            );
+            const payload = JSON.parse(jsonPayload);
+            const roleKeys = [
+              "http://schemas.microsoft.com/ws/2008/06/identity/claims/role",
+              "role",
+              "roles",
+            ];
+            let org = false;
+            for (const k of roleKeys) {
+              const v = payload?.[k];
+              if (!v) continue;
+              if (Array.isArray(v)) org = v.includes("Organizator");
+              else if (typeof v === "string") org = v === "Organizator";
+              if (org) break;
+            }
+            setIsOrganizator(org);
+          } catch {}
+        }
         // FETCH PROFIL
         const res = await fetch(`${config.baseURL}/api/DajKorisnika`, {
           headers: {
@@ -805,12 +835,14 @@ const handleChange = (e) => {
         )}
 
         <div className="profil-stats-row">
-          <div onClick={() => navigate("/vasi-dogadjaji")}>
-            <StatCard
-              label="Broj kreiranih događaja"
-              value={profil.brojKreiranihDogadjaja}
-            />
-          </div>
+          {isOrganizator && (
+            <div onClick={() => navigate("/vasi-dogadjaji")}>
+              <StatCard
+                label="Broj kreiranih događaja"
+                value={profil.brojKreiranihDogadjaja}
+              />
+            </div>
+          )}
           <div onClick={() => setOpenPraceni(true)}>
             <StatCard
               label="Broj zapraćenih korisnika"
@@ -832,12 +864,14 @@ const handleChange = (e) => {
             fetchPratioca={fetchPratioci}
             setProfil={setProfil}
           />
-          <div onClick={() => navigate("/vasi-dogadjaji")}>
-            <StatCard
-              label="Broj kreiranih resursa"
-              value={profil.brojKreiranihResursa}
-            />
-          </div>
+          {isOrganizator && (
+            <div onClick={() => navigate("/vasi-dogadjaji")}> 
+              <StatCard
+                label="Broj kreiranih resursa"
+                value={profil.brojKreiranihResursa}
+              />
+            </div>
+          )}
         </div>
 
         <button

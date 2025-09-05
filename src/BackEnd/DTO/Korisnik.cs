@@ -32,7 +32,7 @@ namespace DTO.Korisnik
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         public string? Id { get; set; }
-        [BsonRepresentation(BsonType.ObjectId)]
+        public bool? Organizator { get; set; }
         public string? IdNovcanik { get; set; }
         public Guid Guid { get; set; } = Guid.NewGuid();
         public bool? Verifikovan { get; set; }

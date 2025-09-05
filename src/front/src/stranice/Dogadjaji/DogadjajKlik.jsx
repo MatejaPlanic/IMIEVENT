@@ -579,47 +579,79 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
         </div>
       ))}
       {prikaziPopup && selektovanaKarta && (
-  <div className="popup-overlay">
-    <div className="popup">
-      <h3>Odaberi usluge za {selektovanaKarta.naziv}</h3>
-      
-      <div className="popup-usluge-lista">
-        {selektovanaKarta.usluge?.length > 0 ? (
-          selektovanaKarta.usluge.map((usluga, i) => (
-            <label key={i} className="usluga-item">
-              <input
-                type="checkbox"
-                checked={izabraneUsluge.includes(usluga)}
-                onChange={() => {
-                  setIzabraneUsluge((prev) =>
-                    prev.includes(usluga)
-                      ? prev.filter((u) => u !== usluga)
-                      : [...prev, usluga]
-                  );
-                }}
-              />
-              {usluga.naziv}
-            </label>
-          ))
-        ) : (
-          <p>Ova karta nema dodatnih usluga.</p>
-        )}
-      </div>
+        <div className="kupovina-overlay" onClick={() => setPrikaziPopup(false)}>
+          <div className="kupovina-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="kupovina-header">
+              <div className="kupovina-icon">🎫</div>
+              <div>
+                <h3 className="kupovina-title">Kupovina karte</h3>
+                <p className="kupovina-subtitle">Da li ste sigurni da želite da kupite ovu kartu i po želji dodate resurse?</p>
+              </div>
+            </div>
 
-      <div className="popup-dugmad">
-        <button onClick={() => setPrikaziPopup(false)}>Otkaži</button>
-        <button
-          onClick={() => {
-            kupiKartu(selektovanaKarta, izabraneUsluge);
-            setPrikaziPopup(false);
-          }}
-        >
-          Potvrdi kupovinu
-        </button>
-      </div>
-    </div>
-  </div>
-)}
+            <div className="kupovina-summary">
+              <div className="summary-left">
+                <div className="summary-line"><span className="label">Karta:</span><span className="value">{selektovanaKarta.naziv}</span></div>
+                <div className="summary-line"><span className="label">Količina:</span><span className="value">{kolicine[selektovanaKarta.naziv] || 0}</span></div>
+              </div>
+              <div className="summary-right">
+                <div className="ukupno-label">Ukupno</div>
+                <div className="ukupno-vrednost">{(selektovanaKarta.cena * (kolicine[selektovanaKarta.naziv] || 0)).toLocaleString('sr-RS')} RSD</div>
+              </div>
+            </div>
+
+            <div className="kupovina-usluge">
+              <div className="kupovina-usluge-title">Dodatni resursi (opciono)</div>
+              {selektovanaKarta.usluge?.length > 0 ? (
+                <div className="kupovina-usluge-grid">
+                  {selektovanaKarta.usluge.map((usluga, i) => {
+                    const selected = izabraneUsluge.includes(usluga);
+                    return (
+                      <label key={i} className={"usluga-chip" + (selected ? " selected" : "")}
+                             onKeyDown={(e) => {
+                               if (e.key === 'Enter' || e.key === ' ') {
+                                 e.preventDefault();
+                                 setIzabraneUsluge((prev) => prev.includes(usluga) ? prev.filter((u) => u !== usluga) : [...prev, usluga]);
+                               }
+                             }}
+                             tabIndex={0}>
+                        <input
+                          type="checkbox"
+                          checked={selected}
+                          onChange={() => {
+                            setIzabraneUsluge((prev) =>
+                              prev.includes(usluga)
+                                ? prev.filter((u) => u !== usluga)
+                                : [...prev, usluga]
+                            );
+                          }}
+                        />
+                        <span className="usluga-chip-name">{usluga.naziv}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="kupovina-usluge-empty">Ova karta nema dodatnih resursa.</div>
+              )}
+            </div>
+
+            <div className="kupovina-footer">
+              <button className="btn btn-secondary" onClick={() => setPrikaziPopup(false)}>Odustani</button>
+              <button
+                className="btn btn-primary"
+                disabled={(kolicine[selektovanaKarta.naziv] || 0) <= 0}
+                onClick={() => {
+                  kupiKartu(selektovanaKarta, izabraneUsluge);
+                  setPrikaziPopup(false);
+                }}
+              >
+                Potvrdi kupovinu
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

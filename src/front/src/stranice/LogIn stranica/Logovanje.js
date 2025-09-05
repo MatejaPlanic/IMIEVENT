@@ -11,6 +11,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
   function Logovanje () {
   const PWD_Reg = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%]).{8,24}$/;
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  const User_Reg = /^[a-zA-Z][a-zA-Z0-9-_.]{3,23}$/;
   const [email,setEmail] = useState('');
   const [validEmail,setValidEmail] = useState(false);
   const [emailFocus,setEmailFocus] = useState(false);
@@ -21,25 +22,22 @@ import { Navigate, useNavigate } from 'react-router-dom';
   
   useEffect(() => {
     const result = PWD_Reg.test(pwd);
-    console.log(result);
-    console.log(pwd);
     setValidPwd(result);
   },[pwd])
 
-  useEffect(() => {
-    const result = emailRegex.test(email)
-    setValidEmail(result);
-  },[email])
+useEffect(() => {
+  const isLoginValid = emailRegex.test(email) || User_Reg.test(email);
+  setValidEmail(isLoginValid);
+}, [email]);
+
     const navigate = useNavigate();
   
     const ulogujKorisnika = (e) => {
     e.preventDefault();
-    console.log("aaaa")
-    const v1 = emailRegex.test(email);
+    const v1 = emailRegex.test(email) || User_Reg.test(email);
     const v2= PWD_Reg.test(pwd);
     if(!v1 || !v2)
     {
-      console.log("greska");
       return;
     }
       fetch(`${config.baseURL}/api/UlogujKorisnika`, {
@@ -50,6 +48,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
         body: JSON.stringify(
           {
             email:email,
+            username:email,
             Sifra:pwd
           }
         )
@@ -106,14 +105,9 @@ import { Navigate, useNavigate } from 'react-router-dom';
       <form className="register-form" onSubmit={ulogujKorisnika}>
      
         <label htmlFor="email">
-          Email:
-          <span className={validEmail ?
-            "valid" : "hide"}>
-              <FontAwesomeIcon icon={faCheck} />
-          </span>
-          <span className={validEmail  || !email ? "hide" : "invalid"}>
-            <FontAwesomeIcon icon={faTimes} />
-          </span>
+          Email ili korisničko ime:
+          <span className={validEmail ? "valid" : "hide"}><FontAwesomeIcon icon={faCheck} /></span>
+          <span className={validEmail || !email ? "hide" : "invalid"}><FontAwesomeIcon icon={faTimes} /></span>
         </label>
         <input
           type="text"
@@ -128,12 +122,13 @@ import { Navigate, useNavigate } from 'react-router-dom';
         ></input>
         <p id="emailnote" className={ email && !validEmail ? "instructions" : "offscreen"}>
               <FontAwesomeIcon icon={faInfoCircle} />
-              Nije validan email format.
-            </p>
+               Unesite <b>validan email</b> (npr. korisnik@domen.com) ili <b>korisničko ime</b>
+                (počinje slovom, 4–24 znaka; dozvoljeni su slova, brojevi, '.', '_' i '-').
+        </p>
           
 
         <label htmlFor="sifra">
-            Sifra:
+            Šifra:
             <span className={validPwd ? "valid" : "hide"}>
               <FontAwesomeIcon icon={faCheck}/>
             </span>
@@ -152,7 +147,8 @@ import { Navigate, useNavigate } from 'react-router-dom';
           onBlur={() => setPwdFocus(false)}/>
           <p id="emailnote" className={ pwd && !validPwd ? "instructions" : "offscreen"}>
               <FontAwesomeIcon icon={faInfoCircle} />
-              Nije validan format sifre.
+              Lozinka mora imati 8–24 znaka, najmanje jedno malo slovo, jedno veliko slovo,
+              jednu cifru i jedan od znakova: ! @ # $ %.
             </p>
           <button className="submit-btn" disabled={ !validEmail || !validPwd ? true:false} type="submit">
             Uloguj se

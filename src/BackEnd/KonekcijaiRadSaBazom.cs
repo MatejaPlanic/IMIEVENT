@@ -69,23 +69,23 @@ namespace RadSaBazom
             return korisnik;
         }
 
-        public static Korisnik? UlogujKorisnika(Korisnik korisnik)
+        public static Korisnik? UlogujKorisnika(Korisnik input)
         {
-            var filter = Builders<Korisnik>.Filter.And(
-             Builders<Korisnik>.Filter.Eq(k => k.Email, korisnik.Email)
-             );
-
-
-            var postojeci = kolekcijaKorisnika.Find(filter).FirstOrDefault();
-
-
-
-            if (postojeci == null)
+            
+            var login = (!string.IsNullOrWhiteSpace(input.Email) ? input.Email : input.Username)?.Trim();
+            if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(input.Sifra))
                 return null;
 
-            bool isValid = BCrypt.Net.BCrypt.Verify(korisnik.Sifra, postojeci.Sifra);
+            
+            var filter = Builders<Korisnik>.Filter.Or(
+                Builders<Korisnik>.Filter.Eq(k => k.Email, login),
+                Builders<Korisnik>.Filter.Eq(k => k.Username, login)
+            );
 
-            return isValid ? postojeci : null;
+            var user = kolekcijaKorisnika.Find(filter).FirstOrDefault();
+            if (user == null) return null;
+
+            return BCrypt.Net.BCrypt.Verify(input.Sifra, user.Sifra) ? user : null;
         }
 
         public static Korisnik? DajKorisnika(string username)

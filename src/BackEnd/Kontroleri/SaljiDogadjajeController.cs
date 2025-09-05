@@ -16,18 +16,16 @@ namespace BackEnd.Kontroleri
         {
             _dogadjajService = dogadjajService;
         }
-        // POST: api/SaljiDogadjaje/filtrirani
+        [Authorize]
         [HttpPost("filtrirani")]
         public async Task<IActionResult> VratiFiltriraneDogadjaje([FromBody] DogadjajFilter filter)
         {
-            var userId = "";
-            if (User.Identity?.IsAuthenticated == true)
-            {
-                userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            }
+           
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+     
 
 
-            var (dogadjaji, hasNextPage) = await _dogadjajService.VratiDogadjajeFiltrirano(filter);
+            var (dogadjaji, hasNextPage) = await _dogadjajService.VratiDogadjajeFiltrirano(filter, userId);
 
             return Ok(new
             {

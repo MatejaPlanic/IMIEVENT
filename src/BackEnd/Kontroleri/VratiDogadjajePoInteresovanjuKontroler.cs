@@ -3,6 +3,7 @@ using BackEnd.Services;
 using DTO;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 
 namespace Kontroleri
@@ -20,12 +21,11 @@ namespace Kontroleri
 
         [HttpPost]
         [Authorize]
-        public ActionResult<List<Dogadjaj>> VratiPoInteresovanjima([FromBody] InteresovanjaRequestDTO zahtev)
+        public async Task<ActionResult<List<Dogadjaj>>> VratiPoInteresovanjima()
         {
-            if (zahtev == null || zahtev.Interesovanja == null || !zahtev.Interesovanja.Any())
-                return BadRequest("Lista interesovanja je prazna.");
+            var id = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            var dogadjaji = _dogadjajService.VratiPoInteresovanjimaAsync(zahtev.Interesovanja);
+            var dogadjaji =await _dogadjajService.VratiPoInteresovanjimaAsync(id);
             return Ok(dogadjaji);
         }
     }

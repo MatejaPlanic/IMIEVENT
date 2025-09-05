@@ -229,14 +229,14 @@ export default function Profil() {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
         });
-        console.log(localStorage.getItem("token"));
+
         if (!res.ok) throw new Error("Neuspešan zahtev za korisnika.");
 
         const tekst = await res.text();
         if (!tekst) throw new Error("Prazan odgovor za korisnika.");
 
         const k = JSON.parse(tekst);
-        console.log(k);
+
         setProfil((p) => ({
           ...p,
           ime: k?.ime || "",
@@ -384,7 +384,7 @@ const handleChange = (e) => {
       );
       if (!res.ok) throw new Error("Neuspešan zahtev");
       const data = await res.json();
-      // console.log("Podaci sa servera:", data);
+
       return data;
     } catch (error) {
       console.error("Greška prilikom fetchovanja zapraćenih:", error);

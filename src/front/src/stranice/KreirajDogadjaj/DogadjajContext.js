@@ -34,14 +34,14 @@ export function DogadjajProvider({ children }) {
   }
   function updateUsluge(usluge) {
     setDogadjaj(prev => ({ ...prev, Usluge: usluge }));
-    console.log(dogadjaj.Usluge);
+
   }
   function updateMapa(mapa) {
     setDogadjaj(prev => ({ ...prev, Mapa: mapa }));
   }
   function updateTvojeUsluge(uslugalokalna){
     setDogadjaj(prev =>  ({ ...prev, TvojeUsluge: uslugalokalna }) )
-    console.log(dogadjaj.TvojeUsluge);
+
   }
   function updatePodDogadjaji(podDogadjaji) {
     setDogadjaj(prev => ({ ...prev, PodDogadjaji: podDogadjaji }));

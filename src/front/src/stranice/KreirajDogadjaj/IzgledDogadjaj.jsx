@@ -176,7 +176,6 @@ export default function IzgledDogadjaj() {
 
   return (
     <div className="app-root">
-      {console.log(dogadjaj)}
       <HederLogovan />
       <div className="sadrzaj">
         {loading && (
@@ -302,9 +301,9 @@ export default function IzgledDogadjaj() {
                       className="event-service-card"
                       key={i}
                       onClick={() => {
-                        console.log("Kliknuto na uslugu:", usluga);
+
                         setSelektovanaUsluga(usluga);
-                        console.log(usluga);
+
                         setPrikaziPopup(true);
                       }}
                     >

@@ -138,7 +138,7 @@ const [kolicinaUsluge, setKolicinaUsluge] = useState(1);
 
 // Provera novca bez korišćenja React hook-ova
 async function daLiImaNovca(ukupno) {
-  console.log(ukupno);
+
   try {
     const res = await fetch(`${config.baseURL}/api/KupiResurse`, {
       method: "POST",
@@ -427,7 +427,7 @@ for (const usluga of dogadjaj?.Usluge || []) {
 }
     
     setUkupno(novoUkupno);
-    console.log( dogadjaj.Usluge);
+
   }, [dogadjaj.Usluge]);
 useEffect(() => {
   const generisiVremena = (startSati, startMinuti, endSati, endMinuti) => {

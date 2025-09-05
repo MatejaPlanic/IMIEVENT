@@ -131,7 +131,7 @@ const VasiDogadjaji = () => {
 
           const data = await res.json();
           // Log and handle different shapes safely
-          console.log('Usluge API odgovor:', data);
+
           const list = Array.isArray(data?.usluge)
             ? data.usluge
             : Array.isArray(data)

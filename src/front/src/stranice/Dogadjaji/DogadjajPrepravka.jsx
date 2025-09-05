@@ -878,11 +878,11 @@ const moveImage = (idx, dir) => {
 };
 
   function handleAddTvojaUsluga(usluga) {
-    console.log(usluga);
+
     const noviNiz = [...(dogadjaj.tvojeUsluge || []), usluga];
     dogadjaj.tvojeUsluge = noviNiz;
 
-    console.log(dogadjaj.tvojeUsluge, "aaa");
+
   }
 
   function handleAddPaket(resurs, paket) {
@@ -939,7 +939,7 @@ const moveImage = (idx, dir) => {
     // ažuriraj usluge
     dogadjaj.usluge = noviNiz;
 
-    console.log(dogadjaj.usluge, "aaaaa");
+
 
     // resetuj izabrane pakete i checkboxe
     setIzabraniPaketi([]);
@@ -1142,7 +1142,7 @@ const getDogadjajCoverSrc = (d) => {
 
       const data = await res.json();
       setDostupneUsluge(data.usluge);
-      console.log(dostupneUsluge);
+
       setImaJos(data.hasNextPage);
     } catch (err) {}
   };
@@ -1402,7 +1402,6 @@ const getDogadjajCoverSrc = (d) => {
       console.log("Greska pri brisanju");
     if(res.ok)
     {
-      console.log("Uspesno obrisano");
       navigate("/pocetna");
     }
   })();
@@ -1476,8 +1475,6 @@ const getDogadjajCoverSrc = (d) => {
       setSelectedService({ ...usluga });
     }
 
-    console.log(postoji);
-    console.log("Direktno ažuriran dogadjaj.usluge:", dogadjaj.usluge);
   };
 
   // Handler za uklanjanje sesije za POSTOJEĆU kartu
@@ -1606,7 +1603,6 @@ const getDogadjajCoverSrc = (d) => {
     }
 
     // Ovde bi išla logika za slanje podataka na backend (npr. PUT API poziv)
-    console.log("Ažuriranje karte:", currentKarta);
     setKartaUpdateErrors((prev) => ({ ...prev, [kartaIndex]: "" })); // Očisti grešku ako je ažuriranje uspešno
     // Primer: fetch(`/api/updateKarta/${currentKarta.id}`, { method: 'PUT', body: JSON.stringify(currentKarta) });
   };
@@ -1617,9 +1613,6 @@ const getDogadjajCoverSrc = (d) => {
     dogadjaj?.kategorija || []
   );
   const [popupOtvoren, setPopupOtvoren] = useState(false);
-  {
-    console.log(privremeneKategorije, ":Privremene");
-  }
   function otvoriKategorijePopup() {
     setPrivremeneKategorije(izabraneKategorije);
     setPopupOtvoren(true);
@@ -1658,7 +1651,7 @@ const getDogadjajCoverSrc = (d) => {
         setDogadjaj(data);
         setLoading(false);
         // Prilagodite proveru da li ima karata - proverite da li je niz praza
-        console.log(data.karte);
+
         const token = localStorage.getItem("token");
         if (token) {
           fetch(`${config.baseURL}/api/Aktivnost`, {
@@ -1731,19 +1724,15 @@ const getDogadjajCoverSrc = (d) => {
   };
   const posaljiDogadjaj = async () => {
     if (nemaKarata) dogadjaj.karte = null;
-    console.log(dogadjaj);
+
     var cenaUsluga = 0;
 
     for (var i = 0; i < dogadjaj.usluge.length; i++) {
       for (var j = 0; j < dogadjaj.usluge[i].izabraniPaket.length; j++) {
-        console.log(
-          dogadjaj.usluge[i].izabraniPaket[j].cenaUsluge,
-          "Cena usluge paketa"
-        );
         cenaUsluga += dogadjaj.usluge[i].izabraniPaket[j].cenaUsluge || 0;
       }
     }
-    console.log(cenaUsluga, "Cena usluga");
+
     dogadjaj.cenaUsluga = cenaUsluga;
     try {
       // napravi plain klon (skida reaktivne reference)

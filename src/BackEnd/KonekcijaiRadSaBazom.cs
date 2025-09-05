@@ -1144,6 +1144,7 @@ namespace RadSaBazom
 
         public class MojeKarteVracanje
         {
+            public string Id { get; set; }
             public string? nazivRezervisane { get; set; }
             public string? opisRezervisane { get; set; }
             public string? slika { get; set; } = "";
@@ -1214,6 +1215,7 @@ namespace RadSaBazom
 
                 var dto = new MojeKarteVracanje
                 {
+                    Id = rezervisana.id,
                     nazivRezervisane = rezervisana.naziv,
                     opisRezervisane = rezervisana.opis,
                     slika = PrvaSlikaKaoDataUrl(rezervisana?.Slike?[0])

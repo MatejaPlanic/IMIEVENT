@@ -16,7 +16,7 @@ fetch(`${config.baseURL}/api/VratiKarte/Kupljene`,{
       },
     }).then((res) => res.json())
       .then((data) => {
-        console.log(data);
+
         setSveKarte(
           data
         );
@@ -31,7 +31,7 @@ fetch(`${config.baseURL}/api/VratiKarte/Kupljene`,{
   return (
 
     <div>
-      {console.log(sveKarte)}
+
       <HederLogovan></HederLogovan>
         <h1 className="naslov-karte">Vaše karte</h1>
         <div className="karte">

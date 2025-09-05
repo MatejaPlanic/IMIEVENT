@@ -475,7 +475,6 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
     
     const ukupnaCena = karta.cena * kolicina;
     const dostupno = karta.dostupneKarte;
-    console.log("BROJ DOSTUPNIH KARATA: "+dostupno)
     const podaciZaKupovinu = {
       ukupnoPara: ukupnaCena,
       karta: {
@@ -490,7 +489,6 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
       kolicina,
       
     };
-    console.log(podaciZaKupovinu)
     if(dostupno!=null)
     {
       podaciZaKupovinu.dostupno = karta.dostupneKarte;
@@ -509,7 +507,6 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
     })
       .then((res) => res.json())
       .then((data) => {
-        console.log(data)
         alert(data.poruka);
         if (!data.poruka?.startsWith("Greška:")) {
           const azuriraneKarte = dogadjaj.karte.map((k) =>

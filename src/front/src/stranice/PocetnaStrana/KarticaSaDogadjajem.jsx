@@ -45,7 +45,7 @@ export default function EventCard({
     })
       .then(res => res.text())
       .then((data) => {
-        console.log("Uspešno dodat u omiljene:", data);
+
         onZvezdicaKlik();
         fetch(`${config.baseURL}/api/OmiljeniDogadjaji/VratiOmiljene`, {
           method: "GET",
@@ -70,7 +70,7 @@ export default function EventCard({
     })
       .then(res => res.text())
       .then((data) => {
-        console.log("Uspešno uklonjen u omiljene:", data);
+
         onZvezdicaKlik();
         fetch(`${config.baseURL}/api/OmiljeniDogadjaji/VratiOmiljene`, {
           method: "GET",

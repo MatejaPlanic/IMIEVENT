@@ -32,7 +32,7 @@ namespace Kontroleri
         {
             if (korisnik == null || string.IsNullOrWhiteSpace(korisnik.Email))
                 return BadRequest("Nedostaju podaci.");
-
+            
             korisnik.BrojKreiranihDogadjaja = 0;
             korisnik.BrojZapracenihKorisnika = 0;
             korisnik.BrojKreiranihResursa = 0;

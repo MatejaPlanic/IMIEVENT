@@ -25,6 +25,7 @@ function HederLogovan() {
   const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
   const [isNalogHovered, setIsNalogHovered] = useState(false);
   const timeoutRef = useRef(null);
+  const [isOrganizator, setIsOrganizator] = useState(false);
 
   const toggleMenu = () => setIsOpen((v) => !v);
 
@@ -43,6 +44,48 @@ function HederLogovan() {
       document.body.style.overflow = "";
     };
   }, [isOpen]);
+
+  // Parse JWT from localStorage and derive role
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    const parseJwt = (t) => {
+      try {
+        const base64Url = t.split(".")[1];
+        const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+        const jsonPayload = decodeURIComponent(
+          atob(base64)
+            .split("")
+            .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+            .join("")
+        );
+        return JSON.parse(jsonPayload);
+      } catch {
+        return null;
+      }
+    };
+    let org = false;
+    if (token) {
+      const payload = parseJwt(token);
+      if (payload) {
+        const roleKeys = [
+          "http://schemas.microsoft.com/ws/2008/06/identity/claims/role",
+          "role",
+          "roles",
+        ];
+        for (const k of roleKeys) {
+          const v = payload[k];
+          if (!v) continue;
+          if (Array.isArray(v)) {
+            org = v.includes("Organizator");
+          } else if (typeof v === "string") {
+            org = v === "Organizator";
+          }
+          if (org) break;
+        }
+      }
+    }
+    setIsOrganizator(org);
+  }, [location.pathname]);
 
   const handleLogout = () => {
     localStorage.setItem("ulogovan", "false");
@@ -131,19 +174,23 @@ function HederLogovan() {
             {isOpen && (
               <li className="HederLogovan-mobileOnly">
                 <div className="HederLogovan-mobileStack">
-                  <Link 
-                    to="/vasi-dogadjaji" 
-                    className={`HederLogovan-mobileLink ${isActive('/vasi-dogadjaji') ? 'active' : ''}`}
-                    onClick={() => setIsOpen(false)}
-                  >
-                    Vaši Događaji
-                  </Link>
-                  <button 
-                    onClick={() => { setIsOpen(false); funkcijaDogadjaj(); }} 
-                    className="HederLogovan-mobileLink button"
-                  >
-                    Kreiraj Resurs
-                  </button>
+                  {isOrganizator && (
+                    <>
+                      <Link 
+                        to="/vasi-dogadjaji" 
+                        className={`HederLogovan-mobileLink ${isActive('/vasi-dogadjaji') ? 'active' : ''}`}
+                        onClick={() => setIsOpen(false)}
+                      >
+                        Vaši Događaji
+                      </Link>
+                      <button 
+                        onClick={() => { setIsOpen(false); funkcijaDogadjaj(); }} 
+                        className="HederLogovan-mobileLink button"
+                      >
+                        Kreiraj Resurs
+                      </button>
+                    </>
+                  )}
                   <Link 
                     to="/omiljeni-dogadjaji" 
                     className={`HederLogovan-mobileLink ${isActive('/omiljeni-dogadjaji') ? 'active' : ''}`}
@@ -203,14 +250,16 @@ function HederLogovan() {
           </ul>
 
           <div className="HederLogovan-right">
-            <div className="HederLogovan-buttons">
-              <button onClick={() => navigate("/vasi-dogadjaji")}>
-                <b>Vaši Događaji</b>
-              </button>
-              <button onClick={funkcijaDogadjaj}>
-                <b>Kreiraj Resurs</b>
-              </button>
-            </div>
+            {isOrganizator && (
+              <div className="HederLogovan-buttons">
+                <button onClick={() => navigate("/vasi-dogadjaji")}>
+                  <b>Vaši Događaji</b>
+                </button>
+                <button onClick={funkcijaDogadjaj}>
+                  <b>Kreiraj Resurs</b>
+                </button>
+              </div>
+            )}
             <div className="HederLogovan-icons">
               <Link
                 to="/omiljeni-dogadjaji"

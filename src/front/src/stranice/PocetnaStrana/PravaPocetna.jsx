@@ -7,6 +7,40 @@ import config from "../../config";
 export default function PravaPocetna() {
   const navigate = useNavigate();
   const [hovered, setHovered] = useState(null);
+  const [isOrganizator, setIsOrganizator] = useState(false);
+
+  useEffect(() => {
+    // Parse JWT to determine if user is an organizer
+    const token = localStorage.getItem("token");
+    if (!token) return;
+    try {
+      const base64Url = token.split(".")[1];
+      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split("")
+          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+          .join("")
+      );
+      const payload = JSON.parse(jsonPayload);
+      const roleKeys = [
+        "http://schemas.microsoft.com/ws/2008/06/identity/claims/role",
+        "role",
+        "roles",
+      ];
+      let org = false;
+      for (const k of roleKeys) {
+        const v = payload?.[k];
+        if (!v) continue;
+        if (Array.isArray(v)) org = v.includes("Organizator");
+        else if (typeof v === "string") org = v === "Organizator";
+        if (org) break;
+      }
+      setIsOrganizator(org);
+    } catch {
+      // ignore decode errors
+    }
+  }, []);
 
 
   return (
@@ -20,28 +54,30 @@ export default function PravaPocetna() {
         </section>
 
         <section style={styles.grid}>
-          <button
-            style={{
-              ...styles.card,
-              ...(hovered === "kreiraj" ? styles.cardHover : {}),
-              ...styles.card1,
-            }}
-            onMouseEnter={() => setHovered("kreiraj")}
-            onMouseLeave={() => setHovered(null)}
-            onFocus={() => setHovered("kreiraj")}
-            onBlur={() => setHovered(null)}
-            onClick={() => navigate("/kreiraj-dogadjaj")}
-          >
-            <div style={styles.cardHead}>
-              <span style={styles.emoji}>🎉</span>
-              <h3 style={styles.cardTitle}>Kreiraj događaj</h3>
-            </div>
-            <p style={styles.cardDesc}>
-              Postavi naziv, vreme, lokaciju, zone i cene karata. Objavi kada
-              bude spreman.
-            </p>
-            <div style={styles.cardHint}>Akcija: započni kreiranje</div>
-          </button>
+          {isOrganizator && (
+            <button
+              style={{
+                ...styles.card,
+                ...(hovered === "kreiraj" ? styles.cardHover : {}),
+                ...styles.card1,
+              }}
+              onMouseEnter={() => setHovered("kreiraj")}
+              onMouseLeave={() => setHovered(null)}
+              onFocus={() => setHovered("kreiraj")}
+              onBlur={() => setHovered(null)}
+              onClick={() => navigate("/kreiraj-dogadjaj")}
+            >
+              <div style={styles.cardHead}>
+                <span style={styles.emoji}>🎉</span>
+                <h3 style={styles.cardTitle}>Kreiraj događaj</h3>
+              </div>
+              <p style={styles.cardDesc}>
+                Postavi naziv, vreme, lokaciju, zone i cene karata. Objavi kada
+                bude spreman.
+              </p>
+              <div style={styles.cardHint}>Akcija: započni kreiranje</div>
+            </button>
+          )}
 
           <button
             style={{
@@ -88,27 +124,29 @@ export default function PravaPocetna() {
             <div style={styles.cardHint}>Akcija: uredi profil</div>
           </button>
 
-          <button
-            style={{
-              ...styles.card,
-              ...(hovered === "usluge" ? styles.cardHover : {}),
-              ...styles.card4,
-            }}
-            onMouseEnter={() => setHovered("usluge")}
-            onMouseLeave={() => setHovered(null)}
-            onFocus={() => setHovered("usluge")}
-            onBlur={() => setHovered(null)}
-            onClick={() => navigate("/usluge")}
-          >
-            <div style={styles.cardHead}>
-              <span style={styles.emoji}>🛠️</span>
-              <h3 style={styles.cardTitle}>Kreiraj uslugu</h3>
-            </div>
-            <p style={styles.cardDesc}>
-              Dodaj novu uslugu sa opisom i cenama koje nudiš organizatorima.
-            </p>
-            <div style={styles.cardHint}>Akcija: dodaj uslugu</div>
-          </button>
+          {isOrganizator && (
+            <button
+              style={{
+                ...styles.card,
+                ...(hovered === "usluge" ? styles.cardHover : {}),
+                ...styles.card4,
+              }}
+              onMouseEnter={() => setHovered("usluge")}
+              onMouseLeave={() => setHovered(null)}
+              onFocus={() => setHovered("usluge")}
+              onBlur={() => setHovered(null)}
+              onClick={() => navigate("/usluge")}
+            >
+              <div style={styles.cardHead}>
+                <span style={styles.emoji}>🛠️</span>
+                <h3 style={styles.cardTitle}>Kreiraj uslugu</h3>
+              </div>
+              <p style={styles.cardDesc}>
+                Dodaj novu uslugu sa opisom i cenama koje nudiš organizatorima.
+              </p>
+              <div style={styles.cardHint}>Akcija: dodaj uslugu</div>
+            </button>
+          )}
 
           <button
             style={{
@@ -155,6 +193,19 @@ export default function PravaPocetna() {
             <div style={styles.cardHint}>Akcija: pogledaj svoje resurse</div>
           </button>
         </section>
+
+        {/* CTA: Interesovanja */}
+        <section style={styles.cta}>
+          <div style={styles.ctaText}>
+            <span style={{fontWeight: 800}}>Prilagodite prikaz događaja</span> vašim interesovanjima.
+          </div>
+          <button
+            style={styles.ctaBtn}
+            onClick={() => navigate("/interesovanja")}
+          >
+            Uredite interesovanja
+          </button>
+        </section>
       </main>
 
       <Footer />
@@ -191,6 +242,29 @@ const styles = {
     gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
     gap: 20,
     marginTop: 24,
+  },
+  cta: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 16,
+    marginTop: 26,
+    padding: "16px 18px",
+    borderRadius: 14,
+    background: "linear-gradient(135deg, #fff7d6ab, #e5f1ffab)",
+    border: "1px solid #e8eefc",
+    boxShadow: "0 8px 22px rgba(41,72,122,.12)",
+  },
+  ctaText: { color: "#253555", fontSize: 16 },
+  ctaBtn: {
+    background: "#2a4d85",
+    color: "#fff",
+    border: "none",
+    padding: "10px 16px",
+    borderRadius: 10,
+    fontWeight: 800,
+    boxShadow: "0 8px 16px rgba(42,77,133,.3)",
+    cursor: "pointer",
   },
   cardHover: {
     background: "linear-gradient(135deg, #d3ad456c, #2b76d865)",

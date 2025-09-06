@@ -102,7 +102,7 @@ function Registracija () {
         sifra: pwd,
         // Nova polja vezana za rolu (backend može ignorisati ako nije podržano)
         uloga: rola,
-        jeOrganizator: rola === "Organizator"
+        Organizator: rola === "Organizator"
       })
     })
       .then(async (res) => {

@@ -1,13 +1,12 @@
 // src/stranice/DogadjajMapaEditor/DogadjajMapaEditor.jsx
 import React, { useEffect, useMemo, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
 import Loader, { CenteredLoader } from "../../komponente/Loader";
 import MapaDogadjaja from "../KreirajDogadjaj/MapaDogadjaja";
 import "./DogadjajMapaEditor.css";
-import config from "../../config"
-
+import config from "../../config";
 
 // API -> editor
 function toEditorMap(raw) {
@@ -91,7 +90,10 @@ async function callJson(method, url, body, headers) {
 export default function DogadjajMapaEditor() {
   const { id } = useParams();
   const navigate = useNavigate();
-
+  const location = useLocation();
+  
+  const fokusLokacija = location.state?.fokusLokacija; // [lat, lng] ako je poslato iz Prepravke
+  const lokacijaOverride = location.state?.lokacijaNaziv;
   const [loading, setLoading] = useState(true);
   const [dogadjaj, setDogadjaj] = useState(null);
   const [mapaEditor, setMapaEditor] = useState(null);
@@ -110,17 +112,24 @@ export default function DogadjajMapaEditor() {
         if (abort) return;
 
         setDogadjaj(data);
+
         const editorMap = toEditorMap(data.mapa || data.Mapa || {});
+        const base = editorMap || {
+          id: null,
+          zones: [],
+          pins: [],
+          pinTypes: [],
+          centar: [44.8125, 20.4612],
+          zoom: 16,
+        };
+
+        // Ako je prosleđena fokus lokacija, samo prepiši centar (zone/pinovi ostaju)
         setMapaEditor(
-          editorMap || {
-            id: null,
-            zones: [],
-            pins: [],
-            pinTypes: [],
-            centar: [44.8125, 20.4612],
-            zoom: 16,
-          }
+          Array.isArray(fokusLokacija) && fokusLokacija.length === 2
+            ? { ...base, centar: [Number(fokusLokacija[0]), Number(fokusLokacija[1])],zoom: 16 }
+            : base
         );
+
         setErr("");
       } catch {
         if (!abort) setErr("Greška pri učitavanju mape.");
@@ -131,6 +140,7 @@ export default function DogadjajMapaEditor() {
     return () => {
       abort = true;
     };
+    // fokusLokacija namerno nije u deps da ne re-mountuje pri menjanju state-a
   }, [id]);
 
   // kanonska “server-side” verzija mape (za diff)
@@ -165,9 +175,9 @@ export default function DogadjajMapaEditor() {
 
       // 2) Sastavi telo dogadjaja (Id + Mapa + ostatak polja)
       const { Mapa: _drop1, mapa: _drop2, Id: _drop3, id: _drop4, ...rest } = dogadjaj || {};
-      const body = { ...rest, Id: idValue, Mapa: newMapDto };
+      const body = { ...rest, Id: idValue, Mapa: newMapDto, ...(lokacijaOverride ? { Lokacija: lokacijaOverride } : {}), };
 
-  const token = localStorage.getItem("token");
+      const token = localStorage.getItem("token");
       const headers = {
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -176,8 +186,12 @@ export default function DogadjajMapaEditor() {
       // Pokušaj uobičajene rute:
       //  a) PUT /api/dogadjaj/{id}
       //  b) PUT /api/dogadjaj
-      // const base = "http://localhost:5167/api/dogadjaj";
-      let resp = await callJson("PUT", `${config.baseURL}/api/dogadjaj/${encodeURIComponent(idValue)}`, body, headers);
+      let resp = await callJson(
+        "PUT",
+        `${config.baseURL}/api/dogadjaj/${encodeURIComponent(idValue)}`,
+        body,
+        headers
+      );
       if (!resp.ok && (resp.status === 404 || resp.status === 405)) {
         resp = await callJson("PUT", `${config.baseURL}/api/dogadjaj`, body, headers);
       }
@@ -195,7 +209,9 @@ export default function DogadjajMapaEditor() {
       try {
         const updated = resp.text ? JSON.parse(resp.text) : null;
         if (updated) setDogadjaj(updated);
-      } catch { /* ignore parse */ }
+      } catch {
+        /* ignore parse */
+      }
 
       setErr("");
       navigate(-1);

@@ -495,6 +495,29 @@ export default function DogadjajUredi() {
     krajnjiDatum: "",
     krajnjeVreme: "",
   });
+  const LOKACIJE_KOORDINATE = {
+  Beograd: [44.8125, 20.4612],
+  "Novi Sad": [45.255, 19.845],
+  Niš: [43.3209, 21.8958],
+  Kragujevac: [44.0128, 20.911],
+  Subotica: [46.1003, 19.6657],
+  Zrenjanin: [45.3836, 20.3991],
+  Pančevo: [44.8708, 20.6403],
+  Čačak: [43.8914, 20.3497],
+  "Novi Pazar": [43.1367, 20.5122],
+  Kraljevo: [43.7244, 20.687],
+  Smederevo: [44.6636, 20.9275],
+  Leskovac: [42.9981, 21.9461],
+  Užice: [43.8546, 19.8488],
+  Valjevo: [44.2751, 19.898],
+  Vranje: [42.5514, 21.8956],
+  Šabac: [44.7503, 19.6906],
+  Požarevac: [44.6213, 21.1878],
+  Sombor: [45.7742, 19.1121],
+  Pirot: [43.1531, 22.5859],
+  Zaječar: [43.9036, 22.2736],
+  Drugo: [44.8125, 20.4612],
+};
   function formatDatumDMY(dt) {
   if (!dt) return "";
   const d = new Date(dt);
@@ -2023,33 +2046,39 @@ const getDogadjajCoverSrc = (d) => {
 </div>
 
 
-              <div className="form-group">
-                <label htmlFor="lokacija">
-                  <FiMapPin size={18} /> Gde se nalazi vaš dogadjaj{" "}
-                  <span className="zvezdica">*</span>
-                </label>
-                <select
-                  id="lokacija"
-                  name="lokacija"
-                  value={dogadjaj.lokacija}
-                  onChange={handleChange}
-                >
-                  <option value="" disabled>
-                    Izaberite lokaciju
-                  </option>
-                  {gradovi.map((grad, idx) => (
-                    <option key={idx} value={grad}>
-                      {grad}
+                <div className="form-group">
+                  <label htmlFor="lokacija">
+                    <FiMapPin size={18} /> Gde se nalazi vaš dogadjaj{" "}
+                    <span className="zvezdica">*</span>
+                  </label>
+                  <select
+                    id="lokacija"
+                    name="lokacija"
+                    value={dogadjaj?.lokacija || ""}   // vezano za state
+                    onChange={handleChange}            // već definisana funkcija
+                  >
+                    <option value="" disabled>
+                      Izaberite lokaciju
                     </option>
-                  ))}
-                </select>
-                <button
-                  className="btn sivo"
-                  onClick={() => navigate(`/dogadjaj/${dogadjaj.id}/mapa`)}
-                >
-                  🗺️ Izmeni mapu
-                </button>
-              </div>
+                    {gradovi.map((grad, idx) => (
+                      <option key={idx} value={grad}>
+                        {grad}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="btn sivo"
+                    onClick={() => {
+                      // otvaraš mapu sa trenutnim gradom
+                      navigate(`/dogadjaj/${dogadjaj?.id}/mapa`, {
+                        state: { fokusLokacija: LOKACIJE_KOORDINATE[dogadjaj?.lokacija], lokacijaNaziv: dogadjaj?.lokacija},
+                      });
+                    }}
+                  >
+                    🗺️ Izmeni mapu
+                  </button>
+                </div>
             </div>
 
             {/* Desna kolona: Datum i Vreme Sesija */}

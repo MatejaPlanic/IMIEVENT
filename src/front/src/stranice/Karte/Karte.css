@@ -14,3 +14,38 @@
   gap: 30px;
   justify-items: center;
 }
+
+/* Fixed card height in the list regardless of title length */
+.karte > .event-pass {
+  height: 260px;
+  max-height: 260px;
+}
+
+/* Ensure inner structure stretches to parent height */
+.karte > .event-pass > .event-pass {
+  height: 100%;
+}
+.karte > .event-pass .event-pass-image {
+  height: 100%;
+}
+.karte > .event-pass .event-pass-info {
+  overflow: hidden;
+}
+
+/* Truncate long values (titles, names) to a single line with ellipsis */
+.karte > .event-pass .event-pass-details .value {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* On small screens, allow natural height due to vertical stacking */
+@media (max-width: 860px) {
+  .karte > .event-pass {
+    height: auto;
+    max-height: none;
+  }
+  .karte > .event-pass > .event-pass {
+    height: auto;
+  }
+}

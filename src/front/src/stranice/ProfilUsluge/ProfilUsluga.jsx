@@ -94,7 +94,7 @@ export default function ProfilUsluge() {
             <div className="BoxLevaStrana">
               <div id="slika">
                 <img
-                  src={korisnik?.slika ? `data:image/jpeg;base64,${korisnik.slika}` : nalog}
+                  src={korisnik?.slikaBase64 != null ? `data:image/jpeg;base64,${korisnik.slika}` : nalog}
                   alt="Profil korisnika"
                   className="aa"
                   onClick={()=>navigate(`/profilJavni/${korisnik.id}`)}

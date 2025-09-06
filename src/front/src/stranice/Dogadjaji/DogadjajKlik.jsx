@@ -814,7 +814,7 @@ function TabOrganizator({ kreatorId }) {
       {console.log(org)}
       <img
         src={
-          org.slikaBase64 !="nema"
+          org.slikaBase64 != null
             ? `data:image/jpeg;base64,${org.slikaBase64}`
             : profilslika
         }

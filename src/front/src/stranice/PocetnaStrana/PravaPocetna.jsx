@@ -92,7 +92,7 @@ export default function PravaPocetna() {
             onClick={() => navigate("/dogadjaji")}
           >
             <div style={styles.cardHead}>
-              <span style={styles.emoji}>📅</span>
+              <span style={styles.emoji}>🎟️</span>
               <h3 style={styles.cardTitle}>Pogledaj događaje</h3>
             </div>
             <p style={styles.cardDesc}>
@@ -170,28 +170,52 @@ export default function PravaPocetna() {
             <div style={styles.cardHint}>Akcija: otvori listu usluga </div>
           </button>
 
-          <button
-            style={{
-              ...styles.card,
-              ...(hovered === "aktivnost" ? styles.cardHover : {}),
-              ...styles.card6,
-            }}
-            onMouseEnter={() => setHovered("aktivnost")}
-            onMouseLeave={() => setHovered(null)}
-            onFocus={() => setHovered("aktivnost")}
-            onBlur={() => setHovered(null)}
-            onClick={() => navigate("/vasi-dogadjaji")}
-          >
-            <div style={styles.cardHead}>
-              <span style={styles.emoji}>📝</span>
-              <h3 style={styles.cardTitle}>Pogledaj svoje resurse</h3>
-            </div>
-            <p style={styles.cardDesc}>
-              Pogledaj sve događaje, usluge koje si kreirao, kao i aktivnosti i
-              događaje za koje si kupio karte.
-            </p>
-            <div style={styles.cardHint}>Akcija: pogledaj svoje resurse</div>
-          </button>
+          {isOrganizator ? (
+            <button
+              style={{
+                ...styles.card,
+                ...(hovered === "aktivnost" ? styles.cardHover : {}),
+                ...styles.card6,
+              }}
+              onMouseEnter={() => setHovered("aktivnost")}
+              onMouseLeave={() => setHovered(null)}
+              onFocus={() => setHovered("aktivnost")}
+              onBlur={() => setHovered(null)}
+              onClick={() => navigate("/vasi-dogadjaji")}
+            >
+              <div style={styles.cardHead}>
+                <span style={styles.emoji}>📝</span>
+                <h3 style={styles.cardTitle}>Pogledaj svoje resurse</h3>
+              </div>
+              <p style={styles.cardDesc}>
+                Pogledaj sve događaje, usluge koje si kreirao, kao i aktivnosti i
+                događaje za koje si kupio karte.
+              </p>
+              <div style={styles.cardHint}>Akcija: pogledaj svoje resurse</div>
+            </button>
+          ) : (
+            <button
+              style={{
+                ...styles.card,
+                ...(hovered === "kalendar" ? styles.cardHover : {}),
+                ...styles.card6,
+              }}
+              onMouseEnter={() => setHovered("kalendar")}
+              onMouseLeave={() => setHovered(null)}
+              onFocus={() => setHovered("kalendar")}
+              onBlur={() => setHovered(null)}
+              onClick={() => navigate("/kalendar")}
+            >
+              <div style={styles.cardHead}>
+                <span style={styles.emoji}>📅</span>
+                <h3 style={styles.cardTitle}>Kalendar događaja</h3>
+              </div>
+              <p style={styles.cardDesc}>
+                Pregledaj događaje po datumima i pronađi šta te zanima.
+              </p>
+              <div style={styles.cardHint}>Akcija: otvori kalendar</div>
+            </button>
+          )}
         </section>
 
         {/* CTA: Interesovanja */}

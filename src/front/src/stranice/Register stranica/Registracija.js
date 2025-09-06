@@ -15,7 +15,7 @@ function Registracija () {
   
   const userRef = useRef();
   const errRef = useRef();
-  
+  const [jeOrganizator, setJeOrganizator] = useState(false);
   const [user,setUser] = useState('');
   const [validName,setValidName] = useState(false);
   const [userFocus,setUserFocus] = useState(false);
@@ -58,6 +58,11 @@ function Registracija () {
     setValidName(result);
   },[user])
 
+  useEffect(() => {
+    if(rola=="Organizator"){
+      setJeOrganizator(true);
+    }
+  },[rola])
 
   useEffect(() => {
     const result = PWD_Reg.test(pwd);
@@ -87,8 +92,8 @@ function Registracija () {
       setErrMsg("Greska");
       return;
     }
+    
     setUser('');
-
     setPwd('');
     setMatchPwd('');
     fetch(`${config.baseURL}/api/RegistrujKorisnika`, {
@@ -101,17 +106,17 @@ function Registracija () {
         email: email,
         sifra: pwd,
         // Nova polja vezana za rolu (backend može ignorisati ako nije podržano)
-        uloga: rola,
-        jeOrganizator: rola === "Organizator"
+        Organizator: jeOrganizator
       })
     })
       .then(async (res) => {
         if (res.ok) {
+          setJeOrganizator(false);
           setUser('');
           setEmail('');
           setPwd('');
           setMatchPwd('');
-          setRola('Korisnik');
+          setRola('');
           // Postavite stanje da prikaže pop-up
           setShowPopup(true);
           // Očistite formu

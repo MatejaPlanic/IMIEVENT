@@ -498,6 +498,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
   /** --- Dohvat događaja po kategoriji --- */
   const fetchByCategory = useCallback(async (kategorija) => {
     try {
+      const token = await AsyncStorage.getItem('jwt_token');
       const tagovi = KATEGORIJE_MAP[kategorija] || [];
       const body = {
         naziv: "",
@@ -511,7 +512,7 @@ const PocetnaStrana = ({ navigation, isLoggedIn, setIsLoggedIn }) => {
       };
       const res = await fetch(`${API_URL}/api/SaljiDogadjaje/filtrirani`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json',Authorization: `Bearer ${token}` },
         body: JSON.stringify(body),
       });
       const data = await safeJson(res);

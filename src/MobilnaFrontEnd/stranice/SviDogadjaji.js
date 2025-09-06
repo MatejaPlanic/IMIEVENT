@@ -433,9 +433,10 @@ export default function SviDogadjaji() {
   // fetch jedne strane
   const fetchPage = useCallback(async (page) => {
     const body = buildBody(page);
+    const token = await AsyncStorage.getItem('jwt_token');
     const res = await fetch(`${API_URL}/api/SaljiDogadjaje/filtrirani`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify(body),
     });
     const txt = await res.text();

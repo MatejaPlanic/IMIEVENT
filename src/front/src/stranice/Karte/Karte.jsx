@@ -7,7 +7,14 @@ import config from '../../config';
 function Karte() {
 
 const [sveKarte,setSveKarte] = useState([]);
-
+function formatDatumDMY(dt) {
+  if (!dt) return "";
+  const d = new Date(dt);
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = d.getFullYear();
+  return `${day}/${month}/${year}`;
+}
 useEffect(()=>{
 const token = localStorage.getItem("token");
 fetch(`${config.baseURL}/api/VratiKarte/Kupljene`,{
@@ -46,7 +53,11 @@ fetch(`${config.baseURL}/api/VratiKarte/Kupljene`,{
     ? `data:image/jpeg;base64,${karta.slikaDogadjaja}`
     : ""}
             nazivDogadjaja={karta.nazivDogadjaja}
-            sesije={karta.sesije}
+            sesije={karta.sesije?.map(s => ({
+              ...s,
+              datumPocetka: formatDatumDMY(s.datumPocetka),
+              datumKraja: formatDatumDMY(s.datumKraja),
+            }))}
             qrCode={karta.qrCode
             }
           />

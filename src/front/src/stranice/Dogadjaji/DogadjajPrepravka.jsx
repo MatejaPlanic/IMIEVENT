@@ -495,6 +495,14 @@ export default function DogadjajUredi() {
     krajnjiDatum: "",
     krajnjeVreme: "",
   });
+  function formatDatumDMY(dt) {
+  if (!dt) return "";
+  const d = new Date(dt);
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = d.getFullYear();
+  return `${day}/${month}/${year}`;
+}
   const sviDatumiGlavnogDogadjaja = (dogadjaj?.sesije || []).flatMap(
     (sesija) => {
       const datumi = [];
@@ -2061,13 +2069,13 @@ const getDogadjajCoverSrc = (d) => {
                   {dogadjaj.sesije.map((sesija, i) => (
                     <div key={i} className="sesija-itemm">
                       <span>
-                        <FiCalendar size={18} /> {sesija.datumPocetka}
+                        <FiCalendar size={18} /> {formatDatumDMY(sesija.datumPocetka)}
                       </span>
                       <span>
                         <FiClock size={18} /> {sesija.vremePocetka}
                       </span>
                       <span>
-                        <FiCalendar size={18} /> {sesija.datumKraja}
+                        <FiCalendar size={18} /> {formatDatumDMY(sesija.datumKraja)}
                       </span>
                       <span>
                         <FiClock size={18} /> {sesija.vremeKraja}
@@ -2313,11 +2321,11 @@ const getDogadjajCoverSrc = (d) => {
                                   <div key={si} className="karte-sesija-item">
                                     <span>
                                       <FiCalendar size={15} />{" "}
-                                      {sesija.datumPocetka}{" "}
+                                      {formatDatumDMY(sesija.datumPocetka)}{" "}
                                       {sesija.vremePocetka}
                                     </span>
                                     <span>
-                                      <FiClock size={15} /> {sesija.datumKraja}{" "}
+                                      <FiClock size={15} /> {formatDatumDMY(sesija.datumKraja)}{" "}
                                       {sesija.vremeKraja}
                                     </span>
                                     <button
@@ -2554,11 +2562,11 @@ const getDogadjajCoverSrc = (d) => {
                           {novaKarta.sesije.map((sesija, si) => (
                             <div key={si} className="karte-sesija-item">
                               <span>
-                                <FiCalendar size={15} /> {sesija.datumPocetka}{" "}
+                                <FiCalendar size={15} /> {formatDatumDMY(sesija.datumPocetka)}{" "}
                                 {sesija.vremePocetka}
                               </span>
                               <span>
-                                <FiClock size={15} /> {sesija.datumKraja}{" "}
+                                <FiClock size={15} /> {formatDatumDMY(sesija.datumKraja)}{" "}
                                 {sesija.vremeKraja}
                               </span>
                               <button

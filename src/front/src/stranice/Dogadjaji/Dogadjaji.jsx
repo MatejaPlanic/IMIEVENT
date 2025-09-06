@@ -429,7 +429,7 @@ function Dogadjaji() {
                   const prvaSesija = dogadjaj.sesija;
                   const datumDetalj = prvaSesija
                     ? new Date(prvaSesija.datumPocetka).toLocaleDateString(
-                        "sr-RS",
+                        "sr-Latn-RS",
                         {
                           day: "2-digit",
                           month: "2-digit",
@@ -439,7 +439,7 @@ function Dogadjaji() {
 
                   const datum = prvaSesija
                     ? new Date(prvaSesija.datumPocetka).toLocaleDateString(
-                        "sr-RS",
+                        "sr-Latn-RS",
                         {
                           day: "numeric",
                           month: "long",

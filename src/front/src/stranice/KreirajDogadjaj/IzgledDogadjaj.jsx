@@ -8,6 +8,36 @@ import PrikazDogadjajMape from "./PrikazDogadjajMape";
 import config from "../../config";
 import Loader from "../../komponente/Loader";
 // Helper za lep prikaz datuma/vremena
+function toHHMM(t) {
+  if (!t) return "";
+  // Ako je ISO datetime ili string sa 'T'/'Z'/tz
+  if (typeof t === "string" && (t.includes("T") || t.endsWith("Z") || t.includes("+"))) {
+    const d = new Date(t);
+    if (!isNaN(d)) {
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+  }
+  // HH:MM ili HH:MM:SS(.sss)
+  if (typeof t === "string") {
+    const m = t.match(/^(\d{1,2}):(\d{1,2})(?::\d{1,2}(?:\.\d+)?)?$/);
+    if (m) return `${m[1].padStart(2, "0")}:${m[2].padStart(2, "0")}`;
+    // Fallback: split po :
+    const parts = t.split(":");
+    if (parts.length >= 2) {
+      return `${parts[0].padStart(2, "0")}:${parts[1].padStart(2, "0")}`;
+    }
+  }
+  // Date objekat
+  if (t instanceof Date && !isNaN(t)) {
+    const hh = String(t.getHours()).padStart(2, "0");
+    const mm = String(t.getMinutes()).padStart(2, "0");
+    return `${hh}:${mm}`;
+  }
+  return "";
+}
+
 function formatDatumSesije(s) {
   if (!s) return "";
 
@@ -20,32 +50,35 @@ function formatDatumSesije(s) {
 
   const datPoc = new Date(datumPoc);
   const datKraj = datumKraj ? new Date(datumKraj) : datPoc;
-
   if (isNaN(datPoc)) return "";
 
-  const danPoc = datPoc.getDate().toString().padStart(2, "0");
-  const mesPoc = (datPoc.getMonth() + 1).toString().padStart(2, "0");
+  const danPoc = String(datPoc.getDate()).padStart(2, "0");
+  const mesPoc = String(datPoc.getMonth() + 1).padStart(2, "0");
   const godPoc = datPoc.getFullYear();
 
-  const danKraj = datKraj.getDate().toString().padStart(2, "0");
-  const mesKraj = (datKraj.getMonth() + 1).toString().padStart(2, "0");
+  const danKraj = String(datKraj.getDate()).padStart(2, "0");
+  const mesKraj = String(datKraj.getMonth() + 1).padStart(2, "0");
   const godKraj = datKraj.getFullYear();
+
+  const tPoc = toHHMM(vremePoc);
+  const tKraj = toHHMM(vremeKraj);
 
   if (!datumKraj || datPoc.toDateString() === datKraj.toDateString()) {
     let rez = `${danPoc}.${mesPoc}.${godPoc}.`;
-    if (vremePoc) rez += ` (${vremePoc}`;
-    if (vremeKraj) rez += ` - ${vremeKraj})`;
-    else if (vremePoc) rez += `)`;
+    if (tPoc) rez += ` (${tPoc}`;
+    if (tKraj) rez += ` - ${tKraj})`;
+    else if (tPoc) rez += `)`;
     return rez;
   }
 
   let rez = `${danPoc}.${mesPoc}.${godPoc}.`;
-  if (vremePoc) rez += ` (${vremePoc})`;
+  if (tPoc) rez += ` (${tPoc})`;
   rez += ` - ${danKraj}.${mesKraj}.${godKraj}.`;
-  if (vremeKraj) rez += ` (${vremeKraj})`;
+  if (tKraj) rez += ` (${tKraj})`;
 
   return rez;
 }
+
 
 function mapFrontendToBackendMap(mapa) {
   if (!mapa) return null;

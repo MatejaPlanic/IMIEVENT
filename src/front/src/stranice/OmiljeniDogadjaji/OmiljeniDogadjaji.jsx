@@ -48,14 +48,14 @@ export default function OmiljeniDogadjaji(){
             ) : omiljeni.map((omiljen,i) =>{
             const prvaSesija = omiljen.sesija;
             const datumDetalj = prvaSesija
-              ? new Date(prvaSesija.datumPocetka).toLocaleDateString("sr-RS", {
+              ? new Date(prvaSesija.datumPocetka).toLocaleDateString("sr-Latn-RS", {
                   day: "2-digit",
                   month: "2-digit",
                 })
               : "";
 
             const datum = prvaSesija
-              ? new Date(prvaSesija.datumPocetka).toLocaleDateString("sr-RS", {
+              ? new Date(prvaSesija.datumPocetka).toLocaleDateString("sr-Latn-RS", {
                   day: "numeric",
                   month: "long",
                   year: "numeric",

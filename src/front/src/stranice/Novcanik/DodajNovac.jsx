@@ -28,8 +28,8 @@ const DodajNovac = ({ onClose, onSubmit }) => {
       notify("Unesite validan iznos veći od 0 RSD.");
       return;
     }
-    if(broj>=10000){
-      notify("Možete dodati najviše 10,000 RSD.");
+    if (broj > 100000) {
+      notify("Možete dodati najviše 100,000 RSD.");
       return;
     }
     onSubmit(broj);
@@ -38,7 +38,6 @@ const DodajNovac = ({ onClose, onSubmit }) => {
   return (
     <div className="popup-overlay">
       <div className="popup-content">
-        
         <h3>Dodaj novac na račun</h3>
         <input
           type="number"
@@ -50,7 +49,9 @@ const DodajNovac = ({ onClose, onSubmit }) => {
         <button className="otvaranje" onClick={handleSubmit}>
           Nastavi
         </button>
-        <button className="popup-close" onClick={onClose}><span>×</span></button>
+        <button className="popup-close" onClick={onClose}>
+          <span>×</span>
+        </button>
       </div>
       {showToast && (
         <div className="wallet-toast" role="alert" aria-live="assertive">

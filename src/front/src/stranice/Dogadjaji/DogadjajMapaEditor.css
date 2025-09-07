@@ -205,3 +205,23 @@
   .dme-title { text-align: left; }
   .dme-actions, .dme-topbar-actions { justify-content: flex-start; flex-wrap: wrap; }
 }
+.main-1200 { 
+  margin-top: 0 !important; 
+}
+
+.dme-wrap { 
+  padding-top: 0 !important; 
+}
+.dme-card {
+  position: relative; /* stacking context */
+}
+
+.dme-card .leaflet-top,
+.dme-card .leaflet-bottom,
+.dme-card .leaflet-control,
+.dme-card .leaflet-draw,
+.dme-card .leaflet-control-container {
+  z-index: 1200 !important;   /* ≥1000 da budu iznad mapa; vidi header ispod */
+}
+
+.dme-card .leaflet-top { top: 10px !important; }

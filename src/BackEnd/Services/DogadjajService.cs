@@ -62,9 +62,28 @@ namespace BackEnd.Services
                 await _notifikacije.InsertOneAsync(notifikacija);
             }
         }
-        public async Task<List<Dogadjaj>> VratiPoInteresovanjimaAsync(List<string> interesovanja)
+        public async Task<List<Dogadjaj>> VratiPoInteresovanjimaAsync(string id)
         {
-            var filter = Builders<Dogadjaj>.Filter.AnyIn(d => d.Kategorija, interesovanja);
+            var korisnik = await _korisnici
+            .Find(k => k.Id == id)
+            .FirstOrDefaultAsync();
+
+            if (korisnik?.Interesovanja == null || korisnik.Interesovanja.Count == 0)
+                return new List<Dogadjaj>();
+
+            var sviTagovi = korisnik.Interesovanja
+                .Where(g => g?.Tagovi != null)
+                .SelectMany(g => g!.Tagovi!)
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .Select(t => t.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (sviTagovi.Count == 0)
+                return new List<Dogadjaj>();
+
+            var filter = Builders<Dogadjaj>.Filter.AnyIn(d => d.Kategorija, sviTagovi);
+
             var dogadjaji = await _dogadjaji.Find(filter).ToListAsync();
             return dogadjaji;
         }
@@ -148,10 +167,14 @@ namespace BackEnd.Services
 
 
 
-        public async Task<(List<DogadjajPreview> Dogadjaji, bool HasNextPage)> VratiDogadjajeFiltrirano(DogadjajFilter filter)
+        public async Task<(List<DogadjajPreview> Dogadjaji, bool HasNextPage)> VratiDogadjajeFiltrirano(DogadjajFilter filter,string id)
         {
             var builder = Builders<Dogadjaj>.Filter;
             var filters = new List<FilterDefinition<Dogadjaj>>();
+
+            var korisnik = await _korisnici
+            .Find(k => k.Id == id)
+            .FirstOrDefaultAsync();
 
             if (!string.IsNullOrEmpty(filter.Naziv))
                 filters.Add(builder.Regex(d => d.Naziv, new BsonRegularExpression(filter.Naziv, "i")));
@@ -182,6 +205,26 @@ namespace BackEnd.Services
                     filters.Add(builder.ElemMatch(d => d.Karte, k => k.besplatna == true));
                 else if (filter.cenaDogadjaja == "Sa Cenom")
                     filters.Add(builder.ElemMatch(d => d.Karte, k => k.besplatna == false));
+            }
+
+            if (filter.stikliranoInteresovanje == true)
+            {
+                if (korisnik?.Interesovanja == null || !korisnik.Interesovanja.Any())
+                    return (new List<DogadjajPreview>(), false);
+
+                var interesTagovi = korisnik.Interesovanja
+                    .Where(g => g != null)
+                    .SelectMany(g => g.Tagovi ?? Enumerable.Empty<string>())
+                    .Where(t => !string.IsNullOrWhiteSpace(t))
+                    .Select(t => t.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+                if (interesTagovi.Count == 0)
+                    return (new List<DogadjajPreview>(), false);
+
+
+                filters.Add(builder.AnyIn(d => d.Kategorija, interesTagovi));
             }
 
             var combinedFilter = filters.Any() ? builder.And(filters) : builder.Empty;

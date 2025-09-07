@@ -221,7 +221,7 @@ const KalendarKomponenta = () => {
               const prvaSesija = dogadjaj.sesija;
               const datumDetalj = prvaSesija
                 ? new Date(prvaSesija.datumPocetka.slice(0, 10)).toLocaleDateString(
-                    "sr-RS",
+                    "sr-Latn-RS",
                     {
                       day: "2-digit",
                       month: "2-digit",
@@ -231,7 +231,7 @@ const KalendarKomponenta = () => {
 
               const datum = prvaSesija
                 ? new Date(prvaSesija.datumPocetka.slice(0, 10)).toLocaleDateString(
-                    "sr-RS",
+                    "sr-Latn-RS",
                     {
                       day: "numeric",
                       month: "long",

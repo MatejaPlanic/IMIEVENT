@@ -35,7 +35,7 @@ function todayString() {
 
 function formatDatum(dt) {
   if (!dt) return "";
-  return new Date(dt).toLocaleDateString("sr-RS", {
+  return new Date(dt).toLocaleDateString("sr-Latn-RS", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -476,7 +476,6 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
     
     const ukupnaCena = karta.cena * kolicina;
     const dostupno = karta.dostupneKarte;
-    console.log("BROJ DOSTUPNIH KARATA: "+dostupno)
     const podaciZaKupovinu = {
       ukupnoPara: ukupnaCena,
       karta: {
@@ -491,7 +490,6 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
       kolicina,
       
     };
-    console.log(podaciZaKupovinu)
     if(dostupno!=null)
     {
       podaciZaKupovinu.dostupno = karta.dostupneKarte;
@@ -510,7 +508,6 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
     })
       .then((res) => res.json())
       .then((data) => {
-        console.log(data)
         alert(data.poruka);
         if (!data.poruka?.startsWith("Greška:")) {
           const azuriraneKarte = dogadjaj.karte.map((k) =>
@@ -597,7 +594,7 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
               </div>
               <div className="summary-right">
                 <div className="ukupno-label">Ukupno</div>
-                <div className="ukupno-vrednost">{(selektovanaKarta.cena * (kolicine[selektovanaKarta.naziv] || 0)).toLocaleString('sr-RS')} RSD</div>
+                <div className="ukupno-vrednost">{(selektovanaKarta.cena * (kolicine[selektovanaKarta.naziv] || 0)).toLocaleString('sr-Latn-RS')} RSD</div>
               </div>
             </div>
 

@@ -26,9 +26,10 @@ body, .karte-page, .karte-content, input, select, textarea, button {
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 8px 32px #0001;
-  padding: 38px 42px 28px 42px;
-  width: 820px;
-  max-width: 97vw;
+  padding: 40px 48px 28px 48px;
+  /* ŠIRE: ranije 820px — sada elastično i do ~1120px */
+  width: clamp(880px, 80vw, 1120px);
+  max-width: 98vw;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -210,14 +211,17 @@ body, .karte-page, .karte-content, input, select, textarea, button {
   gap: 8px;
 }
 
+/* Redovi formi — na većim širinama malo šire i bez prelamanja */
 .karte-sale-row {
   display: flex;
   flex-direction: row;
-  gap: 12px;
+  gap: 14px;
   align-items: center;
   flex-wrap: nowrap; 
   margin-bottom: 0;
 }
+
+/* Širi inputi (na desktopu ima više prostora) */
 .karte-sale-input {
   flex: 1;
   font-size: 1.08rem;
@@ -249,6 +253,18 @@ body, .karte-page, .karte-content, input, select, textarea, button {
   color: #2151b8;
 }
 
+/* Vreme i datum – malo rasterećene fiksne širine (i dalje kompaktno) */
+.karte-sale-row input[type="time"] {
+  flex: 0 1 160px;
+  max-width: 160px;
+  min-width: 110px;
+}
+.karte-sale-row input[type="date"] {
+  flex: 0 1 200px;
+  max-width: 200px;
+  min-width: 130px;
+}
+
 /* Dugme */
 .form-btn-row.right {
   justify-content: flex-end;
@@ -275,9 +291,22 @@ body, .karte-page, .karte-content, input, select, textarea, button {
 }
 
 /* Responsive */
+@media (max-width: 1180px) {
+  /* Kad priđemo gornjoj granici, dozvoli malo veću fleksibilnost polja */
+  .karte-sale-row {
+    flex-wrap: wrap;
+  }
+  .karte-sale-row input[type="time"],
+  .karte-sale-row input[type="date"] {
+    flex: 1 1 220px;
+    max-width: 100%;
+    min-width: 150px;
+  }
+}
+
 @media (max-width: 900px) {
   .karte-content {
-  width: 100%;
+    width: 100%;
     padding: 8vw 0 16px 0;
   }
   .karte-type-row {
@@ -287,7 +316,7 @@ body, .karte-page, .karte-content, input, select, textarea, button {
   .karte-type-card {
     width: 100%;
     min-width: 0;
-  max-width: 100%;
+    max-width: 100%;
     padding: 28px 4vw 18px 4vw;
   }
   .karte-sale-item {
@@ -298,24 +327,17 @@ body, .karte-page, .karte-content, input, select, textarea, button {
     gap: 10px;
     align-items: stretch;
   }
+  .karte-sale-row input[type="time"],
+  .karte-sale-row input[type="date"] {
+    flex: 1 1 auto;
+    max-width: 100%;
+    min-width: 0;
+  }
   .submit-btn.big {
     width: 100%;
     padding: 14px 0;
     margin: 0;
   }
-}
-
-.karte-sale-row input[type="time"] {
-  flex: 0 1 150px;  /* manja širina za vreme */
-  max-width: 150px;
-  min-width: 100px;
-}
-
-/* Smanji malo širinu inputa za datum */
-.karte-sale-row input[type="date"] {
-  flex: 0 1 190px; /* malo manje od podrazumevane */
-  max-width: 170px;
-  min-width: 130px;
 }
 
 .radio-label {
@@ -339,11 +361,9 @@ body, .karte-page, .karte-content, input, select, textarea, button {
   position: relative;
   transition: border-color 0.2s ease-in-out;
 }
-
 .radio-label input[type="radio"]:hover {
   border-color: #2f4b87;
 }
-
 .radio-label input[type="radio"]::before {
   content: "";
   position: absolute;
@@ -356,11 +376,9 @@ body, .karte-page, .karte-content, input, select, textarea, button {
   transform: translate(-50%, -50%) scale(0);
   transition: transform 0.2s ease-in-out;
 }
-
 .radio-label input[type="radio"]:checked::before {
   transform: translate(-50%, -50%) scale(1);
 }
-
 .radio-label span {
   color: #333;
   font-weight: 500;
@@ -382,4 +400,3 @@ body, .karte-page, .karte-content, input, select, textarea, button {
   border-color: #4363ad;
   color: #2151b8;
 }
-

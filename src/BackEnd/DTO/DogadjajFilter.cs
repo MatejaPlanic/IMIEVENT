@@ -14,5 +14,6 @@ namespace BackEnd.DTO
         public int Strana { get; set; } = 1;        
         public int VelicinaStrane { get; set; } = 12;
         public string? SortiranjePo {  get; set; }
+        public bool stikliranoInteresovanje { get; set; }
     }
 }

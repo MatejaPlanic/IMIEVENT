@@ -495,6 +495,37 @@ export default function DogadjajUredi() {
     krajnjiDatum: "",
     krajnjeVreme: "",
   });
+  const LOKACIJE_KOORDINATE = {
+  Beograd: [44.8125, 20.4612],
+  "Novi Sad": [45.255, 19.845],
+  Niš: [43.3209, 21.8958],
+  Kragujevac: [44.0128, 20.911],
+  Subotica: [46.1003, 19.6657],
+  Zrenjanin: [45.3836, 20.3991],
+  Pančevo: [44.8708, 20.6403],
+  Čačak: [43.8914, 20.3497],
+  "Novi Pazar": [43.1367, 20.5122],
+  Kraljevo: [43.7244, 20.687],
+  Smederevo: [44.6636, 20.9275],
+  Leskovac: [42.9981, 21.9461],
+  Užice: [43.8546, 19.8488],
+  Valjevo: [44.2751, 19.898],
+  Vranje: [42.5514, 21.8956],
+  Šabac: [44.7503, 19.6906],
+  Požarevac: [44.6213, 21.1878],
+  Sombor: [45.7742, 19.1121],
+  Pirot: [43.1531, 22.5859],
+  Zaječar: [43.9036, 22.2736],
+  Drugo: [44.8125, 20.4612],
+};
+  function formatDatumDMY(dt) {
+  if (!dt) return "";
+  const d = new Date(dt);
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = d.getFullYear();
+  return `${day}/${month}/${year}`;
+}
   const sviDatumiGlavnogDogadjaja = (dogadjaj?.sesije || []).flatMap(
     (sesija) => {
       const datumi = [];
@@ -878,11 +909,11 @@ const moveImage = (idx, dir) => {
 };
 
   function handleAddTvojaUsluga(usluga) {
-    console.log(usluga);
+
     const noviNiz = [...(dogadjaj.tvojeUsluge || []), usluga];
     dogadjaj.tvojeUsluge = noviNiz;
 
-    console.log(dogadjaj.tvojeUsluge, "aaa");
+
   }
 
   function handleAddPaket(resurs, paket) {
@@ -939,7 +970,7 @@ const moveImage = (idx, dir) => {
     // ažuriraj usluge
     dogadjaj.usluge = noviNiz;
 
-    console.log(dogadjaj.usluge, "aaaaa");
+
 
     // resetuj izabrane pakete i checkboxe
     setIzabraniPaketi([]);
@@ -1142,7 +1173,7 @@ const getDogadjajCoverSrc = (d) => {
 
       const data = await res.json();
       setDostupneUsluge(data.usluge);
-      console.log(dostupneUsluge);
+
       setImaJos(data.hasNextPage);
     } catch (err) {}
   };
@@ -1402,7 +1433,6 @@ const getDogadjajCoverSrc = (d) => {
       console.log("Greska pri brisanju");
     if(res.ok)
     {
-      console.log("Uspesno obrisano");
       navigate("/pocetna");
     }
   })();
@@ -1476,8 +1506,6 @@ const getDogadjajCoverSrc = (d) => {
       setSelectedService({ ...usluga });
     }
 
-    console.log(postoji);
-    console.log("Direktno ažuriran dogadjaj.usluge:", dogadjaj.usluge);
   };
 
   // Handler za uklanjanje sesije za POSTOJEĆU kartu
@@ -1606,7 +1634,6 @@ const getDogadjajCoverSrc = (d) => {
     }
 
     // Ovde bi išla logika za slanje podataka na backend (npr. PUT API poziv)
-    console.log("Ažuriranje karte:", currentKarta);
     setKartaUpdateErrors((prev) => ({ ...prev, [kartaIndex]: "" })); // Očisti grešku ako je ažuriranje uspešno
     // Primer: fetch(`/api/updateKarta/${currentKarta.id}`, { method: 'PUT', body: JSON.stringify(currentKarta) });
   };
@@ -1617,9 +1644,6 @@ const getDogadjajCoverSrc = (d) => {
     dogadjaj?.kategorija || []
   );
   const [popupOtvoren, setPopupOtvoren] = useState(false);
-  {
-    console.log(privremeneKategorije, ":Privremene");
-  }
   function otvoriKategorijePopup() {
     setPrivremeneKategorije(izabraneKategorije);
     setPopupOtvoren(true);
@@ -1658,7 +1682,7 @@ const getDogadjajCoverSrc = (d) => {
         setDogadjaj(data);
         setLoading(false);
         // Prilagodite proveru da li ima karata - proverite da li je niz praza
-        console.log(data.karte);
+
         const token = localStorage.getItem("token");
         if (token) {
           fetch(`${config.baseURL}/api/Aktivnost`, {
@@ -1731,19 +1755,15 @@ const getDogadjajCoverSrc = (d) => {
   };
   const posaljiDogadjaj = async () => {
     if (nemaKarata) dogadjaj.karte = null;
-    console.log(dogadjaj);
+
     var cenaUsluga = 0;
 
     for (var i = 0; i < dogadjaj.usluge.length; i++) {
       for (var j = 0; j < dogadjaj.usluge[i].izabraniPaket.length; j++) {
-        console.log(
-          dogadjaj.usluge[i].izabraniPaket[j].cenaUsluge,
-          "Cena usluge paketa"
-        );
         cenaUsluga += dogadjaj.usluge[i].izabraniPaket[j].cenaUsluge || 0;
       }
     }
-    console.log(cenaUsluga, "Cena usluga");
+
     dogadjaj.cenaUsluga = cenaUsluga;
     try {
       // napravi plain klon (skida reaktivne reference)
@@ -2026,33 +2046,39 @@ const getDogadjajCoverSrc = (d) => {
 </div>
 
 
-              <div className="form-group">
-                <label htmlFor="lokacija">
-                  <FiMapPin size={18} /> Gde se nalazi vaš dogadjaj{" "}
-                  <span className="zvezdica">*</span>
-                </label>
-                <select
-                  id="lokacija"
-                  name="lokacija"
-                  value={dogadjaj.lokacija}
-                  onChange={handleChange}
-                >
-                  <option value="" disabled>
-                    Izaberite lokaciju
-                  </option>
-                  {gradovi.map((grad, idx) => (
-                    <option key={idx} value={grad}>
-                      {grad}
+                <div className="form-group">
+                  <label htmlFor="lokacija">
+                    <FiMapPin size={18} /> Gde se nalazi vaš dogadjaj{" "}
+                    <span className="zvezdica">*</span>
+                  </label>
+                  <select
+                    id="lokacija"
+                    name="lokacija"
+                    value={dogadjaj?.lokacija || ""}   // vezano za state
+                    onChange={handleChange}            // već definisana funkcija
+                  >
+                    <option value="" disabled>
+                      Izaberite lokaciju
                     </option>
-                  ))}
-                </select>
-                <button
-                  className="btn sivo"
-                  onClick={() => navigate(`/dogadjaj/${dogadjaj.id}/mapa`)}
-                >
-                  🗺️ Izmeni mapu
-                </button>
-              </div>
+                    {gradovi.map((grad, idx) => (
+                      <option key={idx} value={grad}>
+                        {grad}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="btn sivo"
+                    onClick={() => {
+                      // otvaraš mapu sa trenutnim gradom
+                      navigate(`/dogadjaj/${dogadjaj?.id}/mapa`, {
+                        state: { fokusLokacija: LOKACIJE_KOORDINATE[dogadjaj?.lokacija], lokacijaNaziv: dogadjaj?.lokacija},
+                      });
+                    }}
+                  >
+                    🗺️ Izmeni mapu
+                  </button>
+                </div>
             </div>
 
             {/* Desna kolona: Datum i Vreme Sesija */}
@@ -2072,13 +2098,13 @@ const getDogadjajCoverSrc = (d) => {
                   {dogadjaj.sesije.map((sesija, i) => (
                     <div key={i} className="sesija-itemm">
                       <span>
-                        <FiCalendar size={18} /> {sesija.datumPocetka}
+                        <FiCalendar size={18} /> {formatDatumDMY(sesija.datumPocetka)}
                       </span>
                       <span>
                         <FiClock size={18} /> {sesija.vremePocetka}
                       </span>
                       <span>
-                        <FiCalendar size={18} /> {sesija.datumKraja}
+                        <FiCalendar size={18} /> {formatDatumDMY(sesija.datumKraja)}
                       </span>
                       <span>
                         <FiClock size={18} /> {sesija.vremeKraja}
@@ -2324,11 +2350,11 @@ const getDogadjajCoverSrc = (d) => {
                                   <div key={si} className="karte-sesija-item">
                                     <span>
                                       <FiCalendar size={15} />{" "}
-                                      {sesija.datumPocetka}{" "}
+                                      {formatDatumDMY(sesija.datumPocetka)}{" "}
                                       {sesija.vremePocetka}
                                     </span>
                                     <span>
-                                      <FiClock size={15} /> {sesija.datumKraja}{" "}
+                                      <FiClock size={15} /> {formatDatumDMY(sesija.datumKraja)}{" "}
                                       {sesija.vremeKraja}
                                     </span>
                                     <button
@@ -2565,11 +2591,11 @@ const getDogadjajCoverSrc = (d) => {
                           {novaKarta.sesije.map((sesija, si) => (
                             <div key={si} className="karte-sesija-item">
                               <span>
-                                <FiCalendar size={15} /> {sesija.datumPocetka}{" "}
+                                <FiCalendar size={15} /> {formatDatumDMY(sesija.datumPocetka)}{" "}
                                 {sesija.vremePocetka}
                               </span>
                               <span>
-                                <FiClock size={15} /> {sesija.datumKraja}{" "}
+                                <FiClock size={15} /> {formatDatumDMY(sesija.datumKraja)}{" "}
                                 {sesija.vremeKraja}
                               </span>
                               <button

@@ -53,8 +53,8 @@ function Registracija () {
 
   useEffect(() => {
     const result = User_Reg.test(user);
-    console.log(result);
-    console.log(user);
+
+
     setValidName(result);
   },[user])
 
@@ -66,8 +66,8 @@ function Registracija () {
 
   useEffect(() => {
     const result = PWD_Reg.test(pwd);
-    console.log(result);
-    console.log(pwd);
+
+
     setValidPwd(result);
     const match = pwd === matchPwd;
     setValidMatch(match);

@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
-
+using System.Globalization;
 namespace RadSaBazom
 {
     public class SesijaDto
@@ -87,6 +87,99 @@ namespace RadSaBazom
 
             return BCrypt.Net.BCrypt.Verify(input.Sifra, user.Sifra) ? user : null;
         }
+        // UNUTAR klase KonekcijaiRadSaBazom
+        public static async Task<List<HomeEventDto>> VratiHomePoKategorijiAsync(
+    string kategorija,
+    IEnumerable<string> dozvoljeniTagovi,
+    int take = 12)
+{
+    var tagsSet = new HashSet<string>(dozvoljeniTagovi ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
+
+    // po kategoriji/tagovima
+    var filter = Builders<Dogadjaj>.Filter.AnyIn(d => d.Kategorija, tagsSet);
+
+    var kandidati = await kolekcijaDogadjaj
+        .Find(filter)
+        .Limit(500)
+        .ToListAsync();
+
+    var danas = DateTime.Today.AddDays(-1);
+
+    DateTime? ParseDate(string? s)
+    {
+        if (string.IsNullOrWhiteSpace(s)) return null;
+        if (DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var dt))
+            return dt.Date;
+        return null;
+    }
+
+    int SafeInt(object? o)
+    {
+        try { return Convert.ToInt32(o); } catch { return 0; }
+    }
+
+    int CenaKarte(object? karta)
+    {
+        if (karta == null) return 0;
+        var t = karta.GetType();
+
+        var pFree = t.GetProperty("besplatna") ?? t.GetProperty("Besplatna");
+        if (pFree != null && (pFree.GetValue(karta) as bool? == true)) return 0;
+
+        var pCena = t.GetProperty("cena") ?? t.GetProperty("Cena");
+        if (pCena != null) return SafeInt(pCena.GetValue(karta));
+        return 0;
+    }
+
+    var rezultat = kandidati
+        .Select(d =>
+        {
+            // ✅ ovde je tip ispravno usklađen sa kolekcijom u Dogadjaj:
+            var sesijeSrc = d.Sesije ?? new List<DogadjajSesija>();
+
+            var futureSesije = sesijeSrc
+                .Select(s => new
+                {
+                    Poc = ParseDate(s?.datumPocetka),
+                    Kra = ParseDate(s?.datumKraja)
+                })
+                .Where(x => x.Poc.HasValue && x.Poc.Value >= danas)
+                .OrderBy(x => x.Poc)
+                .ToList();
+
+            if (futureSesije.Count == 0) return null;
+
+            var minCena = 0;
+            if (d.Karte != null && d.Karte.Count > 0)
+                minCena = d.Karte.Select(k => CenaKarte(k)).DefaultIfEmpty(0).Min();
+
+            var cover = PrvaSlikaKaoDataUrl(d?.Slike?.FirstOrDefault());
+
+            return new HomeEventDto
+            {
+                Id = d.Id,
+                Naziv = d.Naziv ?? "",
+                Lokacija = d.Lokacija ?? "",
+                CoverUrl = cover,
+                MinCena = minCena,
+                Sesije = futureSesije
+                    .Take(3)
+                    .Select(x => new HomeSesijaDto
+                    {
+                        DatumPocetka = x.Poc!.Value,
+                        DatumKraja = x.Kra
+                    })
+                    .ToList()
+            };
+        })
+        .Where(x => x != null)
+        .OrderBy(x => x!.Sesije.First().DatumPocetka)
+        .Take(take)
+        .ToList()!;
+
+    return rezultat;
+}
+
 
         public static Korisnik? DajKorisnika(string username)
         {
@@ -1144,6 +1237,7 @@ namespace RadSaBazom
 
         public class MojeKarteVracanje
         {
+            public string Id { get; set; }
             public string? nazivRezervisane { get; set; }
             public string? opisRezervisane { get; set; }
             public string? slika { get; set; } = "";
@@ -1214,6 +1308,7 @@ namespace RadSaBazom
 
                 var dto = new MojeKarteVracanje
                 {
+                    Id = rezervisana.id,
                     nazivRezervisane = rezervisana.naziv,
                     opisRezervisane = rezervisana.opis,
                     slika = PrvaSlikaKaoDataUrl(rezervisana?.Slike?[0])

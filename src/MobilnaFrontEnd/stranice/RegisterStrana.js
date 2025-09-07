@@ -81,7 +81,8 @@ const RegisterStrana = ({ navigation }) => {
         body: JSON.stringify({
           username: username,
           email: email,
-          sifra: pwd
+          sifra: pwd,
+          Organizator: false
         })
       });
 

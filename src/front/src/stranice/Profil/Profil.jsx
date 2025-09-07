@@ -259,14 +259,14 @@ export default function Profil() {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
         });
-        console.log(localStorage.getItem("token"));
+
         if (!res.ok) throw new Error("Neuspešan zahtev za korisnika.");
 
         const tekst = await res.text();
         if (!tekst) throw new Error("Prazan odgovor za korisnika.");
 
         const k = JSON.parse(tekst);
-        console.log(k);
+
         setProfil((p) => ({
           ...p,
           ime: k?.ime || "",
@@ -310,27 +310,65 @@ export default function Profil() {
   }, []);
 
   const handleImageClick = () => fileInputRef.current.click();
-  const handleSkloniImage = () => {
+  const handleSkloniImage = async () => {
     setProfil((p) => ({
       ...p,
       profilnaSlika: profilSlike,
-      profilnaSlikaBase64: "nema",
+      profilnaSlikaBase64: "nema", // ili null – zavisi šta backend očekuje
     }));
-    setSlikaPromena("Slike je uklonjena.");
+    setSlikaPromena("Slika je uklonjena.");
+
+    try {
+      const res = await fetch(`${config.baseURL}/api/UpdateKorisnika`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        body: JSON.stringify({ SlikaBase64: "nema" }), // ako backend traži null, stavi null
+      });
+      if (!res.ok) throw new Error(await res.text());
+      setPoruka("Profilna slika uklonjena.");
+    } catch (err) {
+      console.error(err);
+      setPoruka("Greška pri uklanjanju profilne slike.");
+    }
   };
+
   const handleImageChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+
     const reader = new FileReader();
-    reader.onload = (ev) => {
+    reader.onload = async (ev) => {
+      const base64 = ev.target.result.split(",")[1];
+
+      // 1) odmah prikaži u UI
       setProfil((p) => ({
         ...p,
         profilnaSlika: ev.target.result,
-        profilnaSlikaBase64: ev.target.result.split(",")[1],
+        profilnaSlikaBase64: base64,
       }));
+      setSlikaPromena("Nova slika je izabrana.");
+
+      // 2) AUTOSAVE u bazu – pošalji samo SlikaBase64
+      try {
+        const res = await fetch(`${config.baseURL}/api/UpdateKorisnika`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: JSON.stringify({ SlikaBase64: base64 }),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        setPoruka("Profilna slika sačuvana.");
+      } catch (err) {
+        console.error(err);
+        setPoruka("Greška pri čuvanju profilne slike.");
+      }
     };
     reader.readAsDataURL(file);
-    setSlikaPromena("Nova slika je izabrana.");
   };
 
   // helper – ostavlja samo slova (bilo koje azbuke)
@@ -414,7 +452,7 @@ const handleChange = (e) => {
       );
       if (!res.ok) throw new Error("Neuspešan zahtev");
       const data = await res.json();
-      // console.log("Podaci sa servera:", data);
+
       return data;
     } catch (error) {
       console.error("Greška prilikom fetchovanja zapraćenih:", error);
@@ -444,6 +482,7 @@ const handleChange = (e) => {
   return (
     <div className="profil-app-root">
       <HederLogovan />
+      <div className="sadrzaj">
       <div className="profil-main">
         <div className="profil-header-row">
           <img
@@ -941,7 +980,7 @@ const handleChange = (e) => {
           </div>
         </div>
       )}
-
+      </div>
       <Footer />
     </div>
   );

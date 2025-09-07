@@ -1,13 +1,21 @@
 import { useEffect, useState } from 'react';
 import HederLogovan from '../../komponente/HederLogovan';
 import KupljenaKarta from '../../komponente/KupljenaKarta';
+import Footer from '../../komponente/Footer';
 import "./Karte.css";
 import config from '../../config';
 
 function Karte() {
 
 const [sveKarte,setSveKarte] = useState([]);
-
+function formatDatumDMY(dt) {
+  if (!dt) return "";
+  const d = new Date(dt);
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = d.getFullYear();
+  return `${day}/${month}/${year}`;
+}
 useEffect(()=>{
 const token = localStorage.getItem("token");
 fetch(`${config.baseURL}/api/VratiKarte/Kupljene`,{
@@ -16,7 +24,7 @@ fetch(`${config.baseURL}/api/VratiKarte/Kupljene`,{
       },
     }).then((res) => res.json())
       .then((data) => {
-        console.log(data);
+
         setSveKarte(
           data
         );
@@ -30,9 +38,9 @@ fetch(`${config.baseURL}/api/VratiKarte/Kupljene`,{
 ,[]);
   return (
 
-    <div>
-      {console.log(sveKarte)}
+    <div className="app-root">
       <HederLogovan></HederLogovan>
+      <div className='sadrzaj'>
         <h1 className="naslov-karte">Vaše karte</h1>
         <div className="karte">
          { [...sveKarte].reverse().map((karta,i) =>(
@@ -46,7 +54,11 @@ fetch(`${config.baseURL}/api/VratiKarte/Kupljene`,{
     ? `data:image/jpeg;base64,${karta.slikaDogadjaja}`
     : ""}
             nazivDogadjaja={karta.nazivDogadjaja}
-            sesije={karta.sesije}
+            sesije={karta.sesije?.map(s => ({
+              ...s,
+              datumPocetka: formatDatumDMY(s.datumPocetka),
+              datumKraja: formatDatumDMY(s.datumKraja),
+            }))}
             qrCode={karta.qrCode
             }
           />
@@ -54,7 +66,8 @@ fetch(`${config.baseURL}/api/VratiKarte/Kupljene`,{
           
         </div>
         
-
+      </div>
+      <Footer />
     </div>
     
   );

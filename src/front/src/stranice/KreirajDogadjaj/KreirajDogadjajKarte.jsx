@@ -868,16 +868,12 @@ export default function KreirajDogadjajKarte() {
                     <div className="karte-sale-label">Dodate karte</div>
                     <div className="karte-sale-list">
                       {karte.map((k, idx) => (
-                        <div
-                          key={idx}
-                          className="karte-sale-item"
-                          style={{ background: "#f6fbff" }}
-                        >
+                        <div key={idx} className="karte-sale-item" style={{ background: "#f6fbff" }}>
                           <KreiranaKarta
                             naziv={k.naziv}
                             cena={k.cena}
-                            sesije={k.sesije}
-                            usluge={k.usluge} // Passing the services to the display component
+                            sesije={Array.isArray(k.sesije) ? k.sesije : []}
+                            usluge={Array.isArray(k.usluge) ? k.usluge : []}
                           />
                           <button
                             type="button"

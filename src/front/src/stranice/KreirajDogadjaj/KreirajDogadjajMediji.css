@@ -208,3 +208,27 @@ body, .mediji-page, .mediji-content, input, select, textarea, button {
     margin: 0;
   }
 }
+.dropzone-note {
+  margin-top: 8px;
+  font-size: 0.95rem;
+  color: #6b7280;
+}
+
+.dropzone-error {
+  margin-top: 6px;
+  padding: 8px 10px;
+  background: #fff3f3;
+  border: 1px solid #ffd7d7;
+  color: #9b1c1c;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.dropzone-error-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.dropzone-error-item {
+  list-style: disc;
+}

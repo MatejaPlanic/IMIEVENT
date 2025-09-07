@@ -50,17 +50,14 @@ function Novcanik() {
       alert("Korisnik nije učitan.");
       return;
     }
-    fetch(
-      `${config.baseURL}/api/DodajTransakciju?korisnikId=${korisnik.id}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(transakcija),
-      }
-    )
+    fetch(`${config.baseURL}/api/DodajTransakciju?korisnikId=${korisnik.id}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(transakcija),
+    })
       .then((res) => {
         if (!res.ok) {
           return res.text().then((text) => {
@@ -117,9 +114,9 @@ function Novcanik() {
               alt="nazad"
             />
             <div>
-              <h2 className="profil-title">Profil</h2>
+              <h2 className="profil-title">Novčanik</h2>
               <p className="profil-desc">
-                Opišite sebe, vaša interesovanja i povežite se sa drugim korisnicima sa istim zanimanjima!
+                Pregledajte stanje vašeg računa i istoriju transakcija.
               </p>
             </div>
           </div>
@@ -160,7 +157,9 @@ function Novcanik() {
                   <tr key={index}>
                     <td>{transakcija.naziv}</td>
                     <td>
-                      {transakcija.iznos < 0 ? `${-transakcija.iznos} RSD` : "-"}
+                      {transakcija.iznos < 0
+                        ? `${-transakcija.iznos} RSD`
+                        : "-"}
                     </td>
                     <td>
                       {transakcija.iznos > 0 ? `${transakcija.iznos} RSD` : "-"}
@@ -174,7 +173,6 @@ function Novcanik() {
             </table>
           </div>
         </div>
-        
       </div>
       <Footer />
     </div>

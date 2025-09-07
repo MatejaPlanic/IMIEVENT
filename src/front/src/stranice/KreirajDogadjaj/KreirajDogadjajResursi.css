@@ -243,6 +243,7 @@ position: fixed;
   grid-template-columns: 1fr;  /* 1 kolona na mobilnom */
   gap: 10px;
   margin: 14px 0 18px;
+
 }
 @media (min-width: 540px) {
   .modal-resurs-lista-paketaa {

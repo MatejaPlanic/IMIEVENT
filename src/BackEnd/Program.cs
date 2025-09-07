@@ -100,6 +100,7 @@ builder.Services.AddScoped<AuthHelper>();
 builder.Services.AddSingleton<DogadjajService>();
 builder.Services.AddScoped<EmailService>();
 
+builder.Services.AddScoped<IHomeService, HomeService>();
 
 var app = builder.Build();
 

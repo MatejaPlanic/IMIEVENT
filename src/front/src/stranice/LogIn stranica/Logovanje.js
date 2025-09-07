@@ -64,7 +64,7 @@ useEffect(() => {
         alert("Token nije dobijen.");
       }
     } else if (res.status === 409) {
-      setNijePrijavljen("Email ili lozinka je pogresna");
+      setNijePrijavljen("Username/Email ili lozinka je pogresna");
       
     } else if (res.status === 410) {
       setNijePrijavljen("Korisnik nije verifikovan");

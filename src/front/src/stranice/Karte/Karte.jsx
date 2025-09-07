@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import HederLogovan from '../../komponente/HederLogovan';
 import KupljenaKarta from '../../komponente/KupljenaKarta';
+import Footer from '../../komponente/Footer';
 import "./Karte.css";
 import config from '../../config';
 
@@ -37,9 +38,9 @@ fetch(`${config.baseURL}/api/VratiKarte/Kupljene`,{
 ,[]);
   return (
 
-    <div>
-
+    <div className="app-root">
       <HederLogovan></HederLogovan>
+      <div className='sadrzaj'>
         <h1 className="naslov-karte">Vaše karte</h1>
         <div className="karte">
          { [...sveKarte].reverse().map((karta,i) =>(
@@ -65,7 +66,8 @@ fetch(`${config.baseURL}/api/VratiKarte/Kupljene`,{
           
         </div>
         
-
+      </div>
+      <Footer />
     </div>
     
   );

@@ -688,10 +688,7 @@ const [checkedMap, setCheckedMap] = useState({});
             </div>
 
 
-            <div className="form-btn-row space-between">
-              <div className="ukupno-label">
-                <b>Ukupno:</b> {ukupno} RSD
-              </div>
+            <div className="form-btn-row right">
               <button
                 type="button"
                 className="submit-btn big"
@@ -784,7 +781,10 @@ const [checkedMap, setCheckedMap] = useState({});
   const isChecked = checkedMap[key] || false;
 
   return (
-    <div key={key} className="paket-karticaa">
+    <div
+      key={key}
+      className={`paket-karticaa ${isChecked ? 'selected' : ''}`}
+    >
       <div className="paket-levo">
         <b>{paket.nazivUsluge}</b>
         <div className="paket-nacin">{paket.nacinNaplacivanja}</div>
@@ -799,10 +799,7 @@ const [checkedMap, setCheckedMap] = useState({});
           } else {
             handleAddPaket(usluga, paket);
           }
-          setCheckedMap((prev) => ({
-            ...prev,
-            [key]: !isChecked
-          }));
+          setCheckedMap(prev => ({ ...prev, [key]: !isChecked }));
         }}
       />
     </div>

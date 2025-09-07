@@ -4,7 +4,7 @@ import profil from './profil.png';
 import config from "../config";
 import arsenal from "./arsenal.jpg";
 import Loader, { CenteredLoader } from "./Loader";
-
+import slika from "./profil.png";
 function StatCard({ label, value, onClick }) {
   return (
     <div 
@@ -142,9 +142,9 @@ useEffect(() => {
         <div className="profil-header">
           <div className="profil-header-gore">
             <img
-              src={korisnik?.slikaBase64
+              src={korisnik?.slikaBase64 != null
                 ? `data:image/jpeg;base64,${korisnik?.slikaBase64}`
-                : `https://ui-avatars.com/api/?name=${encodeURIComponent(korisnik?.ime || korisnik?.username || "Korisnik")}`}
+                : slika}
               alt={korisnik?.ime}
               className="profil-slika"
             />

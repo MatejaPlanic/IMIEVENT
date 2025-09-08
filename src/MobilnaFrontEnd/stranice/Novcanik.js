@@ -7,6 +7,33 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from "@react-navigation/native";
 import { api, API_URL } from '../config'; // Import API URL from config
 import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
+
+/** ---------- Popup (stil stranice) ---------- */
+function InfoPopup({ visible, title, message, onClose }) {
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalContent}>
+          <View style={styles.warnIconCircle}>
+            <Icon name="alert-circle" size={28} color="#FFC15E" />
+          </View>
+          <Text style={styles.warnTitle}>{title}</Text>
+          <Text style={styles.warnText}>{message}</Text>
+
+          <TouchableOpacity style={styles.modalButton} onPress={onClose}>
+            <Text style={{ color: '#fff', fontSize: 18 }}>U redu</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
 export default function NovcanikScreen() {
   const navigation = useNavigation();
   const [popupOpen, setPopupOpen] = useState(false);
@@ -14,6 +41,12 @@ export default function NovcanikScreen() {
   const [korisnik, setKorisnik] = useState({ id: "", username: "", email: "", slika: null });
   const [transakcije, setTransakcije] = useState([]);
   const [ukupnoStanje, setUkupnoStanje] = useState(0);
+
+  // Popup state (umesto Alert)
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [infoTitle, setInfoTitle] = useState("");
+  const [infoMessage, setInfoMessage] = useState("");
+  const openInfo = (title, msg) => { setInfoTitle(title); setInfoMessage(msg); setInfoOpen(true); };
 
   useEffect(() => {
     async function fetchKorisnik() {
@@ -57,14 +90,29 @@ export default function NovcanikScreen() {
 
   async function posaljiTransakciju() {
     const broj = parseFloat(iznos);
-    if (isNaN(broj) || broj <= 0) {
-      alert("Unesite validan iznos veći od 0.");
+
+    if (isNaN(broj)) {
+      openInfo("Neispravan unos", "Unesite broj (npr. 1200).");
       return;
     }
+
+    // ✅ Minimalno 10 RSD
+    if (broj < 10) {
+      openInfo("Iznos je premali", "Minimalna pojedinačna uplata je 10 RSD.");
+      return;
+    }
+
+    // ✅ Maksimalno 100.000 RSD (popup ako proba više)
+    if (broj > 100000) {
+      openInfo("Prevelik iznos", "Maksimalna pojedinačna uplata je 100.000 RSD.");
+      return;
+    }
+
     if (!korisnik?.id) {
-      alert("Korisnik nije učitan.");
+      openInfo("Greška", "Korisnik nije učitan.");
       return;
     }
+
     const token = await AsyncStorage.getItem("jwt_token");
     const transakcija = {
       naziv: "Uplata na račun",
@@ -92,7 +140,7 @@ export default function NovcanikScreen() {
       setUkupnoStanje(prev => prev + broj);
       setIznos("");
     } catch (err) {
-      alert("Greška prilikom slanja transakcije.");
+      openInfo("Greška", "Greška prilikom slanja transakcije.");
     }
   }
 
@@ -164,10 +212,11 @@ export default function NovcanikScreen() {
             <TextInput
               style={styles.input}
               keyboardType="numeric"
-              placeholder="Unesite iznos"
+              placeholder="Unesite iznos (10–100000)"
               value={iznos}
               onChangeText={setIznos}
               autoFocus
+              onSubmitEditing={posaljiTransakciju}
             />
             <TouchableOpacity style={styles.modalButton} onPress={posaljiTransakciju}>
               <Text style={{ color: '#fff', fontSize: 18 }}>Nastavi</Text>
@@ -178,6 +227,14 @@ export default function NovcanikScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* INFO POPUP (umesto Alert) */}
+      <InfoPopup
+        visible={infoOpen}
+        title={infoTitle}
+        message={infoMessage}
+        onClose={() => setInfoOpen(false)}
+      />
     </SafeAreaWrapper>
   );
 }
@@ -264,6 +321,8 @@ const styles = StyleSheet.create({
     color: "#8b8b8b",
     marginTop: 2,
   },
+
+  /* Shared modal styles */
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.22)",
@@ -307,5 +366,27 @@ const styles = StyleSheet.create({
     top: 12,
     right: 12,
     padding: 2,
+  },
+
+  /* Info popup styles */
+  warnIconCircle: {
+    backgroundColor: "#FFF3D6",
+    borderRadius: 999,
+    padding: 10,
+    marginBottom: 12,
+  },
+  warnTitle: {
+    fontSize: 20,
+    color: "#4A628A",
+    fontWeight: "bold",
+    textAlign: "center",
+    marginBottom: 8,
+  },
+  warnText: {
+    fontSize: 16,
+    color: "#47516F",
+    textAlign: "center",
+    marginBottom: 14,
+    lineHeight: 22,
   },
 });

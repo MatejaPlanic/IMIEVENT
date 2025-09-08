@@ -142,11 +142,19 @@ function TicketModal({
   const maxD = datumi.length ? new Date(Math.max(...datumi)) : null;
 
   const dec = () => setQty(Math.max(1, Number(qty) - 1));
+
+  // ⬇️ LIMIT: max 4 karte po transakciji (+ poštuj dostupneKarte)
   const inc = () => {
-    let next = Number(qty) + 1;
-    if (karta?.dostupneKarte != null) next = Math.min(next, karta.dostupneKarte);
-    if (!Number.isFinite(next) || next < 1) next = 1;
-    setQty(next);
+    const maxDozvoljeno = Math.min(
+      4,
+      karta?.dostupneKarte != null ? Number(karta.dostupneKarte) : Infinity
+    );
+    const current = Number(qty) || 1;
+    if (current >= maxDozvoljeno) {
+      Alert.alert('Ograničenje', 'Maksimalno 4 karte možete kupiti po transakciji.');
+      return;
+    }
+    setQty(Math.min(maxDozvoljeno, current + 1));
   };
 
   const imageSource = slikaDogadjaja
@@ -226,6 +234,9 @@ function TicketModal({
                     <Ionicons name="add" size={18} color="#3E5186" />
                   </TouchableOpacity>
                 </View>
+                <Text style={{ marginTop: 6, color: '#6b7aa7', fontSize: 12 }}>
+                  Maksimalno 4 karte po kupovini.
+                </Text>
               </View>
 
               <View style={[modalStyles.row, { justifyContent: 'space-between', marginTop: 12 }]}>
@@ -749,6 +760,7 @@ export default function StranicaDogadjaj() {
     v = Math.floor(v);
     if (v < 1) v = 1;
     if (modalKarta?.dostupneKarte != null) v = Math.min(v, modalKarta.dostupneKarte);
+    v = Math.min(v, 4); // ⬅️ globalni hard-limit 4
     _setQty(v);
   };
 
@@ -767,8 +779,8 @@ export default function StranicaDogadjaj() {
           const res = await fetch(`${API_URL}/api/OmiljeniDogadjaji/VratiOmiljene`, {
             headers: { Authorization: `Bearer ${token}` }
           });
-          const ids = await res.json();
-          setOmiljen(ids.includes(id));
+            const ids = await res.json();
+            setOmiljen(ids.includes(id));
         } catch {}
       };
       fetchOmiljen();
@@ -939,6 +951,7 @@ export default function StranicaDogadjaj() {
       if (modalKarta.dostupneKarte != null) {
         kolicina = Math.min(kolicina, modalKarta.dostupneKarte);
       }
+      kolicina = Math.min(kolicina, 4); // ⬅️ poslednja linija odbrane: max 4
 
       // >>> CELE usluge bez mapiranja/kratjenja <<<
       const uslugeFull = odabraneUsluge || [];
@@ -1146,7 +1159,7 @@ export default function StranicaDogadjaj() {
 
         {/* Termini + Agenda dugme */}
         <View style={styles.section}>
-          <View style={{ flexDirection:'row', alignItems:'center', justifyContent:'space-between' }}>
+          <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Termini</Text>
             {!!podDogadjaji?.length && (
               <TouchableOpacity onPress={() => setAgendaOpen(true)} style={styles.agendaBtn} activeOpacity={0.85}>
@@ -1302,7 +1315,6 @@ export default function StranicaDogadjaj() {
                     <Text style={styles.orgIme}>{org.ime} {org.prezime}</Text>
                     <Text style={styles.orgUsername}>@{org.username}</Text>
                     <Text style={styles.orgZanimanje}>{org.zanimanje}</Text>
-                    {org.omeni ? <Text style={styles.orgOmeni} numberOfLines={2}>{org.omeni}</Text> : null}
                     <Text style={styles.orgEmail}>{org.email}</Text>
                   </View>
                 </TouchableOpacity>
@@ -1400,7 +1412,12 @@ const styles = StyleSheet.create({
   kartaCenaBeautiful: { color: '#4A628A', fontWeight: 'bold', fontSize: 17, marginTop: 2 },
   kartaDatumBeautiful: { color: '#49558a', fontSize: 13, marginTop: 1 },
   kartaIconBtn: { padding: 9, borderRadius: 100, backgroundColor: '#eaf0ff', alignItems: 'center', justifyContent: 'center' },
-
+  sectionHeader: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  marginBottom: 10, // ⬅️ razmak između dugmeta i box-a sa terminima
+},
   // Organizator
   orgCard: { backgroundColor: '#f7faff', borderRadius: 12, alignItems: 'center', padding: 12, marginTop: 4, flexDirection: 'row', justifyContent: 'space-between' },
   orgTapArea: { flexDirection: 'row', alignItems: 'center', gap: 13, flex: 1, paddingRight: 12 },

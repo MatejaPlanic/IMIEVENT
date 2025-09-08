@@ -132,6 +132,7 @@ function Dogadjaji() {
           const res = await fetch(`${config.baseURL}/api/SaljiDogadjaje/filtrirani`, {
             method: "POST",
             headers: { "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
             },
             body: JSON.stringify({ 
               naziv: searchTerm,

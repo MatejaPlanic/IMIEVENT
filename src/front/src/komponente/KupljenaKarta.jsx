@@ -238,7 +238,12 @@ const KupljenaKarta = ({
   };
 
   // ===== UI =====
-  const CardContent = () => (
+  const truncateText = (val, max = 10) => {
+    const s = (val ?? '').toString();
+    return s.length > max ? s.slice(0, max) + '...' : s;
+  };
+
+  const CardContent = ({ truncate = false }) => (
     <div className="event-pass">
       <div
         className="event-pass-image"
@@ -259,28 +264,28 @@ const KupljenaKarta = ({
         <h2 className="event-pass-title">EVENT PASS</h2>
         <div className="event-pass-details">
           <div>
-            <p className="label">Event</p>
-            <p className="value">{nazivDogadjaja}</p>
+            <p className="label">{truncate ? truncateText('Event') : 'Event'}</p>
+            <p className="value">{truncate ? truncateText(nazivDogadjaja) : (nazivDogadjaja ?? '')}</p>
           </div>
           <div>
-            <p className="label">Location</p>
-            <p className="value">{lokacijaDogadjaja}</p>
+            <p className="label">{truncate ? truncateText('Location') : 'Location'}</p>
+            <p className="value">{truncate ? truncateText(lokacijaDogadjaja) : (lokacijaDogadjaja ?? '')}</p>
           </div>
           <div>
-            <p className="label">Start Date</p>
-            <p className="value">{sesije?.[0]?.datumPocetka}</p>
+            <p className="label">{truncate ? truncateText('Start Date') : 'Start Date'}</p>
+            <p className="value">{truncate ? truncateText(sesije?.[0]?.datumPocetka) : (sesije?.[0]?.datumPocetka ?? '')}</p>
           </div>
           <div>
-            <p className="label">End Date</p>
-            <p className="value">{sesije?.[0]?.datumKraja}</p>
+            <p className="label">{truncate ? truncateText('End Date') : 'End Date'}</p>
+            <p className="value">{truncate ? truncateText(sesije?.[0]?.datumKraja) : (sesije?.[0]?.datumKraja ?? '')}</p>
           </div>
           <div>
-            <p className="label">Name</p>
-            <p className="value">{nazivKarte}</p>
+            <p className="label">{truncate ? truncateText('Name') : 'Name'}</p>
+            <p className="value">{truncate ? truncateText(nazivKarte) : (nazivKarte ?? '')}</p>
           </div>
           <div>
-            <p className="label">Order #</p>
-            <p className="value">{narudzbenica}</p>
+            <p className="label">{truncate ? truncateText('Order #') : 'Order #'}</p>
+            <p className="value">{truncate ? truncateText(narudzbenica) : (narudzbenica ?? '')}</p>
           </div>
         </div>
       </div>
@@ -363,7 +368,7 @@ const KupljenaKarta = ({
         <button className="corner-btn" onClick={handleZoom} title="Uvećaj">
           <FiMaximize size={18} />
         </button>
-        <CardContent />
+        <CardContent truncate />
       </div>
 
       {/* Popup */}
@@ -460,23 +465,7 @@ const KupljenaKarta = ({
                         <p className="res-desc">{r.opisRezervisane}</p>
                       )}
 
-                      <div className="res-pill">
-                        <span className="pill-name">
-                          {r.nazivNaplacena || "-"}
-                        </span>
-                        <span className="pill-dot">•</span>
-                        <span className="pill-price">
-                          {rsd(r.cenaNaplacena)}
-                        </span>
-                        {r.nacinNaplacivanja && (
-                          <>
-                            <span className="pill-dot">•</span>
-                            <span className="pill-pay">
-                              {r.nacinNaplacivanja}
-                            </span>
-                          </>
-                        )}
-                      </div>
+                      
                     </div>
                   </div>
                 ))}

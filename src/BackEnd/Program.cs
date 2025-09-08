@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.StaticFiles;
 
 var builder = WebApplication.CreateBuilder(args);
 
-//builder.WebHost.UseUrls("http://0.0.0.0:11032");
+builder.WebHost.UseUrls("http://0.0.0.0:11032");
 
 builder.Services.AddCors(options =>
 {
@@ -17,7 +17,7 @@ builder.Services.AddCors(options =>
     {
         policy.AllowAnyOrigin()
               .AllowAnyHeader()
-             
+
               .AllowAnyMethod();
     });
 });
@@ -122,7 +122,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowAll");
 
-app.UseAuthentication(); 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

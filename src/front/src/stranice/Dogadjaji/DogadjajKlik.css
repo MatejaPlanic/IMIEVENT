@@ -471,12 +471,11 @@
 
 /* RESURSI */
 .resursi-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 38px;
-  margin: 40px auto;
-  justify-content: left;
-  max-width: 1000px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  margin: 40px 0;
+  width: 100%;
 }
 
 .resurs-card {
@@ -489,8 +488,7 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  width: 90%;
-  flex-wrap: wrap;
+  width: 100%;
 }
 
 .resurs-card-desavanja {
@@ -503,8 +501,7 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  width: 20%;
-  flex-wrap: wrap;
+  width: 100%;
 }
 
 .resurs-card:hover {
@@ -515,7 +512,11 @@
   font-weight: 800;
   font-size: 1.28rem;
   margin-bottom: 6px;
+  text-wrap: wrap;
   color: #1a2b46;
+  /* Keep titles readable and consistent */
+  max-inline-size: 24ch;
+  overflow-wrap: anywhere;
 }
 
 .resurs-tip {
@@ -525,11 +526,14 @@
 }
 
 .resurs-opis {
-  text-wrap: wrap;
-  line-break:  strict;
   margin-top: 10px;
   color: #596b89;
   line-height: 1.4;
+  /* Slightly wider than title for better rhythm */
+  max-inline-size: 28ch;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
 }
 
 /* ORGANIZATOR */
@@ -653,7 +657,7 @@
 
 .sesije-lista {
   list-style: none;
-  padding: 0;
+  padding: 2vh 0;
   margin: 0;
   display: flex;
   flex-direction: column;

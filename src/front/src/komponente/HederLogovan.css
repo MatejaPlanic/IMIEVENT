@@ -14,12 +14,12 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 /* HEADER I NAVIGACIJA */
 .HederLogovan-header {
-  background: linear-gradient(135deg, #4A628A, #D2F6FD);
+  background: linear-gradient(135deg, #4A628A, #74e4f852);
   color: white;
   padding: 0.5rem 1.5rem;
   position: sticky;
   top: 0;
-  z-index: 3000;
+  z-index: 1000;
   
   font-weight: 500;
 }
@@ -303,7 +303,7 @@ button.HederLogovan-mobileLink {
 }
 
 /* RESPONSIVNI DIZAJN (ISPOD 1024px) */
-@media (max-width: 1240px) {
+@media (max-width: 1024px) {
   .HederLogovan-hamburger {
     display: block; /* Prikaži hamburger ikonu */
   }
@@ -311,7 +311,7 @@ button.HederLogovan-mobileLink {
   .HederLogovan-links {
   flex-direction: column;
   justify-content: flex-start;
-  background: linear-gradient(135deg, #4A628A, #74e4f852);
+  background: linear-gradient(135deg, #4A628A, #74e4f8);
   position: fixed;
   width: min(78vw, 320px);
   height: 100dvh;

@@ -10,7 +10,7 @@ using MongoDB.Bson;
 
 namespace BackEnd.Kontroleri
 {
-    [Authorize]
+    [Authorize(Roles = "Organizator")]
     [ApiController]
     [Route("api/RegistrujUslugu")]
 

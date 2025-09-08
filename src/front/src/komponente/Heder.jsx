@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import "./Heder.css";
 import logo from './logo.png';
 import { useNavigate } from 'react-router-dom';
-import { useEffect, useState } from "react";
+import {useState} from "react";
 import { FaBars } from 'react-icons/fa';
 
 function Heder({ interceptNav = false, onNavIntercept }){
@@ -19,20 +19,6 @@ function Heder({ interceptNav = false, onNavIntercept }){
     const toggleMenu = () => {
         setIsOpen(!isOpen);
     };
-
-    // Close drawer on resize to desktop and lock body scroll when open
-    useEffect(() => {
-        const onResize = () => {
-            if (window.innerWidth >= 900) setIsOpen(false);
-        };
-        window.addEventListener('resize', onResize);
-        return () => window.removeEventListener('resize', onResize);
-    }, []);
-
-    useEffect(() => {
-        document.body.style.overflow = isOpen ? 'hidden' : '';
-        return () => { document.body.style.overflow = ''; };
-    }, [isOpen]);
 
     const handleNav = (e, route) => {
         if (interceptNav && typeof onNavIntercept === 'function') {

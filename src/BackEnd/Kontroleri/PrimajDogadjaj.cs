@@ -8,10 +8,11 @@ using System.Security.Claims;
 using MongoDB.Driver;
 using Microsoft.AspNetCore.SignalR;
 using BackEnd.Hubs;
+using System.Data;
 
 namespace BackEnd.Kontroleri
 {
-    [Authorize]
+    [Authorize(Roles = "Organizator")]
     [ApiController]
     [Route("api/PrimajDogadjaj")]
     public class PrimajDogadjaj : ControllerBase

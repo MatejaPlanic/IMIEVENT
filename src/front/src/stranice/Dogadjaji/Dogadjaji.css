@@ -6,12 +6,7 @@
 }
 
 /* Sticky search bar under the header */
-#search-bar{
-  position: sticky;
-  top: var(--header-height, 64px);
-  z-index: 900; /* below header (1000) but above content */
 
-}
 
 .filteri-levo {
   

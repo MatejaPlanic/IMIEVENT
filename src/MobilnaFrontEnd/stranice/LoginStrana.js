@@ -1,26 +1,49 @@
 // LoginStrana.js
-import React, { useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
   Text,
   TextInput,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
   Alert,
   ScrollView,
   Image,
-  Platform
+  Platform,
+  KeyboardAvoidingView,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from 'react-native';
-import { CommonActions } from '@react-navigation/native';3
+import { CommonActions } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api, API_URL } from '../config';
 import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
+
 const LoginStrana = ({ navigation, setIsLoggedIn }) => {
+  const insets = useSafeAreaInsets();
+  const isIOS = Platform.OS === 'ios';
+
   const [email, setEmail] = useState('');
   const [pwd, setPwd] = useState('');
   const [loading, setLoading] = useState(false);
+  const passwordRef = useRef(null);
+
+  // Dinamičan bottom padding: SAMO iOS
+  const [kbHeight, setKbHeight] = useState(0);
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', e =>
+      setKbHeight(e.endCoordinates?.height ?? 0)
+    );
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => setKbHeight(0));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  const keyboardOffset = isIOS ? insets.top : 0; // Android koristi adjustResize → offset 0
 
   const handleLogin = async () => {
     if (!email || !pwd) {
@@ -32,19 +55,11 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
       const res = await fetch(`${API_URL}/api/UlogujKorisnika`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: email,
-          // VAŽNO: backend (po web kodu) očekuje "Sifra" sa velikim S
-          Sifra: pwd
-        })
+        body: JSON.stringify({ email, Sifra: pwd })
       });
 
       if (res.status === 410) {
-        // Neverifikovan korisnik
-        Alert.alert(
-          'Nalog nije verifikovan',
-          'Proverite email i potvrdite verifikacioni link pre prijave.'
-        );
+        Alert.alert('Nalog nije verifikovan', 'Proverite email i potvrdite verifikacioni link pre prijave.');
         setPwd('');
       } else if (res.status === 409 || !res.ok) {
         Alert.alert('Greška', 'Pogrešan email ili šifra!');
@@ -61,10 +76,7 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
         await AsyncStorage.setItem('ulogovan', 'true');
         setIsLoggedIn && setIsLoggedIn(true);
         navigation.dispatch(
-          CommonActions.reset({
-            index: 0,
-            routes: [{ name: 'Pocetna' }],
-          })
+          CommonActions.reset({ index: 0, routes: [{ name: 'Pocetna' }] })
         );
       }
     } catch (err) {
@@ -78,62 +90,80 @@ const LoginStrana = ({ navigation, setIsLoggedIn }) => {
   return (
     <SafeAreaWrapper style={{ flex: 1, backgroundColor: '#F8FAFF' }}>
       <StatusBar barStyle="dark-content" backgroundColor="#F8FAFF" />
-      <ScrollView
-        contentContainerStyle={styles.scrollWrap}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+
+      {/* iOS koristi KAV padding, Android koristi samo adjustResize iz app.json */}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={isIOS ? 'padding' : undefined}
+        keyboardVerticalOffset={keyboardOffset}
       >
-        <View style={styles.headerLogoWrap}>
-          <Image source={require('../assets/logo.png')} style={styles.logoImg} />
-          <Text style={styles.logoText}>IMI EVENT</Text>
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.title}>Prijava</Text>
-
-          <View style={styles.inputHolder}>
-            <Text style={styles.inputLabel}>Email</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Unesi email"
-              placeholderTextColor="#B2BDD8"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              returnKeyType="next"
-            />
-          </View>
-
-          <View style={styles.inputHolder}>
-            <Text style={styles.inputLabel}>Šifra</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Šifra"
-              placeholderTextColor="#B2BDD8"
-              value={pwd}
-              onChangeText={setPwd}
-              secureTextEntry
-              returnKeyType="done"
-            />
-          </View>
-
-          <TouchableOpacity
-            style={[styles.registerBtn, loading && { opacity: 0.6 }]}
-            onPress={handleLogin}
-            disabled={loading}
-            activeOpacity={0.7}
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+          <ScrollView
+            contentContainerStyle={[
+              styles.scrollWrap,
+              { paddingBottom: 30 + (isIOS ? kbHeight : 0) } // <-- bez dupliranja na Androidu
+            ]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            keyboardDismissMode={isIOS ? 'interactive' : 'on-drag'}
           >
-            <Text style={styles.registerText}>{loading ? 'Prijavljujem...' : 'Uloguj se'}</Text>
-          </TouchableOpacity>
+            <View style={styles.headerLogoWrap}>
+              <Image source={require('../assets/logo.png')} style={styles.logoImg} />
+              <Text style={styles.logoText}>IMI EVENT</Text>
+            </View>
 
-          <TouchableOpacity onPress={() => navigation.navigate('Registracija')} style={{ marginTop: 22 }}>
-            <Text style={styles.linkText}>
-              Nemate nalog? <Text style={{ color: '#4A628A', fontWeight: '700' }}>Registrujte se</Text>
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+            <View style={styles.card}>
+              <Text style={styles.title}>Prijava</Text>
+
+              <View style={styles.inputHolder}>
+                <Text style={styles.inputLabel}>Email</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Unesi email"
+                  placeholderTextColor="#B2BDD8"
+                  value={email}
+                  onChangeText={setEmail}
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                  returnKeyType="next"
+                  onSubmitEditing={() => passwordRef.current?.focus()}
+                  blurOnSubmit={false}
+                />
+              </View>
+
+              <View style={styles.inputHolder}>
+                <Text style={styles.inputLabel}>Šifra</Text>
+                <TextInput
+                  ref={passwordRef}
+                  style={styles.input}
+                  placeholder="Šifra"
+                  placeholderTextColor="#B2BDD8"
+                  value={pwd}
+                  onChangeText={setPwd}
+                  secureTextEntry
+                  returnKeyType="done"
+                  onSubmitEditing={handleLogin}
+                />
+              </View>
+
+              <TouchableOpacity
+                style={[styles.registerBtn, loading && { opacity: 0.6 }]}
+                onPress={handleLogin}
+                disabled={loading}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.registerText}>{loading ? 'Prijavljujem...' : 'Uloguj se'}</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity onPress={() => navigation.navigate('Registracija')} style={{ marginTop: 22 }}>
+                <Text style={styles.linkText}>
+                  Nemate nalog? <Text style={{ color: '#4A628A', fontWeight: '700' }}>Registrujte se</Text>
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
+        </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
     </SafeAreaWrapper>
   );
 };
@@ -144,7 +174,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#F8FAFF',
     paddingTop: Platform.OS === 'ios' ? 50 : 32,
-    paddingBottom: 30,
   },
   headerLogoWrap: {
     marginTop: 8,

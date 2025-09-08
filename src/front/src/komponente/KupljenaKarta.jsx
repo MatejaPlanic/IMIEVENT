@@ -465,23 +465,7 @@ const KupljenaKarta = ({
                         <p className="res-desc">{r.opisRezervisane}</p>
                       )}
 
-                      <div className="res-pill">
-                        <span className="pill-name">
-                          {r.nazivNaplacena || "-"}
-                        </span>
-                        <span className="pill-dot">•</span>
-                        <span className="pill-price">
-                          {rsd(r.cenaNaplacena)}
-                        </span>
-                        {r.nacinNaplacivanja && (
-                          <>
-                            <span className="pill-dot">•</span>
-                            <span className="pill-pay">
-                              {r.nacinNaplacivanja}
-                            </span>
-                          </>
-                        )}
-                      </div>
+                      
                     </div>
                   </div>
                 ))}

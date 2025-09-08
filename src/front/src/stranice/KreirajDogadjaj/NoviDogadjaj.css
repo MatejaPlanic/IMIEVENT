@@ -150,3 +150,64 @@
   border-radius: 14px;
   }
 }
+@media (max-width: 1024px) {
+  .kartice-izbor {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    min-height: auto;
+  }
+}
+
+/* Telefon: 1 kolona */
+@media (max-width: 768px) {
+  .naslov-wrap {
+    margin: 0 12px 24px;
+    gap: 8px;
+  }
+
+  .kreiraj-naslov {
+    font-size: 1.8rem;
+  }
+
+  .kartice-izbor {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    width: 100%;
+    min-height: auto;
+  }
+
+  .kartica {
+    width: 100%;
+    padding: 32px 20px;
+    min-height: 240px;
+  }
+
+  .kartica-tekst {
+    font-size: 1.8rem;
+  }
+
+  .kartica-opis {
+    font-size: 1rem;
+  }
+}
+
+/* Veoma mali ekrani (npr. < 480px) */
+@media (max-width: 480px) {
+  .kreiraj-naslov {
+    font-size: 1.5rem;
+  }
+
+  .kartica {
+    padding: 24px 16px;
+    min-height: 200px;
+    border-radius: 12px;
+  }
+
+  .kartica-tekst {
+    font-size: 1.5rem;
+  }
+
+  .kartica-opis {
+    font-size: 0.95rem;
+  }
+}

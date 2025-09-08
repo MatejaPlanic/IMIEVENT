@@ -311,7 +311,7 @@ button.HederLogovan-mobileLink {
   .HederLogovan-links {
   flex-direction: column;
   justify-content: flex-start;
-  background: linear-gradient(135deg, #4A628A, #74e4f852);
+  background: linear-gradient(135deg, #4A628A, #74e4f8);
   position: fixed;
   width: min(78vw, 320px);
   height: 100dvh;

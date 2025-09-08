@@ -9,12 +9,12 @@ import {
   Image,
   ActivityIndicator,
   Keyboard,
-  SafeAreaView,
   Platform
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { api, API_URL } from '../config'; // Import API URL from config
 import SafeAreaWrapper from '../komponente/SafeAreaWrapper';
+
 /** Paleta iz tvoje aplikacije */
 const COLORS = {
   bg: '#F8FAFF',
@@ -33,25 +33,6 @@ export default function SearchScreen({ navigation }) {
   const [rezultati, setRezultati] = useState([]);
   const [loading, setLoading] = useState(false);
   const debounceRef = useRef();
-
-  // Debounce pretraga
-  useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    if (!termin.trim()) {
-      setRezultati([]);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    debounceRef.current = setTimeout(() => {
-      fetch(`${API_URL}/api/PretraziDogadjaje?termin=${encodeURIComponent(termin)}`)
-        .then(res => res.json())
-        .then(data => setRezultati(Array.isArray(data) ? data : []))
-        .catch(() => setRezultati([]))
-        .finally(() => setLoading(false));
-    }, 260);
-    return () => clearTimeout(debounceRef.current);
-  }, [termin]);
 
   // ----- Helpers -----
   const safeToDate = (val) => {
@@ -90,6 +71,46 @@ export default function SearchScreen({ navigation }) {
     let num; try { num = min.toLocaleString('sr-RS'); } catch { num = String(min); }
     return { free: false, text: num };
   };
+
+  // bar jedna sesija danas ili kasnije?
+  const hasUpcomingSession = (sesije, startOfToday) => {
+    if (!Array.isArray(sesije) || sesije.length === 0) return false;
+    return sesije.some(s => {
+      const d = safeToDate(s.datumPocetka || s.datum);
+      return d && d >= startOfToday; // danas 00:00 ili kasnije
+    });
+  };
+
+  // Debounce pretraga + filtriranje proverenih događaja (samo oni sa budućim/današnjim sesijama)
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (!termin.trim()) {
+      setRezultati([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    debounceRef.current = setTimeout(() => {
+      fetch(`${API_URL}/api/PretraziDogadjaje?termin=${encodeURIComponent(termin)}`)
+        .then(res => res.json())
+        .then(data => {
+          const arr = Array.isArray(data) ? data : [];
+
+          // start dana (lokalno vreme uređaja)
+          const startOfToday = new Date();
+          startOfToday.setHours(0, 0, 0, 0);
+
+          // zadrži samo događaje sa bar jednom budućom/današnjom sesijom
+          const filtered = arr.filter(ev => hasUpcomingSession(ev.sesije, startOfToday));
+          setRezultati(filtered);
+        })
+        .catch(() => setRezultati([]))
+        .finally(() => setLoading(false));
+    }, 260);
+
+    return () => clearTimeout(debounceRef.current);
+  }, [termin]);
 
   // ----- Kartica -----
   const renderDogadjaj = ({ item }) => {

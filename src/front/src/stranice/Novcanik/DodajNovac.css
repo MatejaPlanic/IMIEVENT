@@ -71,7 +71,7 @@
 /* ========== Toast za obaveštenja (5s auto-hide) ========== */
 .wallet-toast {
   position: fixed;
-  top: 24px;
+  top: 30%;
   left: 50%;
   transform: translateX(-50%);
   z-index: 2000;

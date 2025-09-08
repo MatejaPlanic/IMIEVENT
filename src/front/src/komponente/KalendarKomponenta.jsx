@@ -1,4 +1,4 @@
-import React, { useState, useEffect,useCallback  } from "react";
+import React, { useState, useEffect } from "react";
 import {useNavigate } from 'react-router-dom';
 import {
   startOfMonth,
@@ -51,51 +51,45 @@ const KalendarKomponenta = () => {
     return boje[0];
   };
 
-  const fetchMesec = useCallback(async () => {
+  useEffect(() => {
     const godina = currentMonth.getFullYear();
     const mesec = currentMonth.getMonth() + 1;
 
-    const token = localStorage.getItem("token");
-    const headers = { "Content-Type": "application/json" };
-    if (token) headers["Authorization"] = `Bearer ${token}`;
+  const token = localStorage.getItem("token"); 
 
-    try {
-      const res = await fetch(`${config.baseURL}/api/DodajDatume/Mesec`, {
-        method: "POST",
-        headers,
-        cache: "no-store",
-        body: JSON.stringify({ godina, mesec, isPratimChecked }),
-      });
-      if (!res.ok) throw new Error("Greška u mrežnom zahtevu");
-      const data = await res.json();
-
-      const mapaBroja = {};
-      const mapaSvih = {};
-      data.forEach((d) => {
-        mapaBroja[d.datum] = d.dogadjaji.length;
-        mapaSvih[d.datum] = d.dogadjaji;
-      });
-      setDogadjajiPoDanu(mapaBroja);
-      setSviDogadjaji(mapaSvih);
-    } catch (err) {
-      console.error("Greška pri učitavanju događaja", err);
-      setDogadjajiPoDanu({});
-      setSviDogadjaji({});
-    }
-  }, [currentMonth, isPratimChecked]);
-
-  useEffect(() => { fetchMesec(); }, [fetchMesec]);
-
-  useEffect(() => {
-    const onFocus = () => fetchMesec();
-    const onVisible = () => { if (document.visibilityState === "visible") fetchMesec(); };
-    window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onVisible);
+    const headers = {
+        "Content-Type": "application/json"
     };
-  }, [fetchMesec]);
+
+    if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+    }
+
+    fetch(`${config.baseURL}/api/DodajDatume/Mesec`, {
+      method: "POST",
+      headers: headers, 
+      body: JSON.stringify({ godina, mesec, isPratimChecked }),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("Greška u mrežnom zahtevu");
+        return res.json();
+      })
+      .then((data) => {
+        const mapaBroja = {};
+        const mapaSvih = {};
+        data.forEach((d) => {
+          mapaBroja[d.datum] = d.dogadjaji.length;
+          mapaSvih[d.datum] = d.dogadjaji;
+        });
+        setDogadjajiPoDanu(mapaBroja);
+        setSviDogadjaji(mapaSvih);
+      })
+      .catch((err) => {
+        console.error("Greška pri učitavanju događaja", err);
+        setDogadjajiPoDanu({});
+        setSviDogadjaji({});
+      });
+  }, [currentMonth, isPratimChecked]);
 
   const handlePreviousMonth = () => {
     setCurrentMonth(subMonths(currentMonth, 1));
@@ -221,7 +215,7 @@ const KalendarKomponenta = () => {
               const prvaSesija = dogadjaj.sesija;
               const datumDetalj = prvaSesija
                 ? new Date(prvaSesija.datumPocetka.slice(0, 10)).toLocaleDateString(
-                    "sr-Latn-RS",
+                    "sr-RS",
                     {
                       day: "2-digit",
                       month: "2-digit",
@@ -231,7 +225,7 @@ const KalendarKomponenta = () => {
 
               const datum = prvaSesija
                 ? new Date(prvaSesija.datumPocetka.slice(0, 10)).toLocaleDateString(
-                    "sr-Latn-RS",
+                    "sr-RS",
                     {
                       day: "numeric",
                       month: "long",

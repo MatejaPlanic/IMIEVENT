@@ -166,10 +166,10 @@ const KalendarLanding = () => {
             {sviDogadjaji[izabraniDan].map((dogadjaj, index) => {
               const prvaSesija = dogadjaj.sesija;
               const datumDetalj = prvaSesija
-                ? new Date(prvaSesija.datumPocetka.slice(0, 10)).toLocaleDateString('sr-Latn-RS', { day: '2-digit', month: '2-digit' })
+                ? new Date(prvaSesija.datumPocetka.slice(0, 10)).toLocaleDateString('sr-RS', { day: '2-digit', month: '2-digit' })
                 : '';
               const datum = prvaSesija
-                ? new Date(prvaSesija.datumPocetka.slice(0, 10)).toLocaleDateString('sr-Latn-RS', { day: 'numeric', month: 'long', year: 'numeric' })
+                ? new Date(prvaSesija.datumPocetka.slice(0, 10)).toLocaleDateString('sr-RS', { day: 'numeric', month: 'long', year: 'numeric' })
                 : '';
               return (
                 <EventCard

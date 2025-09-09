@@ -162,14 +162,10 @@ namespace BackEnd.Kontroleri
         private byte[] BuildSinglePagePdf(KupljenaKarta k, string? qrString)
         {
             var s = k.sesije?.FirstOrDefault();
-            var datumPoc  = s?.datumPocetka ?? "";
-            var vremePoc  = s?.vremePocetka ?? "";
-            var datumKraj = s?.datumKraja ?? "";
-            var vremeKraj = s?.vremeKraja ?? "";
 
-            // Formatirane etikete (sr-Latn-RS)
-            var startLabel = FormatDateTimeLabel(datumPoc, vremePoc);
-            var endLabel   = FormatDateTimeLabel(datumKraj, vremeKraj);
+            // NOVO: odvojeni datum i vreme (početak/kraj)
+            var (startDateLabel, startTimeLabel) = BuildDateTimePair(s?.datumPocetka, s?.vremePocetka);
+            var (endDateLabel,   endTimeLabel)   = BuildDateTimePair(s?.datumKraja,   s?.vremeKraja);
 
             // Decode QR (data-URL ili base64)
             byte[]? qrBytes = null;
@@ -178,12 +174,12 @@ namespace BackEnd.Kontroleri
 
             var brand       = Colors.Indigo.Darken2;
             var brandSoft   = Colors.Indigo.Lighten5;
-            var chipBg      = Colors.Indigo.Darken1;
-            var chipText    = Colors.White;
+            var chipBg      = Colors.White;
+            var chipText    = Colors.Black;
             var panelBorder = Colors.Grey.Lighten3;
             var subtleText  = Colors.Grey.Darken2;
 
-            const float qrSize = 280f;
+            const float qrSize = 260f;
             var displayNameForPdf = string.IsNullOrWhiteSpace(k.username) ? GetUserDisplayName() : k.username;
 
             var doc = Document.Create(d =>
@@ -197,8 +193,9 @@ namespace BackEnd.Kontroleri
 
                     p.Content().Column(root =>
                     {
-                        root.Spacing(12);
+                        root.Spacing(14);
 
+                        // Header
                         root.Item().Row(header =>
                         {
                             header.RelativeItem().Column(c =>
@@ -216,8 +213,8 @@ namespace BackEnd.Kontroleri
                                 {
                                     c.Item().Text(t =>
                                     {
-                                        t.Span("Lokacija: ").SemiBold().FontSize(16).FontColor(subtleText);
-                                        t.Span(k.lokacijaDogadjaja!).FontSize(16).FontColor(subtleText);
+                                        t.Span("Lokacija: ").SemiBold().FontSize(14).FontColor(subtleText);
+                                        t.Span(k.lokacijaDogadjaja!).FontSize(14).FontColor(subtleText);
                                     });
                                 }
                             });
@@ -226,19 +223,20 @@ namespace BackEnd.Kontroleri
                             {
                                 header.AutoItem().Element(ch =>
                                 {
-                                    ch.Background(chipBg)
-                                      .Border(1f, chipBg)
+                                    ch.Background(Colors.Indigo.Darken1)
+                                      .Border(1f, Colors.Indigo.Darken1)
                                       .PaddingVertical(10)
                                       .PaddingHorizontal(16)
                                       .Text(txt =>
                                       {
-                                          txt.Span("TIP KARTE: ").SemiBold().FontColor(chipText).FontSize(16);
-                                          txt.Span(k.nazivKarte!).Bold().FontColor(chipText).FontSize(18);
+                                          txt.Span("TIP KARTE: ").SemiBold().FontColor(Colors.White).FontSize(12);
+                                          txt.Span(k.nazivKarte!).Bold().FontColor(Colors.White).FontSize(14);
                                       });
                                 });
                             }
                         });
 
+                        // Meta chips: Narudžbenica / Korisnik
                         root.Item().Row(r1 =>
                         {
                             r1.Spacing(10);
@@ -253,8 +251,8 @@ namespace BackEnd.Kontroleri
                                       .PaddingVertical(6)
                                       .Text(t =>
                                       {
-                                          t.Span("Narudžbenica: ").SemiBold().FontSize(16).FontColor(subtleText);
-                                          t.Span(k.narudzbenica!).FontSize(16).FontColor(subtleText);
+                                          t.Span("Narudžbenica: ").SemiBold().FontSize(12).FontColor(subtleText);
+                                          t.Span(k.narudzbenica!).FontSize(12).FontColor(subtleText);
                                       });
                                 });
                             }
@@ -269,13 +267,14 @@ namespace BackEnd.Kontroleri
                                       .PaddingVertical(6)
                                       .Text(t =>
                                       {
-                                          t.Span("Korisnik: ").SemiBold().FontSize(16).FontColor(subtleText);
-                                          t.Span(displayNameForPdf!).FontSize(16).FontColor(subtleText);
+                                          t.Span("Korisnik: ").SemiBold().FontSize(12).FontColor(subtleText);
+                                          t.Span(displayNameForPdf!).FontSize(12).FontColor(subtleText);
                                       });
                                 });
                             }
                         });
 
+                        // Datumi i vremena (2 panela)
                         root.Item().Row(grid =>
                         {
                             grid.Spacing(12);
@@ -287,9 +286,32 @@ namespace BackEnd.Kontroleri
                                    .Padding(12)
                                    .Column(col =>
                                    {
-                                       col.Spacing(6);
+                                       col.Spacing(8);
                                        col.Item().Text(t => t.Span("Početak").SemiBold().FontSize(13).FontColor(brand));
-                                       col.Item().Text(t => t.Span(startLabel).FontSize(15));
+                                       col.Item().Row(rr =>
+                                       {
+                                           rr.Spacing(8);
+                                           if (!string.IsNullOrWhiteSpace(startDateLabel))
+                                           {
+                                               rr.AutoItem().Element(tag =>
+                                               {
+                                                   tag.Background(chipBg)
+                                                      .Border(0.75f, panelBorder)
+                                                      .PaddingVertical(6).PaddingHorizontal(10)
+                                                      .Text(startDateLabel).FontSize(12).FontColor(chipText);
+                                               });
+                                           }
+                                           if (!string.IsNullOrWhiteSpace(startTimeLabel))
+                                           {
+                                               rr.AutoItem().Element(tag =>
+                                               {
+                                                   tag.Background(chipBg)
+                                                      .Border(0.75f, panelBorder)
+                                                      .PaddingVertical(6).PaddingHorizontal(10)
+                                                      .Text(startTimeLabel).FontSize(12).FontColor(chipText);
+                                               });
+                                           }
+                                       });
                                    });
                             });
 
@@ -300,16 +322,41 @@ namespace BackEnd.Kontroleri
                                    .Padding(12)
                                    .Column(col =>
                                    {
-                                       col.Spacing(6);
+                                       col.Spacing(8);
                                        col.Item().Text(t => t.Span("Kraj").SemiBold().FontSize(13).FontColor(brand));
-                                       col.Item().Text(t => t.Span(endLabel).FontSize(15));
+                                       col.Item().Row(rr =>
+                                       {
+                                           rr.Spacing(8);
+                                           if (!string.IsNullOrWhiteSpace(endDateLabel))
+                                           {
+                                               rr.AutoItem().Element(tag =>
+                                               {
+                                                   tag.Background(chipBg)
+                                                      .Border(0.75f, panelBorder)
+                                                      .PaddingVertical(6).PaddingHorizontal(10)
+                                                      .Text(endDateLabel).FontSize(12).FontColor(chipText);
+                                               });
+                                           }
+                                           if (!string.IsNullOrWhiteSpace(endTimeLabel))
+                                           {
+                                               rr.AutoItem().Element(tag =>
+                                               {
+                                                   tag.Background(chipBg)
+                                                      .Border(0.75f, panelBorder)
+                                                      .PaddingVertical(6).PaddingHorizontal(10)
+                                                      .Text(endTimeLabel).FontSize(12).FontColor(chipText);
+                                               });
+                                           }
+                                       });
                                    });
                             });
                         });
 
+                        // Napomena
                         root.Item().Text(t =>
-                            t.Span("Molimo čuvajte kartu do ulaza.").FontSize(11).FontColor(Colors.Grey.Darken2));
+                            t.Span("Molimo čuvajte kartu i QR kod do ulaza.").FontSize(11).FontColor(Colors.Grey.Darken2));
 
+                        // QR panel
                         root.Item().Element(qrPanel =>
                         {
                             qrPanel.Background(brandSoft)
@@ -348,9 +395,9 @@ namespace BackEnd.Kontroleri
 
                     p.Footer().AlignCenter().Text(txt =>
                     {
-                        txt.Span("© ").FontSize(16);
-                        txt.Span(DateTime.Now.Year.ToString()).FontSize(16);
-                        txt.Span("  IMIEVENT").FontSize(16);
+                        txt.Span("© ").FontSize(12);
+                        txt.Span(DateTime.Now.Year.ToString()).FontSize(12);
+                        txt.Span("  IMI EVENT").FontSize(12);
                     });
                 });
             });
@@ -377,10 +424,12 @@ namespace BackEnd.Kontroleri
             const string SOFT    = "#EFF2F8";
 
             var s = k.sesije?.FirstOrDefault();
-            var startLabel = FormatDateTimeLabel(s?.datumPocetka, s?.vremePocetka);
-            var endLabel   = FormatDateTimeLabel(s?.datumKraja, s?.vremeKraja);
 
-            // Plain text fallback
+            // NOVO: odvojeni datum i vreme
+            var (startDateLabel, startTimeLabel) = BuildDateTimePair(s?.datumPocetka, s?.vremePocetka);
+            var (endDateLabel,   endTimeLabel)   = BuildDateTimePair(s?.datumKraja,   s?.vremeKraja);
+
+            // Plain text fallback – jasno odvojeni datumi i vremena
             var text =
 $@"Pozdrav {displayName},
 
@@ -388,15 +437,17 @@ U prilogu je PDF vaše ulaznice.
 
 Događaj: {k.nazivDogadjaja ?? "Događaj"}
 Lokacija: {k.lokacijaDogadjaja ?? "-"}
-Početak: {(!string.IsNullOrWhiteSpace(startLabel) ? startLabel : "-")}
-Kraj: {(!string.IsNullOrWhiteSpace(endLabel) ? endLabel : "-")}
+Datum početka: {(string.IsNullOrWhiteSpace(startDateLabel) ? "-" : startDateLabel)}
+Vreme početka: {(string.IsNullOrWhiteSpace(startTimeLabel) ? "-" : startTimeLabel)}
+Datum kraja: {(string.IsNullOrWhiteSpace(endDateLabel) ? "-" : endDateLabel)}
+Vreme kraja: {(string.IsNullOrWhiteSpace(endTimeLabel) ? "-" : endTimeLabel)}
 Tip karte: {k.nazivKarte ?? "-"}
 Narudžbenica: {(string.IsNullOrWhiteSpace(k.narudzbenica) ? "-" : "#" + k.narudzbenica)}
 
 Hvala na kupovini i vidimo se na događaju!
 IMI Event";
 
-            // Polirani HTML (u stilu aplikacije)
+            // HTML (lepše, sa posebnim redovima za datum/vreme)
             var html =
 $@"<!doctype html>
 <html>
@@ -442,13 +493,21 @@ $@"<!doctype html>
               <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Lokacija</td>
               <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(k.lokacijaDogadjaja)}</td>
             </tr>")}
-            {(string.IsNullOrWhiteSpace(startLabel) ? "" : $@"<tr>
-              <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Početak</td>
-              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(startLabel)}</td>
+            {(string.IsNullOrWhiteSpace(startDateLabel) ? "" : $@"<tr>
+              <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Datum početka</td>
+              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(startDateLabel)}</td>
             </tr>")}
-            {(string.IsNullOrWhiteSpace(endLabel) ? "" : $@"<tr>
-              <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Kraj</td>
-              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(endLabel)}</td>
+            {(string.IsNullOrWhiteSpace(startTimeLabel) ? "" : $@"<tr>
+              <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Vreme početka</td>
+              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(startTimeLabel)}</td>
+            </tr>")}
+            {(string.IsNullOrWhiteSpace(endDateLabel) ? "" : $@"<tr>
+              <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Datum kraja</td>
+              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(endDateLabel)}</td>
+            </tr>")}
+            {(string.IsNullOrWhiteSpace(endTimeLabel) ? "" : $@"<tr>
+              <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Vreme kraja</td>
+              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(endTimeLabel)}</td>
             </tr>")}
             {(string.IsNullOrWhiteSpace(k.narudzbenica) ? "" : $@"<tr>
               <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700'>Narudžbenica</td>
@@ -712,6 +771,23 @@ $@"<!doctype html>
             if (t != null) return FormatTime(t.Value);
 
             return "";
+        }
+
+        /// <summary>PAR ODVOJENIH LABELA: (Datum, Vreme). Ako je vreme prazno, a datum ima vreme u sebi – izvući vreme iz datuma.</summary>
+        private static (string dateLabel, string timeLabel) BuildDateTimePair(string? dateStr, string? timeStr)
+        {
+            var d = TryParseDateOrDateTime(dateStr);
+            var t = TryParseTime(timeStr);
+
+            string dateLabel = "";
+            string timeLabel = "";
+
+            if (d != null) dateLabel = FormatDate(d.Value);
+            if (t != null) timeLabel = FormatTime(t.Value);
+            else if (d != null && d.Value.TimeOfDay.TotalSeconds > 0)
+                timeLabel = FormatTime(d.Value);
+
+            return (dateLabel, timeLabel);
         }
 
         // ====== Base64 decode za QR ======

@@ -5,3 +5,23 @@ html, body {
   width: 100%;
 }
 
+/* Site-wide sticky footer shell: make root a flex column that fills viewport */
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Reusable max-width utility for pages that shouldn't stretch on wide monitors */
+.site-max {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+@media (min-width: 1600px) {
+  .site-max { max-width: 1320px; }
+}
+

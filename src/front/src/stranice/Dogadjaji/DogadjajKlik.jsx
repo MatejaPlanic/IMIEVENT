@@ -453,6 +453,8 @@ function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, 
 const [selektovanaKarta, setSelektovanaKarta] = useState(null);
 const [izabraneUsluge, setIzabraneUsluge] = useState([]);
   const [dodato, setDodato] = useState({});
+  // Modal sa potvrdom uspešne kupovine
+  const [kupovinaUspesna, setKupovinaUspesna] = useState(null); // { nazivKarte, kolicina, ukupno }
   if (!karte?.length || (minCenaKarta(karte) === 0 && karte.length === 1)) {
     return <div className="karte-besplatno">Ovaj događaj je <b>besplatan</b>.</div>;
   }
@@ -508,7 +510,6 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
     })
       .then((res) => res.json())
       .then((data) => {
-        alert(data.poruka);
         if (!data.poruka?.startsWith("Greška:")) {
           const azuriraneKarte = dogadjaj.karte.map((k) =>
             k.naziv === karta.naziv
@@ -517,6 +518,16 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
           );
           setDogadjaj({ ...dogadjaj, karte: azuriraneKarte });
           setKolicine((prev) => ({ ...prev, [karta.naziv]: 0 }));
+          // Prikaži modal o uspešnoj kupovini sa detaljima
+          setKupovinaUspesna({
+            poruka: data.poruka || "Uspešno ste kupili karte.",
+            nazivKarte: karta.naziv,
+            kolicina,
+            ukupno: ukupnaCena,
+          });
+        } else {
+          // U slučaju greške zadržavamo alert kako biste odmah videli poruku greške
+          alert(data.poruka);
         }
       })
       .catch(() => alert("Došlo je do greške prilikom kupovine. Pokušajte ponovo."));
@@ -646,6 +657,32 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
               >
                 Potvrdi kupovinu
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {kupovinaUspesna && (
+        <div className="kupovina-overlay" onClick={() => setKupovinaUspesna(null)}>
+          <div className="kupovina-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="kupovina-header">
+              <div className="kupovina-icon" style={{ background: '#2ea44f' }}>✅</div>
+              <div>
+                <h3 className="kupovina-title">Uspešna kupovina</h3>
+                <p className="kupovina-subtitle">{kupovinaUspesna.poruka}</p>
+              </div>
+            </div>
+            <div className="kupovina-summary">
+              <div className="summary-left">
+                <div className="summary-line"><span className="label">Karta:</span><span className="value">{kupovinaUspesna.nazivKarte}</span></div>
+                <div className="summary-line"><span className="label">Količina:</span><span className="value">{kupovinaUspesna.kolicina}</span></div>
+              </div>
+              <div className="summary-right">
+                <div className="ukupno-label">Ukupno</div>
+                <div className="ukupno-vrednost">{kupovinaUspesna.ukupno.toLocaleString('sr-Latn-RS')} RSD</div>
+              </div>
+            </div>
+            <div className="kupovina-footer">
+              <button className="btn btn-primary" onClick={() => setKupovinaUspesna(null)}>Zatvori</button>
             </div>
           </div>
         </div>

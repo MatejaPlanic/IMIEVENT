@@ -25,7 +25,7 @@
     "react-router-dom": "^7.6.3",
     "react-scripts": "^5.0.1",
     "web-vitals": "^2.1.4",
-    "proxy": "http://softeng.pmf.kg.ac.rs:11032"
+    "proxy": "http://localhost:5167"
   },
 
   "scripts": {

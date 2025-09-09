@@ -82,6 +82,68 @@
 @media (max-width: 1024px){ .cards { grid-template-columns: repeat(2, minmax(240px, 1fr)); } .hero-content { padding: 64px 18px 48px; } }
 @media (max-width: 640px){ .cards { grid-template-columns: minmax(240px, 1fr); } .hero-content { padding: 44px 16px; } }
 
+/* Small phones */
+@media (max-width: 480px){
+	.landing{ gap: 40px; }
+	.hero-content{ padding: 38px 14px 28px; }
+	.hero-ctas{ gap: 10px; }
+	.features{ padding: 0 14px; }
+	/* Force a single column to avoid overflow on very small screens */
+	.cards{ grid-template-columns: 1fr; gap: 14px; }
+	.cardPocetnaNova{ padding: 16px; gap: 6px; max-width: 100%; }
+	/* Show only action title; hide longer descriptions and meta */
+	.cardPocetnaNova p,
+	.cardPocetnaNova .subtitle,
+	.cardPocetnaNova .desc,
+	.cardPocetnaNova .opis,
+	.cardPocetnaNova .text,
+	.cardPocetnaNova .body { display: none !important; }
+	.cardPocetnaNova h3{ font-size: 16px; overflow-wrap: anywhere; word-break: break-word; }
+	.about-inner, .about-us-inner{ padding: 28px 14px; }
+	.features-list{ gap: 8px; }
+	.features-list li{ padding: 10px 10px 10px 30px; }
+	.features-list li::before{ left: 10px; top: 12px; width: 12px; height: 12px; }
+	.calendar-inner{ padding: 24px 14px 30px; }
+	.calendar-title{ font-size: 22px; }
+	.calendar-title-down{ font-size: 14px; }
+}
+
+/* Very small phones (<= 360px) */
+@media (max-width: 360px){
+	.landing{ gap: 32px; }
+	.hero::before{ width: 140px; height: 140px; left: -40px; top: -30px; }
+	.hero::after{ width: 160px; height: 160px; right: -50px; bottom: -40px; }
+	.hero-content{ padding: 32px 12px 24px; }
+	.features{ padding: 0 12px; }
+	.cards{ gap: 12px; }
+	.cardPocetnaNova{ padding: 14px; }
+	.cardPocetnaNova h3{ font-size: 16px; }
+	.about-inner, .about-us-inner{ padding: 24px 12px 32px; }
+	.about-us p{ padding: 0 2px; }
+	.features-list li{ padding: 8px 10px 8px 28px; }
+	.features-list li::before{ left: 10px; top: 10px; }
+	.calendar-title{ font-size: 20px; }
+}
+
+/* Ultra small width (<= 320px) */
+@media (max-width: 320px){
+	.landing{ gap: 28px; }
+	.hero-content{ padding: 28px 10px 20px; }
+	.hero h1{ letter-spacing: 0; }
+	.hero-ctas{ gap: 8px; }
+	.cards{ gap: 10px; }
+	.cardPocetnaNova{ padding: 12px; border-radius: 12px; }
+	.cardPocetnaNova h3{ font-size: 15px; }
+	.features{ padding: 0 10px; }
+	.about-inner, .about-us-inner{ padding: 22px 10px 28px; }
+	.features-list{ gap: 6px; }
+	.features-list li{ padding: 8px 8px 8px 26px; }
+	.features-list li::before{ left: 9px; top: 10px; width: 11px; height: 11px; }
+	.calendar-inner{ padding: 20px 10px 24px; }
+	.calendar-title{ font-size: 18px; }
+	.calendar-title-down{ font-size: 13px; }
+}
+
 /* Calendar section */
 .calendar { position: relative; border-top: 1px solid #e5e7eb; overflow: hidden; }
 .calendar::before{

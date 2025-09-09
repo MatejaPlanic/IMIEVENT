@@ -223,3 +223,42 @@
   .kalendar-dan { min-height: 64px; }
   #dogadjaji-klik-kalendar { gap: 20px; }
 }
+
+/* Small phones */
+@media (max-width: 480px) {
+  #kalendar { margin: 16px auto; padding: .6rem .75rem .8rem; }
+  #kalendar-header { flex-wrap: wrap; gap: 6px; }
+  .mesec-dugme { flex: 0 0 auto; max-width: none; padding: 6px 10px; font-size: .82rem; }
+  #kalendar-naslov, .kalendar-naslov-input { font-size: 1.2rem; }
+  #kalendar-grid { grid-template-columns: repeat(7, minmax(32px, 1fr)); }
+  .kalendar-dan { padding: 6px; min-height: 58px; font-size: .9rem; }
+  .kalendar-dan-naslov { padding: 8px 0; font-size: .72rem; }
+  .broj-dogadjaja { width: 18px; height: 18px; line-height: 18px; font-size: .68rem; }
+  #kalendar-filter { padding: 0 .5rem; }
+  .toggle { gap: 8px; }
+  .tgl-text { font-size: .82rem; line-height: 1.35; max-width: 75vw; }
+  #dogadjaji-klik-kalendar { gap: 14px; justify-content: center; }
+}
+
+/* Very small phones */
+@media (max-width: 360px) {
+  .mesec-dugme { padding: 5px 8px; font-size: .78rem; }
+  #kalendar-naslov, .kalendar-naslov-input { font-size: 1.1rem; }
+  .kalendar-dan { min-height: 52px; }
+  .kalendar-dan-naslov { font-size: .7rem; }
+  .tgl-text { font-size: .78rem; max-width: 80vw; }
+}
+
+/* Ultra small width (<= 320px) */
+@media (max-width: 320px) {
+  #kalendar { padding: .5rem .5rem .7rem; }
+  #kalendar-header { gap: 4px; }
+  .mesec-dugme { padding: 4px 6px; font-size: .72rem; }
+  #kalendar-naslov, .kalendar-naslov-input { font-size: 1rem; }
+  #kalendar-grid { grid-template-columns: repeat(7, minmax(28px, 1fr)); }
+  .kalendar-dan { padding: 4px; min-height: 46px; font-size: .85rem; }
+  .kalendar-dan-naslov { padding: 6px 0; font-size: .66rem; }
+  .broj-dogadjaja { width: 16px; height: 16px; line-height: 16px; font-size: .6rem; bottom: 4px; right: 4px; }
+  .tgl-text { font-size: .75rem; }
+  #dogadjaji-klik-kalendar { gap: 12px; }
+}

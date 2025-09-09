@@ -1,42 +1,45 @@
-.root{
-    width: 100%;
-    height: auto;
-}
+/* Page shell */
+.fav-page{ display:flex; flex-direction:column; min-height:100vh; }
+.fav-shell{ flex:1 0 auto; }
 
-.CelaStrana{
-    margin: 0 auto;
-    padding: 5vh auto;
-}
-.grid {
-    width: 100%;
-    margin: 10vh auto;
-    padding: 10vh 20vh;
-    border-radius: 5vh;
-    box-shadow: 15px 10px 25px rgba(194, 194, 194, 0.671);
+/* Hero */
+.fav-hero{ background: linear-gradient(135deg,#f6fbff,#eef4ff); border-bottom:1px solid #e5e7eb; }
+.fav-hero-inner{ max-width:1100px; margin:0 auto; padding:28px 20px; }
+.fav-hero-inner h1{ margin:0 0 6px; font-size: clamp(22px, 4.8vw, 32px); color:#1e2f4d; }
+.fav-hero-inner p{ margin:0; color:#4b5f85; }
 
-    display: flex;           /* koristi flex */
-    flex-wrap: wrap;         /* omoguci prelazak u novi red */
-    gap: 20px;               /* razmak između elemenata, po želji */
-    justify-content: flex-start; /* poravnanje po levoj strani */
-}
+/* Controls */
+.fav-controls{ background:#fff; border-bottom:1px solid #eef1f6; }
+.fav-controls-inner{ max-width:1100px; margin:0 auto; padding:12px 20px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.fav-search input{ width: min(420px, 100%); border:1px solid #d7deea; border-radius:10px; padding:10px 12px; font-size:14px; }
+.fav-sort select{ border:1px solid #d7deea; border-radius:10px; padding:10px 12px; background:#fff; }
+.fav-count{ margin-left:auto; color:#5a6e96; font-size:14px; }
+.sr-only{ position:absolute !important; height:1px; width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px); white-space:nowrap; }
 
-/* Responsiveness aligned with Dogadjaji page */
-@media (max-width: 1024px) {
-    .grid { justify-content: space-between; padding: 20px; }
-    .grid .event-card { width: calc(50% - 10px); }
-}
+/* Grid section */
+.fav-grid-section{ max-width:1100px; margin:0 auto; padding:16px 20px 32px; }
+.fav-grid{ display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:18px; }
+.fav-empty{ display:flex; justify-content:center; }
+.fav-empty-card{ text-align:center; padding:24px; border:1px dashed #cfd8ec; border-radius:12px; max-width:600px; background:#fbfdff; }
+.fav-empty-card .emoji{ font-size:28px; margin-bottom:6px; }
 
-@media (max-width: 640px) {
-    .grid { gap: 12px; padding: 12px; }
-    .grid .event-card { width: 100%; }
+/* Breakpoints */
+@media (max-width: 1024px){ .fav-grid{ grid-template-columns: 1fr; } .fav-count{ width:100%; margin-left:0; }}
+@media (max-width: 640px){ .fav-grid{ grid-template-columns: 1fr; } .fav-count{ width:100%; margin-left:0; } }
+@media (max-width: 480px){
+    .fav-hero-inner{ padding:20px 16px; }
+    .fav-controls-inner{ padding:10px 16px; gap:10px; }
+    .fav-grid-section{ padding:14px 16px 24px; }
 }
-.OmiljeniDogadjajiBox{
-    padding: 5vh 10vh;
-    margin: 0 auto;
+@media (max-width: 360px){
+    .fav-hero-inner{ padding:16px 12px; }
+    .fav-controls-inner{ padding:8px 12px; gap:8px; }
+    .fav-search input, .fav-sort select{ padding:8px 10px; font-size:13px; }
+    .fav-grid-section{ padding:12px 12px 20px; }
 }
-.naslov {
-
-  font-size: 2.5rem;
-  margin-bottom: 4vh;
-  color: #444;
+@media (max-width: 320px){
+    .fav-hero-inner{ padding:14px 10px; }
+    .fav-controls-inner{ padding:8px 10px; gap:6px; }
+    .fav-grid{ gap:12px; }
+    .fav-empty-card{ padding:18px; }
 }

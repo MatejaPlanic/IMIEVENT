@@ -152,6 +152,7 @@ namespace BackEnd.Kontroleri
             try
             {
                 var json = JsonSerializer.Serialize(karta, PrettyJson);
+                _logger.LogInformation("{Tag} MODEL (FromBody):\n{Json}", tag, json);
             }
             catch (Exception ex)
             {
@@ -165,9 +166,11 @@ namespace BackEnd.Kontroleri
             {
                 if (raw == null)
                 {
+                    _logger.LogInformation("{Tag} RAW doc: <null>", tag);
                     return;
                 }
                 var json = raw.ToJson(new JsonWriterSettings { Indent = true });
+                _logger.LogInformation("{Tag} RAW doc:\n{Json}", tag, json);
             }
             catch (Exception ex)
             {
@@ -186,6 +189,7 @@ namespace BackEnd.Kontroleri
             var raw = await reader.ReadToEndAsync();
             Request.Body.Position = 0;
 
+            _logger.LogInformation("RAW JSON body:\n{raw}", raw);
             return Content(raw, "application/json");
         }
 
@@ -337,7 +341,6 @@ private byte[] BuildSinglePagePdf(KupljenaKarta k, string? qrString, BsonDocumen
 
     string displayName = string.IsNullOrWhiteSpace(k.username) ? GetUserDisplayName() : k.username;
     string ND(string x) => string.IsNullOrWhiteSpace(x) ? "-" : x;
-    const float LogoSize = 110f;
 
     var doc = Document.Create(d =>
     {
@@ -360,22 +363,11 @@ private byte[] BuildSinglePagePdf(KupljenaKarta k, string? qrString, BsonDocumen
                     r.AutoItem().Width(48).Height(48).AlignMiddle().AlignCenter().Element(box =>
                     {
                         if (hasLogo)
-                        {
-                            // Ako PNG ima praznih margina, možeš i .Padding(0) pre slike:
-                            box.Container().Width(LogoSize).Height(LogoSize)
-                                .Padding(0)
-                                .Image(logoBytes!).FitArea();   // FitArea lepo razvuče sliku u dati okvir
-                        }
+                            box.Image(logoBytes!).FitArea();
                         else
-                        {
-                            box.Container().Width(LogoSize).Height(LogoSize)
-                                .Border(0.6f, cardBorder).Background(Colors.White)
-                                .AlignCenter().AlignMiddle()
-                                .Text("IMI")
-                                    .Bold()
-                                    .FontSize(LogoSize * 0.33f) // prilagodi da vizuelno bude veće/manje
-                                    .FontColor(brand);
-                        }
+                            box.Container().Border(0.6f, cardBorder).Background(Colors.White)
+                               .AlignCenter().AlignMiddle()
+                               .Text("IMI").Bold().FontSize(16).FontColor(brand);
                     });
 
                     r.RelativeItem().Column(c =>

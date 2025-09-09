@@ -5,15 +5,25 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Security.Claims;
 using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Text.Json;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
+using MongoDB.Bson.IO;
 using MongoDB.Driver;
+
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+
 using DTO.Kupljena;
 
 // Mail
@@ -33,10 +43,12 @@ namespace BackEnd.Kontroleri
         private readonly IMongoCollection<KupljenaKarta> _kupljene;
         private readonly IMongoCollection<BsonDocument> _raw;
         private readonly IConfiguration _config;
+        private readonly ILogger<KupljenaKartaPdfKontroler> _logger;
 
-        public KupljenaKartaPdfKontroler(IConfiguration config)
+        public KupljenaKartaPdfKontroler(IConfiguration config, ILogger<KupljenaKartaPdfKontroler> logger)
         {
             _config = config;
+            _logger = logger;
 
             var mongoConn = _config.GetConnectionString("Mongo") ?? "mongodb://imievent:imievent@softeng.pmf.kg.ac.rs:27017/imievent?authSource=admin";
             var mongoDb   = _config["MongoDatabase"] ?? "Organizacija";
@@ -47,21 +59,76 @@ namespace BackEnd.Kontroleri
             _raw       = _db.GetCollection<BsonDocument>("KupljenaKarta");
 
             QuestPDF.Settings.License = LicenseType.Community;
-            // QuestPDF.Settings.EnableDebugging = true;
+            // QuestPDF.Settings.EnableDebugging = true; // uključi ako hoćeš detaljni layout trace
+        }
+
+        // ===== Pomocni za lep JSON log =====
+        private static readonly JsonSerializerOptions PrettyJson = new()
+        {
+            WriteIndented = true,
+            PropertyNamingPolicy = null
+        };
+
+        private void LogModel(string tag, KupljenaKarta karta)
+        {
+            try
+            {
+                var json = JsonSerializer.Serialize(karta, PrettyJson);
+                _logger.LogInformation("{Tag} MODEL (FromBody):\n{Json}", tag, json);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Serialize KupljenaKarta failed");
+            }
+        }
+
+        private void LogRaw(string tag, BsonDocument? raw)
+        {
+            try
+            {
+                if (raw == null)
+                {
+                    _logger.LogInformation("{Tag} RAW doc: <null>", tag);
+                    return;
+                }
+                var json = raw.ToJson(new JsonWriterSettings { Indent = true });
+                _logger.LogInformation("{Tag} RAW doc:\n{Json}", tag, json);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Serialize RAW doc failed");
+            }
+        }
+
+        // ===== DEBUG: vrati sirov body onako kako je poslat =====
+        [HttpPost("debug-body")]
+        public async Task<IActionResult> DebugBody()
+        {
+            Request.EnableBuffering();
+            Request.Body.Position = 0;
+
+            using var reader = new StreamReader(Request.Body, Encoding.UTF8, detectEncodingFromByteOrderMarks: false, leaveOpen: true);
+            var raw = await reader.ReadToEndAsync();
+            Request.Body.Position = 0;
+
+            _logger.LogInformation("RAW JSON body:\n{raw}", raw);
+            return Content(raw, "application/json");
         }
 
         // ===== PDF endpoints =====
 
-        /// <summary>value: karta.id (string), narudzbenica ili _id (ObjectId).</summary>
         [HttpGet("stampaj/{value}")]
         public async Task<IActionResult> StampajIzBaze(string value, CancellationToken ct)
         {
             var (karta, rawDoc, key) = await FindKartu(value, ct);
             if (karta is null) return NotFound("Karta nije pronađena.");
 
+            LogModel("STAMPaj", karta);
+            LogRaw("STAMPaj", rawDoc);
+
             string? qrString = !string.IsNullOrWhiteSpace(karta.qrCode) ? karta.qrCode : TryExtractQrFromRaw(rawDoc);
 
-            var pdf = BuildSinglePagePdf(karta, qrString);
+            var pdf = BuildSinglePagePdf(karta, qrString, rawDoc);
             var filenameSafe = (karta.narudzbenica ?? key).Replace("/", "_").Replace("\\", "_");
             return File(pdf, "application/pdf", $"karta_{filenameSafe}.pdf");
         }
@@ -72,7 +139,9 @@ namespace BackEnd.Kontroleri
             if (karta is null)
                 return BadRequest("Nedostaje telo zahteva.");
 
-            var pdf  = BuildSinglePagePdf(karta, karta.qrCode);
+            LogModel("PREVIEW", karta);
+
+            var pdf  = BuildSinglePagePdf(karta, karta.qrCode, null); // preview nema rawDoc
             var name = !string.IsNullOrWhiteSpace(karta.narudzbenica)
                 ? $"karta_{karta.narudzbenica}.pdf"
                 : (!string.IsNullOrWhiteSpace(karta.id) ? $"karta_{karta.id}.pdf" : "karta_preview.pdf");
@@ -82,7 +151,6 @@ namespace BackEnd.Kontroleri
 
         // ===== Email endpoints =====
 
-        /// <summary>Pošalji PDF sebi na email (value: id / narudžbenica / _id).</summary>
         [HttpPost("posalji-sebi/{value}")]
         public async Task<IActionResult> PosaljiSebi(string value, CancellationToken ct)
         {
@@ -93,13 +161,16 @@ namespace BackEnd.Kontroleri
             var (karta, rawDoc, key) = await FindKartu(value, ct);
             if (karta is null) return NotFound("Karta nije pronađena.");
 
+            LogModel("MAIL/stampaj", karta);
+            LogRaw("MAIL/stampaj", rawDoc);
+
             string? qrString = !string.IsNullOrWhiteSpace(karta.qrCode) ? karta.qrCode : TryExtractQrFromRaw(rawDoc);
-            var pdf = BuildSinglePagePdf(karta, qrString);
+            var pdf = BuildSinglePagePdf(karta, qrString, rawDoc);
 
             var filenameSafe = (karta.narudzbenica ?? key).Replace("/", "_").Replace("\\", "_");
             var subject = $"Vaša karta #{karta.narudzbenica ?? karta.id ?? key}";
             var displayName = GetUserDisplayName(karta.username);
-            var (textBody, htmlBody) = BuildEmailBodies(karta, displayName);
+            var (textBody, htmlBody) = BuildEmailBodies(karta, displayName, rawDoc);
 
             try
             {
@@ -120,7 +191,6 @@ namespace BackEnd.Kontroleri
             }
         }
 
-        /// <summary>Pošalji PDF sebi (bez traženja u bazi) – koristi payload.</summary>
         [HttpPost("posalji-sebi-preview")]
         public async Task<IActionResult> PosaljiSebiPreview([FromBody] KupljenaKarta karta, CancellationToken ct)
         {
@@ -131,12 +201,14 @@ namespace BackEnd.Kontroleri
             if (karta is null)
                 return BadRequest("Nedostaje telo zahteva.");
 
-            var pdf = BuildSinglePagePdf(karta, karta.qrCode);
+            LogModel("MAIL/preview", karta);
+
+            var pdf = BuildSinglePagePdf(karta, karta.qrCode, null); // nema rawDoc
 
             var filenameSafe = (karta.narudzbenica ?? karta.id ?? "karta_preview").Replace("/", "_").Replace("\\", "_");
             var subject = $"Vaša karta #{karta.narudzbenica ?? karta.id ?? "preview"}";
             var displayName = GetUserDisplayName(karta.username);
-            var (textBody, htmlBody) = BuildEmailBodies(karta, displayName);
+            var (textBody, htmlBody) = BuildEmailBodies(karta, displayName, null);
 
             try
             {
@@ -157,261 +229,236 @@ namespace BackEnd.Kontroleri
             }
         }
 
-        // ===== PDF layout =====
+        // ===== PDF layout (isti kao ranije, skraćeno samo za datum/vreme robustnost) =====
 
-        private byte[] BuildSinglePagePdf(KupljenaKarta k, string? qrString)
+        private byte[] BuildSinglePagePdf(KupljenaKarta k, string? qrString, BsonDocument? rawDoc = null)
+{
+    var s = k.sesije?.FirstOrDefault();
+
+    string startDateStr = s?.datumPocetka ?? GetRawSesijaString(rawDoc, "datumPocetka");
+    string endDateStr   = s?.datumKraja    ?? GetRawSesijaString(rawDoc, "datumKraja");
+    string startTimeStr = s?.vremePocetka  ?? GetRawSesijaString(rawDoc, "vremePocetka");
+    string endTimeStr   = s?.vremeKraja    ?? GetRawSesijaString(rawDoc, "vremeKraja");
+
+    _logger.LogInformation("PDF date inputs: startDate='{sd}', startTime='{st}', endDate='{ed}', endTime='{et}'",
+        startDateStr, startTimeStr, endDateStr, endTimeStr);
+
+    var (startDateLabel, startTimeLabel) = MakeDateTimeLabels(startDateStr, startTimeStr);
+    var (endDateLabel,   endTimeLabel)   = MakeDateTimeLabels(endDateStr,   endTimeStr);
+
+    _logger.LogInformation("PDF date labels: startDateLabel='{sdl}', startTimeLabel='{stl}', endDateLabel='{edl}', endTimeLabel='{etl}'",
+        startDateLabel, startTimeLabel, endDateLabel, endTimeLabel);
+
+    // QR decode
+    byte[]? qrBytes = null;
+    if (TryDecodeImageDataUrlOrBase64(qrString, out var dec))
+        qrBytes = dec;
+
+    // boje
+    var brand        = Colors.Indigo.Darken2;
+    var brandSoft    = Colors.Indigo.Lighten5;
+    var cardBorder   = Colors.Grey.Lighten3;
+    var labelText    = Colors.Grey.Darken2;
+
+    const float qrSize = 240f;
+    var displayNameForPdf = string.IsNullOrWhiteSpace(k.username) ? GetUserDisplayName() : k.username;
+    string ND(string x) => string.IsNullOrWhiteSpace(x) ? "-" : x;
+
+    var doc = Document.Create(d =>
+    {
+        d.Page(p =>
         {
-            var s = k.sesije?.FirstOrDefault();
+            p.Margin(28);
+            p.Size(PageSizes.A4);
+            p.PageColor(Colors.White);
+            p.DefaultTextStyle(x => x.FontSize(12).FontColor(Colors.Black));
 
-            // NOVO: odvojeni datum i vreme (početak/kraj)
-            var (startDateLabel, startTimeLabel) = BuildDateTimePair(s?.datumPocetka, s?.vremePocetka);
-            var (endDateLabel,   endTimeLabel)   = BuildDateTimePair(s?.datumKraja,   s?.vremeKraja);
-
-            // Decode QR (data-URL ili base64)
-            byte[]? qrBytes = null;
-            if (TryDecodeImageDataUrlOrBase64(qrString, out var dec))
-                qrBytes = dec;
-
-            var brand       = Colors.Indigo.Darken2;
-            var brandSoft   = Colors.Indigo.Lighten5;
-            var chipBg      = Colors.White;
-            var chipText    = Colors.Black;
-            var panelBorder = Colors.Grey.Lighten3;
-            var subtleText  = Colors.Grey.Darken2;
-
-            const float qrSize = 260f;
-            var displayNameForPdf = string.IsNullOrWhiteSpace(k.username) ? GetUserDisplayName() : k.username;
-
-            var doc = Document.Create(d =>
+            p.Content().Column(root =>
             {
-                d.Page(p =>
+                root.Spacing(14);
+
+                // Naslov i lokacija
+                root.Item().Row(r =>
                 {
-                    p.Margin(28);
-                    p.Size(PageSizes.A4);
-                    p.PageColor(Colors.White);
-                    p.DefaultTextStyle(x => x.FontSize(12).FontColor(Colors.Black));
+                    r.Spacing(12);
 
-                    p.Content().Column(root =>
+                    r.RelativeItem().Column(c =>
                     {
-                        root.Spacing(14);
-
-                        // Header
-                        root.Item().Row(header =>
+                        c.Spacing(6);
+                        c.Item().Text(t =>
                         {
-                            header.RelativeItem().Column(c =>
+                            t.Span(k.nazivDogadjaja ?? "Događaj")
+                             .Bold().FontSize(26).FontColor(brand);
+                        });
+                        if (!string.IsNullOrWhiteSpace(k.lokacijaDogadjaja))
+                        {
+                            c.Item().Text(t =>
                             {
-                                c.Spacing(6);
-                                c.Item().Text(t =>
-                                {
-                                    t.Span(k.nazivDogadjaja ?? "Događaj")
-                                     .Bold()
-                                     .FontSize(26)
-                                     .FontColor(brand);
-                                });
-
-                                if (!string.IsNullOrWhiteSpace(k.lokacijaDogadjaja))
-                                {
-                                    c.Item().Text(t =>
-                                    {
-                                        t.Span("Lokacija: ").SemiBold().FontSize(14).FontColor(subtleText);
-                                        t.Span(k.lokacijaDogadjaja!).FontSize(14).FontColor(subtleText);
-                                    });
-                                }
+                                t.Span("Lokacija: ").SemiBold().FontSize(14).FontColor(labelText);
+                                t.Span(k.lokacijaDogadjaja!).FontSize(14).FontColor(labelText);
                             });
-
-                            if (!string.IsNullOrWhiteSpace(k.nazivKarte))
-                            {
-                                header.AutoItem().Element(ch =>
-                                {
-                                    ch.Background(Colors.Indigo.Darken1)
-                                      .Border(1f, Colors.Indigo.Darken1)
-                                      .PaddingVertical(10)
-                                      .PaddingHorizontal(16)
-                                      .Text(txt =>
-                                      {
-                                          txt.Span("TIP KARTE: ").SemiBold().FontColor(Colors.White).FontSize(12);
-                                          txt.Span(k.nazivKarte!).Bold().FontColor(Colors.White).FontSize(14);
-                                      });
-                                });
-                            }
-                        });
-
-                        // Meta chips: Narudžbenica / Korisnik
-                        root.Item().Row(r1 =>
-                        {
-                            r1.Spacing(10);
-
-                            if (!string.IsNullOrWhiteSpace(k.narudzbenica))
-                            {
-                                r1.AutoItem().Element(ch =>
-                                {
-                                    ch.Background(Colors.Grey.Lighten4)
-                                      .Border(0.75f, panelBorder)
-                                      .PaddingHorizontal(12)
-                                      .PaddingVertical(6)
-                                      .Text(t =>
-                                      {
-                                          t.Span("Narudžbenica: ").SemiBold().FontSize(12).FontColor(subtleText);
-                                          t.Span(k.narudzbenica!).FontSize(12).FontColor(subtleText);
-                                      });
-                                });
-                            }
-
-                            if (!string.IsNullOrWhiteSpace(displayNameForPdf))
-                            {
-                                r1.AutoItem().Element(ch =>
-                                {
-                                    ch.Background(Colors.Grey.Lighten4)
-                                      .Border(0.75f, panelBorder)
-                                      .PaddingHorizontal(12)
-                                      .PaddingVertical(6)
-                                      .Text(t =>
-                                      {
-                                          t.Span("Korisnik: ").SemiBold().FontSize(12).FontColor(subtleText);
-                                          t.Span(displayNameForPdf!).FontSize(12).FontColor(subtleText);
-                                      });
-                                });
-                            }
-                        });
-
-                        // Datumi i vremena (2 panela)
-                        root.Item().Row(grid =>
-                        {
-                            grid.Spacing(12);
-
-                            grid.RelativeItem().Element(box =>
-                            {
-                                box.Background(Colors.Grey.Lighten5)
-                                   .Border(0.75f, panelBorder)
-                                   .Padding(12)
-                                   .Column(col =>
-                                   {
-                                       col.Spacing(8);
-                                       col.Item().Text(t => t.Span("Početak").SemiBold().FontSize(13).FontColor(brand));
-                                       col.Item().Row(rr =>
-                                       {
-                                           rr.Spacing(8);
-                                           if (!string.IsNullOrWhiteSpace(startDateLabel))
-                                           {
-                                               rr.AutoItem().Element(tag =>
-                                               {
-                                                   tag.Background(chipBg)
-                                                      .Border(0.75f, panelBorder)
-                                                      .PaddingVertical(6).PaddingHorizontal(10)
-                                                      .Text(startDateLabel).FontSize(12).FontColor(chipText);
-                                               });
-                                           }
-                                           if (!string.IsNullOrWhiteSpace(startTimeLabel))
-                                           {
-                                               rr.AutoItem().Element(tag =>
-                                               {
-                                                   tag.Background(chipBg)
-                                                      .Border(0.75f, panelBorder)
-                                                      .PaddingVertical(6).PaddingHorizontal(10)
-                                                      .Text(startTimeLabel).FontSize(12).FontColor(chipText);
-                                               });
-                                           }
-                                       });
-                                   });
-                            });
-
-                            grid.RelativeItem().Element(box =>
-                            {
-                                box.Background(Colors.Grey.Lighten5)
-                                   .Border(0.75f, panelBorder)
-                                   .Padding(12)
-                                   .Column(col =>
-                                   {
-                                       col.Spacing(8);
-                                       col.Item().Text(t => t.Span("Kraj").SemiBold().FontSize(13).FontColor(brand));
-                                       col.Item().Row(rr =>
-                                       {
-                                           rr.Spacing(8);
-                                           if (!string.IsNullOrWhiteSpace(endDateLabel))
-                                           {
-                                               rr.AutoItem().Element(tag =>
-                                               {
-                                                   tag.Background(chipBg)
-                                                      .Border(0.75f, panelBorder)
-                                                      .PaddingVertical(6).PaddingHorizontal(10)
-                                                      .Text(endDateLabel).FontSize(12).FontColor(chipText);
-                                               });
-                                           }
-                                           if (!string.IsNullOrWhiteSpace(endTimeLabel))
-                                           {
-                                               rr.AutoItem().Element(tag =>
-                                               {
-                                                   tag.Background(chipBg)
-                                                      .Border(0.75f, panelBorder)
-                                                      .PaddingVertical(6).PaddingHorizontal(10)
-                                                      .Text(endTimeLabel).FontSize(12).FontColor(chipText);
-                                               });
-                                           }
-                                       });
-                                   });
-                            });
-                        });
-
-                        // Napomena
-                        root.Item().Text(t =>
-                            t.Span("Molimo čuvajte kartu i QR kod do ulaza.").FontSize(11).FontColor(Colors.Grey.Darken2));
-
-                        // QR panel
-                        root.Item().Element(qrPanel =>
-                        {
-                            qrPanel.Background(brandSoft)
-                                   .Border(0.75f, panelBorder)
-                                   .Padding(14)
-                                   .Column(col =>
-                                   {
-                                       col.Spacing(10);
-                                       col.Item().AlignCenter().Text(t =>
-                                           t.Span("QR kod ulaznice").SemiBold().FontSize(16).FontColor(brand));
-
-                                       if (qrBytes != null && qrBytes.Length > 0)
-                                       {
-                                           col.Item().Element(qrBox =>
-                                           {
-                                               qrBox.AlignCenter().Width(qrSize).Height(qrSize).Image(qrBytes);
-                                           });
-
-                                           if (!string.IsNullOrWhiteSpace(k.narudzbenica))
-                                           {
-                                               col.Item().AlignCenter().Text(t =>
-                                                   t.Span($"#{k.narudzbenica}").FontSize(11).FontColor(Colors.Grey.Darken1));
-                                           }
-                                       }
-                                       else
-                                       {
-                                           col.Item().Element(empty =>
-                                           {
-                                               empty.Width(qrSize).Height(qrSize).AlignCenter().AlignMiddle()
-                                                    .Text(t => t.Span("QR nije dostupan").FontSize(13).FontColor(Colors.Grey.Darken1));
-                                           });
-                                       }
-                                   });
-                        });
+                        }
                     });
 
-                    p.Footer().AlignCenter().Text(txt =>
+                    if (k.SlikaDogadjaja is byte[] img && img.Length > 0)
                     {
-                        txt.Span("© ").FontSize(12);
-                        txt.Span(DateTime.Now.Year.ToString()).FontSize(12);
-                        txt.Span("  IMI EVENT").FontSize(12);
+                        r.AutoItem().Element(e =>
+                        {
+                            e.Width(110).Height(110)
+                             .Border(0.75f, cardBorder)
+                             .Padding(2)
+                             .Container()
+                             .Image(img).FitArea();
+                        });
+                    }
+                });
+
+                if (!string.IsNullOrWhiteSpace(k.nazivKarte))
+                {
+                    root.Item().Element(ch =>
+                    {
+                        ch.Background(Colors.Indigo.Darken1)
+                          .Border(1f, Colors.Indigo.Darken1)
+                          .PaddingVertical(8)
+                          .PaddingHorizontal(12)
+                          .Text(txt =>
+                          {
+                              txt.Span("TIP KARTE: ").SemiBold().FontColor(Colors.White).FontSize(12);
+                              txt.Span(k.nazivKarte!).Bold().FontColor(Colors.White).FontSize(14);
+                          });
                     });
+                }
+
+                // Meta
+                root.Item().Column(meta =>
+                {
+                    meta.Spacing(6);
+
+                    if (!string.IsNullOrWhiteSpace(k.narudzbenica))
+                        meta.Item().Element(tag =>
+                            tag.Background(Colors.Grey.Lighten4).Border(0.75f, cardBorder)
+                               .PaddingVertical(6).PaddingHorizontal(10)
+                               .Text($"Narudžbenica: {k.narudzbenica}").FontSize(12).FontColor(labelText));
+
+                    if (!string.IsNullOrWhiteSpace(displayNameForPdf))
+                        meta.Item().Element(tag =>
+                            tag.Background(Colors.Grey.Lighten4).Border(0.75f, cardBorder)
+                               .PaddingVertical(6).PaddingHorizontal(10)
+                               .Text($"Korisnik: {displayNameForPdf}").FontSize(12).FontColor(labelText));
+                });
+
+                // Datumi / vremena (bez emoji) – Početak / Kraj
+                root.Item().Row(grid =>
+                {
+                    grid.Spacing(12);
+
+                    // Početak
+                    grid.RelativeItem().Element(box =>
+                    {
+                        box.Background(Colors.Grey.Lighten5).Border(0.75f, cardBorder).Padding(12)
+                           .Column(col =>
+                           {
+                               col.Spacing(8);
+                               col.Item().Text("Početak").SemiBold().FontSize(13).FontColor(brand);
+
+                               // Datum početka
+                               col.Item().Row(rw =>
+                               {
+                                   rw.Spacing(8);
+                                   rw.AutoItem().Text("Datum").SemiBold().FontSize(11).FontColor(labelText);
+                                   rw.RelativeItem().AlignRight().Text(ND(startDateLabel)).FontSize(12);
+                               });
+
+                               // Vreme početka
+                               col.Item().Row(rw =>
+                               {
+                                   rw.Spacing(8);
+                                   rw.AutoItem().Text("Vreme").SemiBold().FontSize(11).FontColor(labelText);
+                                   rw.RelativeItem().AlignRight().Text(ND(startTimeLabel)).FontSize(12);
+                               });
+                           });
+                    });
+
+                    // Kraj
+                    grid.RelativeItem().Element(box =>
+                    {
+                        box.Background(Colors.Grey.Lighten5).Border(0.75f, cardBorder).Padding(12)
+                           .Column(col =>
+                           {
+                               col.Spacing(8);
+                               col.Item().Text("Kraj").SemiBold().FontSize(13).FontColor(brand);
+
+                               // Datum kraja
+                               col.Item().Row(rw =>
+                               {
+                                   rw.Spacing(8);
+                                   rw.AutoItem().Text("Datum").SemiBold().FontSize(11).FontColor(labelText);
+                                   rw.RelativeItem().AlignRight().Text(ND(endDateLabel)).FontSize(12);
+                               });
+
+                               // Vreme kraja
+                               col.Item().Row(rw =>
+                               {
+                                   rw.Spacing(8);
+                                   rw.AutoItem().Text("Vreme").SemiBold().FontSize(11).FontColor(labelText);
+                                   rw.RelativeItem().AlignRight().Text(ND(endTimeLabel)).FontSize(12);
+                               });
+                           });
+                    });
+                });
+
+                // Napomena
+                root.Item().Text(t =>
+                    t.Span("Sačuvajte kartu i QR kod do ulaza.").FontSize(11).FontColor(Colors.Grey.Darken2));
+
+                // QR
+                root.Item().Element(qrPanel =>
+                {
+                    qrPanel.Background(brandSoft).Border(0.75f, cardBorder).Padding(14)
+                           .Column(col =>
+                           {
+                               col.Spacing(10);
+                               col.Item().AlignCenter().Text("QR kod ulaznice").SemiBold().FontSize(16).FontColor(brand);
+
+                               if (qrBytes != null && qrBytes.Length > 0)
+                               {
+                                   col.Item().AlignCenter().Container().Width(qrSize).Height(qrSize)
+                                      .Border(0.75f, cardBorder).Padding(6)
+                                      .Image(qrBytes).FitArea();
+
+                                   if (!string.IsNullOrWhiteSpace(k.narudzbenica))
+                                       col.Item().AlignCenter().Text($"#{k.narudzbenica}").FontSize(11).FontColor(Colors.Grey.Darken1);
+                               }
+                               else
+                               {
+                                   col.Item().Element(empty =>
+                                   {
+                                       empty.Width(qrSize).Height(qrSize).AlignCenter().AlignMiddle()
+                                            .Text("QR nije dostupan").FontSize(13).FontColor(Colors.Grey.Darken1);
+                                   });
+                               }
+                           });
                 });
             });
 
-            return doc.GeneratePdf();
-        }
+            p.Footer().AlignCenter().Text(txt =>
+            {
+                txt.Span("© ").FontSize(12);
+                txt.Span(DateTime.Now.Year.ToString()).FontSize(12);
+                txt.Span("  IMI EVENT").FontSize(12);
+            });
+        });
+    });
 
-        // ===== Email bodies (HTML + Text) =====
+    return doc.GeneratePdf();
+}
+
+        // ===== Email bodies =====
 
         private static string H(string? s) => string.IsNullOrEmpty(s) ? "" : WebUtility.HtmlEncode(s);
 
-        private (string text, string html) BuildEmailBodies(KupljenaKarta k, string displayName)
+        private (string text, string html) BuildEmailBodies(KupljenaKarta k, string displayName, BsonDocument? rawDoc)
         {
-            // App palette
             const string BG      = "#F8FAFF";
             const string CARD    = "#FFFFFF";
             const string PRIMARY = "#4A628A";
@@ -425,11 +472,23 @@ namespace BackEnd.Kontroleri
 
             var s = k.sesije?.FirstOrDefault();
 
-            // NOVO: odvojeni datum i vreme
-            var (startDateLabel, startTimeLabel) = BuildDateTimePair(s?.datumPocetka, s?.vremePocetka);
-            var (endDateLabel,   endTimeLabel)   = BuildDateTimePair(s?.datumKraja,   s?.vremeKraja);
+            string startDateStr = s?.datumPocetka ?? GetRawSesijaString(rawDoc, "datumPocetka");
+            string endDateStr   = s?.datumKraja    ?? GetRawSesijaString(rawDoc, "datumKraja");
+            string startTimeStr = s?.vremePocetka  ?? GetRawSesijaString(rawDoc, "vremePocetka");
+            string endTimeStr   = s?.vremeKraja    ?? GetRawSesijaString(rawDoc, "vremeKraja");
 
-            // Plain text fallback – jasno odvojeni datumi i vremena
+            // Loguj i za mejl
+            _logger.LogInformation("MAIL date inputs: startDate='{sd}', startTime='{st}', endDate='{ed}', endTime='{et}'",
+                startDateStr, startTimeStr, endDateStr, endTimeStr);
+
+            var (startDateLabel, startTimeLabel) = MakeDateTimeLabels(startDateStr, startTimeStr);
+            var (endDateLabel,   endTimeLabel)   = MakeDateTimeLabels(endDateStr,   endTimeStr);
+
+            _logger.LogInformation("MAIL date labels: startDateLabel='{sdl}', startTimeLabel='{stl}', endDateLabel='{edl}', endTimeLabel='{etl}'",
+                startDateLabel, startTimeLabel, endDateLabel, endTimeLabel);
+
+            string ND(string x) => string.IsNullOrWhiteSpace(x) ? "-" : x;
+
             var text =
 $@"Pozdrav {displayName},
 
@@ -437,17 +496,16 @@ U prilogu je PDF vaše ulaznice.
 
 Događaj: {k.nazivDogadjaja ?? "Događaj"}
 Lokacija: {k.lokacijaDogadjaja ?? "-"}
-Datum početka: {(string.IsNullOrWhiteSpace(startDateLabel) ? "-" : startDateLabel)}
-Vreme početka: {(string.IsNullOrWhiteSpace(startTimeLabel) ? "-" : startTimeLabel)}
-Datum kraja: {(string.IsNullOrWhiteSpace(endDateLabel) ? "-" : endDateLabel)}
-Vreme kraja: {(string.IsNullOrWhiteSpace(endTimeLabel) ? "-" : endTimeLabel)}
+Datum početka: {ND(startDateLabel)}
+Vreme početka: {ND(startTimeLabel)}
+Datum kraja: {ND(endDateLabel)}
+Vreme kraja: {ND(endTimeLabel)}
 Tip karte: {k.nazivKarte ?? "-"}
 Narudžbenica: {(string.IsNullOrWhiteSpace(k.narudzbenica) ? "-" : "#" + k.narudzbenica)}
 
 Hvala na kupovini i vidimo se na događaju!
 IMI Event";
 
-            // HTML (lepše, sa posebnim redovima za datum/vreme)
             var html =
 $@"<!doctype html>
 <html>
@@ -458,7 +516,6 @@ $@"<!doctype html>
 </head>
 <body style=""background:{BG};margin:0;padding:24px;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:{TEXT};"">
   <div style=""max-width:680px;margin:0 auto;"">
-    <!-- Header -->
     <div style=""text-align:center;margin-bottom:10px;"">
       <div style=""display:inline-block;background:{CHIP};border:1px solid {BORDER};color:{PRIMARY};
                   padding:8px 12px;border-radius:12px;font-weight:700;letter-spacing:.3px"">
@@ -466,9 +523,7 @@ $@"<!doctype html>
       </div>
     </div>
 
-    <!-- Card -->
     <div style=""background:{CARD};border:1px solid {BORDER};border-radius:16px;box-shadow:0 6px 22px rgba(34,50,77,.07);overflow:hidden"">
-      <!-- Brand strip -->
       <div style=""height:6px;background:linear-gradient(90deg,{PRIMARY}, {SKY})""></div>
 
       <div style=""padding:22px 20px 8px 20px"">
@@ -487,28 +542,28 @@ $@"<!doctype html>
           <tbody>
             <tr>
               <td style=""width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}"">Događaj</td>
-              <td style=""padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}"">{H(k.nazivDogadjaja) ?? "Događaj"}</td>
+              <td style=""padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}"">{(string.IsNullOrWhiteSpace(k.nazivDogadjaja) ? "Događaj" : H(k.nazivDogadjaja))}</td>
             </tr>
             {(string.IsNullOrWhiteSpace(k.lokacijaDogadjaja) ? "" : $@"<tr>
               <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Lokacija</td>
               <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(k.lokacijaDogadjaja)}</td>
             </tr>")}
-            {(string.IsNullOrWhiteSpace(startDateLabel) ? "" : $@"<tr>
+            <tr>
               <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Datum početka</td>
-              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(startDateLabel)}</td>
-            </tr>")}
-            {(string.IsNullOrWhiteSpace(startTimeLabel) ? "" : $@"<tr>
+              <td style='padding:10px 8px;color:{TEXT};border-bottom:1 solid {SOFT}'>{H(ND(startDateLabel))}</td>
+            </tr>
+            <tr>
               <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Vreme početka</td>
-              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(startTimeLabel)}</td>
-            </tr>")}
-            {(string.IsNullOrWhiteSpace(endDateLabel) ? "" : $@"<tr>
+              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(ND(startTimeLabel))}</td>
+            </tr>
+            <tr>
               <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Datum kraja</td>
-              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(endDateLabel)}</td>
-            </tr>")}
-            {(string.IsNullOrWhiteSpace(endTimeLabel) ? "" : $@"<tr>
+              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(ND(endDateLabel))}</td>
+            </tr>
+            <tr>
               <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Vreme kraja</td>
-              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(endTimeLabel)}</td>
-            </tr>")}
+              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(ND(endTimeLabel))}</td>
+            </tr>
             {(string.IsNullOrWhiteSpace(k.narudzbenica) ? "" : $@"<tr>
               <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700'>Narudžbenica</td>
               <td style='padding:10px 8px;color:{TEXT}'>#{H(k.narudzbenica)}</td>
@@ -526,7 +581,6 @@ $@"<!doctype html>
         </div>
       </div>
 
-      <!-- Footer -->
       <div style=""padding:12px 20px;color:{SUBTEXT};font-size:12px;border-top:1px solid {SOFT}"">
         © {DateTime.Now.Year} IMI Event
       </div>
@@ -571,7 +625,7 @@ $@"<!doctype html>
 
             using var client = new SmtpClient();
             await client.ConnectAsync(host, port, useStartTls ? SecureSocketOptions.StartTls : SecureSocketOptions.Auto, ct);
-            client.AuthenticationMechanisms.Remove("XOAUTH2"); // koristimo App Password / basic auth
+            client.AuthenticationMechanisms.Remove("XOAUTH2");
 
             if (!string.IsNullOrWhiteSpace(user))
                 await client.AuthenticateAsync(user, pass, ct);
@@ -624,14 +678,11 @@ $@"<!doctype html>
             if (string.IsNullOrWhiteSpace(key))
                 return (null, null, key);
 
-            // 1) po modelu
             var karta = await _kupljene.Find(x => x.id == key).FirstOrDefaultAsync(ct);
 
-            // 2) po narudžbenici
             if (karta is null)
                 karta = await _kupljene.Find(x => x.narudzbenica == key).FirstOrDefaultAsync(ct);
 
-            // 3) raw fallback (uklj. _id)
             BsonDocument? rawDoc = null;
             if (karta is null)
             {
@@ -704,11 +755,9 @@ $@"<!doctype html>
             if (string.IsNullOrWhiteSpace(s)) return null;
             s = s.Trim();
 
-            // 1) generički parse (hvata ISO, "yyyy-MM-dd", itd.)
             if (DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var any))
                 return any;
 
-            // 2) česti formati
             var formats = new[]
             {
                 "yyyy-MM-dd", "dd.MM.yyyy", "yyyy/MM/dd",
@@ -728,7 +777,6 @@ $@"<!doctype html>
             if (string.IsNullOrWhiteSpace(s)) return null;
             s = s.Trim();
 
-            // generički pokušaj
             if (DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.NoCurrentDateDefault, out var any))
                 return any;
 
@@ -742,57 +790,87 @@ $@"<!doctype html>
         private static string FormatDate(DateTime d) => d.ToString("dd.MM.yyyy", SrLatn);
         private static string FormatTime(DateTime d) => d.ToString("HH:mm", SrLatn);
 
-        private static string FormatDateOrDateTime(DateTime d)
+        private static string FormatDateOnlyString(string raw) => raw;
+
+        private static string FormatTimeOnlyString(string raw)
         {
-            return d.TimeOfDay.TotalSeconds > 0
-                ? d.ToString("dd.MM.yyyy HH:mm", SrLatn)
-                : d.ToString("dd.MM.yyyy", SrLatn);
+            if (TimeSpan.TryParse(raw, out var ts))
+                return new DateTime(1, 1, 1, ts.Hours, ts.Minutes, 0).ToString("HH:mm", SrLatn);
+            return raw;
         }
 
-        /// <summary>Vrati lepo formatiran label: "dd.MM.yyyy HH:mm", ili samo datum/vreme ako drugo fali. Ako datum string već sadrži vreme, iskoristi ga.</summary>
-        private static string FormatDateTimeLabel(string? dateStr, string? timeStr)
+        private static (string dateLabel, string timeLabel) MakeDateTimeLabels(string? dateStr, string? timeStr)
         {
-            var d = TryParseDateOrDateTime(dateStr);
-            var t = TryParseTime(timeStr);
-
-            if (d == null && t == null) return "";
-
-            // Ako datum već sadrži vreme – iskoristi ga
-            if (d != null && d.Value.TimeOfDay.TotalSeconds > 0 && t == null)
-                return FormatDateOrDateTime(d.Value);
-
-            if (d != null && t != null)
-            {
-                var combined = new DateTime(d.Value.Year, d.Value.Month, d.Value.Day, t.Value.Hour, t.Value.Minute, 0);
-                return $"{FormatDate(combined)} {FormatTime(combined)}";
-            }
-
-            if (d != null) return FormatDateOrDateTime(d.Value);
-            if (t != null) return FormatTime(t.Value);
-
-            return "";
-        }
-
-        /// <summary>PAR ODVOJENIH LABELA: (Datum, Vreme). Ako je vreme prazno, a datum ima vreme u sebi – izvući vreme iz datuma.</summary>
-        private static (string dateLabel, string timeLabel) BuildDateTimePair(string? dateStr, string? timeStr)
-        {
-            var d = TryParseDateOrDateTime(dateStr);
-            var t = TryParseTime(timeStr);
-
             string dateLabel = "";
             string timeLabel = "";
 
+            var d = TryParseDateOrDateTime(dateStr);
+            var t = TryParseTime(timeStr);
+
             if (d != null) dateLabel = FormatDate(d.Value);
             if (t != null) timeLabel = FormatTime(t.Value);
-            else if (d != null && d.Value.TimeOfDay.TotalSeconds > 0)
-                timeLabel = FormatTime(d.Value);
+
+            if (string.IsNullOrWhiteSpace(dateLabel) && !string.IsNullOrWhiteSpace(dateStr))
+                dateLabel = FormatDateOnlyString(dateStr.Trim());
+            if (string.IsNullOrWhiteSpace(timeLabel) && !string.IsNullOrWhiteSpace(timeStr))
+                timeLabel = FormatTimeOnlyString(timeStr.Trim());
 
             return (dateLabel, timeLabel);
         }
 
+        /// <summary>
+        /// Pročitaj string iz raw sesije[0], podržava:
+        ///  - različit casing (DatumPocetka),
+        ///  - BsonDateTime (datum: yyyy-MM-dd, vreme: HH:mm),
+        ///  - epoch seconds/millis,
+        ///  - fallback ToString().
+        /// </summary>
+        private static string? GetRawSesijaString(BsonDocument? raw, string key)
+        {
+            if (raw == null) return null;
+            try
+            {
+                if (!raw.TryGetValue("sesije", out var arr) || !arr.IsBsonArray) return null;
+                var first = arr.AsBsonArray.FirstOrDefault();
+                if (first == null || !first.IsBsonDocument) return null;
+                var doc = first.AsBsonDocument;
+
+                var names = new[] { key, char.ToUpperInvariant(key[0]) + key.Substring(1) };
+                foreach (var name in names)
+                {
+                    if (!doc.TryGetValue(name, out var v)) continue;
+
+                    if (v.IsString) return v.AsString?.Trim();
+
+                    if (v.IsBsonDateTime)
+                    {
+                        var isTime = name.IndexOf("vreme", StringComparison.OrdinalIgnoreCase) >= 0;
+                        var dt = v.AsBsonDateTime.ToLocalTime();
+                        return isTime ? dt.ToString("HH:mm") : dt.ToString("yyyy-MM-dd");
+                    }
+
+                    if (v.IsInt64 || v.IsInt32 || v.IsDouble || v.IsDecimal128)
+                    {
+                        var isTime = name.IndexOf("vreme", StringComparison.OrdinalIgnoreCase) >= 0;
+                        double n = v.IsDecimal128 ? (double)v.AsDecimal128 : v.ToDouble();
+                        DateTimeOffset dto;
+                        if (n > 1e12) dto = DateTimeOffset.FromUnixTimeMilliseconds((long)n);
+                        else if (n > 1e9) dto = DateTimeOffset.FromUnixTimeSeconds((long)n);
+                        else return v.ToString();
+
+                        var dt = dto.LocalDateTime;
+                        return isTime ? dt.ToString("HH:mm") : dt.ToString("yyyy-MM-dd");
+                    }
+
+                    return v.ToString();
+                }
+                return null;
+            }
+            catch { return null; }
+        }
+
         // ====== Base64 decode za QR ======
 
-        // data:image/...;base64,... ili čist base64
         private static bool TryDecodeImageDataUrlOrBase64(string? input, out byte[] bytes)
         {
             bytes = Array.Empty<byte>();

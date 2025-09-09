@@ -136,18 +136,37 @@ const normalizeTicket = (raw) => {
   let groupKey = '0000-00-00';
   let timeRangeLabel = '';
 
+  // ovi nizovi će na kraju ići u objekat
+  let datumi = Array.isArray(datumOdrzavanja) ? [...datumOdrzavanja] : [];
+  let vremena = Array.isArray(vremeOdrzavanja) ? [...vremeOdrzavanja] : [];
+
   if (Array.isArray(datumOdrzavanja) && datumOdrzavanja.length) {
     const r = getDateRange(datumOdrzavanja);
-    dateLabel = r.label; groupKey = r.key;
-    if (Array.isArray(vremeOdrzavanja) && vremeOdrzavanja.length) {
-      const times = vremeOdrzavanja.filter(Boolean).map(String);
+    dateLabel = r.label;
+    groupKey = r.key;
+
+    if (vremena.length) {
+      const times = vremena.filter(Boolean).map(String);
       timeRangeLabel = times.join('  •  ');
     }
   } else if (Array.isArray(sesije) && sesije.length) {
     const s0 = sesije[0] || {};
     const sk = sesije[sesije.length - 1] || {};
-    const dStart = parseDateSafe(s0.datumPocetka);
-    const dEnd = parseDateSafe(sk.datumKraja);
+
+    // --- NOVO: iz sesija popuni datume/vremena ---
+    if (s0?.datumPocetka) datumi.push(String(s0.datumPocetka));
+    if (sk?.datumKraja && sk.datumKraja !== s0?.datumPocetka) {
+      datumi.push(String(sk.datumKraja));
+    }
+
+    if (s0?.vremePocetka) vremena.push(String(s0.vremePocetka));
+    if (sk?.vremeKraja && sk.vremeKraja !== s0?.vremePocetka) {
+      vremena.push(String(sk.vremeKraja));
+    }
+
+    // label i grouping
+    const dStart = parseDateSafe(s0?.datumPocetka);
+    const dEnd   = parseDateSafe(sk?.datumKraja);
     if (dStart && dEnd) {
       dateLabel = dStart.getTime() === dEnd.getTime()
         ? fmtDDMMYYYY(dStart)
@@ -157,8 +176,9 @@ const normalizeTicket = (raw) => {
       dateLabel = fmtDDMMYYYY(dStart);
       groupKey = `${dStart.getFullYear()}-${pad2(dStart.getMonth() + 1)}-${pad2(dStart.getDate())}`;
     }
-    const tStart = (s0.vremePocetka || '').trim();
-    const tEnd = (sk.vremeKraja || '').trim();
+
+    const tStart = (s0?.vremePocetka || '').trim();
+    const tEnd   = (sk?.vremeKraja   || '').trim();
     if (tStart && tEnd && tStart !== tEnd) timeRangeLabel = `${tStart} – ${tEnd}`;
     else if (tStart) timeRangeLabel = tStart;
   }
@@ -178,8 +198,8 @@ const normalizeTicket = (raw) => {
     nazivDogadjaja: raw.nazivDogadjaja || raw.NazivDogadjaja || 'Događaj',
     nazivKarte: raw.nazivKarte || raw.NazivKarte || 'Karta',
     lokacija: raw.lokacijaDogadjaja || raw.LokacijaDogadjaja || '',
-    datumi: Array.isArray(datumOdrzavanja) ? datumOdrzavanja : [],
-    vremena: Array.isArray(vremeOdrzavanja) ? vremeOdrzavanja : [],
+    datumi,               // << sada postoji i kad imaš samo sesije
+    vremena,              // << isto
     dateRangeLabel: dateLabel,
     timeRangeLabel,
     groupKey,
@@ -188,6 +208,7 @@ const normalizeTicket = (raw) => {
     slika: img,
     qrCode,
     qrValue: (narudzbenica || dbId || '').toString(),
+    sesije: sesije || [], // može ti zatrebati kasnije
   };
 };
 
@@ -220,12 +241,32 @@ const arrayBufferToBase64 = (buffer) => {
 };
 
 const buildPreviewPayload = (t) => {
-  const startDate = t.datumi?.[0] || '';
-  const endDate = t.datumi?.[t.datumi.length - 1] || '';
-  const startTime = t.vremena?.[0] || (t.timeRangeLabel?.split(' – ')[0] || '');
-  const endTime = (t.vremena && t.vremena.length > 1)
-    ? t.vremena[t.vremena.length - 1]
-    : (t.timeRangeLabel?.split(' – ')[1] || '');
+  // datumi/vremena iz polja
+  let startDate = (t.datumi && t.datumi[0]) || '';
+  let endDate   = (t.datumi && t.datumi.length > 1 && t.datumi[t.datumi.length - 1]) || '';
+
+  let startTime = (t.vremena && t.vremena[0]) || '';
+  let endTime   = (t.vremena && t.vremena.length > 1 && t.vremena[t.vremena.length - 1]) || '';
+
+  // fallback: ako i dalje prazno, probaj da izvučeš iz sesije
+  if ((!startDate || !endDate || !startTime || !endTime) && Array.isArray(t.sesije) && t.sesije.length) {
+    const s0 = t.sesije[0] || {};
+    const sk = t.sesije[t.sesije.length - 1] || {};
+    startDate ||= s0?.datumPocetka || '';
+    endDate   ||= sk?.datumKraja   || '';
+    startTime ||= s0?.vremePocetka || '';
+    endTime   ||= sk?.vremeKraja   || '';
+  }
+
+  // još jedan fallback za vreme (iz labela), čisto da bude robusno
+  if (!startTime && t.timeRangeLabel) {
+    const [a] = String(t.timeRangeLabel).split(' – ');
+    if (a) startTime = a.trim();
+  }
+  if (!endTime && t.timeRangeLabel && t.timeRangeLabel.includes(' – ')) {
+    const [, b] = String(t.timeRangeLabel).split(' – ');
+    if (b) endTime = b.trim();
+  }
 
   return {
     id: t.dbId || '',

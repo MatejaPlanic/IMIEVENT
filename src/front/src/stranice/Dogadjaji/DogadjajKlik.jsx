@@ -1,81 +1,1432 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import HederLogovan from "../../komponente/HederLogovan";
-import Loader, { CenteredLoader } from "../../komponente/Loader";
+import React, { useEffect, useState, useRef } from "react";
+import { useParams } from "react-router-dom";
+// Fi ikone su zamenjene inline SVG-ovima
+import "./DogadjajUredi.css";
+import UlogovanHeder from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
-import { MapContainer, TileLayer, Polygon, Marker, Popup, ZoomControl } from "react-leaflet";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-import "./DogadjajKlik.css";
-import config from "../../config"
-import profilslika from "./profil.png"
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
-  iconUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
-  shadowUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
-});
+import Loader, { CenteredLoader } from "../../komponente/Loader";
+import UslugaKartica from "../../komponente/UslugaKartica";
+import { v4 as uuidv4 } from "uuid";
+import { useNavigate } from "react-router-dom";
+import IzborKategorijaPopup from "../KreirajDogadjaj/IzborKategorijaPopup";
+import config from "../../config";
+const FiCalendar = (props) => (
+  <svg
+    {...props}
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="feather feather-calendar"
+  >
+    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+    <line x1="16" y1="2" x2="16" y2="6"></line>
+    <line x1="8" y1="2" x2="8" y2="6"></line>
+    <line x1="3" y1="10" x2="21" y2="10"></line>
+  </svg>
+);
+const FiClock = (props) => (
+  <svg
+    {...props}
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="feather feather-clock"
+  >
+    <circle cx="12" cy="12" r="10"></circle>
+    <polyline points="12 6 12 12 16 14"></polyline>
+  </svg>
+);
+const FiTrash2 = (props) => (
+  <svg
+    {...props}
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="feather feather-trash-2"
+  >
+    <polyline points="3 6 5 6 21 6"></polyline>
+    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+    <line x1="10" y1="11" x2="10" y2="17"></line>
+    <line x1="14" y1="11" x2="14" y2="17"></line>
+  </svg>
+);
+const FiPlusCircle = (props) => (
+  <svg
+    {...props}
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="feather feather-plus-circle"
+  >
+    <circle cx="12" cy="12" r="10"></circle>
+    <line x1="12" y1="8" x2="12" y2="16"></line>
+    <line x1="8" y1="12" x2="16" y2="12"></line>
+  </svg>
+);
+// Dodate Lucide ikone kao inline SVG komponente
+const FiTicket = (props) => (
+  <svg
+    {...props}
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M2 14.99V7c0-1.1.9-2 2-2h16c1.1 0 2 .9 2 2v7.99c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2z" />
+    <circle cx="8" cy="11" r="2" />
+    <path d="M12 11h8" />
+  </svg>
+);
+const FiPackage = (props) => (
+  <svg
+    {...props}
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M12.89 1.45l8 4A2 2 0 0 1 22 7.24v9.52a2 2 0 0 1-1.11 1.79l-8 4a2 2 0 0 1-1.79 0l-8-4a2 2 0 0 1-1.11-1.79V7.24a2 2 0 0 1 1.11-1.79l8-4a2 2 0 0 1 1.79 0z" />
+    <polyline points="2.32 6.78 12 12.55 21.68 6.78" />
+    <line x1="12" y1="22.55" x2="12" y2="12.55" />
+  </svg>
+);
+const FiMapPin = (props) => (
+  <svg
+    {...props}
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M12 21.7C17.3 17 22 13.5 22 10a8 8 0 0 0-16 0c0 3.5 4.7 7 10 11.7z" />
+    <circle cx="12" cy="10" r="3" />
+  </svg>
+);
+const FiInfo = (props) => (
+  <svg
+    {...props}
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="12" cy="12" r="10" />
+    <line x1="12" y1="16" x2="12" y2="12" />
+    <line x1="12" y1="8" x2="12" y2="8" />
+  </svg>
+);
+const FiTag = (props) => (
+  <svg
+    {...props}
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M20.5 4.5l-1.5-1.5a2.12 2.12 0 0 0-3 0L3 16v5h5L20.5 7.5a2.12 2.12 0 0 0 0-3z" />
+    <polyline points="14.5 3.5 17 6 20.5 2.5" />
+    <line x1="17.5" y1="6.5" x2="10" y2="14" />
+  </svg>
+);
+const FiDollarSign = (props) => (
+  <svg
+    {...props}
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <line x1="12" y1="1" x2="12" y2="23" />
+    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+  </svg>
+);
+const FiUsers = (props) => (
+  <svg
+    {...props}
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+  </svg>
+);
+const FiGrid3X3 = (props) => (
+  <svg
+    {...props}
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+    <line x1="12" y1="3" x2="12" y2="21" />
+    <line x1="3" y1="12" x2="21" y2="12" />
+    <line x1="3" y1="9" x2="21" y2="9" />
+    <line x1="3" y1="15" x2="21" y2="15" />
+    <line x1="9" y1="3" x2="9" y2="21" />
+    <line x1="15" y1="3" x2="15" y2="21" />
+  </svg>
+);
 
-const TABOVI = [
-  "O događaju",
-  "Mapa",
-  "Karte",
-  "Galerija",
-  "Resursi",
-  "O organizatoru",
-];
 
-function todayString() {
-  const d = new Date();
-  return d.toISOString().split("T")[0];
-}
 
-function formatDatum(dt) {
-  if (!dt) return "";
-  return new Date(dt).toLocaleDateString("sr-Latn-RS", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-function formatVreme(vreme) {
-  if (!vreme) return "";
-  if (String(vreme).length > 5) return String(vreme).substring(0, 5);
-  return vreme;
-}
-function sesijePeriod(sesije) {
-  if (!sesije?.length) return "";
-  const datumi = sesije.map((s) => new Date(s.datumPocetka));
-  const min = new Date(Math.min(...datumi));
-  const max = new Date(Math.max(...datumi));
-  if (min.getTime() === max.getTime()) return formatDatum(min);
-  return `${formatDatum(min)} - ${formatDatum(max)}`;
-}
-function minCenaKarta(karte) {
-  if (!karte?.length) return null;
-  return Math.min(...karte.map((k) => +k.cena || 0));
-}
-
-export default function DogadjajKlik() {
-  const { id } = useParams();
+export default function DogadjajUredi() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState(0);
+  const [prikazPotvrdeBrisanja, setPrikazPotvrdeBrisanja] = useState(false);
+  const [uspesnoObrisan, setUspesnoObrisan] = useState(false);
+  const { id } = useParams();
+  const [prikazProvereCuvanja, setPrikazProvereCuvanja] = useState(false);
   const [dogadjaj, setDogadjaj] = useState(null);
+  const [prikazKarte, setPrikazKarte] = useState(true);
+  const [prikazResurs, setPrikazResurs] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [selectedImage, setSelectedImage] = useState(null); 
-  const [showModal, setShowModal] = useState(false);
-  const openImageModal = (imageSrc) => {
-    setSelectedImage(imageSrc);
-    setShowModal(true);
+  const [noveSesijePoKarti, setNoveSesijePoKarti] = useState({});
+  const [kreirajPodDogadjajOpen, setKreirajPodDogadjajOpen] = useState(false);
+  const [showUslugePopup, setShowUslugePopup] = useState(false);
+  const [selektovaneUsluge, setSelektovaneUsluge] = useState([]);
+  const [otvorenUslugePopup, setOtvorenUslugePopup] = useState(null);
+  const [nazivPodDogadjaja, setNazivPodDogadjaja] = useState("");
+  const [opisPodDogadjaja, setOpisPodDogadjaja] = useState("");
+  const [slikaPodDogadjaja, setSlikaPodDogadjaja] = useState(null);
+  const [sesijePodDogadjaja, setSesijePodDogadjaja] = useState([]);
+  const [podErr, setPodErr] = useState("");
+  const [sesijaErr, setSesijaErr] = useState("");
+  const [editPodId, setEditPodId] = useState(null); // null => create, otherwise edit
+  const [novaSesijapod, setNovaSesijapod] = useState({
+    pocetanDatum: "",
+    pocetnoVreme: "",
+    krajnjiDatum: "",
+    krajnjeVreme: "",
+  });
+  const LOKACIJE_KOORDINATE = {
+  Beograd: [44.8125, 20.4612],
+  "Novi Sad": [45.255, 19.845],
+  Niš: [43.3209, 21.8958],
+  Kragujevac: [44.0128, 20.911],
+  Subotica: [46.1003, 19.6657],
+  Zrenjanin: [45.3836, 20.3991],
+  Pančevo: [44.8708, 20.6403],
+  Čačak: [43.8914, 20.3497],
+  "Novi Pazar": [43.1367, 20.5122],
+  Kraljevo: [43.7244, 20.687],
+  Smederevo: [44.6636, 20.9275],
+  Leskovac: [42.9981, 21.9461],
+  Užice: [43.8546, 19.8488],
+  Valjevo: [44.2751, 19.898],
+  Vranje: [42.5514, 21.8956],
+  Šabac: [44.7503, 19.6906],
+  Požarevac: [44.6213, 21.1878],
+  Sombor: [45.7742, 19.1121],
+  Pirot: [43.1531, 22.5859],
+  Zaječar: [43.9036, 22.2736],
+  Drugo: [44.8125, 20.4612],
+};
+  function formatDatumDMY(dt) {
+  if (!dt) return "";
+  const d = new Date(dt);
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = d.getFullYear();
+  return `${day}/${month}/${year}`;
+}
+  const sviDatumiGlavnogDogadjaja = (dogadjaj?.sesije || []).flatMap(
+    (sesija) => {
+      const datumi = [];
+      let currentDate = new Date(sesija.datumPocetka);
+      const endDate = new Date(sesija.datumKraja);
+      while (currentDate <= endDate) {
+        datumi.push(currentDate.toISOString().substring(0, 10));
+        currentDate.setDate(currentDate.getDate() + 1);
+      }
+      return datumi;
+    }
+  );
+  const syncKarteSaUslugama = () => {
+    setDogadjaj((prev) => {
+      const noveKarte = prev?.karte?.map((karta) => {
+        if (!karta.usluge) return karta;
+
+        const noveUsluge = karta.usluge
+          .map((usluga) => {
+            const uslugaDogadjaja = prev.usluge.find((u) => u.id === usluga.id);
+            if (!uslugaDogadjaja) return null;
+
+            const validniPaketi = usluga.izabraniPaket.filter((paket) =>
+              uslugaDogadjaja.izabraniPaket.some((dp) => dp.id === paket.id)
+            );
+
+            if (validniPaketi.length === 0) return null;
+
+            return { ...usluga, izabraniPaket: validniPaketi };
+          })
+          .filter(Boolean);
+
+        return { ...karta, usluge: noveUsluge };
+      });
+
+      return { ...prev, karte: noveKarte };
+    });
+
+    // isto uradi i za novaKarta
+    setNovaKarta((prev) => {
+      if (!prev?.usluge) return prev;
+
+      const noveUsluge = prev.usluge
+        .map((usluga) => {
+          const uslugaDogadjaja = dogadjaj.usluge.find(
+            (u) => u.id === usluga.id
+          );
+          if (!uslugaDogadjaja) return null;
+
+          const validniPaketi = usluga.izabraniPaket.filter((paket) =>
+            uslugaDogadjaja.izabraniPaket.some((dp) => dp.id === paket.id)
+          );
+
+          if (validniPaketi.length === 0) return null;
+
+          return { ...usluga, izabraniPaket: validniPaketi };
+        })
+        .filter(Boolean);
+
+      return { ...prev, usluge: noveUsluge };
+    });
   };
 
-  const closeImageModal = () => {
-    setSelectedImage(null);
-    setShowModal(false);
+  useEffect(() => {
+    syncKarteSaUslugama();
+  }, [dogadjaj?.usluge]);
+  useEffect(() => {
+    const generisiVremena = (startSati, startMinuti, endSati, endMinuti) => {
+      let vremena = [];
+      let currentTime = new Date();
+      currentTime.setHours(startSati, startMinuti, 0, 0);
+
+      const endTime = new Date();
+      endTime.setHours(endSati, endMinuti, 0, 0);
+
+      if (currentTime > endTime) {
+        return [];
+      }
+
+      while (currentTime <= endTime) {
+        vremena.push(
+          currentTime.toLocaleTimeString("sr-RS", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        );
+        currentTime.setMinutes(currentTime.getMinutes() + 15);
+      }
+      return vremena;
+    };
+
+    const pocetniDatumGlavnog =
+      dogadjaj?.sesije?.length > 0 ? dogadjaj.sesije[0].datumPocetka : null;
+    const krajnjiDatumGlavnog =
+      dogadjaj?.sesije?.length > 0
+        ? dogadjaj.sesije[dogadjaj.sesije.length - 1].datumKraja
+        : null;
+    const prviDatumGlavnogObj = dogadjaj?.sesije?.find(
+      (s) => s.datumPocetka === pocetniDatumGlavnog
+    );
+    const poslednjiDatumGlavnogObj = dogadjaj?.sesije?.find(
+      (s) => s.datumKraja === krajnjiDatumGlavnog
+    );
+
+    if (novaSesijapod.pocetanDatum) {
+      let pocetnoVremeStart, pocetnoVremeEnd;
+      if (novaSesijapod.pocetanDatum === pocetniDatumGlavnog) {
+        pocetnoVremeStart = prviDatumGlavnogObj.vremePocetka.substring(0, 5);
+        pocetnoVremeEnd = "23:59";
+      } else if (novaSesijapod.pocetanDatum === krajnjiDatumGlavnog) {
+        pocetnoVremeStart = "00:00";
+        pocetnoVremeEnd = poslednjiDatumGlavnogObj.vremeKraja.substring(0, 5);
+      } else {
+        pocetnoVremeStart = "00:00";
+        pocetnoVremeEnd = "23:59";
+      }
+      const [startSati, startMinuti] = pocetnoVremeStart.split(":").map(Number);
+      const [endSati, endMinuti] = pocetnoVremeEnd.split(":").map(Number);
+      setDostupnaVremenaPocetak(
+        generisiVremena(startSati, startMinuti, endSati, endMinuti)
+      );
+    } else {
+      setDostupnaVremenaPocetak([]);
+    }
+
+    if (novaSesijapod.krajnjiDatum && novaSesijapod.pocetnoVreme) {
+      let krajnjeVremeStart, krajnjeVremeEnd;
+      const pocetniDatum = new Date(novaSesijapod.pocetanDatum);
+      const krajnjiDatum = new Date(novaSesijapod.krajnjiDatum);
+
+      if (pocetniDatum.getTime() === krajnjiDatum.getTime()) {
+        krajnjeVremeStart = novaSesijapod.pocetnoVreme;
+        krajnjeVremeEnd =
+          novaSesijapod.pocetanDatum === krajnjiDatumGlavnog
+            ? poslednjiDatumGlavnogObj.VremeKraja.substring(0, 5)
+            : "23:59";
+      } else {
+        krajnjeVremeStart = "00:00";
+        krajnjeVremeEnd =
+          novaSesijapod.krajnjiDatum === krajnjiDatumGlavnog
+            ? poslednjiDatumGlavnogObj.VremeKraja.substring(0, 5)
+            : "23:59";
+      }
+
+      const [startSati, startMinuti] = krajnjeVremeStart
+        ?.split(":")
+        .map(Number);
+      const [endSati, endMinuti] = krajnjeVremeEnd?.split(":").map(Number);
+      setDostupnaVremenaKraj(
+        generisiVremena(startSati, startMinuti, endSati, endMinuti)
+      );
+    } else {
+      setDostupnaVremenaKraj([]);
+    }
+  }, [
+    novaSesijapod?.pocetanDatum,
+    novaSesijapod?.krajnjiDatum,
+    novaSesijapod?.pocetnoVreme,
+    dogadjaj?.sesije,
+  ]);
+  const jedinstveniDatumi = [...new Set(sviDatumiGlavnogDogadjaja)].sort();
+  const [dostupnaVremenaPocetak, setDostupnaVremenaPocetak] = useState([]);
+  const [dostupnaVremenaKraj, setDostupnaVremenaKraj] = useState([]);
+  const [podDogadjaji, setPodDogadjaji] = useState([]);
+  const [novaSesija, setNovaSesija] = useState({
+    datumPocetka: "",
+    vremePocetka: "",
+    datumKraja: "",
+    vremeKraja: "",
+  });
+
+  // Stanje za novu kartu
+  const [novaKarta, setNovaKarta] = useState({
+    naziv: "",
+    cena: "",
+    dostupneKarte: null, // null za neograničeno, broj za ograničeno
+    sesije: [],
+  });
+  // Stanje za inpute sesije za novu kartu
+  const [novaKartaNovaSesija, setNovaKartaNovaSesija] = useState({
+    datumPocetka: "",
+    vremePocetka: "",
+    datumKraja: "",
+    vremeKraja: "",
+  });
+
+  const [kartaError, setKartaError] = useState(""); // Greške za dodavanje nove karte
+  const [sesijaError, setSesijaError] = useState(""); // Greške za sesije događaja
+  const [nemaKarata, setNemaKarata] = useState(false);
+  // Stanje za greške pojedinačnih karata pri ažuriranju
+  const [kartaUpdateErrors, setKartaUpdateErrors] = useState({});
+  const [isServicePopupOpen, setIsServicePopupOpen] = useState(false);
+  const [isServiceLokalnaPopupOpen, setIsServiceLokalnaPopupOpen] =
+    useState(false);
+  const [selectedService, setSelectedService] = useState(null);
+  const [isAddServicePopupOpen, setIsAddServicePopupOpen] = useState(false);
+  // Funkcija za otvaranje popup-a sa detaljima usluge
+  const handleViewServiceDetails = (usluga, idx) => {
+    setSelectedService(usluga);
+    setSelectedServiceIdx(idx);
+    setIsServicePopupOpen(true);
   };
+  const PregledLokalne = (usluga, idx) => {
+    setSelectedService(usluga);
+    setSelectedServiceIdx(idx);
+    setIsServiceLokalnaPopupOpen(true);
+  };
+  function updatePodDogadjaji(noviPodDogadjaji) {
+    setDogadjaj((prev) => ({
+      ...prev,
+      podDogadjaji: noviPodDogadjaji,
+    }));
+  }
+  // Funkcija za otvaranje popup-a za dodavanje usluge
+  const handleAddServiceClick = () => {
+    setIsAddServicePopupOpen(true);
+  };
+
+  // Funkcija za zatvaranje svih popup-ova
+  const handleClosePopup = () => {
+    setIsServicePopupOpen(false);
+    setIsAddServicePopupOpen(false);
+    setSelectedService(null);
+  };
+
+  const [selectedServiceIdx, setSelectedServiceIdx] = useState(null);
+  const openPopup = (usluga, idx) => {
+    setSelectedService(usluga);
+    setSelectedServiceIdx(idx);
+    setIsServicePopupOpen(true);
+  };
+  const [confirmPopup, setConfirmPopup] = useState({
+    open: false,
+    uslugaIndex: null,
+    paketIndex: null,
+  });
+  const [imaKarata, setImaKarata] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalResurs, setModalResurs] = useState(null);
+  const [lokacijaFilter, setLokacijaFilter] = useState("");
+  const [pretragaFilter, setPretragaFilter] = useState("");
+  const [strana, setStrana] = useState();
+  const [velicinaStrane, setVelicinaStrane] = useState();
+  const [kategorijeFilter, setKategorijeFilter] = useState("");
+  const [usluga, setUsluga] = useState();
+  const [korisnik, setKorisnik] = useState();
+  const [izabraniPaket, setIzabraniPaket] = useState();
+  const [izabraniPaketi, setIzabraniPaketi] = useState([]);
+  const [nazivUsluge, setNazivUsluge] = useState("");
+  const [opisUsluge, setOpisUsluge] = useState("");
+  const [kolicinaUsluge, setKolicinaUsluge] = useState(0);
+  const [lokalniResursi, setLokalniResursi] = useState(null);
+  const [KreirajUsluguOpen, setKreirajUsluguOpen] = useState(false);
+
+  // === GALERIJA: refs & state ===
+const galleryInputRef = useRef(null);
+const replaceInputRef = useRef(null);
+const [replaceIdx, setReplaceIdx] = useState(null);
+
+const MAX_SLIKE = 20;
+const MAX_MB = 8;
+
+// Pretvori backend base64 (bez headera) u data URL za <img>
+const getEventGallerySrcs = (d) =>
+  (d?.slike || []).map((b64) =>
+    String(b64).startsWith("data:") ? b64 : `data:image/jpeg;base64,${b64}`
+  );
+
+// Dodavanje više fajlova odjednom
+const handleGalleryAdd = (e) => {
+  const files = Array.from(e.target.files || []);
+  if (files.length === 0) return;
+
+  // ograničenje broja
+  const preCount = dogadjaj?.slike?.length || 0;
+  if (preCount + files.length > MAX_SLIKE) {
+    alert(`Maksimalno ${MAX_SLIKE} slika po događaju.`);
+    return;
+  }
+
+  const readers = [];
+  files.forEach((file) => {
+    if (!file.type.startsWith("image/")) return;
+    if (file.size > MAX_MB * 1024 * 1024) {
+      alert(`"${file.name}" je veća od ${MAX_MB} MB.`);
+      return;
+    }
+    const fr = new FileReader();
+    fr.onload = () => {
+      const dataUrl = String(fr.result || "");
+      const base64 = dataUrl.split(",")[1] || "";
+      setDogadjaj((prev) => ({
+        ...prev,
+        slike: [...(prev.slike || []), base64],
+      }));
+    };
+    fr.readAsDataURL(file);
+    readers.push(fr);
+  });
+
+  // reset input da dozvoli ponovno biranje istih fajlova
+  e.target.value = "";
+};
+
+// Brisanje po indeksu
+const removeGalleryImage = (idx) => {
+  setDogadjaj((prev) => {
+    const next = [...(prev.slike || [])];
+    const removed = next[idx];
+
+    next.splice(idx, 1);
+
+    // ako je naslovna ista kao uklonjena, pokušaj setovati novu (prva) ili null
+    let slika = prev.slika || null;
+    if (slika && (slika === removed || `data:image/jpeg;base64,${slika}` === removed)) {
+      slika = next[0] || null;
+    }
+    return { ...prev, slike: next, slika };
+  });
+};
+
+// Zamena postojeće slike novom
+const startReplaceImage = (idx) => {
+  setReplaceIdx(idx);
+  replaceInputRef.current?.click();
+};
+
+const handleReplaceChange = (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  if (!file || replaceIdx == null) return;
+  if (!file.type.startsWith("image/")) {
+    alert("Izaberite sliku (JPG/PNG).");
+    return;
+  }
+  if (file.size > MAX_MB * 1024 * 1024) {
+    alert(`Slika je veća od ${MAX_MB} MB.`);
+    return;
+  }
+  const fr = new FileReader();
+  fr.onload = () => {
+    const dataUrl = String(fr.result || "");
+    const base64 = dataUrl.split(",")[1] || "";
+    setDogadjaj((prev) => {
+      const arr = [...(prev.slike || [])];
+      arr[replaceIdx] = base64;
+
+      // ako je zamijenjena baš naslovna (po istom base64), ažuriraj je
+      let slika = prev.slika;
+      const currentSrc = arr[replaceIdx];
+      if (slika && slika === currentSrc) {
+        slika = base64;
+      }
+      return { ...prev, slike: arr, slika };
+    });
+    setReplaceIdx(null);
+  };
+  fr.readAsDataURL(file);
+};
+
+// Postavi sliku iz galerije kao naslovnu (cover)
+const setAsCoverFromGallery = (idx) => {
+  setDogadjaj((prev) => {
+    const arr = [...(prev.slike || [])];
+    if (idx < 0 || idx >= arr.length) return prev;
+    const [picked] = arr.splice(idx, 1);
+    arr.unshift(picked); // naslovna je uvek arr[0]
+    return { ...prev, slike: arr };
+  });
+};
+
+// Jednostavno pomeranje levo/desno
+const moveImage = (idx, dir) => {
+  setDogadjaj((prev) => {
+    const arr = [...(prev.slike || [])];
+    const ni = idx + dir;
+    if (ni < 0 || ni >= arr.length) return prev;
+    [arr[idx], arr[ni]] = [arr[ni], arr[idx]];
+    return { ...prev, slike: arr };
+  });
+};
+
+  function handleAddTvojaUsluga(usluga) {
+
+    const noviNiz = [...(dogadjaj.tvojeUsluge || []), usluga];
+    dogadjaj.tvojeUsluge = noviNiz;
+
+
+  }
+
+  function handleAddPaket(resurs, paket) {
+    setIzabraniPaketi((prev) => {
+      const postoji = prev.some((p) => p.id === paket.id);
+
+      if (postoji) {
+        return prev.map((p) => (p.id === paket.id ? paket : p));
+      }
+
+      return [...prev, paket];
+    });
+  }
+
+  function handleRemovePaket(resursId, paketid) {
+    setIzabraniPaketi((prev) => prev.filter((p) => !(p.paketid === paketid)));
+
+    const key = `${resursId}-${paketid}`;
+    setCheckedMap((prev) => {
+      const updatedMap = { ...prev };
+      delete updatedMap[key];
+      return updatedMap;
+    });
+  }
+  function handleAddResurs(resurs, paketi) {
+    const base64slike =
+      resurs?.slike && resurs?.slike?.length > 0 ? resurs?.slike : null;
+
+    const usluge = dogadjaj.usluge || [];
+
+    // Proveri da li usluga već postoji
+    const postojiUsluga = usluge.find((u) => u.id === resurs.id);
+
+    let noviNiz;
+    if (postojiUsluga) {
+      // Ako postoji → zadrži sve isto osim paketa (overwrite)
+      noviNiz = usluge.map((u) =>
+        u.id === resurs.id ? { ...u, izabraniPaket: paketi } : u
+      );
+    } else {
+      // Ako ne postoji → napravi novu uslugu
+      const novi = {
+        id: resurs.id,
+        naziv: resurs.naziv,
+        lokacija: resurs.lokacija,
+        slike: base64slike,
+        opis: resurs.opis || "",
+        izabraniPaket: paketi,
+      };
+
+      noviNiz = [...usluge, novi];
+    }
+
+    // ažuriraj usluge
+    dogadjaj.usluge = noviNiz;
+
+
+
+    // resetuj izabrane pakete i checkboxe
+    setIzabraniPaketi([]);
+    setCheckedMap({});
+    setModalResurs(null);
+    setUsluga(null);
+  }
+  const handleRemoveKarta = (index) => {
+    const updatedKarte = [...dogadjaj.karte];
+    updatedKarte.splice(index, 1); // izbaci kartu na poziciji index
+    setDogadjaj({ ...dogadjaj, karte: updatedKarte });
+  };
+  function handleAddPodDogadjaj() {
+    // Validacija kao u create flow
+    if (!nazivPodDogadjaja.trim()) {
+      setPodErr("Unesite naziv poddogađaja.");
+      return;
+    }
+    if (sesijePodDogadjaja.length === 0) {
+      setPodErr("Dodajte barem jednu sesiju poddogađaja.");
+      return;
+    }
+    setPodErr("");
+
+    if (editPodId) {
+      // update existing
+      const updated = podDogadjaji.map((p) =>
+        p.id === editPodId
+          ? {
+              ...p,
+              naziv: nazivPodDogadjaja,
+              opis: opisPodDogadjaja,
+              slika: slikaPodDogadjaja,
+              sesije: sesijePodDogadjaja,
+            }
+          : p
+      );
+      setPodDogadjaji(updated);
+      updatePodDogadjaji(updated);
+    } else {
+      // create new
+      const noviPodDogadjaj = {
+        id: uuidv4(),
+        naziv: nazivPodDogadjaja,
+        opis: opisPodDogadjaja,
+        slika: slikaPodDogadjaja,
+        sesije: sesijePodDogadjaja,
+      };
+      const next = [...podDogadjaji, noviPodDogadjaj];
+      setPodDogadjaji(next);
+      updatePodDogadjaji(next);
+    }
+    setKreirajPodDogadjajOpen(false);
+    setNazivPodDogadjaja("");
+    setOpisPodDogadjaja("");
+    setSlikaPodDogadjaja(null);
+    setSesijePodDogadjaja([]);
+    setSesijaErr("");
+    setPodErr("");
+    setEditPodId(null);
+  }
+  // === NOVO: naslovna slika događaja ===
+  const coverInputRef = useRef(null);
+  const [coverPreview, setCoverPreview] = useState(null);
+
+const getDogadjajCoverSrc = (d) => {
+  if (!d) return null;
+  if (d.slike?.length) return `data:image/jpeg;base64,${d.slike[0]}`;
+  if (d.slikaUrl) return d.slikaUrl;
+  return null;
+};
+
+  useEffect(() => {
+    setCoverPreview(getDogadjajCoverSrc(dogadjaj));
+  }, [dogadjaj]);
+
+  const handleCoverClick = () => coverInputRef.current?.click();
+
+  const handleCoverChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      alert("Izaberite sliku (JPG/PNG).");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+  const dataUrl = String(reader.result || "");
+  const base64 = dataUrl.split(",")[1] || "";
+
+  setDogadjaj((prev) => {
+    const arr = [...(prev.slike || [])];
+    const dupIdx = arr.indexOf(base64);
+    if (dupIdx > -1) arr.splice(dupIdx, 1); 
+    arr.unshift(base64); 
+    return { ...prev, slike: arr };
+  });
+  setCoverPreview(dataUrl); 
+};
+    reader.readAsDataURL(file);
+  };
+
+  const ukloniSlikuDogadjaja = (e) => {
+  e?.stopPropagation?.();
+  setDogadjaj((prev) => {
+    const arr = [...(prev.slike || [])];
+    if (arr.length) arr.shift(); 
+    return { ...prev, slike: arr };
+  });
+};
+
+  function handleRemovePodDogadjaj(id) {
+    const noviPodDogadjaji = podDogadjaji.filter((p) => p.id !== id);
+    setPodDogadjaji(noviPodDogadjaji);
+    updatePodDogadjaji(noviPodDogadjaji);
+  }
+
+  const [checkedMap, setCheckedMap] = useState({});
+  const gradovi = [
+    "Beograd",
+    "Novi Sad",
+    "Niš",
+    "Kragujevac",
+    "Subotica",
+    "Zrenjanin",
+    "Pančevo",
+    "Čačak",
+    "Novi Pazar",
+    "Kraljevo",
+    "Smederevo",
+    "Leskovac",
+    "Užice",
+    "Valjevo",
+    "Vranje",
+    "Šabac",
+    "Požarevac",
+    "Sombor",
+    "Pirot",
+    "Zaječar",
+    "Drugo",
+  ];
+  const kategorijeOpcije = {
+    Muzika: ["Koncerti", "Festivali", "Klubovi", "Klasika"],
+    "Sport i rekreacija": ["Utakmice", "Turniri", "Trke", "Planinarenje"],
+    "Edukacija i karijera": [
+      "Konferencije",
+      "Radionice",
+      "Seminari",
+      "Umrežavanje",
+    ],
+    "Umetnost i kultura": ["Pozorište", "Izložbe", "Film", "Balet"],
+    "Zabava i noćni život": ["Žurke", "Kvizovi", "Karaoke", "Standup"],
+    Drugo: [],
+  };
+  const sveKategorije = [
+    "Fotografisanje",
+    "Dizajn",
+    "Umetničke ",
+    "Šminkanje",
+    "Frizura",
+    "Programiranje",
+    "Konsalting",
+    "Pisanje",
+    "Prevod",
+    "Pravno savetovanje",
+    "Edukacija i časovi",
+    "Čišćenje",
+    "Popravke",
+    "Selidbe",
+    "Vrtlarstvo",
+    "Dekoracije",
+    "Ketering",
+    "DJ",
+    "Bend",
+    "Iznajmljivanje prostora",
+    "Negovatelji",
+    "Šetanje pasa",
+    "Čuvanje dece",
+    "Masaža",
+    "Relaksacija",
+    "Drugo",
+  ];
+  const [imaJos, setImaJos] = useState();
+  const [dostupneUsluge, setDostupneUsluge] = useState();
+  const fetchFiltered = async () => {
+    setImaJos(false);
+    try {
+      const res = await fetch(`${config.baseURL}/api/VratiParcijalnoUsluge`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          naziv: pretragaFilter,
+          lokacija: lokacijaFilter,
+          opis: "",
+          kategorija: kategorijeFilter,
+          strana: strana,
+          velicinastrane: velicinaStrane,
+        }),
+      });
+
+      const data = await res.json();
+      setDostupneUsluge(data.usluge);
+
+      setImaJos(data.hasNextPage);
+    } catch (err) {}
+  };
+  useEffect(() => {
+    const UzmiUsluguIKorisnika = async () => {
+      try {
+        const resUsluga = await fetch(
+          `${config.baseURL}/api/VratiUslugu?id=${modalResurs.id}`
+        );
+        const dataUsluga = await resUsluga.json();
+        setUsluga(dataUsluga);
+
+        const resKorisnik = await fetch(
+          `${config.baseURL}/api/VratiKorisnikaUsluga?idKorisnika=${dataUsluga.korisnikId}`
+        );
+        const dataKorisnik = await resKorisnik.json();
+        setKorisnik(dataKorisnik);
+
+        const opis = dataKorisnik.omeni || "";
+      } catch (err) {
+        console.error("Greška prilikom fetchovanja:", err);
+      }
+    };
+    fetchFiltered();
+    UzmiUsluguIKorisnika();
+  }, [modalResurs]);
+  const [dostupnaVremenaPocetakKarte, setDostupnaVremenaPocetakKarte] =
+    useState([]);
+  const [dostupnaVremenaKrajKarte, setDostupnaVremenaKrajKarte] = useState([]);
+  useEffect(() => {
+    const generisiVremena = (startSati, startMinuti, endSati, endMinuti) => {
+      let vremena = [];
+      let currentTime = new Date();
+      currentTime.setHours(startSati, startMinuti, 0, 0);
+
+      const endTime = new Date();
+      endTime.setHours(endSati, endMinuti, 0, 0);
+
+      if (
+        startSati > endSati ||
+        (startSati === endSati && startMinuti > endMinuti)
+      ) {
+        return [];
+      }
+
+      while (currentTime <= endTime) {
+        vremena.push(
+          currentTime.toLocaleTimeString("sr-RS", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        );
+        currentTime.setMinutes(currentTime.getMinutes() + 15);
+      }
+      return vremena;
+    };
+
+    const getSesijaZaDatum = (datum) => {
+      return dogadjaj?.sesije?.find((s) => {
+        const pocetak = new Date(s.datumPocetka);
+        const kraj = new Date(s.datumKraja);
+        const izabrani = new Date(datum);
+        return izabrani >= pocetak && izabrani <= kraj;
+      });
+    };
+
+    // Logika za pod-događaj (novaSesijapod)
+    if (novaSesijapod.pocetanDatum) {
+      let sesijaPocetka = getSesijaZaDatum(novaSesijapod.pocetanDatum);
+      let startVremePocetak = "00:00";
+      if (sesijaPocetka) {
+        startVremePocetak = sesijaPocetka.vremePocetka.substring(0, 5);
+      }
+      const [startSati, startMinuti] = startVremePocetak.split(":").map(Number);
+      setDostupnaVremenaPocetak(
+        generisiVremena(startSati, startMinuti, 23, 59)
+      );
+    } else {
+      setDostupnaVremenaPocetak([]);
+    }
+
+    if (novaSesijapod.krajnjiDatum && novaSesijapod.pocetnoVreme) {
+      let sesijaKraja = getSesijaZaDatum(novaSesijapod.krajnjiDatum);
+      let startVremeKraj = "00:00";
+      let endVremeKraj = "23:59";
+
+      if (novaSesijapod.pocetanDatum === novaSesijapod.krajnjiDatum) {
+        startVremeKraj = novaSesijapod.pocetnoVreme;
+        if (sesijaKraja) {
+          endVremeKraj = sesijaKraja.vremeKraja.substring(0, 5);
+        }
+      } else {
+        if (sesijaKraja) {
+          endVremeKraj = sesijaKraja.vremeKraja.substring(0, 5);
+        }
+      }
+
+      const [startSati, startMinuti] = startVremeKraj?.split(":").map(Number);
+      const [endSati, endMinuti] = endVremeKraj?.split(":").map(Number);
+      setDostupnaVremenaKraj(
+        generisiVremena(startSati, startMinuti, endSati, endMinuti)
+      );
+    } else {
+      setDostupnaVremenaKraj([]);
+    }
+  }, [
+    novaSesijapod?.pocetanDatum,
+    novaSesijapod?.krajnjiDatum,
+    novaSesijapod?.pocetnoVreme,
+    dogadjaj?.sesije,
+  ]);
+
+  useEffect(() => {
+    fetchFiltered();
+  }, [pretragaFilter, kategorijeFilter, lokacijaFilter, strana]);
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setDogadjaj((prev) => ({ ...prev, [name]: value }));
+  };
+
+  // Handler za promenu tipa broja karata za POSTOJEĆE karte
+  const handleTipBrojaKarataChange = (kartaIndex, tip) => {
+    const updatedKarte = [...dogadjaj.karte];
+    if (tip === "ograniceno") {
+      updatedKarte[kartaIndex].dostupneKarte =
+        updatedKarte[kartaIndex].dostupneKarte || 1; // podrazumevano 1
+    } else {
+      updatedKarte[kartaIndex].dostupneKarte = null;
+    }
+    setDogadjaj((prev) => ({ ...prev, karte: updatedKarte }));
+  };
+
+  // Handler za promenu broja karata za POSTOJEĆE karte
+  const handleBrojKarataChange = (kartaIndex, value) => {
+    const updatedKarte = [...dogadjaj.karte];
+    updatedKarte[kartaIndex].dostupneKarte = Number(value);
+    setDogadjaj((prev) => ({ ...prev, karte: updatedKarte }));
+  };
+  const minDateString2 = () => {
+    return dogadjaj?.sesije?.length > 0
+      ? new Date(dogadjaj.sesije[0].datumPocetka).toISOString().substring(0, 10)
+      : "";
+  };
+
+  const maxDateString2 = () => {
+    return dogadjaj?.sesije?.length > 0
+      ? new Date(dogadjaj.sesije[dogadjaj.sesije.length - 1].datumKraja)
+          .toISOString()
+          .substring(0, 10)
+      : "";
+  };
+  // Handler za dodavanje NOVE karte
+  const handleAddNewKarta = () => {
+    // Validacija pre dodavanja nove karte
+    if (!novaKarta.naziv || novaKarta.cena === "") {
+      setKartaError("Popunite naziv i cenu za novu kartu!");
+      return;
+    }
+    if (novaKarta.sesije.length === 0) {
+      setKartaError("Nova karta mora imati bar jednu sesiju!");
+      return;
+    }
+
+    setDogadjaj((prev) => ({
+      ...prev,
+      karte: [...(prev.karte || []), novaKarta],
+    }));
+    // Resetuj stanje nove karte
+    setNovaKarta({ naziv: "", cena: "", dostupneKarte: null, sesije: [] });
+    setNovaKartaNovaSesija({
+      datumPocetka: "",
+      vremePocetka: "",
+      datumKraja: "",
+      vremeKraja: "",
+    });
+    setKartaError(""); // Očisti grešku nakon uspešnog dodavanja
+    setNemaKarata(false); // Ako je prethodno bilo "nema karata", sada postoji
+  };
+  const todayString = () => {
+    const d = new Date();
+    return d.toISOString().split("T")[0];
+  };
+
+  const minDateString = () => todayString();
+  const [noveSesijeKarata, setNoveSesijeKarata] = useState({});
+
+  const [sesijaErrorkarte, setSesijaErrorkarte] = useState("");
+  const handleNovaSesijaChange = (index, name, value) => {
+    // Provera da li je noveSesijePoKarti niz; ako nije, kreiraj prazan niz
+    const currentSesije = Array.isArray(noveSesijePoKarti)
+      ? noveSesijePoKarti
+      : [];
+
+    // Kreiraj kopiju niza za ažuriranje stanja
+    const updatedSesije = [...currentSesije];
+
+    // Ako element na datom indeksu ne postoji, kreiraj ga kao prazan objekat
+    if (!updatedSesije[index]) {
+      updatedSesije[index] = {};
+    }
+
+    // Ažuriraj sesiju
+    updatedSesije[index] = { ...updatedSesije[index], [name]: value };
+
+    // Resetuj greške
+    setSesijaErrorkarte("");
+
+    // Logika validacije
+    const pocetanDatum = updatedSesije[index].datumPocetka;
+    const krajnjiDatum = updatedSesije[index].datumKraja;
+    const pocetnoVreme = updatedSesije[index].vremePocetka;
+    const krajnjeVreme = updatedSesije[index].vremeKraja;
+
+    if (name === "datumPocetka") {
+      updatedSesije[index].datumKraja = "";
+      updatedSesije[index].vremePocetka = "";
+      updatedSesije[index].vremeKraja = "";
+    } else if (name === "datumKraja") {
+      if (
+        pocetanDatum &&
+        krajnjiDatum &&
+        new Date(krajnjiDatum) < new Date(pocetanDatum)
+      ) {
+        setSesijaErrorkarte("Krajnji datum ne može biti pre početnog datuma.");
+        return;
+      }
+    }
+
+    // Provera da li sesija traje najmanje 60 minuta
+    if (pocetanDatum && krajnjiDatum && pocetnoVreme && krajnjeVreme) {
+      const start = new Date(`${pocetanDatum}T${pocetnoVreme}`);
+      const end = new Date(`${krajnjiDatum}T${krajnjeVreme}`);
+      const razlikaUMinutima = (end.getTime() - start.getTime()) / (1000 * 60);
+
+      if (razlikaUMinutima < 60) {
+        setSesijaErrorkarte("Sesija mora trajati najmanje 60 minuta.");
+        return;
+      }
+    }
+
+    setNoveSesijePoKarti(updatedSesije);
+  };
+  const  obrisiDogadjaj = (id) => {
+    
+    const token = localStorage.getItem("token");
+       
+              
+    (async() => {
+    const res = await fetch(`${config.baseURL}/api/dogadjaj/obrisi`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json",
+                Authorization: "Bearer " + token,
+      },
+      body: JSON.stringify({ IdDogadjaja: id }),
+    });
+    if(!res)
+      console.log("Greska pri brisanju");
+    if(res.ok)
+    {
+      navigate("/pocetna");
+    }
+  })();
+  };
+  const handleAddSesijaKarti = (karteIdx) => {
+    const novaSesija = noveSesijePoKarti[karteIdx];
+    if (!novaSesija) return;
+
+    // Ovde ubacuješ novu sesiju u kartu
+    setDogadjaj((prev) => {
+      const updated = { ...prev };
+      updated.karte = [...updated.karte];
+      updated.karte[karteIdx] = {
+        ...updated.karte[karteIdx],
+        sesije: [...(updated.karte[karteIdx].sesije || []), novaSesija],
+      };
+      return updated;
+    });
+
+    // resetuj privremena polja za tu kartu
+    setNoveSesijePoKarti((prev) => ({
+      ...prev,
+      [karteIdx]: {
+        datumPocetka: "",
+        vremePocetka: "",
+        datumKraja: "",
+        vremeKraja: "",
+      },
+    }));
+  };
+
+  const handleTogglePaket = (uslugaId, paketId) => {
+    if (!dogadjaj || !dogadjaj.usluge) return;
+
+    // nađi uslugu direktno po id-ju
+    const uslugaIndex = dogadjaj.usluge.findIndex((u) => u.id === uslugaId);
+    if (uslugaIndex === -1) return;
+
+    const usluga = dogadjaj.usluge[uslugaIndex];
+
+    // toggle logika:
+    const postoji = usluga.izabraniPaket.some((p) => p.id === paketId);
+    if (postoji) {
+      // ako postoji → izbaci ga
+      usluga.izabraniPaket = usluga.izabraniPaket.filter(
+        (p) => p.id !== paketId
+      );
+    } else {
+      // ako ne postoji → dodaj ga nazad (ako imaš izvor paketa)
+      const paketZaDodavanje = selectedService?.izabraniPaket.find(
+        (p) => p.id === paketId
+      );
+      if (paketZaDodavanje) {
+        usluga.izabraniPaket = [...usluga.izabraniPaket, paketZaDodavanje];
+      }
+    }
+
+    // ❗ ako nema više paketa u toj usluzi → obriši uslugu iz dogadjaj.usluge
+    if (usluga.izabraniPaket.length === 0) {
+      const noveUsluge = dogadjaj.usluge.filter((u) => u.id !== uslugaId);
+      setDogadjaj((prev) => ({ ...prev, usluge: noveUsluge }));
+    } else {
+      // update konkretne usluge u nizu
+      const noveUsluge = [...dogadjaj.usluge];
+      noveUsluge[uslugaIndex] = { ...usluga };
+      setDogadjaj((prev) => ({ ...prev, usluge: noveUsluge }));
+    }
+
+    // osveži popup detalj ako je otvoren
+    if (selectedService && selectedService.id === uslugaId) {
+      setSelectedService({ ...usluga });
+    }
+
+  };
+
+  // Handler za uklanjanje sesije za POSTOJEĆU kartu
+  const handleRemoveSesijaKarte = (kartaIndex, sesijaIndex) => {
+    const updatedKarte = [...dogadjaj.karte];
+    updatedKarte[kartaIndex] = {
+      ...updatedKarte[kartaIndex],
+      sesije: updatedKarte[kartaIndex].sesije.filter(
+        (_, i) => i !== sesijaIndex
+      ),
+    };
+    setDogadjaj((prev) => ({ ...prev, karte: updatedKarte }));
+  };
+
+  // Handleri za polja nove karte
+  const handleNewKartaChange = (e) => {
+    const { name, value } = e.target;
+    setNovaKarta((prev) => ({ ...prev, [name]: value }));
+  };
+
+  // Handleri za radio dugmiće tipa broja karata za NOVU kartu
+  const handleNewKartaTipBrojaKarataChange = (tip) => {
+    setNovaKarta((prev) => ({
+      ...prev,
+      dostupneKarte: tip === "ograniceno" ? prev.dostupneKarte || 1 : null,
+    }));
+  };
+
+  // Handleri za input broja karata za NOVU kartu
+  const handleNewKartaBrojKarataChange = (value) => {
+    setNovaKarta((prev) => ({ ...prev, dostupneKarte: Number(value) }));
+  };
+
+  // Handleri za inpute sesije za NOVU kartu
+  const handleNewKartaNovaSesijaChange = (name, value) => {
+    setNovaKartaNovaSesija((prev) => {
+      const updatedSesija = { ...prev, [name]: value };
+
+      // Resetuj greške
+      setKartaError("");
+
+      // Logika validacije preuzeta iz handleNovaSesijaChange
+      const pocetanDatum = updatedSesija.datumPocetka;
+      const krajnjiDatum = updatedSesija.datumKraja;
+      const pocetnoVreme = updatedSesija.vremePocetka;
+      const krajnjeVreme = updatedSesija.vremeKraja;
+
+      if (name === "datumPocetka") {
+        updatedSesija.datumKraja = "";
+        updatedSesija.vremePocetka = "";
+        updatedSesija.vremeKraja = "";
+      } else if (name === "datumKraja") {
+        if (
+          pocetanDatum &&
+          krajnjiDatum &&
+          new Date(krajnjiDatum) < new Date(pocetanDatum)
+        ) {
+          setKartaError("Krajnji datum ne može biti pre početnog datuma.");
+          return updatedSesija;
+        }
+      }
+
+      if (pocetanDatum && krajnjiDatum && pocetnoVreme && krajnjeVreme) {
+        const start = new Date(`${pocetanDatum}T${pocetnoVreme}`);
+        const end = new Date(`${krajnjiDatum}T${krajnjeVreme}`);
+        const razlikaUMinutima =
+          (end.getTime() - start.getTime()) / (1000 * 60);
+        if (razlikaUMinutima < 60) {
+          setKartaError("Sesija mora trajati najmanje 60 minuta.");
+          return updatedSesija;
+        }
+      }
+
+      return updatedSesija;
+    });
+  };
+  // Handler za dodavanje sesije za NOVU kartu
+  const handleAddNewKartaSesija = () => {
+    const { datumPocetka, vremePocetka, datumKraja, vremeKraja } =
+      novaKartaNovaSesija;
+    if (!datumPocetka || !vremePocetka || !datumKraja || !vremeKraja) {
+      setKartaError("Popunite sva polja za sesiju nove karte!");
+      return;
+    }
+    setNovaKarta((prev) => ({
+      ...prev,
+      sesije: [
+        ...(prev.sesije || []),
+        { datumPocetka, vremePocetka, datumKraja, vremeKraja },
+      ],
+    }));
+    setNovaKartaNovaSesija({
+      datumPocetka: "",
+      vremePocetka: "",
+      datumKraja: "",
+      vremeKraja: "",
+    }); // Resetuj inpute sesije za novu kartu
+    setKartaError(""); // Resetuj grešku nakon uspešnog dodavanja
+  };
+
+  // Handler za uklanjanje sesije za NOVU kartu
+  const handleRemoveNewKartaSesija = (sesijaIndex) => {
+    setNovaKarta((prev) => ({
+      ...prev,
+      sesije: prev.sesije.filter((_, i) => i !== sesijaIndex),
+    }));
+  };
+
+  // Handler za ažuriranje postojeće karte
+  const handleUpdateExistingKarta = (kartaIndex) => {
+    const currentKarta = dogadjaj.karte[kartaIndex];
+
+    if (!currentKarta.naziv || currentKarta.cena === "") {
+      setKartaUpdateErrors((prev) => ({
+        ...prev,
+        [kartaIndex]: "Popunite naziv i cenu za kartu!",
+      }));
+      return;
+    }
+    if (!currentKarta.sesije || currentKarta.sesije.length === 0) {
+      setKartaUpdateErrors((prev) => ({
+        ...prev,
+        [kartaIndex]: "Karta mora imati bar jednu sesiju!",
+      }));
+      return;
+    }
+
+    // Ovde bi išla logika za slanje podataka na backend (npr. PUT API poziv)
+    setKartaUpdateErrors((prev) => ({ ...prev, [kartaIndex]: "" })); // Očisti grešku ako je ažuriranje uspešno
+    // Primer: fetch(`/api/updateKarta/${currentKarta.id}`, { method: 'PUT', body: JSON.stringify(currentKarta) });
+  };
+  const [izabraneKategorije, setIzabraneKategorije] = useState(
+    dogadjaj?.kategorija || []
+  );
+  const [privremeneKategorije, setPrivremeneKategorije] = useState(
+    dogadjaj?.kategorija || []
+  );
+  const [popupOtvoren, setPopupOtvoren] = useState(false);
+  function otvoriKategorijePopup() {
+    setPrivremeneKategorije(izabraneKategorije);
+    setPopupOtvoren(true);
+  }
+  function sacuvajKategorije() {
+    setIzabraneKategorije(privremeneKategorije);
+    updateField();
+    setPopupOtvoren(false);
+  }
+  function updateField() {
+    dogadjaj.kategorija = privremeneKategorije;
+  }
   useEffect(() => {
     if (!id) return;
     const ac = new AbortController();
@@ -88,11 +1439,22 @@ export default function DogadjajKlik() {
         });
         const data = await res.json();
         if (!mounted) return;
+        data?.karte &&
+        data?.karte?.length > 0 &&
+        (data?.karte?.length == 1 && data?.karte[0]?.naziv != null
+          ? true
+          : false)
+          ? setNemaKarata(false)
+          : setNemaKarata(true);
+        setPrivremeneKategorije(data?.kategorija);
+        setPodDogadjaji(data?.podDogadjaji);
+        setIzabraneKategorije(data?.kategorija);
+
         setDogadjaj(data);
         setLoading(false);
+        // Prilagodite proveru da li ima karata - proverite da li je niz praza
 
-        // ne čekamo – ali i ovo zaštitimo od tokena koji može nestati
-  const token = localStorage.getItem("token");
+        const token = localStorage.getItem("token");
         if (token) {
           fetch(`${config.baseURL}/api/Aktivnost`, {
             method: "POST",
@@ -108,8 +1470,8 @@ export default function DogadjajKlik() {
           }).catch(() => {});
         }
       } catch (e) {
-        if (e.name !== "AbortError") {
-          if (mounted) setLoading(false);
+        if (e.name !== "AbortError" && mounted) {
+          setLoading(false);
         }
       }
     })();
@@ -120,712 +1482,2113 @@ export default function DogadjajKlik() {
     };
   }, [id]);
 
+  const PromeniNazivDogadjaja = (e) => {
+    setDogadjaj({ ...dogadjaj, [e.target.name]: e.target.value });
+  };
+
+  const handleAddSesija = () => {
+    const { datumPocetka, vremePocetka, datumKraja, vremeKraja } = novaSesija;
+    if (!datumPocetka || !vremePocetka || !datumKraja || !vremeKraja) {
+      setSesijaError("Popunite sva polja za sesiju!");
+      return;
+    }
+    setDogadjaj({
+      ...dogadjaj,
+      sesije: [
+        ...(dogadjaj.sesije || []),
+        { datumPocetka, vremePocetka, datumKraja, vremeKraja },
+      ],
+    });
+    setNovaSesija({
+      datumPocetka: "",
+      vremePocetka: "",
+      datumKraja: "",
+      vremeKraja: "",
+    });
+    setSesijaError("");
+  };
+
+  const handleAddSesijapod = () => {
+    if (
+      novaSesijapod.pocetanDatum &&
+      novaSesijapod.pocetnoVreme &&
+      novaSesijapod.krajnjiDatum &&
+      novaSesijapod.krajnjeVreme
+    ) {
+      setSesijePodDogadjaja((prev) => [...prev, novaSesijapod]);
+      setNovaSesijapod({
+        pocetanDatum: "",
+        pocetnoVreme: "",
+        krajnjiDatum: "",
+        krajnjeVreme: "",
+      });
+    }
+  };
+  const posaljiDogadjaj = async () => {
+    if (nemaKarata) dogadjaj.karte = null;
+
+    var cenaUsluga = 0;
+
+    for (var i = 0; i < dogadjaj.usluge.length; i++) {
+      for (var j = 0; j < dogadjaj.usluge[i].izabraniPaket.length; j++) {
+        cenaUsluga += dogadjaj.usluge[i].izabraniPaket[j].cenaUsluge || 0;
+      }
+    }
+
+    dogadjaj.cenaUsluga = cenaUsluga;
+    try {
+      // napravi plain klon (skida reaktivne reference)
+      const payload = JSON.parse(JSON.stringify(dogadjaj));
+
+      if (nemaKarata) payload.karte = null;
+
+      // --- NORMALIZACIJA MAPE ---
+      // ako nema mape uopšte, pošalji null da ne trigeruje Mapa.EventId validaciju
+      if (!payload.mapa || Object.keys(payload.mapa).length === 0) {
+        payload.mapa = null;
+      } else {
+        // obezbedi EventId
+        const evtId =
+          payload.mapa.eventId || payload.mapa.EventId || payload.id;
+        // backend često čita PascalCase – postavi ga eksplicitno
+        payload.mapa.EventId = evtId;
+        // (opciono) ukloni camelCase duplikat da bude čisto
+        delete payload.mapa.eventId;
+      }
+      // ---------------------------
+
+      const res = await fetch(`${config.baseURL}/api/dogadjaj`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || "Neuspešan zahtev");
+      }
+
+      const data = await res.json();
+      alert(data.poruka || "Uspešno sačuvano!");
+      // ... ostatak tvog koda (Aktivnost itd.)
+    } catch (error) {
+      console.error("❌ Došlo je do greške:", error);
+      alert("Greška prilikom slanja događaja!");
+    }
+  };
+
+  const handleRemoveSesija = (index) => {
+    setDogadjaj({
+      ...dogadjaj,
+      sesije: dogadjaj.sesije.filter((_, i) => i !== index),
+    });
+  };
+
+  // Sub-event helpers (parity with create flow)
+  const handleRemoveSesijaPod = (idx) => {
+    setSesijePodDogadjaja((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setSlikaPodDogadjaja(reader.result);
+    reader.readAsDataURL(file);
+  };
+
+  const closeSubEventModal = () => {
+    // reset form
+    setNazivPodDogadjaja("");
+    setOpisPodDogadjaja("");
+    setSlikaPodDogadjaja(null);
+    setSesijePodDogadjaja([]);
+    setNovaSesijapod({
+      pocetanDatum: "",
+      pocetnoVreme: "",
+      krajnjiDatum: "",
+      krajnjeVreme: "",
+    });
+    setPodErr("");
+    setSesijaErr("");
+    setEditPodId(null);
+    setKreirajPodDogadjajOpen(false);
+  };
+
+  const openEditPod = (pod) => {
+    setEditPodId(pod.id);
+    setNazivPodDogadjaja(pod.naziv || "");
+    setOpisPodDogadjaja(pod.opis || "");
+    setSlikaPodDogadjaja(pod.slika || null);
+    setSesijePodDogadjaja(pod.sesije || []);
+    setPodErr("");
+    setSesijaErr("");
+    setNovaSesijapod({
+      pocetanDatum: "",
+      pocetnoVreme: "",
+      krajnjiDatum: "",
+      krajnjeVreme: "",
+    });
+    setKreirajPodDogadjajOpen(true);
+  };
+
+  const sesijaSpremna = Boolean(
+    novaSesijapod?.pocetanDatum &&
+      novaSesijapod?.pocetnoVreme &&
+      novaSesijapod?.krajnjiDatum &&
+      novaSesijapod?.krajnjeVreme
+  );
 
   if (loading)
     return (
-      <>
-        <HederLogovan />
-        <div className="main-1200"><div className="tab-sadrzaj"><CenteredLoader text="Učitavanje detalja…" minHeight={240} /></div></div>
+      <div className="DogadjajPrepravka page-shell">
+        <UlogovanHeder />
+        <div className="DogadjajPrepravka dogadjaj-uredi">
+          <CenteredLoader text="Učitavanje uređivanja…" minHeight={320} />
+        </div>
         <Footer />
-      </>
+      </div>
     );
-  if (!dogadjaj)
-    return (
-      <>
-        <HederLogovan />
-        <div className="main-1200"><div className="tab-sadrzaj">Događaj nije pronađen</div></div>
-        <Footer />
-      </>
-    );
+  if (!dogadjaj) return <p>Nema podataka</p>;
 
   return (
-    <>
-      <HederLogovan />
-     
-      <div className="main-1200">
-        <div className="dogadjajklik-tabovi-bar">
-          {TABOVI.map((tab, i) => (
+    <div className="DogadjajPrepravka page-shell">
+      
+      <UlogovanHeder />
+      <div className="DogadjajPrepravka dogadjaj-uredi">
+        <div className="DogadjajPrepravka page-wrapper">
+          <div className="DogadjajPrepravka vrhPregledaDogadjaja">
             <button
-              className={activeTab === i ? "tab-btn active-tab" : "tab-btn"}
-              key={i}
-              onClick={() => setActiveTab(i)}
+              className="DogadjajPrepravka-btn DogadjajPrepravka-zeleno"
+              onClick={() => setPrikazProvereCuvanja(true)}
             >
-              {tab}
+              Sačuvaj izmene
             </button>
-          ))}
-        </div>
-        <div className="tab-sadrzaj">
-          {activeTab === 0 && <TabOdogadjaju dogadjaj={dogadjaj} />}
-          {activeTab === 1 && <TabMapa mapa={dogadjaj.mapa} />}
-          {activeTab === 2 && (
-            <TabKarte
-              dogadjajId={id}
-              karte={dogadjaj.karte}
-              sesije={dogadjaj.sesije}
-              dogadjaj={dogadjaj}
-              setDogadjaj={setDogadjaj}
-              lokacija={dogadjaj.lokacija}
-              naziv={dogadjaj.naziv}
-            />
-          )}
-          
-          {activeTab === 3 && <TabGalerija slike={dogadjaj.slike} openImageModal={openImageModal}/>}
-          {activeTab === 4 && <TabResursi resursi={dogadjaj.usluge} tvojeUsluge={dogadjaj.tvojeUsluge} podeventovi={dogadjaj.podDogadjaji} />}
-          {activeTab === 5 && <TabOrganizator kreatorId={dogadjaj.korisnikId} />}
-        </div>
-      </div>
-      {showModal && (
-        <div className="modal-bg" onClick={closeImageModal}>
-          <div className="modal-content-image" onClick={(e) => e.stopPropagation()}>
-            <img src={selectedImage} alt="Uvećana slika" className="modal-image" />
-          </div>
-        </div>
-      )}
-      <Footer />
-    </>
-  );
-}
-  
-function TabOdogadjaju({ dogadjaj }) {
-  const navigate=useNavigate();
-  const [korisnik, setKorisnik] = useState({
-      id: "",
-      username: "",
-      email: "",
-      slika: null,
-    });
-useEffect(() => {
-  const token = localStorage.getItem("token");
-    fetch(`${config.baseURL}/api/DajKorisnikaParcijalno`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        setKorisnik({
-          id: data.id,
-          username: data.username,
-          email: data.email,
-          slika: data.slika? data.slika : profilslika,
-        });
-      })
-      .catch((err) => {
-        console.error("Greška prilikom dohvatanja korisnika:", err);
-      });
-  }, []);
-  const glavnaSlika = dogadjaj.slike?.length
-    ? `data:image/jpeg;base64,${dogadjaj.slike[0]}`
-    : "https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=cover&w=900&q=80";
-  return (
-    <section className="dogadjajtab-maininfo">
-      <div className="dogadjajtab-mainimg-wrap">
-  <img className="dogadjajtab-mainimg" src={glavnaSlika} alt="Slika događaja" />
-  {korisnik.id === dogadjaj.korisnikId && (
-    <div className="dogadjajtab-organizer-actions">
-      <button onClick={() => navigate(`/dogadjaj-uredjivanje/${dogadjaj.id}`)}>
-        Pogledaj kao organizator
-      </button>
-    </div>
-  )}
-</div>
-      
-      <div className="dogadjajtab-mainblock">
-        <div className="dogadjajtab-titleline">
-          {dogadjaj.kategorija?.map((kategorija, i) => (
-            <span key={i} className="dogadjajtab-kat">{kategorija}</span>
-          ))}
-          {dogadjaj.karte?.length > 0 && minCenaKarta(dogadjaj.karte) > 0 && (
-            <span className="dogadjajtab-karteinfoline">
-              🎫 Karte već od <b>{minCenaKarta(dogadjaj.karte)} RSD</b>
-            </span>
-          )}
-          {(!dogadjaj.karte || minCenaKarta(dogadjaj.karte) === 0) && (
-            <span className="dogadjajtab-karteinfoline-besplatno">
-              BESPLATAN DOGAĐAJ
-            </span>
-          )}
-        </div>
-        <h1 className="dogadjajtab-naziv">{dogadjaj.naziv}</h1>
-        <div className="dogadjajtab-infobar">
-          <span>📍 {dogadjaj.lokacija}</span>
-          <span>📅 {sesijePeriod(dogadjaj.sesije)}</span>
-          <span>🕓 {dogadjaj.sesije?.length || 0} dana</span>
-        </div>
-        <div className="dogadjajtab-opis">{dogadjaj.opis}</div>
-        <div className="dogadjajtab-sesije">
-          <b>Sesije:</b>
-          <ul>
-            {dogadjaj.sesije?.length > 0
-              ? dogadjaj.sesije.map((s, i) => (
-                  <li key={i}>
-                    {formatDatum(s.datumPocetka)} - {formatDatum(s.datumKraja)} | {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
-                  </li>
-                ))
-              : <li>Nema sesija.</li>}
-          </ul>
-        </div>
-        <div className="dogadjajtab-brojke">
-          <span><b>Resursa:</b> {dogadjaj.usluge?.length || 0}</span>
-          <span><b>Slika:</b> {dogadjaj.slike?.length || 0}</span>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// MAPA
-function TabMapa({ mapa }) {
-  if (
-    !mapa ||
-    ((!mapa.zone || mapa.zone.length === 0) &&
-      (!mapa.pinovi || mapa.pinovi.length === 0))
-  ) {
-    return (
-      <div className="dogadjajtab-mapa-wrap">
-        <span className="dogadjajtab-mapablank">Nema mape za ovaj događaj.</span>
-      </div>
-    );
-  }
-  const zone = mapa.zone || mapa.Zone || [];
-  const pinovi = mapa.pinovi || mapa.Pinovi || [];
-  const tipovi = mapa.tipovi || mapa.Tipovi || [];
-  const centar = mapa.centar || mapa.Centar || [44.0128, 20.9110];
-  const zoom = Number(mapa.zoom ?? mapa.Zoom ?? 14);
-  const getPinTip = (tipId) => tipovi.find((t) => (t.Id || t.id) === (tipId));
-
-  const legendWrap = {
-    marginTop: 14,
-    borderRadius: 16,
-    padding: "14px 16px",
-    background: "#f7f9fc",
-    boxShadow: "0 2px 14px rgba(0,0,0,.06)",
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gap: 16
-  };
-  const legendSection = {
-    background: "#fff",
-    borderRadius: 12,
-    border: "1px solid #e7ecf5",
-    padding: 12,
-    minHeight: 72
-  };
-  const legendTitle = {
-    fontSize: 13,
-    fontWeight: 800,
-    letterSpacing: ".04em",
-    color: "#3c4a67",
-    marginBottom: 10,
-    textTransform: "uppercase"
-  };
-  const list = { display: "flex", flexWrap: "wrap", gap: 10 };
-  const item = {
-    display: "flex",
-    alignItems: "center",
-    gap: 10,
-    border: "1px solid #e7ecf5",
-    borderRadius: 10,
-    padding: "8px 10px",
-    height: 40,
-    minWidth: 150
-  };
-  const pinIconBox = {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontSize: 18,
-    background: "#f1f4fb",
-  };
-  const zoneColorBox = (bg) => ({
-    width: 16,
-    height: 16,
-    borderRadius: 4,
-    background: bg || "#9bb6ff",
-    border: "1px solid rgba(0,0,0,.15)"
-  });
-  const itemText = { fontSize: 14, color: "#2e3852", fontWeight: 600, whiteSpace: "nowrap" };
-
-  return (
-    <div className="dogadjajtab-mapa-bigwrap">
-      <MapContainer
-        center={centar}
-        zoom={zoom}
-        style={{ width: "100%", height: 450, borderRadius: "22px" }}
-        scrollWheelZoom={true}
-        dragging={true}
-        doubleClickZoom={true}
-        zoomControl={false}
-        attributionControl={false}
-        touchZoom={true}
-        keyboard={true}
-      >
-        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        <ZoomControl position="topright" />
-
-        {zone.map((zona) => (
-          <Polygon
-            key={zona.Id || zona.id}
-            positions={zona.Tacke || zona.tacke}
-            pathOptions={{
-              color: zona.Boja || zona.boja || "#2196f3",
-              fillColor: zona.Boja || zona.boja || "#2196f3",
-              fillOpacity: 0.21,
-              weight: 2,
-            }}
-          >
-            <Popup>
-              <b>{zona.Opis || zona.opis}</b>
-            </Popup>
-          </Polygon>
-        ))}
-        {pinovi.map((pin) => {
-          const tip = getPinTip(pin.TipId || pin.tipId);
-          return (
-            <Marker
-              key={pin.Id || pin.id}
-              position={pin.Pozicija || pin.pozicija}
-              icon={L.divIcon({
-                className: "",
-                html: `<div style="
-                  background:transparent;
-                  border:none;
-                  border-radius:16px;
-                  font-size:1.6rem;
-                  padding:2px 6px;
-                  ">${tip?.Emoji || tip?.emoji || "📍"}</div>`,
-                iconSize: [36, 36],
-                iconAnchor: [18, 36],
-              })}
+            <button
+              className="DogadjajPrepravka-btn DogadjajPrepravka-plavo"
+              onClick={() => navigate(`/dogadjaj/${dogadjaj.id}`)}
             >
-              <Popup>
-                <b>{tip?.Naziv || tip?.naziv || "Pin"}</b>
-                <br />
-                {pin.Opis || pin.opis}
-              </Popup>
-            </Marker>
-          );
-        })}
-      </MapContainer>
+              Pogledaj kao korisnik
+            </button>
+            <button
+              className="DogadjajPrepravka-btn DogadjajPrepravka-crveno"
+              onClick={() => setPrikazPotvrdeBrisanja(true)}
+            >
+              Obriši događaj
+            </button>
+          </div>
+          <div className="DogadjajPrepravka form-grid">
+            {/* Leva kolona: Osnovne informacije o događaju */}
+            <div className="DogadjajPrepravka card">
+              <h2 className="formcard-title">
+                <FiInfo size={24} /> Osnovne Informacije
+              </h2>
 
-      {/* LEGENDA */}
-      <div style={legendWrap}>
-        <div style={legendSection}>
-          <div style={legendTitle}>Pinovi</div>
-          <div style={list}>
-            {tipovi.length === 0 && (
-              <div style={{ color: "#6b778c", fontSize: 14 }}>Nema definisanih pinova</div>
-            )}
-            {tipovi.map((t, i) => (
-              <div key={i} style={item}>
-                <div style={pinIconBox}>{t.Emoji || t.emoji || "📍"}</div>
-                <div style={itemText}>{t.Naziv || t.naziv}</div>
+              <div className="DogadjajPrepravka form-group">
+                <label htmlFor="naziv">
+                  Naziv <span className="zvezdica">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="naziv"
+                  name="naziv"
+                  value={dogadjaj.naziv}
+                  onChange={PromeniNazivDogadjaja}
+                  placeholder="Unesite naziv događaja"
+                />
               </div>
-            ))}
-          </div>
-        </div>
 
-        <div style={legendSection}>
-          <div style={legendTitle}>Zone</div>
-          <div style={list}>
-            {zone.length === 0 && (
-              <div style={{ color: "#6b778c", fontSize: 14 }}>Nema zona</div>
-            )}
-            {zone.map((z, i) => (
-              <div key={i} style={item}>
-                <div style={zoneColorBox(z.Boja || z.boja)} />
-                <div style={itemText}>{z.Opis || z.opis}</div>
+              <div className="DogadjajPrepravka form-group">
+                <label htmlFor="opis">
+                  Opis <span className="zvezdica">*</span>
+                </label>
+                <textarea
+                  id="opis"
+                  name="opis"
+                  value={dogadjaj.opis}
+                  onChange={PromeniNazivDogadjaja}
+                  rows="4"
+                  placeholder="Detaljan opis vašeg događaja..."
+                ></textarea>
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function TabKarte({ dogadjajId, karte, sesije, dogadjaj, setDogadjaj, lokacija, naziv }) {
-  const [kolicine, setKolicine] = useState({});
-  const [prikaziPopup, setPrikaziPopup] = useState(false);
-const [selektovanaKarta, setSelektovanaKarta] = useState(null);
-const [izabraneUsluge, setIzabraneUsluge] = useState([]);
-  const [dodato, setDodato] = useState({});
-  if (!karte?.length || (minCenaKarta(karte) === 0 && karte.length === 1)) {
-    return <div className="karte-besplatno">Ovaj događaj je <b>besplatan</b>.</div>;
-  }
-
-  const handleKolicinaChange = (karta, value) => {
-    let novaKolicina = parseInt(value, 10);
-    if (isNaN(novaKolicina) || novaKolicina < 0) novaKolicina = 0;
-    if (karta.dostupneKarte != null && novaKolicina > karta.dostupneKarte) {
-      novaKolicina = karta.dostupneKarte;
-    }
-    setKolicine((prev) => ({ ...prev, [karta.naziv]: novaKolicina }));
-  };
-
-  const kupiKartu = (karta) => {
-  const token = localStorage.getItem("token");
-    const kolicina = kolicine[karta.naziv] || 0;
-    if (kolicina <= 0) {
-      alert("Molimo odaberite količinu veću od nule.");
-      return;
-    }
-    
-    const ukupnaCena = karta.cena * kolicina;
-    const dostupno = karta.dostupneKarte;
-    const podaciZaKupovinu = {
-      ukupnoPara: ukupnaCena,
-      karta: {
-        idDogadjaja: dogadjajId,
-        nazivKarte: karta.naziv,
-        lokacijadogadjaja: dogadjaj.lokacija,
-        nazivDogadjaja: naziv,
-        SlikaDogadjaja: dogadjaj.slike?.[0],
-        sesije:karta.sesije,
-        rezervisaneUsluge: izabraneUsluge
-      },
-      kolicina,
-      
-    };
-    if(dostupno!=null)
-    {
-      podaciZaKupovinu.dostupno = karta.dostupneKarte;
-    }
-    else{
-      podaciZaKupovinu.dostupno = -1;
-    }
-
-    fetch(`${config.baseURL}/api/KupiKarte`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(podaciZaKupovinu),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        alert(data.poruka);
-        if (!data.poruka?.startsWith("Greška:")) {
-          const azuriraneKarte = dogadjaj.karte.map((k) =>
-            k.naziv === karta.naziv
-              ? { ...k, dostupneKarte: k.dostupneKarte !== null ? k.dostupneKarte - kolicina : null }
-              : k
-          );
-          setDogadjaj({ ...dogadjaj, karte: azuriraneKarte });
-          setKolicine((prev) => ({ ...prev, [karta.naziv]: 0 }));
-        }
-      })
-      .catch(() => alert("Došlo je do greške prilikom kupovine. Pokušajte ponovo."));
-
-  };
-
-  return (
-    <div className="karte-mainlist">
-      {karte.map((karta, i) => (
-        <div className="karte-card-long" key={i}>
-          <div className="karte-row1">
-            <span className="karte-naziv">{karta.naziv}</span>
-            <span className="karte-cena">{karta.cena} RSD</span>
-          </div>
-          <div className="karte-row2">
-            <div>
-              <b>Važi za:</b>
-              <ul className="sesije-lista">
-                {(karta.sesije?.length ? karta.sesije : sesije)?.map((s, si) => (
-                  <li key={si} className="sesija-item">
-                    <div className="sesija-datum">
-                      {formatDatum(s.datumPocetka)} - {formatDatum(s.datumKraja)}
+              <div className="DogadjajPrepravka form-group">
+                <label htmlFor="opis">
+                  Kategorije <span className="zvezdica">*</span>
+                </label>
+                <input
+                  type="text"
+                  readOnly
+                  value={dogadjaj?.kategorija || []}
+                  onClick={otvoriKategorijePopup}
+                  placeholder="Izaberite kategoriju"
+                  required
+                  id="smele"
+                  style={{ cursor: "pointer", background: "#f6f6fa" }}
+                />
+              </div>
+              <div className={coverPreview ? "DogadjajPrepravka form-group" : "DogadjajPrepravka form-group-hidden"}>
+                <label>Naslovna slika</label>
+                <div className="DogadjajPrepravka event-cover" onClick={handleCoverClick}>
+                  {coverPreview ? (
+                    <>
+                      <img
+                        className="event-cover-img"
+                        src={coverPreview}
+                        alt="Naslovna slika"
+                      />
+                      <button
+                        type="button"
+                        className="event-cover-remove"
+                        onClick={ukloniSlikuDogadjaja}
+                        title="Ukloni sliku"
+                      >
+                        Ukloni
+                      </button>
+                    </>
+                  ) : (
+                    <div className="DogadjajPrepravka event-cover-placeholder">
+                      Klikni da izabereš sliku (JPG/PNG)
                     </div>
-                    <div className="sesija-vreme">
-                      {formatVreme(s.vremePocetka)} - {formatVreme(s.vremeKraja)}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="karte-odabir-wrap">
-              <input
-                type="number"
-                min="0"
-                max={karta.dostupneKarte}
-                value={kolicine[karta.naziv] || 0}
-                onChange={(e) => handleKolicinaChange(karta, e.target.value)}
-                className="karte-kolicina"
-              />
-              <button
-  onClick={() => {
-    setSelektovanaKarta(karta);
-    setIzabraneUsluge([]); // resetuj čekirane usluge
-    setPrikaziPopup(true);
-  }}
-  className="karte-dodaj"
-  disabled={(kolicine[karta.naziv] || 0) <= 0 || (karta.dostupneKarte !== null && karta.dostupneKarte <= 0)}
->
-  Kupi
-</button>
-            </div>
-            {karta.dostupneKarte !== null ? (
-              <span className="karte-dostupno">Dostupno: {karta.dostupneKarte}</span>
-            ) : (
-              <span className="karte-dostupno">Dostupno: Neograničeno</span>
+                  )}
+                </div>
+                <input
+                  ref={coverInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={handleCoverChange}
+                />
+              </div>
+
+              {/* Galerija slika (više slika) */}
+<div className="DogadjajPrepravka form-group gallery-block">
+  <div className="DogadjajPrepravka gallery-head">
+    <label>
+      <FiGrid3X3 style={{verticalAlign:'text-bottom'}} /> Galerija slika
+    </label>
+    <small className="sub-muted">
+      Do {MAX_SLIKE} slika • max {MAX_MB} MB po slici
+    </small>
+  </div>
+
+  { (dogadjaj.slike?.length || 0) > 0 ? (
+    <div className="DogadjajPrepravka gallery-grid">
+      {getEventGallerySrcs(dogadjaj).map((src, i) => (
+  <div className="DogadjajPrepravka gallery-item" key={i}>
+          {/* Badge ako je ovo sadašnja naslovna */}
+          {dogadjaj.slika &&
+            (dogadjaj.slika === dogadjaj.slike[i]) && (
+              <span className="gallery-badge">Naslovna</span>
             )}
+
+          <img className="gallery-thumb" src={src} alt={`Slika ${i+1}`} />
+          <div className="DogadjajPrepravka gallery-actions">
+            <button onClick={() => setAsCoverFromGallery(i)}>Postavi naslovnu</button>
+            <button onClick={() => startReplaceImage(i)}>Zameni</button>
+            <button onClick={() => removeGalleryImage(i)}>
+              <FiTrash2 style={{verticalAlign:'text-bottom'}} />
+            </button>
           </div>
         </div>
       ))}
-      {prikaziPopup && selektovanaKarta && (
-        <div className="kupovina-overlay" onClick={() => setPrikaziPopup(false)}>
-          <div className="kupovina-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="kupovina-header">
-              <div className="kupovina-icon">🎫</div>
-              <div>
-                <h3 className="kupovina-title">Kupovina karte</h3>
-                <p className="kupovina-subtitle">Da li ste sigurni da želite da kupite ovu kartu i po želji dodate resurse?</p>
-              </div>
+    </div>
+  ) : (
+    <div className="sub-muted">Još uvek nema slika u galeriji.</div>
+  )}
+
+  <div className="DogadjajPrepravka gallery-add">
+    <button type="button" onClick={() => galleryInputRef.current?.click()}>
+      <FiPlusCircle style={{verticalAlign:'text-bottom'}} /> Dodaj slike
+    </button>
+    <input
+      ref={galleryInputRef}
+      type="file"
+      accept="image/*"
+      multiple
+      className="sr-only"
+      onChange={handleGalleryAdd}
+    />
+    <input
+      ref={replaceInputRef}
+      type="file"
+      accept="image/*"
+      className="sr-only"
+      onChange={handleReplaceChange}
+    />
+  </div>
+</div>
+
+
+                <div className="DogadjajPrepravka form-group">
+                  <label htmlFor="lokacija">
+                    <FiMapPin size={18} /> Gde se nalazi vaš dogadjaj{" "}
+                    <span className="zvezdica">*</span>
+                  </label>
+                  <select
+                    id="lokacija"
+                    name="lokacija"
+                    value={dogadjaj?.lokacija || ""}   // vezano za state
+                    onChange={handleChange}            // već definisana funkcija
+                  >
+                    <option value="" disabled>
+                      Izaberite lokaciju
+                    </option>
+                    {gradovi.map((grad, idx) => (
+                      <option key={idx} value={grad}>
+                        {grad}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="DogadjajPrepravka-btn DogadjajPrepravka-sivo"
+                    onClick={() => {
+                      // otvaraš mapu sa trenutnim gradom
+                      navigate(`/dogadjaj/${dogadjaj?.id}/mapa`, {
+                        state: { fokusLokacija: LOKACIJE_KOORDINATE[dogadjaj?.lokacija], lokacijaNaziv: dogadjaj?.lokacija},
+                      });
+                    }}
+                  >
+                    🗺️ Izmeni mapu
+                  </button>
+                </div>
             </div>
 
-            <div className="kupovina-summary">
-              <div className="summary-left">
-                <div className="summary-line"><span className="label">Karta:</span><span className="value">{selektovanaKarta.naziv}</span></div>
-                <div className="summary-line"><span className="label">Količina:</span><span className="value">{kolicine[selektovanaKarta.naziv] || 0}</span></div>
-              </div>
-              <div className="summary-right">
-                <div className="ukupno-label">Ukupno</div>
-                <div className="ukupno-vrednost">{(selektovanaKarta.cena * (kolicine[selektovanaKarta.naziv] || 0)).toLocaleString('sr-Latn-RS')} RSD</div>
-              </div>
-            </div>
+            {/* Desna kolona: Datum i Vreme Sesija */}
+            <div className="DogadjajPrepravka card">
+              <h2 className="formcard-title blue-title">
+                <FiCalendar size={24} /> Datum i Vreme
+              </h2>
+              {dogadjaj.sesije && dogadjaj.sesije.length > 0 ? (
+                <>
+                  <div className="DogadjajPrepravka sesija-heder">
+                    <span>Datum poč.</span>
+                    <span>Vreme poč.</span>
+                    <span>Datum kraja</span>
+                    <span>Vreme kraja</span>
+                    <span>Akcija</span>
+                  </div>
+                  {dogadjaj.sesije.map((sesija, i) => (
+                    <div key={i} className="DogadjajPrepravka sesija-itemm">
+                      <span>
+                        <FiCalendar size={18} /> {formatDatumDMY(sesija.datumPocetka)}
+                      </span>
+                      <span>
+                        <FiClock size={18} /> {sesija.vremePocetka}
+                      </span>
+                      <span>
+                        <FiCalendar size={18} /> {formatDatumDMY(sesija.datumKraja)}
+                      </span>
+                      <span>
+                        <FiClock size={18} /> {sesija.vremeKraja}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveSesija(i)}
+                        title="Ukloni sesiju"
+                      >
+                        <FiTrash2 size={18} />
+                      </button>
+                    </div>
+                  ))}
+                </>
+              ) : (
+                <p className="no-sessions">Nema kreiranih sesija</p>
+              )}
 
-            <div className="kupovina-usluge">
-              <div className="kupovina-usluge-title">Dodatni resursi (opciono)</div>
-              {selektovanaKarta.usluge?.length > 0 ? (
-                <div className="kupovina-usluge-grid">
-                  {selektovanaKarta.usluge.map((usluga, i) => {
-                    const selected = izabraneUsluge.includes(usluga);
-                    return (
-                      <label key={i} className={"usluga-chip" + (selected ? " selected" : "")}
-                             onKeyDown={(e) => {
-                               if (e.key === 'Enter' || e.key === ' ') {
-                                 e.preventDefault();
-                                 setIzabraneUsluge((prev) => prev.includes(usluga) ? prev.filter((u) => u !== usluga) : [...prev, usluga]);
-                               }
-                             }}
-                             tabIndex={0}>
-                        <input
-                          type="checkbox"
-                          checked={selected}
-                          onChange={() => {
-                            setIzabraneUsluge((prev) =>
-                              prev.includes(usluga)
-                                ? prev.filter((u) => u !== usluga)
-                                : [...prev, usluga]
-                            );
-                          }}
-                        />
-                        <span className="usluga-chip-name">{usluga.naziv}</span>
-                      </label>
-                    );
-                  })}
+              <div className="DogadjajPrepravka datetime-row">
+                <input
+                  type="date"
+                  value={novaSesija.datumPocetka}
+                  min={minDateString()}
+                  onChange={(e) =>
+                    setNovaSesija({
+                      ...novaSesija,
+                      datumPocetka: e.target.value,
+                    })
+                  }
+                  title="Datum početka"
+                />
+                <input
+                  type="time"
+                  value={novaSesija.vremePocetka}
+                  onChange={(e) =>
+                    setNovaSesija({
+                      ...novaSesija,
+                      vremePocetka: e.target.value,
+                    })
+                  }
+                  title="Vreme početka"
+                />
+                <input
+                  type="date"
+                  value={novaSesija.datumKraja}
+                  min={novaSesija.datumPocetka || minDateString()}
+                  onChange={(e) =>
+                    setNovaSesija({ ...novaSesija, datumKraja: e.target.value })
+                  }
+                  title="Datum kraja"
+                />
+                <input
+                  type="time"
+                  value={novaSesija.vremeKraja}
+                  onChange={(e) =>
+                    setNovaSesija({ ...novaSesija, vremeKraja: e.target.value })
+                  }
+                  title="Vreme kraja"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddSesija}
+                  title="Dodaj sesiju"
+                >
+                  <FiPlusCircle size={22} />
+                </button>
+              </div>
+
+              {sesijaError && <div className="DogadjajPrepravka sesija-error">{sesijaError}</div>}
+            </div>
+          </div>
+
+          {/* Sekcija za karte / resurse (prekidači) */}
+          <div className="DogadjajPrepravka karte-toggle-buttons">
+            {" "}
+            {/* Promenjeno iz karte-wrapperr u karte-toggle-buttons */}
+            <button
+              onClick={() => {
+                setPrikazKarte(true);
+                setPrikazResurs(false);
+              }}
+              className={prikazKarte ? "active" : ""}
+            >
+              <h3>
+                <FiTicket size={20} /> Karte
+              </h3>
+            </button>
+            <button
+              onClick={() => {
+                setPrikazResurs(true);
+                setPrikazKarte(false);
+              }}
+              className={prikazResurs ? "active" : ""}
+            >
+              <h3>
+                <FiPackage size={20} /> Resursi
+              </h3>
+            </button>
+          </div>
+
+          {prikazKarte ? (
+            <div className="DogadjajPrepravka card ticket-management-card">
+              {" "}
+              {/* Nova kartica za upravljanje kartama */}
+              <div className="DogadjajPrepravka karte-options">
+                <label>
+                  <input
+                    type="radio"
+                    checked={nemaKarata}
+                    onChange={() => setNemaKarata(true)}
+                  />
+                  Besplatno
+                </label>
+
+                <label>
+                  <input
+                    type="radio"
+                    checked={!nemaKarata}
+                    onChange={() => setNemaKarata(false)}
+                  />
+                  Sa kartama
+                </label>
+              </div>
+              {nemaKarata ? (
+                <div className="DogadjajPrepravka karte-info-besplatno">
+                  🎉 Ovaj događaj je besplatan!
                 </div>
               ) : (
-                <div className="kupovina-usluge-empty">Ova karta nema dodatnih resursa.</div>
+                <>
+                  {dogadjaj.karte &&
+                    dogadjaj.karte.map((karta, i) =>
+                      karta.naziv == null && i == 0 ? (
+                        ""
+                      ) : (
+                        <div key={i} className="DogadjajPrepravka karte-sale-form">
+                          <h3 className="formcard-title">
+                            <FiTag size={20} /> Karta:{" "}
+                            {karta.naziv || "Naziv karte"}
+                          </h3>
+                          <div className="DogadjajPrepravka karte-sale-section">
+                            <div className="DogadjajPrepravka karte-sale-row">
+                              <input
+                                className="karte-sale-input"
+                                type="text"
+                                placeholder="Naziv karte"
+                                value={karta.naziv}
+                                onChange={(e) => {
+                                  const updatedKarte = [...dogadjaj.karte];
+                                  updatedKarte[i].naziv = e.target.value;
+                                  setDogadjaj({
+                                    ...dogadjaj,
+                                    karte: updatedKarte,
+                                  });
+                                  setKartaUpdateErrors((prev) => ({
+                                    ...prev,
+                                    [i]: "",
+                                  }));
+                                }}
+                              />
+                              <div className="DogadjajPrepravka karte-cena-opcije">
+                                <input
+                                  className="karte-sale-input"
+                                  type="number"
+                                  min={0}
+                                  placeholder="Cena"
+                                  value={karta.cena}
+                                  onChange={(e) => {
+                                    const updatedKarte = [...dogadjaj.karte];
+                                    updatedKarte[i].cena = e.target.value;
+                                    setDogadjaj({
+                                      ...dogadjaj,
+                                      karte: updatedKarte,
+                                    });
+                                    setKartaUpdateErrors((prev) => ({
+                                      ...prev,
+                                      [i]: "",
+                                    }));
+                                  }}
+                                />
+                                <div className="DogadjajPrepravka radio-group">
+                                  <label className="radio-label">
+                                    <input
+                                      type="radio"
+                                      name={`tipCene-${i}`}
+                                      checked={
+                                        karta.cena !== "" &&
+                                        parseFloat(karta.cena) > 0
+                                      }
+                                      onChange={() => {
+                                        const updatedKarte = [
+                                          ...dogadjaj.karte,
+                                        ];
+                                        updatedKarte[i].cena =
+                                          updatedKarte[i].cena === "0"
+                                            ? "1"
+                                            : updatedKarte[i].cena || "1";
+                                        setDogadjaj({
+                                          ...dogadjaj,
+                                          karte: updatedKarte,
+                                        });
+                                        setKartaUpdateErrors((prev) => ({
+                                          ...prev,
+                                          [i]: "",
+                                        }));
+                                      }}
+                                    />{" "}
+                                    Plaćena
+                                  </label>
+                                  <label className="radio-label">
+                                    <input
+                                      type="radio"
+                                      name={`tipCene-${i}`}
+                                      checked={karta.cena === "0"}
+                                      onChange={() => {
+                                        const updatedKarte = [
+                                          ...dogadjaj.karte,
+                                        ];
+                                        updatedKarte[i].cena = "0";
+                                        setDogadjaj({
+                                          ...dogadjaj,
+                                          karte: updatedKarte,
+                                        });
+                                        setKartaUpdateErrors((prev) => ({
+                                          ...prev,
+                                          [i]: "",
+                                        }));
+                                      }}
+                                    />{" "}
+                                    Besplatna
+                                  </label>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="DogadjajPrepravka karte-sale-section">
+                            <h4 className="formcard-title smaller">
+                              <FiCalendar size={18} /> Sesije za ovu kartu
+                            </h4>
+                            {karta.sesije?.length > 0 ? (
+                              <div className="DogadjajPrepravka sesija-list">
+                                {karta.sesije.map((sesija, si) => (
+                                  <div key={si} className="DogadjajPrepravka karte-sesija-item">
+                                    <span>
+                                      <FiCalendar size={15} />{" "}
+                                      {formatDatumDMY(sesija.datumPocetka)}{" "}
+                                      {sesija.vremePocetka}
+                                    </span>
+                                    <span>
+                                      <FiClock size={15} /> {formatDatumDMY(sesija.datumKraja)}{" "}
+                                      {sesija.vremeKraja}
+                                    </span>
+                                    <button
+                                      onClick={() =>
+                                        handleRemoveSesijaKarte(i, si)
+                                      }
+                                      title="Ukloni sesiju"
+                                    >
+                                      <FiTrash2 size={15} />
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="no-sessions">
+                                Nema dodatih sesija za ovu kartu.
+                              </p>
+                            )}
+
+                            <div className="DogadjajPrepravka karte-sale-row">
+                              <input
+                                className="karte-sale-input"
+                                type="date"
+                                value={noveSesijePoKarti[i]?.datumPocetka || ""}
+                                onChange={(e) =>
+                                  handleNovaSesijaChange(
+                                    i,
+                                    "datumPocetka",
+                                    e.target.value
+                                  )
+                                }
+                                min={minDateString2()}
+                                max={maxDateString2()}
+                              />
+                              <input
+                                className="karte-sale-input"
+                                type="time"
+                                value={noveSesijePoKarti[i]?.vremePocetka || ""}
+                                onChange={(e) =>
+                                  handleNovaSesijaChange(
+                                    i,
+                                    "vremePocetka",
+                                    e.target.value
+                                  )
+                                }
+                                disabled={!noveSesijePoKarti[i]?.datumPocetka}
+                              />
+                              <input
+                                className="karte-sale-input"
+                                type="date"
+                                value={noveSesijePoKarti[i]?.datumKraja || ""}
+                                onChange={(e) =>
+                                  handleNovaSesijaChange(
+                                    i,
+                                    "datumKraja",
+                                    e.target.value
+                                  )
+                                }
+                                min={noveSesijePoKarti[i]?.datumPocetka || ""}
+                                max={maxDateString2()}
+                                disabled={!noveSesijePoKarti[i]?.datumPocetka}
+                              />
+                              <input
+                                className="karte-sale-input"
+                                type="time"
+                                value={noveSesijePoKarti[i]?.vremeKraja || ""}
+                                onChange={(e) =>
+                                  handleNovaSesijaChange(
+                                    i,
+                                    "vremeKraja",
+                                    e.target.value
+                                  )
+                                }
+                                disabled={
+                                  !noveSesijePoKarti[i]?.datumKraja ||
+                                  !noveSesijePoKarti[i]?.vremePocetka
+                                }
+                              />
+                              <button
+                                type="button"
+                                className="karte-sale-add-btn"
+                                onClick={() => handleAddSesijaKarti(i)}
+                                title="Dodaj sesiju karti"
+                              >
+                                <FiPlusCircle size={22} />
+                              </button>
+                            </div>
+                            {sesijaErrorkarte && (
+                              <p className="error-message">
+                                {sesijaErrorkarte}
+                              </p>
+                            )}
+                            {kartaUpdateErrors[i] && (
+                              <div className="karta-error">
+                                {kartaUpdateErrors[i]}
+                              </div>
+                            )}
+                          </div>
+
+                            <div className="DogadjajPrepravka karte-sale-footer">
+                              <div className="DogadjajPrepravka karte-broj-opcije">
+                              {karta.dostupneKarte !== null && (
+                                <input
+                                  className="karte-sale-input karte-broj-input"
+                                  type="number"
+                                  min={1}
+                                  value={karta.dostupneKarte}
+                                  onChange={(e) =>
+                                    handleBrojKarataChange(i, e.target.value)
+                                  }
+                                  placeholder="Broj karata"
+                                />
+                              )}
+                              <div className="DogadjajPrepravka radio-group">
+                                <label className="radio-label">
+                                  <input
+                                    type="radio"
+                                    name={`tipBrojaKarata-${i}`}
+                                    checked={karta.dostupneKarte !== null}
+                                    onChange={() =>
+                                      handleTipBrojaKarataChange(
+                                        i,
+                                        "ograniceno"
+                                      )
+                                    }
+                                  />{" "}
+                                  Ograničeno
+                                </label>
+                                <label className="radio-label">
+                                  <input
+                                    type="radio"
+                                    name={`tipBrojaKarata-${i}`}
+                                    checked={karta.dostupneKarte === null}
+                                    onChange={() =>
+                                      handleTipBrojaKarataChange(
+                                        i,
+                                        "neograniceno"
+                                      )
+                                    }
+                                  />{" "}
+                                  Neograničeno
+                                </label>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              className="karte-add-btn"
+                              onClick={() => setOtvorenUslugePopup(i)}
+                              title="Prikaži usluge"
+                            >
+                              <FiTag size={20} /> Usluge
+                            </button>
+                            <button
+                              type="button"
+                              className="karte-delete-btn"
+                              onClick={() => handleRemoveKarta(i)}
+                              title="Obriši kartu"
+                            >
+                              <FiTrash2 size={20} /> Obriši kartu
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    )}
+
+                  {/* Novi obrazac za dodavanje karte */}
+                  <div className="DogadjajPrepravka karte-sale-form new-karta-form">
+                    <h3 className="formcard-title">
+                      <FiPlusCircle size={22} /> Dodaj Novu Kartu
+                    </h3>
+                    <div className="DogadjajPrepravka karte-sale-section">
+                      <div className="DogadjajPrepravka karte-sale-row">
+                        <input
+                          className="karte-sale-input"
+                          type="text"
+                          placeholder="Naziv nove karte"
+                          name="naziv"
+                          value={novaKarta.naziv}
+                          onChange={handleNewKartaChange}
+                        />
+                          <div className="DogadjajPrepravka karte-cena-opcije">
+                          <input
+                            className="karte-sale-input"
+                            type="number"
+                            min={0}
+                            placeholder="Cena"
+                            name="cena"
+                            value={novaKarta.cena}
+                            onChange={handleNewKartaChange}
+                          />
+                            <div className="DogadjajPrepravka radio-group">
+                            <label className="radio-label">
+                              <input
+                                type="radio"
+                                name="tipCeneNewKarta"
+                                checked={
+                                  novaKarta.cena !== "" &&
+                                  parseFloat(novaKarta.cena) > 0
+                                }
+                                onChange={() =>
+                                  setNovaKarta((prev) => ({
+                                    ...prev,
+                                    cena: "1",
+                                  }))
+                                }
+                              />{" "}
+                              Plaćena
+                            </label>
+                            <label className="radio-label">
+                              <input
+                                type="radio"
+                                name="tipCeneNewKarta"
+                                checked={novaKarta.cena === "0"}
+                                onChange={() =>
+                                  setNovaKarta((prev) => ({
+                                    ...prev,
+                                    cena: "0",
+                                  }))
+                                }
+                              />{" "}
+                              Besplatna
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="DogadjajPrepravka karte-sale-section">
+                      <h4 className="formcard-title smaller">
+                        <FiCalendar size={18} /> Sesije za novu kartu
+                      </h4>
+                      {novaKarta.sesije?.length > 0 ? (
+                        <div className="DogadjajPrepravka sesija-list">
+                          {novaKarta.sesije.map((sesija, si) => (
+                            <div key={si} className="DogadjajPrepravka karte-sesija-item">
+                              <span>
+                                <FiCalendar size={15} /> {formatDatumDMY(sesija.datumPocetka)}{" "}
+                                {sesija.vremePocetka}
+                              </span>
+                              <span>
+                                <FiClock size={15} /> {formatDatumDMY(sesija.datumKraja)}{" "}
+                                {sesija.vremeKraja}
+                              </span>
+                              <button
+                                onClick={() => handleRemoveNewKartaSesija(si)}
+                                title="Ukloni sesiju"
+                              >
+                                <FiTrash2 size={15} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="no-sessions">
+                          Nema dodatih sesija za ovu kartu.
+                        </p>
+                      )}
+
+                      <div className="DogadjajPrepravka karte-sale-row">
+                        <input
+                          type="date"
+                          name="datumPocetka"
+                          value={novaKartaNovaSesija.datumPocetka || ""}
+                          onChange={(e) =>
+                            handleNewKartaNovaSesijaChange(
+                              e.target.name,
+                              e.target.value
+                            )
+                          }
+                          min={minDateString2()}
+                          max={maxDateString2()}
+                        />
+
+                        <input
+                          type="time"
+                          name="vremePocetka"
+                          value={novaKartaNovaSesija.vremePocetka || ""}
+                          onChange={(e) =>
+                            handleNewKartaNovaSesijaChange(
+                              e.target.name,
+                              e.target.value
+                            )
+                          }
+                        />
+
+                        <input
+                          type="date"
+                          name="datumKraja"
+                          value={novaKartaNovaSesija.datumKraja || ""}
+                          onChange={(e) =>
+                            handleNewKartaNovaSesijaChange(
+                              e.target.name,
+                              e.target.value
+                            )
+                          }
+                          min={novaKartaNovaSesija.datumPocetka || ""}
+                          max={maxDateString2()}
+                        />
+
+                        <input
+                          type="time"
+                          name="vremeKraja"
+                          value={novaKartaNovaSesija.vremeKraja || ""}
+                          onChange={(e) =>
+                            handleNewKartaNovaSesijaChange(
+                              e.target.name,
+                              e.target.value
+                            )
+                          }
+                        />
+                        <button
+                          type="button"
+                          className="karte-sale-add-btn"
+                          onClick={handleAddNewKartaSesija}
+                          title="Dodaj sesiju novoj karti"
+                        >
+                          <FiPlusCircle size={22} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="DogadjajPrepravka karte-sale-footer">
+                      <div className="DogadjajPrepravka karte-broj-opcije">
+                        {novaKarta.dostupneKarte !== null && (
+                          <input
+                            className="karte-sale-input karte-broj-input"
+                            type="number"
+                            min={1}
+                            value={novaKarta.dostupneKarte}
+                            onChange={(e) =>
+                              handleNewKartaBrojKarataChange(e.target.value)
+                            }
+                            placeholder="Broj karata"
+                          />
+                        )}
+                        <div className="DogadjajPrepravka radio-group">
+                          <label className="radio-label">
+                            <input
+                              type="radio"
+                              name="tipBrojaKarataNew"
+                              checked={novaKarta.dostupneKarte !== null}
+                              onChange={() =>
+                                handleNewKartaTipBrojaKarataChange("ograniceno")
+                              }
+                            />{" "}
+                            Ograničeno
+                          </label>
+                          <label className="radio-label">
+                            <input
+                              type="radio"
+                              name="tipBrojaKarataNew"
+                              checked={novaKarta.dostupneKarte === null}
+                              onChange={() =>
+                                handleNewKartaTipBrojaKarataChange(
+                                  "neograniceno"
+                                )
+                              }
+                            />{" "}
+                            Neograničeno
+                          </label>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="karte-add-btn"
+                        onClick={() => setShowUslugePopup(true)}
+                        title="Dodaj usluge karti"
+                      >
+                        <FiTag size={20} /> Dodaj usluge
+                      </button>
+                      <button
+                        type="button"
+                        className="karte-add-btn"
+                        onClick={handleAddNewKarta}
+                        title="Dodaj novu kartu"
+                      >
+                        <FiPlusCircle size={20} /> Dodaj kartu
+                      </button>
+                    </div>
+                  </div>
+                  {kartaError && (
+                    <div className="karta-error">{kartaError}</div>
+                  )}
+                </>
               )}
             </div>
+          ) : (
+            /* Sekcija za usluge */
+            <>
+              <div className="DogadjajPrepravka usluge-wrapper card">
+                <div className="DogadjajPrepravka usluge-header">
+                  <h3>Usluge dostupne za ovaj događaj</h3>
+                  <button
+                    className="add-service-btn"
+                    onClick={() => setModalOpen(true)}
+                    title="Dodaj uslugu"
+                  >
+                    <FiPlusCircle size={20} /> Dodaj uslugu
+                  </button>
+                </div>
+                {dogadjaj.usluge && dogadjaj.usluge.length > 0 ? (
+                  <div className="DogadjajPrepravka usluge-list">
+                    {dogadjaj.usluge
+                      .filter(
+                        (usluga) =>
+                          usluga.izabraniPaket &&
+                          usluga.izabraniPaket.length > 0
+                      )
+                      .map((usluga) => (
+                        <div
+                          key={usluga.id}
+                          className="DogadjajPrepravka usluga-card"
+                          onClick={() =>
+                            handleViewServiceDetails(usluga, usluga.id)
+                          }
+                        >
+                          <h4>{usluga.naziv}</h4>
+                          <p>
+                            <strong>Opis:</strong> {usluga.opis}
+                          </p>
+                          <p>
+                            <strong>Lokacija:</strong> {usluga.lokacija}
+                          </p>
 
-            <div className="kupovina-footer">
-              <button className="btn btn-secondary" onClick={() => setPrikaziPopup(false)}>Odustani</button>
+                          {usluga.kategorije &&
+                            usluga.kategorije.length > 0 && (
+                              <p>
+                                <strong>Kategorije:</strong> {usluga.kategorije}
+                              </p>
+                            )}
+                          {usluga.kategorija && (
+                            <p>
+                              <strong>Glavna kategorija:</strong>{" "}
+                              {usluga.kategorija}
+                            </p>
+                          )}
+
+                          {usluga.nizSesija && usluga.nizSesija.length > 0 && (
+                            <div className="DogadjajPrepravka usluga-sub-section">
+                              <h5>
+                                <FiCalendar size={15} /> Sesije usluge:
+                              </h5>
+                              {usluga.nizSesija.map((sesija, sesijaIdx) => (
+                                <div
+                                  key={sesijaIdx}
+                                  className="DogadjajPrepravka usluga-sesija-item"
+                                >
+                                  <span>
+                                    <FiCalendar size={15} /> Datum:{" "}
+                                    {sesija.datum}
+                                  </span>
+                                  <span>
+                                    <FiClock size={15} /> Vreme:{" "}
+                                    {sesija.vremePocetno} -{" "}
+                                    {sesija.vremeKrajnje}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {usluga.nizCena && usluga.nizCena.length > 0 && (
+                            <div className="DogadjajPrepravka usluga-sub-section">
+                              <h5>
+                                <FiDollarSign size={15} /> Opcije cena:
+                              </h5>
+                              {usluga.nizCena.map((cena, cenaIdx) => (
+                                <div key={cenaIdx} className="DogadjajPrepravka usluga-cena-item">
+                                  <span>
+                                    {cena.nazivUsluge}: {cena.cenaUsluge} (
+                                    {cena.nacinNaplacivanja})
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          <div className="DogadjajPrepravka usluga-sub-section">
+                            <h5>
+                              <FiUsers size={15} /> Izabrani paket:
+                            </h5>
+                            {usluga.izabraniPaket.map((paket, paketIdx) => (
+                              <div key={paketIdx} className="DogadjajPrepravka usluga-cena-item">
+                                <span>
+                                  {paket.nazivUsluge}: {paket.cenaUsluge} (
+                                  {paket.nacinNaplacivanja})
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                ) : (
+                  <p className="no-services">
+                    Nema dostupnih usluga za ovaj događaj.
+                  </p>
+                )}
+              </div>
+              <div className="DogadjajPrepravka usluge-wrapper card">
+                <div className="DogadjajPrepravka usluge-header">
+                  <h3>Tvoje usluge za ovaj događaj</h3>
+                  <button
+                    className="add-service-btn"
+                    onClick={() => setKreirajUsluguOpen(true)}
+                    title="Dodaj uslugu"
+                  >
+                    <FiPlusCircle size={20} /> Dodaj uslugu
+                  </button>
+                </div>
+                {dogadjaj.tvojeUsluge && dogadjaj.tvojeUsluge.length > 0 ? (
+                  <div className="DogadjajPrepravka usluge-list">
+                    {dogadjaj.tvojeUsluge.map((usluga) => (
+                      <div
+                        key={usluga.id}
+                        className="DogadjajPrepravka usluga-card"
+                        onClick={() => PregledLokalne(usluga, usluga.id)}
+                      >
+                        <h4>{usluga.naziv}</h4>
+                        <p>
+                          <strong>Opis:</strong> {usluga.opis}
+                        </p>
+                        <p>
+                          <strong>Kolicina:</strong>
+                          {usluga.kolicina}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="no-services">
+                    Nema dostupnih usluga za ovaj događaj.
+                  </p>
+                )}
+              </div>
+              <div className="DogadjajPrepravka usluge-wrapper card">
+                <div className="DogadjajPrepravka usluge-header">
+                  <h3>Poddogadjaji</h3>
+                  <button
+                    className="add-service-btn"
+                    title="Dodaj poddogađaj"
+                    onClick={() => setKreirajPodDogadjajOpen(true)}
+                  >
+                    <FiPlusCircle size={20} /> Kreiraj poddogađaj
+                  </button>
+                </div>
+                {dogadjaj.podDogadjaji && dogadjaj.podDogadjaji.length > 0 ? (
+                  <div className="DogadjajPrepravka usluge-list">
+                    {dogadjaj.podDogadjaji.map((poddogadjaj) => (
+                      <div key={poddogadjaj.id} className="DogadjajPrepravka usluga-card">
+                        <div
+                          className="DogadjajPrepravka usluga-card-header"
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                          }}
+                        >
+                          <h4>{poddogadjaj.naziv}</h4>
+                          <div
+                            className="DogadjajPrepravka pod-actions"
+                            style={{ display: "flex", gap: "8px" }}
+                          >
+                            <button
+                              className="btn-ghost"
+                              title="Uredi"
+                              onClick={() => openEditPod(poddogadjaj)}
+                            >
+                              Uredi
+                            </button>
+                            <button
+                              className="btn-ghost"
+                              title="Obriši"
+                              onClick={() =>
+                                handleRemovePodDogadjaj(poddogadjaj.id)
+                              }
+                            >
+                              Obriši
+                            </button>
+                          </div>
+                        </div>
+                        {poddogadjaj.opis && (
+                          <p>
+                            <strong>Opis:</strong> {poddogadjaj.opis}
+                          </p>
+                        )}
+                        {poddogadjaj.sesije.map((sesija, idx) => (
+                          <p key={idx}>
+                            <strong>Sesija:</strong> {sesija.pocetanDatum}{" "}
+                            {sesija.pocetnoVreme} — {sesija.krajnjiDatum}{" "}
+                            {sesija.krajnjeVreme}
+                          </p>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="no-services">
+                    Nema poddogađaja za ovaj događaj.
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+
+        {selectedService && isServicePopupOpen && (
+          <div
+            className="DogadjajPrepravka DetaljiUnajmljeneUsluge_popup_overlay"
+            onClick={() => setSelectedService(null)}
+          >
+            <div
+              className="DogadjajPrepravka DetaljiUnajmljeneUsluge_popup_content"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3>Detalji usluge</h3>
+              <p>
+                <strong>Naziv:</strong> {selectedService.naziv}
+              </p>
+              <p>
+                <strong>Opis:</strong> {selectedService.opis}
+              </p>
+              <p>
+                <strong>Lokacija:</strong> {selectedService.lokacija}
+              </p>
+
+              <div className="DogadjajPrepravka DetaljiUnajmljeneUsluge_popup_sekcija">
+                <h4>Paketi</h4>
+                {selectedService.izabraniPaket &&
+                selectedService.izabraniPaket.length > 0 ? (
+                  selectedService.izabraniPaket.map((paket) => (
+                    <div
+                      key={paket.id}
+                      className="DogadjajPrepravka DetaljiUnajmljeneUsluge_paket_stavka"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={true}
+                        onChange={() =>
+                          setConfirmPopup({
+                            open: true,
+                            uslugaId: selectedService.id,
+                            paketIndex: paket.id,
+                          })
+                        }
+                      />
+                      <span>
+                        {paket.nazivUsluge} - {paket.cenaUsluge} (
+                        {paket.nacinNaplacivanja})
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <p>Nema paketa</p>
+                )}
+              </div>
+
+              <div className="DogadjajPrepravka DetaljiUnajmljeneUsluge_popup_dugmad">
+                <button
+                  onClick={() => {
+                    setSelectedService(null);
+                    setIsServicePopupOpen(false);
+                  }}
+                  className="DetaljiUnajmljeneUsluge_btn_ponisti"
+                >
+                  Zatvori
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {selectedService && isServiceLokalnaPopupOpen && (
+          <div
+            className="DogadjajPrepravka TvojaUslugaPrikaz_popup_overlay"
+            onClick={() => setSelectedService(null)}
+          >
+            <div
+              className="DogadjajPrepravka TvojaUslugaPrikaz_popup_content"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3>Detalji tvoje usluge</h3>
+
+              <div className="DogadjajPrepravka TvojaUslugaPrikaz_popup_sekcija">
+                <label>Naziv</label>
+                <input
+                  type="text"
+                  value={selectedService.naziv}
+                  onChange={(e) => {
+                    const noviNaziv = e.target.value;
+                    setSelectedService({
+                      ...selectedService,
+                      naziv: noviNaziv,
+                    });
+                    const usluga = dogadjaj.tvojeUsluge.find(
+                      (u) => u.id === selectedService.id
+                    );
+                    if (usluga) usluga.naziv = noviNaziv;
+                  }}
+                />
+              </div>
+
+              <div className="DogadjajPrepravka TvojaUslugaPrikaz_popup_sekcija">
+                <label>Opis</label>
+                <textarea
+                  value={selectedService.opis || ""}
+                  onChange={(e) => {
+                    const noviOpis = e.target.value;
+                    setSelectedService({ ...selectedService, opis: noviOpis });
+                    const usluga = dogadjaj.tvojeUsluge.find(
+                      (u) => u.id === selectedService.id
+                    );
+                    if (usluga) usluga.opis = noviOpis;
+                  }}
+                />
+              </div>
+
+              <div className="DogadjajPrepravka TvojaUslugaPrikaz_popup_sekcija">
+                <label>Količina</label>
+                <input
+                  type="number"
+                  value={selectedService.kolicina ?? 0}
+                  onChange={(e) => {
+                    const novaKolicina = Number(e.target.value);
+                    setSelectedService({
+                      ...selectedService,
+                      kolicina: novaKolicina,
+                    });
+                    const usluga = dogadjaj.tvojeUsluge.find(
+                      (u) => u.id === selectedService.id
+                    );
+                    if (usluga) usluga.kolicina = novaKolicina;
+                  }}
+                />
+              </div>
+
+              <div className="DogadjajPrepravka TvojaUslugaPrikaz_popup_dugmad">
+                <button
+                  className="TvojaUslugaPrikaz_btn_ukloni"
+                  onClick={() => {
+                    dogadjaj.tvojeUsluge = dogadjaj.tvojeUsluge.filter(
+                      (u) => u.id !== selectedService.id
+                    );
+                    setSelectedService(null);
+                    setIsServiceLokalnaPopupOpen(false);
+                  }}
+                >
+                  Ukloni uslugu
+                </button>
+
+                <button
+                  onClick={() => {
+                    setSelectedService(null);
+                    setIsServiceLokalnaPopupOpen(false);
+                  }}
+                  className="TvojaUslugaPrikaz_btn_zatvori"
+                >
+                  Zatvori
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        {/* Popup za dodavanje usluge (Placeholder) */}
+        {modalOpen && (
+          <>
+            <div className="DogadjajPrepravka modal-bg">
+              <div className="DogadjajPrepravka modal-resurs">
+                {!modalResurs ? (
+                  <>
+                    <h2>Izaberi resurs</h2>
+                    <div className="DogadjajPrepravka filteriUslugaIzbor">
+                      <input
+                        type="text"
+                        placeholder="Uneti Naziv Usluge"
+                        onChange={(e) => setPretragaFilter(e.target.value)}
+                      />
+                      <select
+                        name="lokacija"
+                        value={lokacijaFilter || ""}
+                        onChange={(e) => setLokacijaFilter(e.target.value)}
+                        required
+                      >
+                        <option value="">Bez filtera</option>
+                        {gradovi.map((grad) => (
+                          <option value={grad} key={grad}>
+                            {grad}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        value={kategorijeFilter}
+                        onChange={(e) => setKategorijeFilter(e.target.value)}
+                      >
+                        <option value="">Bez filtera</option>
+                        {sveKategorije.map((kat, i) => (
+                          <option key={i} value={kat}>
+                            {kat}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="DogadjajPrepravka modal-resurs-lista">
+                      {dostupneUsluge.map((resurs) => {
+                        return (
+                          <div
+                            className="DogadjajPrepravka karticaklik"
+                            onClick={() => {
+                              setModalResurs(resurs);
+                            }}
+                          >
+                            <UslugaKartica
+                              key={resurs.id}
+                              usluga={resurs}
+                              izgled={"Izbor"}
+                              DodajResurs={true}
+                            />
+                          </div>
+                        );
+                      })}
+                      {dostupneUsluge?.length === 0 && (
+                        <div className="DogadjajPrepravka modal-resurs-item prazno">
+                          Nema resursa za izbor.
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      className="modal-zatvori-btn"
+                      onClick={() => {
+                        setModalOpen(false);
+                      }}
+                    >
+                      Zatvori
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="DogadjajPrepravka modal-naslov">Izaberi paket</h2>
+
+                    <div className="DogadjajPrepravka modal-usluga-header">
+                      <div className="DogadjajPrepravka modal-resurs-slika-velika-wrap">
+                        {usluga?.slike?.length > 0 ? (
+                          <img
+                            src={`data:image/jpeg;base64,${usluga.slike[0]}`}
+                            alt={usluga.naziv}
+                            className="DogadjajPrepravka modal-resurs-slika-velika"
+                          />
+                        ) : (
+                          <div className="DogadjajPrepravka modal-resurs-slika-placeholder" />
+                        )}
+                      </div>
+
+                      <div className="DogadjajPrepravka modal-usluga-info">
+                        <h3>{usluga?.naziv}</h3>
+                        <p className="modal-usluga-opis">{usluga?.opis}</p>
+                      </div>
+                    </div>
+
+                    <div className="DogadjajPrepravka modal-resurs-lista-paketaa">
+                      {usluga?.nizCena?.map((paket, idx) => {
+                        const key = `${usluga.id}-${paket.id}`;
+                        const isChecked = checkedMap[key] || false;
+
+                        return (
+                          <div key={key} className="DogadjajPrepravka paket-karticaa">
+                            <div className="DogadjajPrepravka paket-levo">
+                              <b>{paket.nazivUsluge}</b>
+                              <div className="DogadjajPrepravka paket-nacin">
+                                {paket.nacinNaplacivanja}
+                              </div>
+                            </div>
+                            <div className="DogadjajPrepravka paket-desno">
+                              {paket.cenaUsluge} RSD
+                            </div>
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => {
+                                if (isChecked) {
+                                  handleRemovePaket(usluga.id, paket.id);
+                                } else {
+                                  handleAddPaket(usluga, paket);
+                                }
+                                setCheckedMap((prev) => ({
+                                  ...prev,
+                                  [key]: !isChecked,
+                                }));
+                              }}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <button
+                      className="modal-zatvori-btn"
+                      onClick={() => handleAddResurs(usluga, izabraniPaketi)}
+                      disabled={izabraniPaketi?.length === 0}
+                    >
+                      Potvrdi
+                    </button>
+                    <button
+                      className="modal-zatvori-btn"
+                      onClick={() => {
+                        setIzabraniPaketi([]);
+                        setModalResurs(null);
+                        setUsluga(null);
+                      }}
+                    >
+                      Nazad
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+        {KreirajUsluguOpen && (
+          <div
+            className="DogadjajPrepravka DodajSvoju_modal_bg"
+            onClick={() => setKreirajUsluguOpen(false)}
+          >
+            <div
+              className="DogadjajPrepravka DodajSvoju_modal_sadrzaj"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button onClick={() => setKreirajUsluguOpen(false)}>
+                Zatvori
+              </button>
+              <h2>Dodaj svoju uslugu</h2>
+              <div className="DogadjajPrepravka DodajSvoju_form_polje">
+                <label>Naziv usluge:</label>
+                <input
+                  type="text"
+                  value={nazivUsluge || ""}
+                  onChange={(e) => setNazivUsluge(e.target.value)}
+                  placeholder="Unesite naziv"
+                  required
+                />
+              </div>
+              <div className="DogadjajPrepravka DodajSvoju_form_polje">
+                <label>Opis:</label>
+                <textarea
+                  value={opisUsluge}
+                  onChange={(e) => setOpisUsluge(e.target.value)}
+                  placeholder="Unesite opis"
+                />
+              </div>
+              <div className="DogadjajPrepravka DodajSvoju_form_polje">
+                <label>Količina:</label>
+                <input
+                  type="number"
+                  value={kolicinaUsluge}
+                  onChange={(e) => setKolicinaUsluge(parseInt(e.target.value))}
+                  min={1}
+                  required
+                />
+              </div>
               <button
-                className="btn btn-primary"
-                disabled={(kolicine[selektovanaKarta.naziv] || 0) <= 0}
+                className="DodajSvoju_btn"
                 onClick={() => {
-                  kupiKartu(selektovanaKarta, izabraneUsluge);
-                  setPrikaziPopup(false);
+                  if (!nazivUsluge.trim()) {
+                    alert("Molimo unesite naziv usluge.");
+                    return;
+                  }
+
+                  const novaUsluga = {
+                    id: Date.now().toString(),
+                    naziv: nazivUsluge.trim(),
+                    opis: opisUsluge.trim(),
+                    kolicina: kolicinaUsluge,
+                  };
+
+                  handleAddTvojaUsluga(novaUsluga);
+                  setNazivUsluge("");
+                  setOpisUsluge("");
+                  setKolicinaUsluge(1);
+                  setKreirajUsluguOpen(false);
                 }}
               >
-                Potvrdi kupovinu
+                Dodaj uslugu
+              </button>
+            </div>
+          </div>
+        )}
+        {confirmPopup.open && (
+          <div
+            className="DogadjajPrepravka IzbrisiResurs_popup_overlay"
+            onClick={() =>
+              setConfirmPopup({ open: false, uslugaId: null, paketId: null })
+            }
+          >
+            <div
+              className="DogadjajPrepravka IzbrisiResurs_popup_content"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3>Da li ste sigurni?</h3>
+              <p>Želite da uklonite ovaj paket.</p>
+              <div className="DogadjajPrepravka IzbrisiResurs_potvrda_dugmad">
+                <button
+                  className="IzbrisiResurs_dugme IzbrisiResurs_dugme_da"
+                  onClick={() => {
+                    handleTogglePaket(
+                      confirmPopup.uslugaId,
+                      confirmPopup.paketIndex
+                    );
+                    setConfirmPopup({
+                      open: false,
+                      uslugaId: null,
+                      paketId: null,
+                    });
+                  }}
+                >
+                  Da
+                </button>
+                <button
+                  className="IzbrisiResurs_dugme IzbrisiResurs_dugme_ne"
+                  onClick={() =>
+                    setConfirmPopup({
+                      open: false,
+                      uslugaId: null,
+                      paketId: null,
+                    })
+                  }
+                >
+                  Ne
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        {kreirajPodDogadjajOpen && (
+          <div className="DogadjajPrepravka modal-bg" onClick={closeSubEventModal}>
+            <div
+              className="DogadjajPrepravka sub-modal-card"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="DogadjajPrepravka sub-modal-header">
+                <h2>Kreiraj poddogađaj</h2>
+                <button
+                  className="btn-ghost"
+                  onClick={() => setKreirajPodDogadjajOpen(false)}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="DogadjajPrepravka sub-modal-body">
+                <div className="DogadjajPrepravka sub-section">
+                  <label className="sub-label">
+                    Naziv <span className="req">*</span>
+                  </label>
+                  <input
+                    className="sub-input"
+                    type="text"
+                    value={nazivPodDogadjaja}
+                    onChange={(e) => {
+                      setNazivPodDogadjaja(e.target.value);
+                      setPodErr("");
+                    }}
+                    placeholder="Unesite naziv poddogađaja"
+                  />
+                </div>
+
+                <div className="DogadjajPrepravka sub-section">
+                  <label className="sub-label">Opis</label>
+                  <textarea
+                    className="sub-input"
+                    value={opisPodDogadjaja}
+                    onChange={(e) => setOpisPodDogadjaja(e.target.value)}
+                    placeholder="(Opcionalno) Dodajte kratak opis"
+                  />
+                </div>
+
+                <div className="DogadjajPrepravka sub-section">
+                  <label className="sub-label">Slika</label>
+                  <input
+                    className="sub-input"
+                    type="file"
+                    onChange={handleImageChange}
+                  />
+                </div>
+
+                <div className="DogadjajPrepravka sub-section">
+                  <div className="DogadjajPrepravka sub-row space-between">
+                    <h3>Sesije poddogađaja</h3>
+                    {sesijaErr && <div className="sub-error">{sesijaErr}</div>}
+                  </div>
+
+                  <div className="DogadjajPrepravka sub-chips">
+                    {sesijePodDogadjaja.map((sesija, index) => (
+                      <div key={index} className="DogadjajPrepravka sub-chip">
+                        <span>
+                          {sesija.pocetanDatum} {sesija.pocetnoVreme} —{" "}
+                          {sesija.krajnjiDatum} {sesija.krajnjeVreme}
+                        </span>
+                        <button
+                          type="button"
+                          className="DogadjajPrepravka sub-chip-remove"
+                          title="Ukloni sesiju"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleRemoveSesijaPod(index);
+                          }}
+                          aria-label="Ukloni sesiju"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                    {sesijePodDogadjaja.length === 0 && (
+                      <div className="DogadjajPrepravka sub-muted">Još uvek nema sesija.</div>
+                    )}
+                  </div>
+
+                  <div className="DogadjajPrepravka sub-grid-4">
+                    <div>
+                      <label className="DogadjajPrepravka sub-label small">Početni datum</label>
+                      <select
+                        className="DogadjajPrepravka sub-input"
+                        value={novaSesijapod.pocetanDatum}
+                        onChange={(e) => {
+                          setNovaSesijapod({
+                            ...novaSesijapod,
+                            pocetanDatum: e.target.value,
+                            pocetnoVreme: "",
+                            krajnjiDatum: "",
+                            krajnjeVreme: "",
+                          });
+                          setSesijaErr("");
+                        }}
+                      >
+                        <option value="">Izaberi</option>
+                        {jedinstveniDatumi.map((d, i) => (
+                          <option key={i} value={d}>
+                            {d}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="DogadjajPrepravka sub-label small">Početno vreme</label>
+                      <select
+                        className="DogadjajPrepravka sub-input"
+                        value={novaSesijapod.pocetnoVreme}
+                        onChange={(e) => {
+                          setNovaSesijapod({
+                            ...novaSesijapod,
+                            pocetnoVreme: e.target.value,
+                            krajnjeVreme: "",
+                          });
+                          setSesijaErr("");
+                        }}
+                        disabled={!novaSesijapod.pocetanDatum}
+                      >
+                        <option value="">Izaberi</option>
+                        {dostupnaVremenaPocetak.map((v) => (
+                          <option key={v} value={v}>
+                            {v}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="DogadjajPrepravka sub-label small">Krajnji datum</label>
+                      <select
+                        className="DogadjajPrepravka sub-input"
+                        value={novaSesijapod.krajnjiDatum}
+                        onChange={(e) => {
+                          setNovaSesijapod({
+                            ...novaSesijapod,
+                            krajnjiDatum: e.target.value,
+                            krajnjeVreme: "",
+                          });
+                          setSesijaErr("");
+                        }}
+                        disabled={!novaSesijapod.pocetanDatum}
+                      >
+                        <option value="">Izaberi</option>
+                        {jedinstveniDatumi
+                          .filter((d) => d >= novaSesijapod.pocetanDatum)
+                          .map((d, i) => (
+                            <option key={i} value={d}>
+                              {d}
+                            </option>
+                          ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="DogadjajPrepravka sub-label small">Krajnje vreme</label>
+                      <select
+                        className="DogadjajPrepravka sub-input"
+                        value={novaSesijapod.krajnjeVreme}
+                        onChange={(e) => {
+                          setNovaSesijapod({
+                            ...novaSesijapod,
+                            krajnjeVreme: e.target.value,
+                          });
+                          setSesijaErr("");
+                        }}
+                        disabled={
+                          !novaSesijapod.krajnjiDatum ||
+                          !novaSesijapod.pocetnoVreme
+                        }
+                      >
+                        <option value="">Izaberi</option>
+                        {dostupnaVremenaKraj.map((v) => (
+                          <option key={v} value={v}>
+                            {v}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="DogadjajPrepravka sub-row end">
+                    <button
+                      className="btn-primary"
+                      onClick={handleAddSesijapod}
+                      disabled={!sesijaSpremna}
+                      title={
+                        !sesijaSpremna
+                          ? "Popunite sva polja za sesiju"
+                          : "Dodaj sesiju"
+                      }
+                    >
+                      + Dodaj sesiju
+                    </button>
+                  </div>
+                </div>
+
+                {podErr && <div className="DogadjajPrepravka sub-error mt">{podErr}</div>}
+              </div>
+
+              <div className="DogadjajPrepravka sub-modal-footer">
+                <button className="btn-primary" onClick={handleAddPodDogadjaj}>
+                  {editPodId ? "Sačuvaj izmene" : "Kreiraj poddogađaj"}
+                </button>
+                <button
+                  className="btn-ghost"
+                  onClick={() => setKreirajPodDogadjajOpen(false)}
+                >
+                  Otkaži
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+      <IzborKategorijaPopup
+        otvoren={popupOtvoren}
+        onZatvori={() => setPopupOtvoren(false)}
+        kategorije={kategorijeOpcije}
+        izabrane={privremeneKategorije}
+        setIzabrane={setPrivremeneKategorije}
+        onSacuvaj={sacuvajKategorije}
+      />
+      {otvorenUslugePopup !== null && (
+        <div
+          className={`DogadjajPrepravka DodajUsluguZaNovuKartu_popup_overlay ${
+            otvorenUslugePopup !== null ? "visible" : ""
+          }`}
+        >
+          <div className="DogadjajPrepravka DodajUsluguZaNovuKartu_popup_content">
+            <h3>Usluge za kartu: {dogadjaj.karte[otvorenUslugePopup].naziv}</h3>
+
+            {dogadjaj.usluge?.length > 0 ? (
+              <ul className="DogadjajPrepravka DodajUsluguZaNovuKartu_lista">
+                {dogadjaj.usluge.map((usluga, ui) => {
+                  const karta = dogadjaj.karte[otvorenUslugePopup];
+                  const imaUslugu = karta.usluge?.some(
+                    (u) => u.id === usluga.id
+                  );
+
+                  return (
+                    <li key={ui}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={imaUslugu}
+                          onChange={(e) => {
+                            let noveUsluge;
+                            if (e.target.checked) {
+                              noveUsluge = [...(karta.usluge || []), usluga];
+                            } else {
+                              noveUsluge = karta.usluge.filter(
+                                (u) => u.id !== usluga.id
+                              );
+                            }
+
+                            setDogadjaj((prev) => {
+                              const noveKarte = [...prev.karte];
+                              noveKarte[otvorenUslugePopup] = {
+                                ...noveKarte[otvorenUslugePopup],
+                                usluge: noveUsluge,
+                              };
+                              return { ...prev, karte: noveKarte };
+                            });
+                          }}
+                        />
+                        {usluga.naziv} – {usluga.opis}
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="DodajUsluguZaNovuKartu_nema_usluga">
+                Nema dostupnih usluga za događaj.
+              </p>
+            )}
+
+            <div className="DogadjajPrepravka DodajUsluguZaNovuKartu_dugmad_kontejner">
+              <button
+                className="DodajUsluguZaNovuKartu_btn_zatvori"
+                onClick={() => setOtvorenUslugePopup(null)}
+              >
+                Zatvori
+              </button>
+
+              <button
+                className="DodajUsluguZaNovuKartu_btn_potvrdi"
+                onClick={() => setOtvorenUslugePopup(null)}
+              >
+                Potvrdi
               </button>
             </div>
           </div>
         </div>
       )}
-    </div>
-  );
-}
+      {showUslugePopup && (
+        <div className="DogadjajPrepravka DodajUslugeZaKartu_popup_overlay">
+          <div className="DogadjajPrepravka DodajUslugeZaKartu_popup_content">
+            <h3>Dodaj usluge za kartu: {novaKarta.naziv || "Nova karta"}</h3>
 
-function TabGalerija({ slike, openImageModal }) {
-if (!slike || slike.length === 0)
-return <div className="galerija-blank">Nema slika za prikaz.</div>;
-  return (
-    <div className="galerija-grid">
-      {slike.map((slika, i) => (
-        <img
-          key={i}
-          src={`data:image/jpeg;base64,${slika}`}
-          alt={`Slika ${i + 1}`}
-          className="galerija-img"
-          onClick={() => openImageModal(`data:image/jpeg;base64,${slika}`)} 
-        />
-      ))}
-    </div>
-  );
-}
-
-function TabResursi({ resursi, tvojeUsluge,podeventovi }) {
-  const idKorisnika = localStorage.getItem("id");
-  const [popupOpen, setPopupOpen] = useState(false);
-  const [odabranaUsluga, setOdabranaUsluga] = useState(null);
-  const [odabranaUslugalokalna, setOdabranaUslugalokalna] = useState(null);
-  if (!resursi?.length && !tvojeUsluge?.length)
-    return <div className="resursi-blank">Nema resursa za ovaj događaj.</div>;
-
-  const handleKlik = (usluga, tip) => {
-    tip === "lokalni" ? setOdabranaUslugalokalna(usluga) : setOdabranaUsluga(usluga);
-    setPopupOpen(true);
-  };
-
-  const zatvoriPopup = () => {
-    setPopupOpen(false);
-    setOdabranaUslugalokalna(null);
-    setOdabranaUsluga(null);
-  };
-
-  const kreirani = [
-    ...(resursi?.filter((r) => r.kreiranOdId === idKorisnika) || []),
-    ...(tvojeUsluge || []),
-  ];
-  const unajmljeni =
-    resursi?.filter(
-      (r) => r.kreiranOdId !== idKorisnika && !r.jePoddogadj
-    ) || [];
-
-  const Sekcija = ({ naslov, lista, tip }) => (
-    <>
-      <h3 className="resursi-sekcija-naslov">{naslov}</h3>
-      {lista.length === 0 ? (
-        <div className="resursi-blank">Nema stavki u ovoj sekciji.</div>
-      ) : (
-        <div className="resursi-grid">
-          {lista.map((r, i) => (
-            <div className="resurs-card" key={i} onClick={() => handleKlik(r, tip)}>
-              <div className="resurs-naziv">{r.naziv}</div>
-              <div className="resurs-opis">
-                {r.opis
-                  ? r.opis
-                      .split(" ")
-                      .map((rec) => (rec.length > 10 ? rec.slice(0, 10) + "…" : rec))
-                      .slice(0, 10)
-                      .join(" ")
-                  : "Nema opisa."}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-      {popupOpen && odabranaUsluga && (
-        <div className="modal-bg" onClick={zatvoriPopup}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <h2>{odabranaUsluga.naziv}</h2>
-            {odabranaUsluga.slike?.[0] && (
-              <img
-                src={`data:image/jpeg;base64,${odabranaUsluga.slike[0]}`}
-                alt="Usluga"
-                style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 10 }}
-              />
+            {dogadjaj.usluge?.length > 0 ? (
+              <ul className="DogadjajPrepravka DodajUslugeZaKartu_lista_usluga">
+                {dogadjaj.usluge.map((usluga, ui) => (
+                  <li key={ui}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={selektovaneUsluge.some(
+                          (s) => s.id === usluga.id
+                        )} // Ispravljena provera
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelektovaneUsluge((prev) => [...prev, usluga]);
+                          } else {
+                            setSelektovaneUsluge((prev) =>
+                              prev.filter((item) => item.id !== usluga.id)
+                            );
+                          }
+                        }}
+                      />
+                      {usluga.naziv} – {usluga.opis}
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="DodajUslugeZaKartu_nema_usluga">
+                Nema definisanih usluga za događaj.
+              </p>
             )}
-            <p><b>Lokacija:</b> {odabranaUsluga.lokacija || "Neodredjeno"}</p>
-            {odabranaUsluga.opis && <p><b>Opis:</b> {odabranaUsluga.opis}</p>}
-            <div className="paketiUsluge">
-              {odabranaUsluga.izabraniPaket && odabranaUsluga?.izabraniPaket?.map((paket, idx) => (
-                <div className="paketic" key={idx}>
-                  <p><b>Paket:</b> {paket.nazivUsluge}</p>
-                  <p><b>Cena:</b> {paket.cenaUsluge} RSD</p>
-                  <p><b>Način naplate:</b> {paket.nacinNaplacivanja}</p>
-                </div>
-              ))}
+
+            <div className="DogadjajPrepravka DodajUslugeZaKartu_dugmad_akcija">
+              <button
+                className="DodajUslugeZaKartu_btn_izadji"
+                onClick={() => setShowUslugePopup(false)}
+              >
+                Izađi
+              </button>
+              <button
+                className="DodajUslugeZaKartu_btn_potvrdi"
+                onClick={() => {
+                  setNovaKarta((prev) => ({
+                    ...prev,
+                    usluge: selektovaneUsluge,
+                  }));
+                  setShowUslugePopup(false);
+                }}
+              >
+                Potvrdi
+              </button>
             </div>
-            <button onClick={zatvoriPopup} style={{ marginTop: 15 }}>
-              Zatvori
-            </button>
           </div>
         </div>
       )}
-      {popupOpen && odabranaUslugalokalna && (
-        <div className="popup-overlay" onClick={zatvoriPopup}>
-          <div className="popup-content" onClick={(e) => e.stopPropagation()}>
-            <h2>Količina: {odabranaUslugalokalna.kolicina}</h2>
-            <button onClick={zatvoriPopup} className="popup-close-btn">Zatvori</button>
+      {prikazProvereCuvanja && (
+        <div
+          className="DogadjajPrepravka ProveraCuvanja_popup_overlay"
+          onClick={() => setPrikazProvereCuvanja(false)}
+        >
+          <div
+            className="DogadjajPrepravka ProveraCuvanja_popup_content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3>Potvrda čuvanja</h3>
+            <p>Da li ste sigurni da želite da sačuvate izmene?</p>
+            <div className="DogadjajPrepravka ProveraCuvanja_poruka">
+              <p>Ova akcija se ne može poništiti.</p>
+            </div>
+            <div className="DogadjajPrepravka ProveraCuvanja_dugmad">
+              <button
+                className="DogadjajPrepravka-btn-da"
+                onClick={() => {
+                  posaljiDogadjaj();
+                  setPrikazProvereCuvanja(false);
+                }}
+              >
+                Da
+              </button>
+              <button
+                className="DogadjajPrepravka-btn-ne"
+                onClick={() => setPrikazProvereCuvanja(false)}
+              >
+                Ne
+              </button>
+            </div>
           </div>
         </div>
       )}
-    </>
-  );
-
-  return (
-    <div className="resursi-sekcije">
-      <Sekcija naslov=" Resursi koje sam unajmio" lista={unajmljeni} />
-      <Sekcija naslov=" Resursi koje sam kreirao" lista={kreirani} tip={"lokalni"} />
-      <Sekcija naslov=" Desavanja" lista={podeventovi  || []} />
-    </div>
-  );
-}
-
-function TabOrganizator({ kreatorId }) {
-  const navigate = useNavigate();
-  const [org, setOrg] = useState(null);
-  const [greska, setGreska] = useState(false);
-  useEffect(() => {
-    if (!kreatorId) {
-      setGreska(true);
-      return;
-    }
-    const ac = new AbortController();
-    let mounted = true;
-
-    fetch(`${config.baseURL}/api/DajKorisnika/po-id/${kreatorId}`, {
-      headers: {
-  Authorization: "Bearer " + localStorage.getItem("token"),
-      },
-      signal: ac.signal,
-    })
-      .then(async (response) => {
-        if (!response.ok) { if (mounted) setGreska(true); return; }
-        const text = await response.text();
-        if (!mounted) return;
-        if (!text) { setGreska(true); return; }
-        try { setOrg(JSON.parse(text)); } catch { setGreska(true); }
-      })
-      .catch((e) => {
-        if (e.name !== "AbortError") setGreska(true);
-      });
-
-    return () => { mounted = false; ac.abort(); };
-  }, [kreatorId]);
-
-  if (greska)
-    return <div className="org-blank">Organizator nije pronađen ili nemate pristup.</div>;
-  if (!org) return <div className="org-loading"><CenteredLoader text="Učitavanje organizatora…" minHeight={160} /></div>;
-  return (
-    <div className="org-card">
-      {console.log(org)}
-      <img
-        src={
-          org.slikaBase64 != null
-            ? `data:image/jpeg;base64,${org.slikaBase64}`
-            : profilslika
-        }
-        alt="Organizator"
-        className="org-img"
-        onClick={() => navigate(`/profilJavni/${kreatorId}`)}
-      />
-      <div className="org-info">
-        <div className="org-ime">{org.ime} {org.prezime}</div>
-        <div className="org-username">@{org.username}</div>
-        <div className="org-email">{org.email}</div>
-        <div className="org-zanimanje">{org.zanimanje}</div>
-        <div className="org-omeni">{org.omeni}</div>
-      </div>
+      {/* Popup za potvrdu brisanja događaja */}
+      {prikazPotvrdeBrisanja && !uspesnoObrisan && (
+        <div className="DogadjajPrepravka popup-overlay" onClick={() => setPrikazPotvrdeBrisanja(false)}>
+          <div className="DogadjajPrepravka popup-content" onClick={e => e.stopPropagation()}>
+            <h3>Potvrda brisanja</h3>
+            <p>Da li ste sigurni da želite da obrišete ovaj događaj?</p>
+            <div className="DogadjajPrepravka popup-buttons">
+              <button
+                className="DogadjajPrepravka-btn-da"
+                onClick={() => {
+                  setUspesnoObrisan(true);
+                  setTimeout(() => {
+                    setPrikazPotvrdeBrisanja(false);
+                    setUspesnoObrisan(false);
+                    obrisiDogadjaj(dogadjaj.id);
+                  }, 1200);
+                }}
+              >
+                Da, obriši
+              </button>
+              <button
+                className="DogadjajPrepravka-btn-ne"
+                onClick={() => setPrikazPotvrdeBrisanja(false)}
+              >
+                Otkaži
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {prikazPotvrdeBrisanja && uspesnoObrisan && (
+        <div className="DogadjajPrepravka popup-overlay">
+          <div className="DogadjajPrepravka popup-content">
+            <h3>Uspešno izbrisan događaj</h3>
+          </div>
+        </div>
+      )}
+      <Footer />
     </div>
   );
 }

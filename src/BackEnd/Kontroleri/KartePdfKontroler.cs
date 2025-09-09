@@ -341,6 +341,7 @@ private byte[] BuildSinglePagePdf(KupljenaKarta k, string? qrString, BsonDocumen
 
     string displayName = string.IsNullOrWhiteSpace(k.username) ? GetUserDisplayName() : k.username;
     string ND(string x) => string.IsNullOrWhiteSpace(x) ? "-" : x;
+    const float LogoSize = 110f;
 
     var doc = Document.Create(d =>
     {
@@ -363,11 +364,22 @@ private byte[] BuildSinglePagePdf(KupljenaKarta k, string? qrString, BsonDocumen
                     r.AutoItem().Width(48).Height(48).AlignMiddle().AlignCenter().Element(box =>
                     {
                         if (hasLogo)
-                            box.Image(logoBytes!).FitArea();
+                        {
+                            // Ako PNG ima praznih margina, možeš i .Padding(0) pre slike:
+                            box.Container().Width(LogoSize).Height(LogoSize)
+                                .Padding(0)
+                                .Image(logoBytes!).FitArea();   // FitArea lepo razvuče sliku u dati okvir
+                        }
                         else
-                            box.Container().Border(0.6f, cardBorder).Background(Colors.White)
-                               .AlignCenter().AlignMiddle()
-                               .Text("IMI").Bold().FontSize(16).FontColor(brand);
+                        {
+                            box.Container().Width(LogoSize).Height(LogoSize)
+                                .Border(0.6f, cardBorder).Background(Colors.White)
+                                .AlignCenter().AlignMiddle()
+                                .Text("IMI")
+                                    .Bold()
+                                    .FontSize(LogoSize * 0.33f) // prilagodi da vizuelno bude veće/manje
+                                    .FontColor(brand);
+                        }
                     });
 
                     r.RelativeItem().Column(c =>

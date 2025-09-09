@@ -5,7 +5,7 @@ import { FaArrowLeft } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import config from "../config"
 import strelica from "./strelica.png"
-
+import Footer from './Footer';
 const interesovanja = {
    'Muzika': ['Koncerti', 'Festivali', 'Klubovi', 'Klasika'],
   'Sport i rekreacija': ['Utakmice', 'Turniri', 'Trke', 'Planinarenje'],
@@ -147,7 +147,12 @@ const Interesovanja = () => {
           Sačuvaj
         </button>
       </div>
+
     </div>
+    
+        
+        <Footer />
+      
     </>
   );
 };

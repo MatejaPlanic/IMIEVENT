@@ -1,118 +1,42 @@
-/* Global safety */
-html, body { height: 100%; overflow-x: hidden; }
-* { box-sizing: border-box; }
-:root {
-  --header-h: 72px;                   /* desktop header height */
-  --radius-xl: 32px;
-  --radius-lg: 24px;
-}
-@media (max-width: 768px) {
-  :root { --header-h: 64px; }
+.root{
+    width: 100%;
+    height: auto;
 }
 
-/* App root */
-.app-root { min-height: 100vh; background: #f5f7fb; }
+.CelaStrana{
+    margin: 0 auto;
+    padding: 5vh auto;
+}
+.grid {
+    width: 100%;
+    margin: 10vh auto;
+    padding: 10vh 20vh;
+    border-radius: 5vh;
+    box-shadow: 15px 10px 25px rgba(194, 194, 194, 0.671);
 
-/* ===== HEADER (sticky, ne “otkačinje” se) ===== */
-.site-header{
-  position: sticky;
-  top: env(safe-area-inset-top, 0);
-  z-index: 1000;
-  margin: 0;
-  padding: 0;
-  background: transparent;
+    display: flex;           /* koristi flex */
+    flex-wrap: wrap;         /* omoguci prelazak u novi red */
+    gap: 20px;               /* razmak između elemenata, po želji */
+    justify-content: flex-start; /* poravnanje po levoj strani */
 }
 
-/* stilizuj SAMO HederLogovan kao "karticu" unutar holdera */
-.site-header > *{
-  display: block;
-  width: calc(100% - 28px);   /* mali “gutter” levo/desno */
-  margin: 12px 14px;
-  border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(0,0,0,.08);
-  overflow: hidden;           /* da se gradient lepo iseče */
+/* Responsiveness aligned with Dogadjaji page */
+@media (max-width: 1024px) {
+    .grid { justify-content: space-between; padding: 20px; }
+    .grid .event-card { width: calc(50% - 10px); }
 }
 
-/* ako HederLogovan NEMA svoju pozadinu/gradijent, dodeli mu ovde */
-.site-header > *:not([data-has-bg]){
-  background: linear-gradient(90deg, #6783a6, #86d7e8);
+@media (max-width: 640px) {
+    .grid { gap: 12px; padding: 12px; }
+    .grid .event-card { width: 100%; }
 }
-
-/* telefon / tablet */
-@media (max-width: 768px){
-  .site-header > *{
-    width: calc(100% - 20px);
-    margin: 10px;
-    border-radius: 10px;
-  }
-}
-
-/* Sadržaj ima odstojanje od hedera */
-.page { padding-top: 6px; }
-
-/* ===== WRAPPER & TITLE ===== */
-.CelaStrana {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 4vh 4vw;
+.OmiljeniDogadjajiBox{
+    padding: 5vh 10vh;
+    margin: 0 auto;
 }
 .naslov {
-  font-size: clamp(1.5rem, 2.5vw, 2.5rem);
-  margin: 8px 0 20px;
+
+  font-size: 2.5rem;
+  margin-bottom: 4vh;
   color: #444;
-}
-
-/* ===== GRID ===== */
-.grid {
-  width: 100%;
-  margin: 2vh auto 6vh;
-  padding: 4vh 4vw;
-  border-radius: var(--radius-xl);
-  box-shadow: 15px 10px 25px rgba(194, 194, 194, 0.671);
-  background: #fff;
-  box-sizing: border-box;
-
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px;
-}
-
-/* Ako tvoja kartica ima internu širinu, ovo je “adapter” */
-.grid-item { width: 100%; display: flex; }
-.grid-item > * { width: 100%; }
-
-/* ===== Responsive fine-tuning ===== */
-@media (max-width: 1200px) {
-  .grid { border-radius: 28px; }
-}
-@media (max-width: 1024px) {
-  .grid {
-    padding: 3.5vh 3.5vw;
-    border-radius: 24px;
-  }
-}
-@media (max-width: 768px) {
-  .grid {
-    padding: 3vh 4vw;
-    border-radius: var(--radius-lg);
-    grid-template-columns: 1fr;   /* 1 kolona na fonu */
-    gap: 16px;
-  }
-  .CelaStrana { padding: 3vh 4vw; }
-}
-@media (max-width: 480px) {
-  .grid { padding: 2.5vh 3.5vw; gap: 14px; }
-}
-
-/* ===== Loader u kartonskom boxu da ne “iskače” ===== */
-.grid .centered-loader,
-.grid .CenteredLoader {
-  grid-column: 1 / -1;
-  justify-self: center;
-}
-
-/* ===== Sitni UX detalji ===== */
-@media (prefers-reduced-motion: reduce) {
-  .site-header { transition: none; }
 }

@@ -1,3 +1,11 @@
+/* Sticky footer shell for the page */
+.usluge-page-shell{
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.usluge-stranica{ flex: 1 0 auto; }
+.footer{ flex-shrink: 0; }
 
 .usluge-stranica {
   display: flex;

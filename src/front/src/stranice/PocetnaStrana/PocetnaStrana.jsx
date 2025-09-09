@@ -43,19 +43,19 @@ function PocetnaStrana() {
   <section className="features bg-image">
           <h2>Šta možete da uradite</h2>
           <div className="cards">
-            <article className="card-nova">
+            <article className="cardPocetnaNova">
               <h3>Ideje za vikend</h3>
               <p>Koncert, standup ili izložba – pronađi nešto drugačije u svom gradu.</p>
             </article>
-            <article className="card-nova">
+            <article className="cardPocetnaNova">
               <h3>Za ljubitelje učenja</h3>
               <p>Radionice i seminari koji šire vidike – od IT do umetnosti.</p>
             </article>
-            <article className="card-nova">
+            <article className="cardPocetnaNova">
               <h3>Za aktivne</h3>
               <p>Utakmice, trke, planinarenja – pokreni se i upoznaj ekipu.</p>
             </article>
-            <article className="card-nova">
+            <article className="cardPocetnaNova">
               <h3>Večernji izlazak</h3>
               <p>Klubovi, žurke i karaoke – savršeno za provod sa društvom.</p>
             </article>

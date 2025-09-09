@@ -1,131 +1,108 @@
 @import url('https://fonts.googleapis.com/css?family=Montserrat:400,600,700&display=swap');
 
+/* ===== Base (desktop-first, zadržan tvoj dizajn) ===== */
 .event-card {
-  width: 300px;
+  width: min(100%, 300px);          /* fluidno: do 300px */
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 6px 28px #0001;
   background: #fff;
   font-family: 'Montserrat', Arial, sans-serif;
   text-align: center;
-  
   position: relative;
-  transition: box-shadow 0.3s;
+  transition: box-shadow .3s, transform .15s;
+  -webkit-tap-highlight-color: transparent;
 }
-
-.event-card:hover{
-  cursor: pointer;
-}
+.event-card:hover { cursor: pointer; }
 
 .event-card-bg {
   width: 100%;
   height: 170px;
   background-size: cover;
   background-position: center;
-  transition: filter 0.3s;
+  transition: filter .3s;
 }
 
 .event-card-hover {
   pointer-events: none;
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
+  inset: 0 0 auto 0;               /* top:0; left:0; width:100% */
   height: 170px;
-  background: rgba(53, 38, 74, 0.52);
+  background: rgba(53, 38, 74, .52);
   color: #fff;
   opacity: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
   border-radius: 16px 16px 0 0;
-  transition: opacity 0.3s;
+  transition: opacity .3s;
   z-index: 2;
 }
 .event-card:hover .event-card-hover,
 .event-card:focus-within .event-card-hover {
-  opacity: 1;
-  pointer-events: auto;
+  opacity: 1; pointer-events: auto;
 }
-
 .event-card:hover .event-card-bg,
 .event-card:focus-within .event-card-bg {
-  filter: blur(5px) brightness(0.90);
+  filter: blur(5px) brightness(.90);
 }
 
-.event-card-tip {
-  font-size: 1.04rem;
-  font-weight: 700;
-  margin-bottom: 12px;
-  letter-spacing: 0.2px;
-}
+.event-card-tip { font-size: 1.04rem; font-weight: 700; margin-bottom: 12px; letter-spacing: .2px; }
+.event-card-details { font-size: .99rem; opacity: .93; display: flex; flex-direction: column; gap: 1px; margin-bottom: 17px; }
+.event-card-vecod { font-size: .98rem; margin-top: 4px; font-weight: 400; }
+.event-card-vecod span { font-size: 1.44rem; font-weight: 700; color: #fff; letter-spacing: .7px; display: block; margin-top: 3px; }
 
-.event-card-details {
-  font-size: 0.99rem;
-  opacity: 0.93;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  margin-bottom: 17px;
-}
+.event-card-title { font-size: 1.11rem; color: #222; font-weight: 600; margin-top: 10px; }
+.event-card-date  { color: #7b7c8b; font-size: 1rem; margin: 2px 0 10px; }
 
-.event-card-vecod {
-  font-size: 0.98rem;
-  margin-top: 4px;
-  font-weight: 400;
-}
-.event-card-vecod span {
-  font-size: 1.44rem;
-  font-weight: 700;
-  color: #fff;
-  letter-spacing: 0.7px;
-  display: block;
-  margin-top: 3px;
-}
-
-.event-card-title {
-  font-size: 1.11rem;
-  color: #222;
-  font-weight: 600;
-  margin-top: 10px;
-}
-
-.event-card-date {
-  color: #7b7c8b;
-  font-size: 1rem;
-  margin-bottom: 10px;
-  margin-top: 2px;
-}
 .zvezdica {
-  position: absolute;
-  top: 5px;
-  right: 12px;
-  font-size: 2rem;
-  z-index: 3;
-  color: white;
-  text-shadow: 0 0 4px rgba(0, 0, 0, 0.7);
-  transition: color 0.3s, text-shadow 0.3s;
+  position: absolute; top: 5px; right: 12px;
+  font-size: 2rem; z-index: 3; color: #fff;
+  text-shadow: 0 0 4px rgba(0,0,0,.7);
+  transition: color .3s, text-shadow .3s, transform .2s, right .2s;
+}
+.event-card:hover .zvezdica { transform: scale(1.1); right: 15px; }
+.event-card.Checkovan .zvezdica { color: gold; text-shadow: 0 0 6px rgba(255,215,0,.6); }
+
+/* ===== Mobile / touch improvements ===== */
+
+/* 1) Na dodirnim uređajima nema :hover – prikaži overlay kad je kartica aktivna */
+@media (hover: none) and (pointer: coarse) {
+  .event-card:active .event-card-hover { opacity: 1; }
+  .event-card:active .event-card-bg { filter: blur(5px) brightness(.90); }
 }
 
-.event-card:hover .zvezdica {
-  transform: scale(1.1);
-  right: 15px;
+/* 2) Tablet i naniže: kartica ide u punu širinu, dinamika visina slike */
+@media (max-width: 1024px) {
+  .event-card { width: 100%; max-width: 420px; }
+  .event-card-bg,
+  .event-card-hover { height: auto; aspect-ratio: 16 / 9; } /* stabilan odnos stranica */
 }
 
-.event-card .zvezdica {
-  color: white;
+/* 3) Telefon ≤ 768px: veći tap-targeti, clamp fontovi */
+@media (max-width: 768px) {
+  .event-card { max-width: 100%; border-radius: 14px; }
+  .event-card-title { font-size: clamp(1rem, 2.6vw, 1.15rem); }
+  .event-card-date  { font-size: clamp(.9rem, 2.2vw, 1rem); }
+  .event-card-tip   { font-size: clamp(.95rem, 2.5vw, 1.05rem); }
+  .event-card-vecod span { font-size: clamp(1.1rem, 4.5vw, 1.35rem); }
+  .zvezdica { font-size: 1.8rem; right: 10px; top: 6px; }
 }
 
-.event-card .zvezdica:before {
-  content: '';
+/* 4) Mali telefoni ≤ 480px: kompaktnije margine i naslovi */
+@media (max-width: 480px) {
+  .event-card { border-radius: 12px; }
+  .event-card-title { margin-top: 8px; }
+  .event-card-date  { margin-bottom: 8px; }
+  .zvezdica { font-size: 1.6rem; right: 8px; top: 6px; }
 }
 
-/* Ako je Checkovan, žuta zvezda */
-.event-card .zvezdica {
-  color: white;
-}
-
-.event-card.Checkovan .zvezdica {
-  color: gold;
-  text-shadow: 0 0 6px rgba(255, 215, 0, 0.6);
+/* 5) Pristupačnost: smanji/ukini efekte ako korisnik preferira manje animacija */
+@media (prefers-reduced-motion: reduce) {
+  .event-card,
+  .event-card-bg,
+  .event-card-hover,
+  .zvezdica {
+    transition: none !important;
+  }
 }

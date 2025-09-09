@@ -1,6 +1,8 @@
+/* ====== BASE (tvoj postojeći stil ostaje) ====== */
 .register-container {
   display: flex;
-  height: 100vh;
+  min-height: 100vh;           /* bolje od fiksnog 100vh zbog mobilne tastature */
+  background: #fff;
 }
 
 .register-container .register-left {
@@ -10,18 +12,20 @@
   padding: 4rem;
   font-size: 1.8rem;
   font-weight: bold;
-
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
-.register-container .register-left .logo-section {
-  align-items: center;
-  
-  cursor: pointer;
-  gap:1rem
 
+.register-container .register-left .logo-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
 }
 
 .register-container .register-left .logo-section img {
-  height: 5rem; /* Adjust this value to set the size of your logo */
+  height: 5rem;
   width: auto;
   margin-bottom: 10vh;
 }
@@ -33,32 +37,27 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  
   padding: 4rem;
   border-top-left-radius: 2rem;
   border-bottom-left-radius: 2rem;
-  box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
-  
+  box-shadow: -5px 0 15px rgba(0,0,0,.1);
 }
 
 .register-container .google-btn {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: .8rem;
   background-color: #4a6181;
   color: white;
   border: none;
-  padding: 0.8rem 1.6rem;
+  padding: .8rem 1.6rem;
   font-size: 1rem;
-  border-radius: 0.5rem;
+  border-radius: .5rem;
   cursor: pointer;
   margin-bottom: 2rem;
 }
 
-.register-container .google-btn img {
-  width: 20px;
-  height: 20px;
-}
+.register-container .google-btn img { width: 20px; height: 20px; }
 
 .register-container .separator {
   display: flex;
@@ -69,147 +68,118 @@
   margin-bottom: 2rem;
   color: #555;
 }
-
 .register-container .separator hr {
-  flex: 1;
-  border: none;
-  border-top: 1px solid #ccc;
+  flex: 1; border: none; border-top: 1px solid #ccc;
 }
 
 .register-container .register-form {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 400px;
-  gap: 10px;
+  display: flex; flex-direction: column;
+  width: 100%; max-width: 400px; gap: 10px;
 }
-
 .register-container .register-form input {
-  padding: 0.8rem;
-  border-radius: 0.5rem;
-  border: 1px solid #ccc;
-  font-size: 1rem;
-  
+  padding: .8rem; border-radius: .5rem; border: 1px solid #ccc; font-size: 1rem;
 }
-
 
 .register-container .submit-btn {
-    margin-top: 5px;
-  background-color: #ffc107;
-  color: #000;
-  padding: 0.8rem;
-  font-weight: bold;
-  border: none;
-  border-radius: 0.5rem;
-  cursor: pointer;
-  transition: background 0.3s;
+  margin-top: 5px;
+  background-color: #ffc107; color: #000;
+  padding: .8rem; font-weight: bold;
+  border: none; border-radius: .5rem; cursor: pointer;
+  transition: background .3s;
 }
+.register-container .submit-btn:hover { background-color: #c3a755; color: #265392; }
+.register-container .submit-btn:disabled { background-color: #e0e0e0; cursor: not-allowed; }
 
-.register-container .submit-btn:hover {
-    background-color: #c3a755;
-    color: #265392;
-}
+.register-container .login-link { margin-top: 1rem; font-weight: bold; color: #333; }
+.register-container .login-link a { color: #337ab7; text-decoration: none; margin-left: .5rem; }
 
+.register-container .valid { color: green; }
+.register-container .invalid { color: red; }
+.register-container .hide, .register-container .offscreen { display: none; }
 
+.register-container .instructions { background:#cbcbcb; border-radius:10px; padding:5px; }
+.korisnikPostoji { display:flex; justify-content:center; align-items:center; text-align:center; color:red; }
+.ok { display:none; }
 
-.register-container .submit-btn:disabled {
-  background-color: #e0e0e0;
-  cursor: not-allowed;
-}
-
-.register-container .login-link {
-  margin-top: 1rem;
-  font-weight: bold;
-  color: #333;
-}
-
-.register-container .login-link a {
-  color: #337ab7;
-  text-decoration: none;
-  margin-left: 0.5rem;
-}
-
-.register-container .valid
-{
-    color: green;
-}
-
-.register-container .invalid{
-    color:red;
-}
-
-
-.register-container .hide{
-    display: none;
-}
-
-.register-container .offscreen{
-    display: none;
-}
-
-.register-container .instructions{
-    background-color: #cbcbcb;
-    border-radius: 10px;
-    padding: 5px;
-}
-.korisnikPostoji{
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  color: red;
-}
-.ok{
-  display: none;
-}
-/* Stil za pozadinu pop-up prozora */
+/* Popup */
 .ppopup-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.7);
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.7);
+  display: flex; justify-content: center; align-items: center;
   z-index: 1000;
 }
-
-/* Stil za sam pop-up prozor */
 .ppopup-content {
-  background: #fff;
-  padding: 30px 40px;
-  border-radius: 10px;
-  text-align: center;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-  max-width: 400px;
-  position: relative;
-  font-family: Arial, sans-serif;
-  animation: modal-fadein 0.3s ease-out;
+  background: #fff; padding: 30px 40px; border-radius: 10px; text-align: center;
+  box-shadow: 0 5px 15px rgba(0,0,0,.3); max-width: 400px; width: 92vw; position: relative;
+  font-family: Arial, sans-serif; animation: modal-fadein .3s ease-out;
+}
+@keyframes modal-fadein { from {opacity:0; transform:scale(.9);} to {opacity:1; transform:scale(1);} }
+.ppopup-content h2 { color:#28a745; font-size:1.5em; margin-bottom:15px; }
+.ppopup-content p { color:#555; line-height:1.6; }
+
+/* ====== RESPONSIVE OVERRIDES ====== */
+
+/* <= 1024px (tablet) */
+@media (max-width: 1024px) {
+  .register-container .register-left { padding: 3rem; font-size: 1.6rem; }
+  .register-container .register-right { padding: 3rem; }
+  .register-container .register-form, .register-container .separator { max-width: 440px; }
 }
 
-/* Animacija za pojavljivanje pop-up prozora */
-@keyframes modal-fadein {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
+/* <= 768px (telefon – glavne promene) */
+@media (max-width: 768px) {
+  .register-container {
+    flex-direction: column;         /* levo/desno postaje gore/dole */
+    min-height: 100dvh;             /* bolje ponašanje sa mobilnom tastaturom */
   }
-  to {
-    opacity: 1;
-    transform: scale(1);
+
+  .register-container .register-left,
+  .register-container .register-right {
+    max-width: 100%;
+    width: 100%;
+    padding: 1.5rem;                /* manji padding */
+    border-radius: 0;               /* bez zaobljenja između kolona */
+    box-shadow: none;               /* skini bočnu senku */
+  }
+
+  .register-container .register-left {
+    align-items: center;            /* centriraj sadržaj i logo */
+    text-align: center;
+    font-size: 1.35rem;
+  }
+
+  .register-container .register-left .logo-section img {
+    height: 3.2rem;
+    margin-bottom: 2rem;
+  }
+
+  .register-container .register-right {
+    padding-top: 1rem;
+  }
+
+  .register-container .register-form,
+  .register-container .separator {
+    max-width: 100%;
+  }
+
+  .register-container .register-form input,
+  .register-container .google-btn,
+  .register-container .submit-btn {
+    width: 100%;                    /* dugmad i polja pune širine */
+  }
+
+  .ppopup-content {
+    padding: 20px;                  /* kompaktniji modal na fonu */
   }
 }
-/* Stil za naslov u pop-up prozoru */
-.ppopup-content h2 {
-  color: #28a745; /* Zelena boja za uspeh */
-  font-size: 1.5em;
-  margin-bottom: 15px;
-}
 
-/* Stil za tekst u pop-up prozoru */
-.ppopup-content p {
-  color: #555;
-  line-height: 1.6;
+/* <= 480px (mali telefoni) */
+@media (max-width: 480px) {
+  .register-container .register-left { font-size: 1.2rem; }
+  .register-container .register-left .logo-section img { height: 2.8rem; }
+  .register-container .register-right { padding: 1.25rem; }
+  .register-container .register-form input { font-size: .95rem; padding: .7rem; }
+  .register-container .google-btn,
+  .register-container .submit-btn { padding: .75rem 1rem; font-size: .95rem; }
+  .ppopup-content { width: 94vw; }
 }
-

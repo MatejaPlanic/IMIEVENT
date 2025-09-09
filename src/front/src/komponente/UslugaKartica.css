@@ -50,10 +50,10 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  width: 280px;
-  max-width: 280px;
-  min-height: 140px;
-   max-width: 100%;
+  width: 100%;
+  max-width: 100%;
+  min-height: 200px;
+  height: 100%;
   word-wrap: break-word;
   overflow: hidden;
 }
@@ -68,6 +68,11 @@
   font-weight: 600;
   margin-bottom: 6px;
   color: #3c475c;
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .Izbor .datum,
@@ -81,7 +86,12 @@
   font-size: 14px;
   color: #4a628a;
   line-height: 1.4;
-  
+  margin-top: 6px;
+  display: -webkit-box;
+  line-clamp: 3;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 @media (max-width: 480px) {

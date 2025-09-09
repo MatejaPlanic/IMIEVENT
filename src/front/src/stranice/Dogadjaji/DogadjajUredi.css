@@ -10,8 +10,24 @@
   --blue-title: #2196f3;
   --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 }
-
-.dogadjaj-uredi {
+html,body{
+  overflow-x: unset;
+}
+.page-shell,
+.DogadjajPrepravka.page-shell{
+  min-height: 100dvh; /* modern viewport unit handles mobile chrome */
+  display: flex;
+  flex-direction: column;
+}
+.DogadjajPrepravka.dogadjaj-uredi{
+  flex: 1 0 auto; /* take remaining space */
+}
+.footer{ /* ensure footer doesn't shrink */
+  flex-shrink: 0;
+}
+.dogadjaj-uredi,
+.DogadjajPrepravka.dogadjaj-uredi {
+  
   padding: 2rem;
   background-color: var(--bg-light);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -26,14 +42,17 @@
   border-radius: 6px;
   cursor: pointer;
 }
-.vrhPregledaDogadjaja {
+.DogadjajPrepravka .vrhPregledaDogadjaja {
   display: flex;
   justify-content: center;   /* centriranje po horizontali */
   gap: 20px;                 /* razmak između dugmića */
   margin-top: 20px;
 }
-
-.vrhPregledaDogadjaja .btn {
+footer{
+  position: relative;
+  bottom: 0;
+}
+.DogadjajPrepravka .vrhPregledaDogadjaja .btn {
   padding: 10px 20px;
   border: none;
   border-radius: 8px;
@@ -45,38 +64,41 @@
 }
 
 /* Zeleno dugme */
-.vrhPregledaDogadjaja .btn.zeleno {
+.DogadjajPrepravka .vrhPregledaDogadjaja .btn.zeleno {
   background-color: #28a745;
 }
-.vrhPregledaDogadjaja .btn.zeleno:hover {
+.DogadjajPrepravka .vrhPregledaDogadjaja .btn.zeleno:hover {
   background-color: #218838;
 }
 
 /* Plavo dugme */
-.vrhPregledaDogadjaja .btn.plavo {
+.DogadjajPrepravka .vrhPregledaDogadjaja .btn.plavo {
   background-color: #007bff;
 }
-.vrhPregledaDogadjaja .btn.plavo:hover {
+.DogadjajPrepravka .vrhPregledaDogadjaja .btn.plavo:hover {
   background-color: #0069d9;
 }
 .karte-delete-btn:hover {
   background-color: #d9363e;
 }
-.page-wrapper {
+.page-wrapper,
+.DogadjajPrepravka .page-wrapper {
   max-width: 1200px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 2rem;
 }
-.karte-toggle-buttons {
+.karte-toggle-buttons,
+.DogadjajPrepravka .karte-toggle-buttons {
   display: flex;
   justify-content: center;   /* centrirano */
   gap: 20px;                 /* razmak između dugmadi */
   margin: 20px 0;
 }
 
-.karte-toggle-buttons button {
+.karte-toggle-buttons button,
+.DogadjajPrepravka .karte-toggle-buttons button {
   background: #f4f4f4;
   border: none;
   border-radius: 8px;
@@ -88,7 +110,8 @@
   justify-content: center;
 }
 
-.karte-toggle-buttons button h3 {
+.karte-toggle-buttons button h3,
+.DogadjajPrepravka .karte-toggle-buttons button h3 {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
@@ -99,37 +122,44 @@
 }
 
 /* Aktivni tab */
-.karte-toggle-buttons button.active {
+.karte-toggle-buttons button.active,
+.DogadjajPrepravka .karte-toggle-buttons button.active {
   background: #007bff;   /* plava pozadina */
   box-shadow: 0 4px 10px rgba(0,0,0,0.15);
 }
 
-.karte-toggle-buttons button.active h3 {
+.karte-toggle-buttons button.active h3,
+.DogadjajPrepravka .karte-toggle-buttons button.active h3 {
   color: white;   /* tekst postaje beo */
 }
 
 /* Hover efekat */
-.karte-toggle-buttons button:hover {
+.karte-toggle-buttons button:hover,
+.DogadjajPrepravka .karte-toggle-buttons button:hover {
   background: #e0e0e0;
 }
-.karte-toggle-buttons button.active:hover {
+.karte-toggle-buttons button.active:hover,
+.DogadjajPrepravka .karte-toggle-buttons button.active:hover {
   background: #0069d9;
 }
 /* --- GRID RASPORED --- */
-.form-grid {
+.form-grid,
+.DogadjajPrepravka .form-grid {
   display: flex;
   flex-direction: column;
   gap: 2rem;
 }
 
 @media (max-width: 992px) {
-  .form-grid {
+  .form-grid,
+  .DogadjajPrepravka .form-grid {
     grid-template-columns: 1fr;
   }
 }
 
 /* --- KARTICE (CARDS) --- */
-.card {
+.card,
+.DogadjajPrepravka .card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 8px;
@@ -141,7 +171,8 @@
   transition: all 0.2s ease-in-out;
 }
 
-.card:hover {
+.card:hover,
+.DogadjajPrepravka .card:hover {
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
 }
 
@@ -163,7 +194,10 @@ h5 {
   align-items: center;
   gap: 5px;
 }
-
+.DodajUslugeZaKartu_btn_izadji button:hover {
+  background-color: #e0e0e0;
+  transform: translateY(-2px);
+}
 h5 p {
   color: var(--error-color);
   font-size: 1.2rem;
@@ -182,7 +216,17 @@ input[type="text"],
 input[type="number"],
 input[type="date"],
 input[type="time"],
-select {
+select,
+/* DogadjajPrepravka: bazni input/select/textarea stilovi */
+.DogadjajPrepravka input[type="text"],
+.DogadjajPrepravka input[type="number"],
+.DogadjajPrepravka input[type="date"],
+.DogadjajPrepravka input[type="time"],
+.DogadjajPrepravka input[type="email"],
+.DogadjajPrepravka input[type="password"],
+.DogadjajPrepravka input[type="search"],
+.DogadjajPrepravka select,
+.DogadjajPrepravka textarea {
   width: 100%;
   padding: 0.75rem 1rem;
   border: 1px solid var(--border-color);
@@ -193,11 +237,18 @@ select {
 }
 #opis:focus,
 input:focus,
-select:focus {
+select:focus,
+/* DogadjajPrepravka: fokus stanja */
+.DogadjajPrepravka input:focus,
+.DogadjajPrepravka select:focus,
+.DogadjajPrepravka textarea:focus {
   outline: none;
   border-color: var(--primary-color);
   box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
 }
+
+/* DogadjajPrepravka: bazni dugmici */
+
 
 label {
   font-size: 0.9rem;
@@ -205,14 +256,18 @@ label {
 }
 
 /* --- SESIJE --- */
-.no-sessions {
+.no-sessions,
+.DogadjajPrepravka .no-sessions {
   text-align: center;
   color: var(--text-muted);
   font-style: italic;
   margin-top: 1rem;
 }
 
-.sesija-heder {
+.sesija-heder,
+.DogadjajPrepravka .sesija-heder,
+/* element has both classes */
+.DogadjajPrepravka.sesija-heder {
   display: grid;
   grid-template-columns: repeat(4, 1fr) auto;
   gap: 1rem;
@@ -223,7 +278,10 @@ label {
   border-bottom: 1px dashed var(--border-color);
 }
 
-.sesija-itemm {
+.sesija-itemm,
+.DogadjajPrepravka .sesija-itemm,
+/* element has both classes */
+.DogadjajPrepravka.sesija-itemm {
   display: grid;
   grid-template-columns: repeat(4, 1fr) auto;
   gap: 1rem;
@@ -241,6 +299,8 @@ label {
   align-items: center;
   gap: 8px;
   font-size: 0.9rem;
+  min-width: 0; /* allow wrapping/truncation */
+  flex-wrap: wrap;
 }
 
 .sesija-itemm button {
@@ -257,7 +317,48 @@ label {
   color: #dc0000;
 }
 
-.datetime-row {
+/* Prevent overflow of children inside grid cells */
+.sesija-itemm > *,
+.DogadjajPrepravka .sesija-itemm > *,
+.DogadjajPrepravka.sesija-itemm > * {
+  min-width: 0;
+}
+
+/* Responsive layout for session rows */
+@media (max-width: 1024px) {
+  .sesija-heder,
+  .DogadjajPrepravka .sesija-heder,
+  .DogadjajPrepravka.sesija-heder {
+    display: none; /* hide header on medium/small screens */
+  }
+  .sesija-itemm,
+  .DogadjajPrepravka .sesija-itemm,
+  .DogadjajPrepravka.sesija-itemm {
+    grid-template-columns: 1fr 1fr; /* two columns: items will flow 1-2, 3-4; button spans full */
+    gap: 0.75rem;
+  }
+  .sesija-itemm button,
+  .DogadjajPrepravka .sesija-itemm button,
+  .DogadjajPrepravka.sesija-itemm button {
+    grid-column: 1 / -1; /* move action button to its own row */
+    justify-self: end;
+  }
+}
+
+@media (max-width: 600px) {
+  .sesija-itemm,
+  .DogadjajPrepravka .sesija-itemm,
+  .DogadjajPrepravka.sesija-itemm {
+    grid-template-columns: 1fr; /* stack each field */
+    gap: 0.6rem;
+  }
+  .sesija-itemm span { font-size: 0.95rem; }
+}
+
+.datetime-row,
+.DogadjajPrepravka .datetime-row,
+/* handle element that has both classes on itself */
+.DogadjajPrepravka.datetime-row {
   display: grid;
   grid-template-columns: 1.5fr 1fr 1.5fr 1fr auto;
   gap: 1rem;
@@ -283,11 +384,18 @@ label {
   justify-content: center;
 }
 
-.datetime-row button:hover {
+.datetime-row button:hover,
+.DogadjajPrepravka .datetime-row button:hover {
   background-color: #0056b3;
 }
 
-.sesija-error {
+/* allow children to shrink in grid to avoid overflow */
+.datetime-row > * { min-width: 0; }
+.DogadjajPrepravka .datetime-row > * { min-width: 0; }
+.DogadjajPrepravka.datetime-row > * { min-width: 0; }
+
+.sesija-error,
+.DogadjajPrepravka .sesija-error {
   color: var(--error-color);
   font-size: 0.9rem;
   margin-top: 0.5rem;
@@ -295,7 +403,8 @@ label {
 }
 
 /* --- SEKCIJA ZA KARTE --- */
-.karte-wrapper {
+  .karte-wrapper,
+  .DogadjajPrepravka .karte-wrapper {
   margin-top: 2rem;
   background-color: var(--bg-card);
   padding: 2rem;
@@ -311,7 +420,8 @@ label {
   padding-bottom: 1rem;
 }
 
-.karte-options {
+  .karte-options,
+  .DogadjajPrepravka .karte-options {
   display: flex;
   gap: 2rem;
   margin-bottom: 2rem;
@@ -352,7 +462,8 @@ label {
   font-size: 1rem;
 }
 
-.karte-info-besplatno {
+  karte-info-besplatno,
+  .DogadjajPrepravka .karte-info-besplatno {
   background-color: #e9f5ff;
   border: 1px solid #cce5ff;
   color: var(--blue-title);
@@ -364,7 +475,8 @@ label {
 }
 
 /* --- STILIZOVANJE KARTE ZA PRODAJU (Ažurirano) --- */
-.karte-sale-form {
+  karte-sale-form,
+  .DogadjajPrepravka .karte-sale-form {
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 1.5rem;
@@ -373,30 +485,35 @@ label {
   position: relative;
 }
 
-.karte-sale-form:hover {
+  karte-sale-form:hover,
+  .DogadjajPrepravka .karte-sale-form:hover {
   border-color: var(--primary-color);
 }
 
 /* Stil za novi obrazac karte */
-.new-karta-form {
+  new-karta-form,
+  .DogadjajPrepravka .new-karta-form {
   border: 2px dashed var(--primary-color); /* Izraženija granica za novi obrazac */
   background-color: #f0f8ff; /* Svetlija pozadina za novi obrazac */
 }
 
 
-.karte-sale-section {
+  karte-sale-section,
+  .DogadjajPrepravka .karte-sale-section {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-.karte-sale-row {
+  .karte-sale-row,
+  .DogadjajPrepravka .karte-sale-row {
   display: flex;
   align-items: flex-start;
   gap: 1rem;
 }
 
-.karte-cena-opcije {
+  .karte-cena-opcije,
+  .DogadjajPrepravka .karte-cena-opcije {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -532,6 +649,21 @@ label {
 
 
 /* --- RESPONSIVNI DIZAJN --- */
+/* medium screens: collapse to 3 columns */
+@media (max-width: 1024px) {
+  .datetime-row,
+  .DogadjajPrepravka .datetime-row,
+  .DogadjajPrepravka.datetime-row {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .datetime-row button,
+  .DogadjajPrepravka .datetime-row button,
+  .DogadjajPrepravka.datetime-row button {
+    grid-column: 1 / -1;
+  }
+}
+
+/* small screens: collapse to 2 columns */
 @media (max-width: 768px) {
   .datetime-row {
     grid-template-columns: 1fr 1fr;
@@ -558,6 +690,15 @@ label {
   .karte-add-btn {
     width: 100%;
     justify-content: center;
+  }
+}
+
+/* extra small screens: single column for maximum clarity */
+@media (max-width: 480px) {
+  .datetime-row,
+  .DogadjajPrepravka .datetime-row,
+  .DogadjajPrepravka.datetime-row {
+    grid-template-columns: 1fr;
   }
 }
 .popup-overlay {
@@ -988,11 +1129,13 @@ label {
   text-align: center;
   margin-bottom: 1.5rem;
 }
-/* Unifikovan stil dugmadi — važi i za dugme za mape */
-.vrhPregledaDogadjaja .btn,
-.btn,
-.dme-btn,
-.mapa-dugme {
+/* Unifikovan stil dugmadi — važi i za dugme za mape (namespaced) */
+.DogadjajPrepravka .vrhPregledaDogadjaja .btn,
+.DogadjajPrepravka .btn,
+/* Aliases so we can use DogadjajPrepravka-btn in JSX */
+.DogadjajPrepravka .DogadjajPrepravka-btn,
+.DogadjajPrepravka .dme-btn,
+.DogadjajPrepravka .mapa-dugme {
   margin-top: 20px;
   padding: 10px 20px;
   border: none;
@@ -1009,80 +1152,102 @@ label {
 }
 
 /* Plavo (primarno) */
-.vrhPregledaDogadjaja .btn.plavo,
-.btn.plavo,
-.dme-btn.plavo,
-.mapa-dugme.plavo {
+.DogadjajPrepravka .vrhPregledaDogadjaja .btn.plavo,
+.DogadjajPrepravka .btn.plavo,
+/* aliases */
+.DogadjajPrepravka .DogadjajPrepravka-btn.DogadjajPrepravka-plavo,
+.DogadjajPrepravka .dme-btn.plavo,
+.DogadjajPrepravka .mapa-dugme.plavo {
   background-color: #007bff;
 }
-.vrhPregledaDogadjaja .btn.plavo:hover,
-.btn.plavo:hover,
-.dme-btn.plavo:hover,
-.mapa-dugme.plavo:hover {
+.DogadjajPrepravka .vrhPregledaDogadjaja .btn.plavo:hover,
+.DogadjajPrepravka .btn.plavo:hover,
+/* aliases */
+.DogadjajPrepravka .DogadjajPrepravka-btn.DogadjajPrepravka-plavo:hover,
+.DogadjajPrepravka .dme-btn.plavo:hover,
+.DogadjajPrepravka .mapa-dugme.plavo:hover {
   background-color: #0069d9;
 }
 
 /* Zeleno (potvrda) */
-.vrhPregledaDogadjaja .btn.zeleno,
-.btn.zeleno,
-.dme-btn.zeleno,
-.mapa-dugme.zeleno {
+.DogadjajPrepravka .vrhPregledaDogadjaja .btn.zeleno,
+.DogadjajPrepravka .btn.zeleno,
+/* aliases */
+.DogadjajPrepravka .DogadjajPrepravka-btn.DogadjajPrepravka-zeleno,
+.DogadjajPrepravka .dme-btn.zeleno,
+.DogadjajPrepravka .mapa-dugme.zeleno {
   background-color: #28a745;
 }
-.vrhPregledaDogadjaja .btn.zeleno:hover,
-.btn.zeleno:hover,
-.dme-btn.zeleno:hover,
-.mapa-dugme.zeleno:hover {
+.DogadjajPrepravka .vrhPregledaDogadjaja .btn.zeleno:hover,
+.DogadjajPrepravka .btn.zeleno:hover,
+/* aliases */
+.DogadjajPrepravka .DogadjajPrepravka-btn.DogadjajPrepravka-zeleno:hover,
+.DogadjajPrepravka .dme-btn.zeleno:hover,
+.DogadjajPrepravka .mapa-dugme.zeleno:hover {
   background-color: #218838;
 }
-.vrhPregledaDogadjaja .btn.crveno,
-.btn.crveno,
-.dme-btn.crveno,
-.mapa-dugme.crveno {
+.DogadjajPrepravka .vrhPregledaDogadjaja .btn.crveno,
+.DogadjajPrepravka .btn.crveno,
+/* aliases */
+.DogadjajPrepravka .DogadjajPrepravka-btn.DogadjajPrepravka-crveno,
+.DogadjajPrepravka .dme-btn.crveno,
+.DogadjajPrepravka .mapa-dugme.crveno {
   background-color: #c43838;
 }
-.vrhPregledaDogadjaja .btn.crveno:hover,
-.btn.crveno:hover,
-.dme-btn.crveno:hover,
-.mapa-dugme.crveno:hover {
+.DogadjajPrepravka .vrhPregledaDogadjaja .btn.crveno:hover,
+.DogadjajPrepravka .btn.crveno:hover,
+/* aliases */
+.DogadjajPrepravka .DogadjajPrepravka-btn.DogadjajPrepravka-crveno:hover,
+.DogadjajPrepravka .dme-btn.crveno:hover,
+.DogadjajPrepravka .mapa-dugme.crveno:hover {
   background-color: #e61313;
 }
-.btn-da{
+.DogadjajPrepravka .btn-da,
+/* alias */
+.DogadjajPrepravka .DogadjajPrepravka-btn-da{
   border: 0px;
   padding: 10px;
   border-radius: 10px;
   background-color: #42c1865e;
   cursor: pointer;
 }
-.btn-da:hover {
+.DogadjajPrepravka .btn-da:hover,
+/* alias */
+.DogadjajPrepravka .DogadjajPrepravka-btn-da:hover {
   background-color: #40ec9c5e;
 }
-.btn-ne{
+.DogadjajPrepravka .btn-ne,
+/* alias */
+.DogadjajPrepravka .DogadjajPrepravka-btn-ne{
   background-color: #b13b3b70;
   border: 0px;
   padding: 10px;
   border-radius: 10px;
   cursor: pointer;
 }
-.btn-ne:hover {
+.DogadjajPrepravka .btn-ne:hover,
+/* alias */
+.DogadjajPrepravka .DogadjajPrepravka-btn-ne:hover {
   background-color: #d6161670;
 }
 /* Sivo (sekundarno/otkaži) */
-.btn.sivo,
-.dme-btn.sivo,
-.mapa-dugme.sivo {
+.DogadjajPrepravka .btn.sivo,
+.DogadjajPrepravka .DogadjajPrepravka-btn.DogadjajPrepravka-sivo,
+.DogadjajPrepravka .dme-btn.sivo,
+.DogadjajPrepravka .mapa-dugme.sivo {
   background-color: #6c757d;
 }
-.btn.sivo:hover,
-.dme-btn.sivo:hover,
-.mapa-dugme.sivo:hover {
+.DogadjajPrepravka .btn.sivo:hover,
+.DogadjajPrepravka .DogadjajPrepravka-btn.DogadjajPrepravka-sivo:hover,
+.DogadjajPrepravka .dme-btn.sivo:hover,
+.DogadjajPrepravka .mapa-dugme.sivo:hover {
   background-color: #5a6268;
 }
 
 /* Disabled */
-.btn:disabled,
-.dme-btn:disabled,
-.mapa-dugme:disabled {
+.DogadjajPrepravka .btn:disabled,
+.DogadjajPrepravka .dme-btn:disabled,
+.DogadjajPrepravka .mapa-dugme:disabled {
   opacity: 0.65;
   cursor: not-allowed;
 }
@@ -1800,10 +1965,7 @@ label {
   transition: background-color 0.2s ease, transform 0.1s ease;
 }
 
-.DodajUslugeZaKartu_btn_izadji:hover {
-  background-color: #e0e0e0;
-  transform: translateY(-2px);
-}
+
 
 /* DODAJ USLUGE ZA KARTU: Stil za dugme "Potvrdi" */
 .DodajUslugeZaKartu_btn_potvrdi {

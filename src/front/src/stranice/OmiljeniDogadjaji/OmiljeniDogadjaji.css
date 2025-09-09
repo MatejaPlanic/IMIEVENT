@@ -19,6 +19,17 @@
     gap: 20px;               /* razmak između elemenata, po želji */
     justify-content: flex-start; /* poravnanje po levoj strani */
 }
+
+/* Responsiveness aligned with Dogadjaji page */
+@media (max-width: 1024px) {
+    .grid { justify-content: space-between; padding: 20px; }
+    .grid .event-card { width: calc(50% - 10px); }
+}
+
+@media (max-width: 640px) {
+    .grid { gap: 12px; padding: 12px; }
+    .grid .event-card { width: 100%; }
+}
 .OmiljeniDogadjajiBox{
     padding: 5vh 10vh;
     margin: 0 auto;

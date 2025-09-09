@@ -532,7 +532,7 @@ export default function KreirajDogadjaj() {
               </div>
               <div className="formcard">
                 <div className="formcard-title">Lokacija</div>
-                <div className="form-row">
+                <div className="form-roww">
                   <div className="form-col">
                     <label>
                       Gde će se vaš događaj održati{" "}
@@ -585,7 +585,7 @@ export default function KreirajDogadjaj() {
               </div>
               <div className="formcard">
                 <div className="formcard-title">Dodatne informacije</div>
-                <div className="form-row">
+                <div className="form-roww">
                   <div className="form-col">
                     <label>
                       Opis događaja <span className="required">*</span>

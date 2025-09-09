@@ -249,9 +249,7 @@
   box-shadow: 0 4px 12px rgba(42, 77, 133, 0.25);
 }
 /* Stari generički popup (više se ne koristi za kupovinu) */
-.popup-overlay { display:none; }
-.popup { display:none; }
-.usluga-item { display:none; }
+
 /* MAPA */
 .dogadjajtab-mapa-bigwrap {
   margin: 38px 0 12px 0;

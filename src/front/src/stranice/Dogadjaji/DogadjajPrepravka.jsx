@@ -236,236 +236,7 @@ const FiGrid3X3 = (props) => (
   </svg>
 );
 
-const styles = `
-/* ------------------ VARS & ANIMATIONS ------------------ */
-:root {
-  --overlay-bg: rgba(0, 0, 0, 0.45);
-  --popup-bg: #ffffff;
-  --popup-radius: 14px;
-  --popup-shadow: 0 14px 40px rgba(0, 0, 0, 0.22);
-  --text-color: #111827; /* slate-900 */
-  --muted-color: #6b7280; /* gray-500 */
-  --primary: #2563eb;     /* blue-600 */
-  --primary-hover: #1d4ed8; /* blue-700 */
-  --btn-muted: #f3f4f6;    /* gray-100 */
-  --btn-muted-hover: #e5e7eb; /* gray-200 */
-}
 
-@keyframes popup-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes popup-pop-in {
-  0% { transform: translateY(6px) scale(0.98); opacity: 0; }
-  100% { transform: translateY(0) scale(1); opacity: 1; }
-}
-
-/* ------------------ Provera čuvanja popup ------------------ */
-.ProveraCuvanja_popup_overlay {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: var(--overlay-bg);
-  z-index: 5000;
-  animation: popup-fade-in 120ms ease-out;
-  backdrop-filter: blur(2px);
-}
-
-.ProveraCuvanja_popup_content {
-  width: min(460px, 92vw);
-  background: var(--popup-bg);
-  color: var(--text-color);
-  border-radius: var(--popup-radius);
-  box-shadow: var(--popup-shadow);
-  padding: 22px 20px;
-  text-align: center;
-  animation: popup-pop-in 140ms ease-out;
-}
-
-.ProveraCuvanja_popup_content h3 {
-  margin: 0 0 8px 0;
-  font-size: 1.15rem;
-}
-
-.ProveraCuvanja_popup_content p {
-  margin: 0 0 14px 0;
-  color: var(--muted-color);
-}
-
-.ProveraCuvanja_dugmad {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  margin-top: 6px;
-}
-
-.ProveraCuvanja_dugmad button {
-  appearance: none;
-  border: 0;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.95rem;
-  padding: 10px 16px;
-  border-radius: 10px;
-  transition: background-color 160ms ease, color 160ms ease, transform 60ms ease, box-shadow 200ms ease;
-}
-
-.ProveraCuvanja_dugmad .btn-da {
-  background: var(--primary);
-  color: #fff;
-  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
-}
-.ProveraCuvanja_dugmad .btn-da:hover {
-  background: var(--primary-hover);
-}
-.ProveraCuvanja_dugmad .btn-da:active {
-  transform: translateY(1px);
-}
-
-.ProveraCuvanja_dugmad .btn-ne {
-  background: var(--btn-muted);
-  color: var(--text-color);
-}
-.ProveraCuvanja_dugmad .btn-ne:hover {
-  background: var(--btn-muted-hover);
-}
-
-.ProveraCuvanja_dugmad button:focus-visible {
-  outline: 3px solid rgba(37, 99, 235, 0.45);
-  outline-offset: 2px;
-}
-
-@media (max-width: 420px) {
-  .ProveraCuvanja_dugmad { flex-direction: column; }
-  .ProveraCuvanja_dugmad button { width: 100%; }
-}
-
-/* ------------------ Sub-event modal (parity with create flow) ------------------ */
-.modal-bg {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: var(--overlay-bg);
-  z-index: 5000; /* above other popups */
-  animation: popup-fade-in 120ms ease-out;
-  backdrop-filter: blur(2px);
-}
-
-.sub-modal-card {
-  width: min(880px, 96vw);
-  background: var(--popup-bg);
-  color: var(--text-color);
-  border-radius: var(--popup-radius);
-  box-shadow: var(--popup-shadow);
-  animation: popup-pop-in 140ms ease-out;
-  display: flex;
-  flex-direction: column;
-}
-
-.sub-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 18px;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.sub-modal-body {
-  padding: 16px 18px;
-}
-
-.sub-modal-footer {
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  padding: 14px 18px 18px;
-  border-top: 1px solid #e5e7eb;
-}
-
-.sub-section { margin-bottom: 14px; }
-.sub-label { display: block; font-weight: 600; margin-bottom: 6px; }
-.sub-label .req { color: #dc2626; }
-.sub-input {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  outline: none;
-}
-.sub-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
-
-.sub-row { display: flex; align-items: center; gap: 10px; }
-.sub-row.space-between { justify-content: space-between; }
-.sub-row.end { justify-content: flex-end; }
-
-.sub-grid-4 {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-@media (max-width: 900px) { .sub-grid-4 { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 520px) { .sub-grid-4 { grid-template-columns: 1fr; } }
-
-.sub-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
-.sub-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 9999px;
-  background: #f3f4f6;
-  color: #111827;
-}
-.sub-chip-remove {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  font-weight: 700;
-  color: #6b7280;
-}
-.sub-chip-remove:hover { color: #111827; }
-
-.sub-muted { color: var(--muted-color); font-size: .95rem; }
-.sub-error { color: #dc2626; font-weight: 600; }
-.mt { margin-top: 8px; }
-
-.btn-primary {
-  appearance: none;
-  border: 0;
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 0.95rem;
-  padding: 10px 16px;
-  border-radius: 10px;
-  transition: background-color 160ms ease, color 160ms ease, transform 60ms ease, box-shadow 200ms ease;
-  background: var(--primary);
-  color: #fff;
-  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
-}
-.btn-primary:hover { background: var(--primary-hover); }
-.btn-primary:active { transform: translateY(1px); }
-
-.btn-ghost {
-  appearance: none;
-  border: 0;
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 0.95rem;
-  padding: 10px 16px;
-  border-radius: 10px;
-  background: var(--btn-muted);
-  color: var(--text-color);
-}
-.btn-ghost:hover { background: var(--btn-muted-hover); }
-`;
 
 export default function DogadjajUredi() {
   const navigate = useNavigate();
@@ -1870,48 +1641,50 @@ const getDogadjajCoverSrc = (d) => {
 
   if (loading)
     return (
-      <>
+      <div className="DogadjajPrepravka page-shell">
         <UlogovanHeder />
-        <CenteredLoader text="Učitavanje uređivanja…" minHeight={320} />
+        <div className="DogadjajPrepravka dogadjaj-uredi">
+          <CenteredLoader text="Učitavanje uređivanja…" minHeight={320} />
+        </div>
         <Footer />
-      </>
+      </div>
     );
   if (!dogadjaj) return <p>Nema podataka</p>;
 
   return (
-    <>
-      <style>{styles}</style> {/* Ugrađeni stilovi */}
+    <div className="DogadjajPrepravka page-shell">
+      
       <UlogovanHeder />
-      <div className="dogadjaj-uredi">
-        <div className="page-wrapper">
-          <div className="vrhPregledaDogadjaja">
+      <div className="DogadjajPrepravka dogadjaj-uredi">
+        <div className="DogadjajPrepravka page-wrapper">
+          <div className="DogadjajPrepravka vrhPregledaDogadjaja">
             <button
-              className="btn zeleno"
+              className="DogadjajPrepravka-btn DogadjajPrepravka-zeleno"
               onClick={() => setPrikazProvereCuvanja(true)}
             >
               Sačuvaj izmene
             </button>
             <button
-              className="btn plavo"
+              className="DogadjajPrepravka-btn DogadjajPrepravka-plavo"
               onClick={() => navigate(`/dogadjaj/${dogadjaj.id}`)}
             >
               Pogledaj kao korisnik
             </button>
             <button
-              className="btn crveno"
+              className="DogadjajPrepravka-btn DogadjajPrepravka-crveno"
               onClick={() => setPrikazPotvrdeBrisanja(true)}
             >
               Obriši događaj
             </button>
           </div>
-          <div className="form-grid">
+          <div className="DogadjajPrepravka form-grid">
             {/* Leva kolona: Osnovne informacije o događaju */}
-            <div className="card">
+            <div className="DogadjajPrepravka card">
               <h2 className="formcard-title">
                 <FiInfo size={24} /> Osnovne Informacije
               </h2>
 
-              <div className="form-group">
+              <div className="DogadjajPrepravka form-group">
                 <label htmlFor="naziv">
                   Naziv <span className="zvezdica">*</span>
                 </label>
@@ -1925,7 +1698,7 @@ const getDogadjajCoverSrc = (d) => {
                 />
               </div>
 
-              <div className="form-group">
+              <div className="DogadjajPrepravka form-group">
                 <label htmlFor="opis">
                   Opis <span className="zvezdica">*</span>
                 </label>
@@ -1938,7 +1711,7 @@ const getDogadjajCoverSrc = (d) => {
                   placeholder="Detaljan opis vašeg događaja..."
                 ></textarea>
               </div>
-              <div className="form-group">
+              <div className="DogadjajPrepravka form-group">
                 <label htmlFor="opis">
                   Kategorije <span className="zvezdica">*</span>
                 </label>
@@ -1953,9 +1726,9 @@ const getDogadjajCoverSrc = (d) => {
                   style={{ cursor: "pointer", background: "#f6f6fa" }}
                 />
               </div>
-              <div className={coverPreview ? "form-group" : "form-group-hidden"}>
+              <div className={coverPreview ? "DogadjajPrepravka form-group" : "DogadjajPrepravka form-group-hidden"}>
                 <label>Naslovna slika</label>
-                <div className="event-cover" onClick={handleCoverClick}>
+                <div className="DogadjajPrepravka event-cover" onClick={handleCoverClick}>
                   {coverPreview ? (
                     <>
                       <img
@@ -1973,7 +1746,7 @@ const getDogadjajCoverSrc = (d) => {
                       </button>
                     </>
                   ) : (
-                    <div className="event-cover-placeholder">
+                    <div className="DogadjajPrepravka event-cover-placeholder">
                       Klikni da izabereš sliku (JPG/PNG)
                     </div>
                   )}
@@ -1988,8 +1761,8 @@ const getDogadjajCoverSrc = (d) => {
               </div>
 
               {/* Galerija slika (više slika) */}
-<div className="form-group gallery-block">
-  <div className="gallery-head">
+<div className="DogadjajPrepravka form-group gallery-block">
+  <div className="DogadjajPrepravka gallery-head">
     <label>
       <FiGrid3X3 style={{verticalAlign:'text-bottom'}} /> Galerija slika
     </label>
@@ -1999,9 +1772,9 @@ const getDogadjajCoverSrc = (d) => {
   </div>
 
   { (dogadjaj.slike?.length || 0) > 0 ? (
-    <div className="gallery-grid">
+    <div className="DogadjajPrepravka gallery-grid">
       {getEventGallerySrcs(dogadjaj).map((src, i) => (
-        <div className="gallery-item" key={i}>
+  <div className="DogadjajPrepravka gallery-item" key={i}>
           {/* Badge ako je ovo sadašnja naslovna */}
           {dogadjaj.slika &&
             (dogadjaj.slika === dogadjaj.slike[i]) && (
@@ -2009,7 +1782,7 @@ const getDogadjajCoverSrc = (d) => {
             )}
 
           <img className="gallery-thumb" src={src} alt={`Slika ${i+1}`} />
-          <div className="gallery-actions">
+          <div className="DogadjajPrepravka gallery-actions">
             <button onClick={() => setAsCoverFromGallery(i)}>Postavi naslovnu</button>
             <button onClick={() => startReplaceImage(i)}>Zameni</button>
             <button onClick={() => removeGalleryImage(i)}>
@@ -2023,7 +1796,7 @@ const getDogadjajCoverSrc = (d) => {
     <div className="sub-muted">Još uvek nema slika u galeriji.</div>
   )}
 
-  <div className="gallery-add">
+  <div className="DogadjajPrepravka gallery-add">
     <button type="button" onClick={() => galleryInputRef.current?.click()}>
       <FiPlusCircle style={{verticalAlign:'text-bottom'}} /> Dodaj slike
     </button>
@@ -2046,7 +1819,7 @@ const getDogadjajCoverSrc = (d) => {
 </div>
 
 
-                <div className="form-group">
+                <div className="DogadjajPrepravka form-group">
                   <label htmlFor="lokacija">
                     <FiMapPin size={18} /> Gde se nalazi vaš dogadjaj{" "}
                     <span className="zvezdica">*</span>
@@ -2068,7 +1841,7 @@ const getDogadjajCoverSrc = (d) => {
                   </select>
                   <button
                     type="button"
-                    className="btn sivo"
+                    className="DogadjajPrepravka-btn DogadjajPrepravka-sivo"
                     onClick={() => {
                       // otvaraš mapu sa trenutnim gradom
                       navigate(`/dogadjaj/${dogadjaj?.id}/mapa`, {
@@ -2082,13 +1855,13 @@ const getDogadjajCoverSrc = (d) => {
             </div>
 
             {/* Desna kolona: Datum i Vreme Sesija */}
-            <div className="card">
+            <div className="DogadjajPrepravka card">
               <h2 className="formcard-title blue-title">
                 <FiCalendar size={24} /> Datum i Vreme
               </h2>
               {dogadjaj.sesije && dogadjaj.sesije.length > 0 ? (
                 <>
-                  <div className="sesija-heder">
+                  <div className="DogadjajPrepravka sesija-heder">
                     <span>Datum poč.</span>
                     <span>Vreme poč.</span>
                     <span>Datum kraja</span>
@@ -2096,7 +1869,7 @@ const getDogadjajCoverSrc = (d) => {
                     <span>Akcija</span>
                   </div>
                   {dogadjaj.sesije.map((sesija, i) => (
-                    <div key={i} className="sesija-itemm">
+                    <div key={i} className="DogadjajPrepravka sesija-itemm">
                       <span>
                         <FiCalendar size={18} /> {formatDatumDMY(sesija.datumPocetka)}
                       </span>
@@ -2123,7 +1896,7 @@ const getDogadjajCoverSrc = (d) => {
                 <p className="no-sessions">Nema kreiranih sesija</p>
               )}
 
-              <div className="datetime-row">
+              <div className="DogadjajPrepravka datetime-row">
                 <input
                   type="date"
                   value={novaSesija.datumPocetka}
@@ -2173,12 +1946,12 @@ const getDogadjajCoverSrc = (d) => {
                 </button>
               </div>
 
-              {sesijaError && <div className="sesija-error">{sesijaError}</div>}
+              {sesijaError && <div className="DogadjajPrepravka sesija-error">{sesijaError}</div>}
             </div>
           </div>
 
           {/* Sekcija za karte / resurse (prekidači) */}
-          <div className="karte-toggle-buttons">
+          <div className="DogadjajPrepravka karte-toggle-buttons">
             {" "}
             {/* Promenjeno iz karte-wrapperr u karte-toggle-buttons */}
             <button
@@ -2206,10 +1979,10 @@ const getDogadjajCoverSrc = (d) => {
           </div>
 
           {prikazKarte ? (
-            <div className="card ticket-management-card">
+            <div className="DogadjajPrepravka card ticket-management-card">
               {" "}
               {/* Nova kartica za upravljanje kartama */}
-              <div className="karte-options">
+              <div className="DogadjajPrepravka karte-options">
                 <label>
                   <input
                     type="radio"
@@ -2229,7 +2002,7 @@ const getDogadjajCoverSrc = (d) => {
                 </label>
               </div>
               {nemaKarata ? (
-                <div className="karte-info-besplatno">
+                <div className="DogadjajPrepravka karte-info-besplatno">
                   🎉 Ovaj događaj je besplatan!
                 </div>
               ) : (
@@ -2239,13 +2012,13 @@ const getDogadjajCoverSrc = (d) => {
                       karta.naziv == null && i == 0 ? (
                         ""
                       ) : (
-                        <div key={i} className="karte-sale-form">
+                        <div key={i} className="DogadjajPrepravka karte-sale-form">
                           <h3 className="formcard-title">
                             <FiTag size={20} /> Karta:{" "}
                             {karta.naziv || "Naziv karte"}
                           </h3>
-                          <div className="karte-sale-section">
-                            <div className="karte-sale-row">
+                          <div className="DogadjajPrepravka karte-sale-section">
+                            <div className="DogadjajPrepravka karte-sale-row">
                               <input
                                 className="karte-sale-input"
                                 type="text"
@@ -2264,7 +2037,7 @@ const getDogadjajCoverSrc = (d) => {
                                   }));
                                 }}
                               />
-                              <div className="karte-cena-opcije">
+                              <div className="DogadjajPrepravka karte-cena-opcije">
                                 <input
                                   className="karte-sale-input"
                                   type="number"
@@ -2284,7 +2057,7 @@ const getDogadjajCoverSrc = (d) => {
                                     }));
                                   }}
                                 />
-                                <div className="radio-group">
+                                <div className="DogadjajPrepravka radio-group">
                                   <label className="radio-label">
                                     <input
                                       type="radio"
@@ -2340,14 +2113,14 @@ const getDogadjajCoverSrc = (d) => {
                             </div>
                           </div>
 
-                          <div className="karte-sale-section">
+                          <div className="DogadjajPrepravka karte-sale-section">
                             <h4 className="formcard-title smaller">
                               <FiCalendar size={18} /> Sesije za ovu kartu
                             </h4>
                             {karta.sesije?.length > 0 ? (
-                              <div className="sesija-list">
+                              <div className="DogadjajPrepravka sesija-list">
                                 {karta.sesije.map((sesija, si) => (
-                                  <div key={si} className="karte-sesija-item">
+                                  <div key={si} className="DogadjajPrepravka karte-sesija-item">
                                     <span>
                                       <FiCalendar size={15} />{" "}
                                       {formatDatumDMY(sesija.datumPocetka)}{" "}
@@ -2374,7 +2147,7 @@ const getDogadjajCoverSrc = (d) => {
                               </p>
                             )}
 
-                            <div className="karte-sale-row">
+                            <div className="DogadjajPrepravka karte-sale-row">
                               <input
                                 className="karte-sale-input"
                                 type="date"
@@ -2454,8 +2227,8 @@ const getDogadjajCoverSrc = (d) => {
                             )}
                           </div>
 
-                          <div className="karte-sale-footer">
-                            <div className="karte-broj-opcije">
+                            <div className="DogadjajPrepravka karte-sale-footer">
+                              <div className="DogadjajPrepravka karte-broj-opcije">
                               {karta.dostupneKarte !== null && (
                                 <input
                                   className="karte-sale-input karte-broj-input"
@@ -2468,7 +2241,7 @@ const getDogadjajCoverSrc = (d) => {
                                   placeholder="Broj karata"
                                 />
                               )}
-                              <div className="radio-group">
+                              <div className="DogadjajPrepravka radio-group">
                                 <label className="radio-label">
                                   <input
                                     type="radio"
@@ -2521,12 +2294,12 @@ const getDogadjajCoverSrc = (d) => {
                     )}
 
                   {/* Novi obrazac za dodavanje karte */}
-                  <div className="karte-sale-form new-karta-form">
+                  <div className="DogadjajPrepravka karte-sale-form new-karta-form">
                     <h3 className="formcard-title">
                       <FiPlusCircle size={22} /> Dodaj Novu Kartu
                     </h3>
-                    <div className="karte-sale-section">
-                      <div className="karte-sale-row">
+                    <div className="DogadjajPrepravka karte-sale-section">
+                      <div className="DogadjajPrepravka karte-sale-row">
                         <input
                           className="karte-sale-input"
                           type="text"
@@ -2535,7 +2308,7 @@ const getDogadjajCoverSrc = (d) => {
                           value={novaKarta.naziv}
                           onChange={handleNewKartaChange}
                         />
-                        <div className="karte-cena-opcije">
+                          <div className="DogadjajPrepravka karte-cena-opcije">
                           <input
                             className="karte-sale-input"
                             type="number"
@@ -2545,7 +2318,7 @@ const getDogadjajCoverSrc = (d) => {
                             value={novaKarta.cena}
                             onChange={handleNewKartaChange}
                           />
-                          <div className="radio-group">
+                            <div className="DogadjajPrepravka radio-group">
                             <label className="radio-label">
                               <input
                                 type="radio"
@@ -2582,14 +2355,14 @@ const getDogadjajCoverSrc = (d) => {
                       </div>
                     </div>
 
-                    <div className="karte-sale-section">
+                    <div className="DogadjajPrepravka karte-sale-section">
                       <h4 className="formcard-title smaller">
                         <FiCalendar size={18} /> Sesije za novu kartu
                       </h4>
                       {novaKarta.sesije?.length > 0 ? (
-                        <div className="sesija-list">
+                        <div className="DogadjajPrepravka sesija-list">
                           {novaKarta.sesije.map((sesija, si) => (
-                            <div key={si} className="karte-sesija-item">
+                            <div key={si} className="DogadjajPrepravka karte-sesija-item">
                               <span>
                                 <FiCalendar size={15} /> {formatDatumDMY(sesija.datumPocetka)}{" "}
                                 {sesija.vremePocetka}
@@ -2613,7 +2386,7 @@ const getDogadjajCoverSrc = (d) => {
                         </p>
                       )}
 
-                      <div className="karte-sale-row">
+                      <div className="DogadjajPrepravka karte-sale-row">
                         <input
                           type="date"
                           name="datumPocetka"
@@ -2676,8 +2449,8 @@ const getDogadjajCoverSrc = (d) => {
                       </div>
                     </div>
 
-                    <div className="karte-sale-footer">
-                      <div className="karte-broj-opcije">
+                    <div className="DogadjajPrepravka karte-sale-footer">
+                      <div className="DogadjajPrepravka karte-broj-opcije">
                         {novaKarta.dostupneKarte !== null && (
                           <input
                             className="karte-sale-input karte-broj-input"
@@ -2690,7 +2463,7 @@ const getDogadjajCoverSrc = (d) => {
                             placeholder="Broj karata"
                           />
                         )}
-                        <div className="radio-group">
+                        <div className="DogadjajPrepravka radio-group">
                           <label className="radio-label">
                             <input
                               type="radio"
@@ -2744,8 +2517,8 @@ const getDogadjajCoverSrc = (d) => {
           ) : (
             /* Sekcija za usluge */
             <>
-              <div className="usluge-wrapper card">
-                <div className="usluge-header">
+              <div className="DogadjajPrepravka usluge-wrapper card">
+                <div className="DogadjajPrepravka usluge-header">
                   <h3>Usluge dostupne za ovaj događaj</h3>
                   <button
                     className="add-service-btn"
@@ -2756,7 +2529,7 @@ const getDogadjajCoverSrc = (d) => {
                   </button>
                 </div>
                 {dogadjaj.usluge && dogadjaj.usluge.length > 0 ? (
-                  <div className="usluge-list">
+                  <div className="DogadjajPrepravka usluge-list">
                     {dogadjaj.usluge
                       .filter(
                         (usluga) =>
@@ -2766,7 +2539,7 @@ const getDogadjajCoverSrc = (d) => {
                       .map((usluga) => (
                         <div
                           key={usluga.id}
-                          className="usluga-card"
+                          className="DogadjajPrepravka usluga-card"
                           onClick={() =>
                             handleViewServiceDetails(usluga, usluga.id)
                           }
@@ -2793,14 +2566,14 @@ const getDogadjajCoverSrc = (d) => {
                           )}
 
                           {usluga.nizSesija && usluga.nizSesija.length > 0 && (
-                            <div className="usluga-sub-section">
+                            <div className="DogadjajPrepravka usluga-sub-section">
                               <h5>
                                 <FiCalendar size={15} /> Sesije usluge:
                               </h5>
                               {usluga.nizSesija.map((sesija, sesijaIdx) => (
                                 <div
                                   key={sesijaIdx}
-                                  className="usluga-sesija-item"
+                                  className="DogadjajPrepravka usluga-sesija-item"
                                 >
                                   <span>
                                     <FiCalendar size={15} /> Datum:{" "}
@@ -2817,12 +2590,12 @@ const getDogadjajCoverSrc = (d) => {
                           )}
 
                           {usluga.nizCena && usluga.nizCena.length > 0 && (
-                            <div className="usluga-sub-section">
+                            <div className="DogadjajPrepravka usluga-sub-section">
                               <h5>
                                 <FiDollarSign size={15} /> Opcije cena:
                               </h5>
                               {usluga.nizCena.map((cena, cenaIdx) => (
-                                <div key={cenaIdx} className="usluga-cena-item">
+                                <div key={cenaIdx} className="DogadjajPrepravka usluga-cena-item">
                                   <span>
                                     {cena.nazivUsluge}: {cena.cenaUsluge} (
                                     {cena.nacinNaplacivanja})
@@ -2832,12 +2605,12 @@ const getDogadjajCoverSrc = (d) => {
                             </div>
                           )}
 
-                          <div className="usluga-sub-section">
+                          <div className="DogadjajPrepravka usluga-sub-section">
                             <h5>
                               <FiUsers size={15} /> Izabrani paket:
                             </h5>
                             {usluga.izabraniPaket.map((paket, paketIdx) => (
-                              <div key={paketIdx} className="usluga-cena-item">
+                              <div key={paketIdx} className="DogadjajPrepravka usluga-cena-item">
                                 <span>
                                   {paket.nazivUsluge}: {paket.cenaUsluge} (
                                   {paket.nacinNaplacivanja})
@@ -2854,8 +2627,8 @@ const getDogadjajCoverSrc = (d) => {
                   </p>
                 )}
               </div>
-              <div className="usluge-wrapper card">
-                <div className="usluge-header">
+              <div className="DogadjajPrepravka usluge-wrapper card">
+                <div className="DogadjajPrepravka usluge-header">
                   <h3>Tvoje usluge za ovaj događaj</h3>
                   <button
                     className="add-service-btn"
@@ -2866,11 +2639,11 @@ const getDogadjajCoverSrc = (d) => {
                   </button>
                 </div>
                 {dogadjaj.tvojeUsluge && dogadjaj.tvojeUsluge.length > 0 ? (
-                  <div className="usluge-list">
+                  <div className="DogadjajPrepravka usluge-list">
                     {dogadjaj.tvojeUsluge.map((usluga) => (
                       <div
                         key={usluga.id}
-                        className="usluga-card"
+                        className="DogadjajPrepravka usluga-card"
                         onClick={() => PregledLokalne(usluga, usluga.id)}
                       >
                         <h4>{usluga.naziv}</h4>
@@ -2890,8 +2663,8 @@ const getDogadjajCoverSrc = (d) => {
                   </p>
                 )}
               </div>
-              <div className="usluge-wrapper card">
-                <div className="usluge-header">
+              <div className="DogadjajPrepravka usluge-wrapper card">
+                <div className="DogadjajPrepravka usluge-header">
                   <h3>Poddogadjaji</h3>
                   <button
                     className="add-service-btn"
@@ -2902,11 +2675,11 @@ const getDogadjajCoverSrc = (d) => {
                   </button>
                 </div>
                 {dogadjaj.podDogadjaji && dogadjaj.podDogadjaji.length > 0 ? (
-                  <div className="usluge-list">
+                  <div className="DogadjajPrepravka usluge-list">
                     {dogadjaj.podDogadjaji.map((poddogadjaj) => (
-                      <div key={poddogadjaj.id} className="usluga-card">
+                      <div key={poddogadjaj.id} className="DogadjajPrepravka usluga-card">
                         <div
-                          className="usluga-card-header"
+                          className="DogadjajPrepravka usluga-card-header"
                           style={{
                             display: "flex",
                             justifyContent: "space-between",
@@ -2915,7 +2688,7 @@ const getDogadjajCoverSrc = (d) => {
                         >
                           <h4>{poddogadjaj.naziv}</h4>
                           <div
-                            className="pod-actions"
+                            className="DogadjajPrepravka pod-actions"
                             style={{ display: "flex", gap: "8px" }}
                           >
                             <button
@@ -2963,11 +2736,11 @@ const getDogadjajCoverSrc = (d) => {
 
         {selectedService && isServicePopupOpen && (
           <div
-            className="DetaljiUnajmljeneUsluge_popup_overlay"
+            className="DogadjajPrepravka DetaljiUnajmljeneUsluge_popup_overlay"
             onClick={() => setSelectedService(null)}
           >
             <div
-              className="DetaljiUnajmljeneUsluge_popup_content"
+              className="DogadjajPrepravka DetaljiUnajmljeneUsluge_popup_content"
               onClick={(e) => e.stopPropagation()}
             >
               <h3>Detalji usluge</h3>
@@ -2981,14 +2754,14 @@ const getDogadjajCoverSrc = (d) => {
                 <strong>Lokacija:</strong> {selectedService.lokacija}
               </p>
 
-              <div className="DetaljiUnajmljeneUsluge_popup_sekcija">
+              <div className="DogadjajPrepravka DetaljiUnajmljeneUsluge_popup_sekcija">
                 <h4>Paketi</h4>
                 {selectedService.izabraniPaket &&
                 selectedService.izabraniPaket.length > 0 ? (
                   selectedService.izabraniPaket.map((paket) => (
                     <div
                       key={paket.id}
-                      className="DetaljiUnajmljeneUsluge_paket_stavka"
+                      className="DogadjajPrepravka DetaljiUnajmljeneUsluge_paket_stavka"
                     >
                       <input
                         type="checkbox"
@@ -3012,7 +2785,7 @@ const getDogadjajCoverSrc = (d) => {
                 )}
               </div>
 
-              <div className="DetaljiUnajmljeneUsluge_popup_dugmad">
+              <div className="DogadjajPrepravka DetaljiUnajmljeneUsluge_popup_dugmad">
                 <button
                   onClick={() => {
                     setSelectedService(null);
@@ -3029,16 +2802,16 @@ const getDogadjajCoverSrc = (d) => {
 
         {selectedService && isServiceLokalnaPopupOpen && (
           <div
-            className="TvojaUslugaPrikaz_popup_overlay"
+            className="DogadjajPrepravka TvojaUslugaPrikaz_popup_overlay"
             onClick={() => setSelectedService(null)}
           >
             <div
-              className="TvojaUslugaPrikaz_popup_content"
+              className="DogadjajPrepravka TvojaUslugaPrikaz_popup_content"
               onClick={(e) => e.stopPropagation()}
             >
               <h3>Detalji tvoje usluge</h3>
 
-              <div className="TvojaUslugaPrikaz_popup_sekcija">
+              <div className="DogadjajPrepravka TvojaUslugaPrikaz_popup_sekcija">
                 <label>Naziv</label>
                 <input
                   type="text"
@@ -3057,7 +2830,7 @@ const getDogadjajCoverSrc = (d) => {
                 />
               </div>
 
-              <div className="TvojaUslugaPrikaz_popup_sekcija">
+              <div className="DogadjajPrepravka TvojaUslugaPrikaz_popup_sekcija">
                 <label>Opis</label>
                 <textarea
                   value={selectedService.opis || ""}
@@ -3072,7 +2845,7 @@ const getDogadjajCoverSrc = (d) => {
                 />
               </div>
 
-              <div className="TvojaUslugaPrikaz_popup_sekcija">
+              <div className="DogadjajPrepravka TvojaUslugaPrikaz_popup_sekcija">
                 <label>Količina</label>
                 <input
                   type="number"
@@ -3091,7 +2864,7 @@ const getDogadjajCoverSrc = (d) => {
                 />
               </div>
 
-              <div className="TvojaUslugaPrikaz_popup_dugmad">
+              <div className="DogadjajPrepravka TvojaUslugaPrikaz_popup_dugmad">
                 <button
                   className="TvojaUslugaPrikaz_btn_ukloni"
                   onClick={() => {
@@ -3121,12 +2894,12 @@ const getDogadjajCoverSrc = (d) => {
         {/* Popup za dodavanje usluge (Placeholder) */}
         {modalOpen && (
           <>
-            <div className="modal-bg">
-              <div className="modal-resurs">
+            <div className="DogadjajPrepravka modal-bg">
+              <div className="DogadjajPrepravka modal-resurs">
                 {!modalResurs ? (
                   <>
                     <h2>Izaberi resurs</h2>
-                    <div className="filteriUslugaIzbor">
+                    <div className="DogadjajPrepravka filteriUslugaIzbor">
                       <input
                         type="text"
                         placeholder="Uneti Naziv Usluge"
@@ -3157,11 +2930,11 @@ const getDogadjajCoverSrc = (d) => {
                         ))}
                       </select>
                     </div>
-                    <div className="modal-resurs-lista">
+                    <div className="DogadjajPrepravka modal-resurs-lista">
                       {dostupneUsluge.map((resurs) => {
                         return (
                           <div
-                            className="karticaklik"
+                            className="DogadjajPrepravka karticaklik"
                             onClick={() => {
                               setModalResurs(resurs);
                             }}
@@ -3176,7 +2949,7 @@ const getDogadjajCoverSrc = (d) => {
                         );
                       })}
                       {dostupneUsluge?.length === 0 && (
-                        <div className="modal-resurs-item prazno">
+                        <div className="DogadjajPrepravka modal-resurs-item prazno">
                           Nema resursa za izbor.
                         </div>
                       )}
@@ -3192,41 +2965,41 @@ const getDogadjajCoverSrc = (d) => {
                   </>
                 ) : (
                   <>
-                    <h2 className="modal-naslov">Izaberi paket</h2>
+                    <h2 className="DogadjajPrepravka modal-naslov">Izaberi paket</h2>
 
-                    <div className="modal-usluga-header">
-                      <div className="modal-resurs-slika-velika-wrap">
+                    <div className="DogadjajPrepravka modal-usluga-header">
+                      <div className="DogadjajPrepravka modal-resurs-slika-velika-wrap">
                         {usluga?.slike?.length > 0 ? (
                           <img
                             src={`data:image/jpeg;base64,${usluga.slike[0]}`}
                             alt={usluga.naziv}
-                            className="modal-resurs-slika-velika"
+                            className="DogadjajPrepravka modal-resurs-slika-velika"
                           />
                         ) : (
-                          <div className="modal-resurs-slika-placeholder" />
+                          <div className="DogadjajPrepravka modal-resurs-slika-placeholder" />
                         )}
                       </div>
 
-                      <div className="modal-usluga-info">
+                      <div className="DogadjajPrepravka modal-usluga-info">
                         <h3>{usluga?.naziv}</h3>
                         <p className="modal-usluga-opis">{usluga?.opis}</p>
                       </div>
                     </div>
 
-                    <div className="modal-resurs-lista-paketaa">
+                    <div className="DogadjajPrepravka modal-resurs-lista-paketaa">
                       {usluga?.nizCena?.map((paket, idx) => {
                         const key = `${usluga.id}-${paket.id}`;
                         const isChecked = checkedMap[key] || false;
 
                         return (
-                          <div key={key} className="paket-karticaa">
-                            <div className="paket-levo">
+                          <div key={key} className="DogadjajPrepravka paket-karticaa">
+                            <div className="DogadjajPrepravka paket-levo">
                               <b>{paket.nazivUsluge}</b>
-                              <div className="paket-nacin">
+                              <div className="DogadjajPrepravka paket-nacin">
                                 {paket.nacinNaplacivanja}
                               </div>
                             </div>
-                            <div className="paket-desno">
+                            <div className="DogadjajPrepravka paket-desno">
                               {paket.cenaUsluge} RSD
                             </div>
                             <input
@@ -3273,18 +3046,18 @@ const getDogadjajCoverSrc = (d) => {
         )}
         {KreirajUsluguOpen && (
           <div
-            className="DodajSvoju_modal_bg"
+            className="DogadjajPrepravka DodajSvoju_modal_bg"
             onClick={() => setKreirajUsluguOpen(false)}
           >
             <div
-              className="DodajSvoju_modal_sadrzaj"
+              className="DogadjajPrepravka DodajSvoju_modal_sadrzaj"
               onClick={(e) => e.stopPropagation()}
             >
               <button onClick={() => setKreirajUsluguOpen(false)}>
                 Zatvori
               </button>
               <h2>Dodaj svoju uslugu</h2>
-              <div className="DodajSvoju_form_polje">
+              <div className="DogadjajPrepravka DodajSvoju_form_polje">
                 <label>Naziv usluge:</label>
                 <input
                   type="text"
@@ -3294,7 +3067,7 @@ const getDogadjajCoverSrc = (d) => {
                   required
                 />
               </div>
-              <div className="DodajSvoju_form_polje">
+              <div className="DogadjajPrepravka DodajSvoju_form_polje">
                 <label>Opis:</label>
                 <textarea
                   value={opisUsluge}
@@ -3302,7 +3075,7 @@ const getDogadjajCoverSrc = (d) => {
                   placeholder="Unesite opis"
                 />
               </div>
-              <div className="DodajSvoju_form_polje">
+              <div className="DogadjajPrepravka DodajSvoju_form_polje">
                 <label>Količina:</label>
                 <input
                   type="number"
@@ -3341,18 +3114,18 @@ const getDogadjajCoverSrc = (d) => {
         )}
         {confirmPopup.open && (
           <div
-            className="IzbrisiResurs_popup_overlay"
+            className="DogadjajPrepravka IzbrisiResurs_popup_overlay"
             onClick={() =>
               setConfirmPopup({ open: false, uslugaId: null, paketId: null })
             }
           >
             <div
-              className="IzbrisiResurs_popup_content"
+              className="DogadjajPrepravka IzbrisiResurs_popup_content"
               onClick={(e) => e.stopPropagation()}
             >
               <h3>Da li ste sigurni?</h3>
               <p>Želite da uklonite ovaj paket.</p>
-              <div className="IzbrisiResurs_potvrda_dugmad">
+              <div className="DogadjajPrepravka IzbrisiResurs_potvrda_dugmad">
                 <button
                   className="IzbrisiResurs_dugme IzbrisiResurs_dugme_da"
                   onClick={() => {
@@ -3386,12 +3159,12 @@ const getDogadjajCoverSrc = (d) => {
           </div>
         )}
         {kreirajPodDogadjajOpen && (
-          <div className="modal-bg" onClick={closeSubEventModal}>
+          <div className="DogadjajPrepravka modal-bg" onClick={closeSubEventModal}>
             <div
-              className="sub-modal-card"
+              className="DogadjajPrepravka sub-modal-card"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="sub-modal-header">
+              <div className="DogadjajPrepravka sub-modal-header">
                 <h2>Kreiraj poddogađaj</h2>
                 <button
                   className="btn-ghost"
@@ -3401,8 +3174,8 @@ const getDogadjajCoverSrc = (d) => {
                 </button>
               </div>
 
-              <div className="sub-modal-body">
-                <div className="sub-section">
+              <div className="DogadjajPrepravka sub-modal-body">
+                <div className="DogadjajPrepravka sub-section">
                   <label className="sub-label">
                     Naziv <span className="req">*</span>
                   </label>
@@ -3418,7 +3191,7 @@ const getDogadjajCoverSrc = (d) => {
                   />
                 </div>
 
-                <div className="sub-section">
+                <div className="DogadjajPrepravka sub-section">
                   <label className="sub-label">Opis</label>
                   <textarea
                     className="sub-input"
@@ -3428,7 +3201,7 @@ const getDogadjajCoverSrc = (d) => {
                   />
                 </div>
 
-                <div className="sub-section">
+                <div className="DogadjajPrepravka sub-section">
                   <label className="sub-label">Slika</label>
                   <input
                     className="sub-input"
@@ -3437,22 +3210,22 @@ const getDogadjajCoverSrc = (d) => {
                   />
                 </div>
 
-                <div className="sub-section">
-                  <div className="sub-row space-between">
+                <div className="DogadjajPrepravka sub-section">
+                  <div className="DogadjajPrepravka sub-row space-between">
                     <h3>Sesije poddogađaja</h3>
                     {sesijaErr && <div className="sub-error">{sesijaErr}</div>}
                   </div>
 
-                  <div className="sub-chips">
+                  <div className="DogadjajPrepravka sub-chips">
                     {sesijePodDogadjaja.map((sesija, index) => (
-                      <div key={index} className="sub-chip">
+                      <div key={index} className="DogadjajPrepravka sub-chip">
                         <span>
                           {sesija.pocetanDatum} {sesija.pocetnoVreme} —{" "}
                           {sesija.krajnjiDatum} {sesija.krajnjeVreme}
                         </span>
                         <button
                           type="button"
-                          className="sub-chip-remove"
+                          className="DogadjajPrepravka sub-chip-remove"
                           title="Ukloni sesiju"
                           onClick={(e) => {
                             e.preventDefault();
@@ -3466,15 +3239,15 @@ const getDogadjajCoverSrc = (d) => {
                       </div>
                     ))}
                     {sesijePodDogadjaja.length === 0 && (
-                      <div className="sub-muted">Još uvek nema sesija.</div>
+                      <div className="DogadjajPrepravka sub-muted">Još uvek nema sesija.</div>
                     )}
                   </div>
 
-                  <div className="sub-grid-4">
+                  <div className="DogadjajPrepravka sub-grid-4">
                     <div>
-                      <label className="sub-label small">Početni datum</label>
+                      <label className="DogadjajPrepravka sub-label small">Početni datum</label>
                       <select
-                        className="sub-input"
+                        className="DogadjajPrepravka sub-input"
                         value={novaSesijapod.pocetanDatum}
                         onChange={(e) => {
                           setNovaSesijapod({
@@ -3496,9 +3269,9 @@ const getDogadjajCoverSrc = (d) => {
                       </select>
                     </div>
                     <div>
-                      <label className="sub-label small">Početno vreme</label>
+                      <label className="DogadjajPrepravka sub-label small">Početno vreme</label>
                       <select
-                        className="sub-input"
+                        className="DogadjajPrepravka sub-input"
                         value={novaSesijapod.pocetnoVreme}
                         onChange={(e) => {
                           setNovaSesijapod({
@@ -3519,9 +3292,9 @@ const getDogadjajCoverSrc = (d) => {
                       </select>
                     </div>
                     <div>
-                      <label className="sub-label small">Krajnji datum</label>
+                      <label className="DogadjajPrepravka sub-label small">Krajnji datum</label>
                       <select
-                        className="sub-input"
+                        className="DogadjajPrepravka sub-input"
                         value={novaSesijapod.krajnjiDatum}
                         onChange={(e) => {
                           setNovaSesijapod({
@@ -3544,9 +3317,9 @@ const getDogadjajCoverSrc = (d) => {
                       </select>
                     </div>
                     <div>
-                      <label className="sub-label small">Krajnje vreme</label>
+                      <label className="DogadjajPrepravka sub-label small">Krajnje vreme</label>
                       <select
-                        className="sub-input"
+                        className="DogadjajPrepravka sub-input"
                         value={novaSesijapod.krajnjeVreme}
                         onChange={(e) => {
                           setNovaSesijapod({
@@ -3570,7 +3343,7 @@ const getDogadjajCoverSrc = (d) => {
                     </div>
                   </div>
 
-                  <div className="sub-row end">
+                  <div className="DogadjajPrepravka sub-row end">
                     <button
                       className="btn-primary"
                       onClick={handleAddSesijapod}
@@ -3586,10 +3359,10 @@ const getDogadjajCoverSrc = (d) => {
                   </div>
                 </div>
 
-                {podErr && <div className="sub-error mt">{podErr}</div>}
+                {podErr && <div className="DogadjajPrepravka sub-error mt">{podErr}</div>}
               </div>
 
-              <div className="sub-modal-footer">
+              <div className="DogadjajPrepravka sub-modal-footer">
                 <button className="btn-primary" onClick={handleAddPodDogadjaj}>
                   {editPodId ? "Sačuvaj izmene" : "Kreiraj poddogađaj"}
                 </button>
@@ -3614,15 +3387,15 @@ const getDogadjajCoverSrc = (d) => {
       />
       {otvorenUslugePopup !== null && (
         <div
-          className={`DodajUsluguZaNovuKartu_popup_overlay ${
+          className={`DogadjajPrepravka DodajUsluguZaNovuKartu_popup_overlay ${
             otvorenUslugePopup !== null ? "visible" : ""
           }`}
         >
-          <div className="DodajUsluguZaNovuKartu_popup_content">
+          <div className="DogadjajPrepravka DodajUsluguZaNovuKartu_popup_content">
             <h3>Usluge za kartu: {dogadjaj.karte[otvorenUslugePopup].naziv}</h3>
 
             {dogadjaj.usluge?.length > 0 ? (
-              <ul className="DodajUsluguZaNovuKartu_lista">
+              <ul className="DogadjajPrepravka DodajUsluguZaNovuKartu_lista">
                 {dogadjaj.usluge.map((usluga, ui) => {
                   const karta = dogadjaj.karte[otvorenUslugePopup];
                   const imaUslugu = karta.usluge?.some(
@@ -3667,7 +3440,7 @@ const getDogadjajCoverSrc = (d) => {
               </p>
             )}
 
-            <div className="DodajUsluguZaNovuKartu_dugmad_kontejner">
+            <div className="DogadjajPrepravka DodajUsluguZaNovuKartu_dugmad_kontejner">
               <button
                 className="DodajUsluguZaNovuKartu_btn_zatvori"
                 onClick={() => setOtvorenUslugePopup(null)}
@@ -3686,12 +3459,12 @@ const getDogadjajCoverSrc = (d) => {
         </div>
       )}
       {showUslugePopup && (
-        <div className="DodajUslugeZaKartu_popup_overlay">
-          <div className="DodajUslugeZaKartu_popup_content">
+        <div className="DogadjajPrepravka DodajUslugeZaKartu_popup_overlay">
+          <div className="DogadjajPrepravka DodajUslugeZaKartu_popup_content">
             <h3>Dodaj usluge za kartu: {novaKarta.naziv || "Nova karta"}</h3>
 
             {dogadjaj.usluge?.length > 0 ? (
-              <ul className="DodajUslugeZaKartu_lista_usluga">
+              <ul className="DogadjajPrepravka DodajUslugeZaKartu_lista_usluga">
                 {dogadjaj.usluge.map((usluga, ui) => (
                   <li key={ui}>
                     <label>
@@ -3721,7 +3494,7 @@ const getDogadjajCoverSrc = (d) => {
               </p>
             )}
 
-            <div className="DodajUslugeZaKartu_dugmad_akcija">
+            <div className="DogadjajPrepravka DodajUslugeZaKartu_dugmad_akcija">
               <button
                 className="DodajUslugeZaKartu_btn_izadji"
                 onClick={() => setShowUslugePopup(false)}
@@ -3746,21 +3519,21 @@ const getDogadjajCoverSrc = (d) => {
       )}
       {prikazProvereCuvanja && (
         <div
-          className="ProveraCuvanja_popup_overlay"
+          className="DogadjajPrepravka ProveraCuvanja_popup_overlay"
           onClick={() => setPrikazProvereCuvanja(false)}
         >
           <div
-            className="ProveraCuvanja_popup_content"
+            className="DogadjajPrepravka ProveraCuvanja_popup_content"
             onClick={(e) => e.stopPropagation()}
           >
             <h3>Potvrda čuvanja</h3>
             <p>Da li ste sigurni da želite da sačuvate izmene?</p>
-            <div className="ProveraCuvanja_poruka">
+            <div className="DogadjajPrepravka ProveraCuvanja_poruka">
               <p>Ova akcija se ne može poništiti.</p>
             </div>
-            <div className="ProveraCuvanja_dugmad">
+            <div className="DogadjajPrepravka ProveraCuvanja_dugmad">
               <button
-                className="btn-da"
+                className="DogadjajPrepravka-btn-da"
                 onClick={() => {
                   posaljiDogadjaj();
                   setPrikazProvereCuvanja(false);
@@ -3769,7 +3542,7 @@ const getDogadjajCoverSrc = (d) => {
                 Da
               </button>
               <button
-                className="btn-ne"
+                className="DogadjajPrepravka-btn-ne"
                 onClick={() => setPrikazProvereCuvanja(false)}
               >
                 Ne
@@ -3780,13 +3553,13 @@ const getDogadjajCoverSrc = (d) => {
       )}
       {/* Popup za potvrdu brisanja događaja */}
       {prikazPotvrdeBrisanja && !uspesnoObrisan && (
-        <div className="popup-overlay" onClick={() => setPrikazPotvrdeBrisanja(false)}>
-          <div className="popup-content" onClick={e => e.stopPropagation()}>
+        <div className="DogadjajPrepravka popup-overlay" onClick={() => setPrikazPotvrdeBrisanja(false)}>
+          <div className="DogadjajPrepravka popup-content" onClick={e => e.stopPropagation()}>
             <h3>Potvrda brisanja</h3>
             <p>Da li ste sigurni da želite da obrišete ovaj događaj?</p>
-            <div className="popup-buttons">
+            <div className="DogadjajPrepravka popup-buttons">
               <button
-                className="btn-da"
+                className="DogadjajPrepravka-btn-da"
                 onClick={() => {
                   setUspesnoObrisan(true);
                   setTimeout(() => {
@@ -3799,7 +3572,7 @@ const getDogadjajCoverSrc = (d) => {
                 Da, obriši
               </button>
               <button
-                className="btn-ne"
+                className="DogadjajPrepravka-btn-ne"
                 onClick={() => setPrikazPotvrdeBrisanja(false)}
               >
                 Otkaži
@@ -3809,13 +3582,13 @@ const getDogadjajCoverSrc = (d) => {
         </div>
       )}
       {prikazPotvrdeBrisanja && uspesnoObrisan && (
-        <div className="popup-overlay">
-          <div className="popup-content">
+        <div className="DogadjajPrepravka popup-overlay">
+          <div className="DogadjajPrepravka popup-content">
             <h3>Uspešno izbrisan događaj</h3>
           </div>
         </div>
       )}
       <Footer />
-    </>
+    </div>
   );
 }

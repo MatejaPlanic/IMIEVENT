@@ -410,14 +410,14 @@ namespace RadSaBazom
         private static IMongoCollection<Dogadjaj> kolekcijaDogadjaj = baza.GetCollection<Dogadjaj>("Dogadjaj");
         public static void SacuvajDogadjaj(BackEnd.DTO.Dogadjaj dogadjaj)
         {
-            Console.WriteLine(dogadjaj);
+            
             if (dogadjaj.Usluge != null)
             {
                 foreach (var usluga in dogadjaj.Usluge)
                 {
 
                     usluga.IdZaDogadjaj = ObjectId.GenerateNewId().ToString();
-                    Console.WriteLine(usluga.IdZaDogadjaj);
+                    
                 }
             }
             if (dogadjaj.Karte != null)
@@ -488,20 +488,20 @@ namespace RadSaBazom
 
             if (novcanik == null)
             {
-                Console.WriteLine("AAA");
+                
                 return null; // Nema dovoljno novca
             }
             transakcija.Id = ObjectId.GenerateNewId().ToString();
 
             if (transakcija.Iznos < 0 && Math.Abs(transakcija.Iznos) > novcanik.Stanje)
             {
-                Console.WriteLine("ABA");
+                
                 return null; // Nema dovoljno novca
             }
-            Console.WriteLine(novcanik.Id);
+            
             // Prvo izračunaj novo stanje
             double novoStanje = novcanik.Stanje + transakcija.Iznos;
-            Console.WriteLine(transakcija.Id);
+            
             // Ažuriraj stanje i dodaj transakciju u jednom update-u
             var update = Builders<Novcanik>.Update
                 .Set(n => n.Stanje, novoStanje)
@@ -578,7 +578,7 @@ namespace RadSaBazom
                 .Find(filter)
                 .Project<KorisnikUsluga>(projection)
                 .FirstOrDefault();
-            Console.WriteLine(rezultat?.Username);
+            
             return rezultat;
         }
 
@@ -686,6 +686,10 @@ namespace RadSaBazom
             {
                 return "Greška: Nema dovoljno dostupnih karata.";
             }
+            if(kolicina>4)
+            {
+                return "Greška: Ne možete kupiti više od 4 karte.";
+            }
 
             if (korisnik.NizKupljenihKarata == null)
             {
@@ -696,6 +700,10 @@ namespace RadSaBazom
             var filterDogadjaj = Builders<Dogadjaj>.Filter.Eq(d => d.Id, karta.idDogadjaja);
             var dogadjaj = await kolekcijaDogadjaj.Find(filterDogadjaj).FirstOrDefaultAsync();
 
+            if(korisnikId == dogadjaj.KorisnikId)
+            {
+                return "Greška: Ne možete kupiti kartu događaja koji ste vi kreirali";
+            }
             if (dogadjaj == null)
             {
                 return "Greška: Događaj nije pronađen.";
@@ -720,7 +728,7 @@ namespace RadSaBazom
             for (int i = 0; i < kolicina; i++)
             {
                 var novaKartaId = ObjectId.GenerateNewId().ToString();
-                Console.WriteLine(karta?.sesije[0]?.datumPocetka);
+                
                 var novaKarta = new KupljenaKarta
                 {
                     id = novaKartaId,

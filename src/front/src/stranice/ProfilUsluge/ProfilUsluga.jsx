@@ -97,11 +97,11 @@ export default function ProfilUsluge() {
                   src={korisnik?.slikaBase64 != null ? `data:image/jpeg;base64,${korisnik.slika}` : nalog}
                   alt="Profil korisnika"
                   className="aa"
-                  onClick={()=>navigate(`/profilJavni/${korisnik.id}`)}
+                  onClick={() => { if (korisnik?.id) navigate(`/profilJavni/${korisnik.id}`); }}
                 />
               </div>
               <div className="manjestvari">
-                <h3>{korisnik?.username}</h3>
+                <h3>{korisnik?.id ? korisnik?.username : "Korisnik ne postoji"}</h3>
                 <p>{korisnik?.zanimanje}</p>
               </div>
             </div>

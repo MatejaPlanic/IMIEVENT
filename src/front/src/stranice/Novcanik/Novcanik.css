@@ -67,6 +67,7 @@
   margin-bottom: 100px;
   margin-left: 40px;
   margin-right: 40px;
+  overflow-x: auto; /* enable horizontal scroll on small screens */
 }
 .profil-header-row {
     display: flex;
@@ -143,4 +144,72 @@
 
 .custom-table td:nth-child(3) {
   color: #43a047; /* uplata zelena */
+}
+
+/* ================= Responsive: Tablet and below ================= */
+@media (max-width: 1024px) {
+  .profil-header-row { margin-left: 24px; }
+  .TabelaTransakcija { margin-left: 24px; margin-right: 24px; }
+  .tekstistanje { gap: 2.5rem; }
+}
+
+@media (max-width: 768px) {
+  .profil-header-row { margin-left: 16px; margin-top: 16px; }
+  .profil-title { font-size: 1.6rem; }
+  .profil-desc { font-size: 0.95rem; }
+
+  .tekstistanje {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    margin-top: 24px;
+    padding: 0 16px;
+  }
+
+  .SveTransakcije { width: 100%; padding-top: 0; }
+  .SveTransakcije h2 { font-size: 1.25rem; }
+
+  .Stanje {
+    width: 100%;
+    padding: 14px;
+    gap: 10px;
+  }
+  .Stanje .Ukupno { padding-right: 0; text-align: left; }
+  .Stanje h2 { font-size: 1.6rem; }
+  .Stanje .dugme {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 14px 16px;
+  }
+
+  .TabelaTransakcija { margin: 16px; padding: 14px; }
+  .custom-table th, .custom-table td { padding: 10px 12px; font-size: 14px; }
+}
+
+@media (max-width: 480px) {
+  .profil-back-arrow { width: 28px; height: 28px; }
+  .profil-title { font-size: 1.35rem; }
+  .profil-desc { font-size: 0.9rem; }
+
+  .Stanje h2 { font-size: 1.4rem; }
+  .Stanje .dugme { padding: 12px; border-radius: 6px; font-size: 0.95rem; }
+
+  /* Keep table usable by allowing horizontal scroll */
+  .TabelaTransakcija { margin: 12px; padding: 12px; }
+  .custom-table { min-width: 520px; }
+}
+
+@media (max-width: 360px) {
+  .profil-title { font-size: 1.2rem; }
+  .profil-desc { font-size: 0.85rem; }
+  .Stanje h2 { font-size: 1.25rem; }
+  .SveTransakcije h2 { font-size: 1.1rem; }
+}
+
+@media (max-width: 320px) {
+  .profil-header-row { margin-left: 12px; }
+  .TabelaTransakcija { margin: 10px; padding: 10px; }
+  .Stanje { padding: 10px; }
+  .Stanje .dugme { padding: 10px; font-size: 0.9rem; }
 }

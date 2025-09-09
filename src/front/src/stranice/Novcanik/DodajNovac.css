@@ -106,3 +106,39 @@
   font-size: 18px;
   cursor: pointer;
 }
+
+/* ================= Responsive ================= */
+@media (max-width: 768px) {
+  .popup-content {
+    width: min(92vw, 480px);
+    padding: 20px;
+  }
+  .popup-input { width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .popup-content {
+    width: 92vw;
+    padding: 16px;
+    border-radius: 10px;
+  }
+  .popup-input {
+    font-size: 15px;
+    padding: 10px 12px;
+    margin: 12px 0;
+  }
+  .otvaranje { width: 100%; padding: 10px 14px; font-size: 15px; }
+  .popup-close { top: 8px; right: 8px; height: 24px; width: 24px; }
+  .wallet-toast { top: 20%; }
+  .wallet-toast-content { min-width: unset; width: 92vw; border-radius: 10px; }
+}
+
+@media (max-width: 360px) {
+  .popup-content { width: 94vw; padding: 14px; }
+  .otvaranje { padding: 9px 12px; font-size: 14px; }
+}
+
+@media (max-width: 320px) {
+  .popup-content { width: 95vw; padding: 12px; }
+  .popup-input { font-size: 14px; }
+}

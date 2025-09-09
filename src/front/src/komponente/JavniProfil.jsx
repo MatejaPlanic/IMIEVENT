@@ -116,6 +116,13 @@ useEffect(() => {
   };
 
   const izbrisi = async () => {
+    for(const korisnik of sviPraceni)
+    {
+      if(String(korisnik) === String(idkorisnika))
+      {        
+        return;
+      }
+    }
     try {
   await fetch(`${config.baseURL}/api/PracenjeKorisnikaKontroler/Otprati?korisnikId=${idkorisnika}`, { method: "DELETE", headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
   if (localStorage.getItem("token")) {

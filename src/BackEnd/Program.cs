@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.StaticFiles;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.WebHost.UseUrls("http://0.0.0.0:11032");
+//builder.WebHost.UseUrls("http://0.0.0.0:11032");
 
 builder.Services.AddCors(options =>
 {

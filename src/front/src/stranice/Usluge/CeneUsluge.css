@@ -1,3 +1,8 @@
+#root, body, html { height: 100%; }
+.page-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+.page-content { flex: 1 0 auto; display: block; }
+footer, .footer { flex-shrink: 0; }
+
 #gornji-deo {
     display: flex;
     flex-direction: column;
@@ -110,6 +115,29 @@
   background-color: #3a2d6a;
 }
 
+
+#divCeneDisabled {
+  display: flex;
+  justify-content: flex-end;
+  width: 85%;
+  margin-top: clamp(270px,25vw,300px);
+  margin-bottom: clamp(50px,5vw,55px);
+}
+
+#divCeneDisabled button {
+  padding: 12px 30px;
+  background-color: #2b224c;
+  color: white;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s ease;
+  margin-top: 30px;
+  cursor: not-allowed;
+}
+
+
 .prikaz-cena{
     margin-left: 140px;
     font-size: 1.5vw;
@@ -126,4 +154,27 @@
 .prikaz-cena p:hover{
     background-color: gray;
     cursor: pointer;
+}
+
+/* Responsiveness */
+@media (max-width: 768px) {
+    #divCene { width: 92%; margin-top: 120px; justify-content: center; }
+    .prikaz-cena { margin-left: 40px; font-size: 16px; }
+    .prikaz-cena p { width: 60%; }
+}
+
+@media (max-width: 480px) {
+    .input-row { padding-left: 10px; gap: 12px; }
+    #divCene { width: 94%; margin-top: 60px; }
+    #divCene button { width: 100%; }
+    .prikaz-cena { margin-left: 12px; font-size: 14px; }
+    .prikaz-cena p { width: 100%; }
+}
+
+@media (max-width: 360px) {
+    .input-group { min-width: 140px; max-width: 100%; }
+}
+
+@media (max-width: 320px) {
+    .btn-add { height: 1.5rem; width: 1.5rem; font-size: 1rem; }
 }

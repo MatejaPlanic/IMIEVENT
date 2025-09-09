@@ -7,10 +7,18 @@ import NextButton from "../../komponente/Dugme";
 import React, { useState } from "react";
 import { useStep } from "./StepContext";
 import { useNavigate } from "react-router-dom";
-
+import { useEffect } from "react";
 
 export default function CeneUsluga() {
   const { uslugaPodaci, setUslugaPodaci,currentStep,setCurrentStep } = useStep();
+  useEffect(() => {
+        if (currentStep !== 2) {
+            setCurrentStep(2);
+        }
+        if(uslugaPodaci.naziv === "")
+          navigate("/usluge");
+        console.log(uslugaPodaci);
+    }, [currentStep, setCurrentStep]);
 
   const [nazivUsluge, setNazivUsluge] = useState("");
   const [cenaUsluge, setCenaUsluge] = useState("");
@@ -46,9 +54,10 @@ export default function CeneUsluga() {
     };
 
   return (
-    <>
+    <div className="page-shell">
       <HederLogovan />
-      <div id="gornji-deo">
+      <main className="page-content">
+        <div id="gornji-deo">
         <div id="kreiraj-dogadjaj">
           <img 
           src={Strelica} 
@@ -115,13 +124,15 @@ export default function CeneUsluga() {
             +
           </button>
         </div>
+        <div id={uslugaPodaci.nizCena.length > 0 ? "divCene" : "divCeneDisabled"}>
 
-        <div id="divCene">
-          <NextButton nextPage={"/mediji"} />
+          {uslugaPodaci.nizCena.length > 0 ? <NextButton nextPage={"/mediji"} /> : <p>Dodajte cene usluge kako bi nastavili</p>}
         </div>
+        
       </div>
 
+      </main>
       <Footer />
-    </>
+    </div>
   );
 }

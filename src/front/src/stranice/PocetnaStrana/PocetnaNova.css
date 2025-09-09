@@ -9,7 +9,16 @@
 	--ink: #111827;
 	--muted: #4b5563;
 	display: flex; flex-direction: column; gap: 56px;
+	/* Avoid horizontal scroll anywhere */
+	max-width: 100%;
+	overflow-x: hidden;
 }
+
+/* sticky footer helpers (scoped by page-shell wrapper in JSX) */
+#root, body, html { height: 100%; }
+.page-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+.page-content { flex: 1 0 auto; display: block; }
+footer, .footer { flex-shrink: 0; }
 
 /* Hero */
 .hero {
@@ -151,7 +160,7 @@
 	background:
 		linear-gradient(to bottom right, rgba(17,24,39,0.45), rgba(17,24,39,0.20)),
 		url('./dsa.jpeg');
-	background-size: cover; background-position: absolute; background-repeat: no-repeat;
+	background-size: cover; background-position: center; background-repeat: no-repeat;
 	transform: scale(1.01);
 }
 .calendar-inner { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 32px 20px 40px; }

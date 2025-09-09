@@ -1,7 +1,9 @@
 .interesovanja-container {
   max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
   padding: 80px;
-
+  overflow-x: hidden;
 }
 @media (min-width: 768px) {
   .interesovanja-container {
@@ -140,5 +142,42 @@
 
 .zaglavlje-desno {
   flex: 1;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .interesovanja-container { padding: 60px; }
+}
+
+@media (max-width: 768px) {
+  .interesovanja-container { padding: 32px; }
+  .zaglavlje-blok { flex-direction: column; gap: 14px; }
+  .naslov { font-size: 22px; }
+  .opis { font-size: 13px; margin-bottom: 20px; }
+  .dugme-blok { text-align: center; margin-top: 30px; }
+}
+
+@media (max-width: 480px) {
+  .interesovanja-container { padding: 16px; }
+  .naslov { font-size: 20px; }
+  .opis { font-size: 12.5px; }
+  .nazad-strelica { width: 32px; height: 32px; }
+  .nazad-strelica img { width: 22px; height: 22px; }
+  .tag-dugme, .kategorija.tag-dugme { font-size: 14px; padding: 6px 12px; }
+  .dugme-blok { text-align: center; }
+  .sacuvaj-dugme { width: 100%; padding: 10px 14px; }
+}
+
+@media (max-width: 360px) {
+  .interesovanja-container { padding: 12px; }
+  .naslov { font-size: 18px; }
+  .tagovi { gap: 8px; }
+  .tag-dugme, .kategorija.tag-dugme { font-size: 13px; padding: 6px 10px; }
+}
+
+@media (max-width: 320px) {
+  .interesovanja-container { padding: 10px; }
+  .naslov { font-size: 17px; }
+  .opis { font-size: 12px; }
 }
 

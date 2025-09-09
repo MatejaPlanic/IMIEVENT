@@ -1,12 +1,13 @@
 import "./PregledUsluge.css";
 import HederLogovan from "../../komponente/HederLogovan";
 import Traka from "../../komponente/TrakaUsluge";
+import Footer from "../../komponente/Footer";
 import { useNavigate } from "react-router-dom";
 import Strelica from "./strelica.png";
 import { useStep } from "./StepContext";
 import NextButton from "../../komponente/Dugme";
 import config from "../../config";
-
+import React, { useEffect } from "react";
 export default function PregledUsluge() {
   const navigate = useNavigate();
   const{uslugaPodaci,setUslugaPodaci,resetStep,currentStep,setCurrentStep} = useStep();
@@ -14,7 +15,13 @@ export default function PregledUsluge() {
     const d = new Date();
     return d.toISOString().split("T")[0]; 
   }
-
+useEffect(() => {
+        if (currentStep !== 3) {
+            setCurrentStep(3);
+        }
+        if(uslugaPodaci.naziv === "")
+          navigate("/usluge");
+    }, [currentStep, setCurrentStep]);
    const handleSubmit = async () =>{
         try {
             const res = await fetch(`${config.baseURL}/api/RegistrujUslugu`, {
@@ -57,22 +64,23 @@ export default function PregledUsluge() {
 
 
   return (
-    <>
+    <div className="page-shell">
       <HederLogovan />
+      <main className="page-content">
       <div id="gornji-deo">
         <div id="kreiraj-dogadjaj">
           <img src={Strelica} id="strelica" onClick={() => {
             if (currentStep > 1) {
               setCurrentStep(prev => prev - 1);
             }
-            navigate("-1");
+            navigate(-1);
           }} />
           <p id="tekst-dogadjaj">Pregled usluge</p>
         </div>
         <Traka />
       </div>
 
-      <div id="pregled-container">
+  <div id="pregled-container">
         <div id="leva-strana">
 
           <div id="slika-tagovi">  
@@ -142,6 +150,8 @@ export default function PregledUsluge() {
           </div>
         </div>
       </div>
-    </>
+      </main>
+      <Footer />
+    </div>
   );
 }

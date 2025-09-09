@@ -26,9 +26,9 @@ function PocetnaStrana() {
     }, []);
 
   return (
-    <div id='pocetna'>
+    <div id='pocetna' className="page-shell">
       <Heder interceptNav onNavIntercept={() => setShowAuthModal(true)} />
-      <main className="landing">
+      <main className="page-content landing">
         <section className="hero">
           <div className="hero-content">
             <h1>Dobrodošli u IMI Event</h1>
@@ -111,7 +111,7 @@ function PocetnaStrana() {
           </div>
         </div>
       )}
-      <Footer />
+  <Footer />
     </div>
   );
 }

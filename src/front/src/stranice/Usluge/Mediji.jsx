@@ -3,7 +3,7 @@ import Footer from "../../komponente/Footer";
 import Traka from "../../komponente/TrakaUsluge";
 import Strelica from "./strelica.png";
 import "./Mediji.css";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useStep } from './StepContext';
 import { useNavigate } from "react-router-dom";
 import { FiX } from "react-icons/fi"; // Uvezeno za ikonu za brisanje
@@ -12,6 +12,13 @@ export default function Mediji() {
     const { uslugaPodaci, setUslugaPodaci, resetStep, currentStep, setCurrentStep } = useStep();
     const fileInputRef = useRef();
     const navigate = useNavigate();
+    useEffect(() => {
+        if (currentStep !== 3) {
+            setCurrentStep(3);
+        }
+        if(uslugaPodaci.naziv === "")
+          navigate("/usluge");
+    }, [currentStep, setCurrentStep]);
 
     // Novo stanje za uvećanu sliku
     const [selectedImage, setSelectedImage] = useState(null);
@@ -66,8 +73,9 @@ export default function Mediji() {
     };
 
     return (
-        <>
+        <div className="page-shell">
             <HederLogovan />
+            <main className="page-content">
             <div id="gornji-deo">
                 <div id="kreiraj-dogadjaj">
                     <img
@@ -151,7 +159,8 @@ export default function Mediji() {
                 </button>
             </div>
 
+            </main>
             <Footer />
-        </>
+        </div>
     );
 }

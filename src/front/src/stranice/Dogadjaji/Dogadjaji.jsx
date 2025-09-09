@@ -239,7 +239,7 @@ function Dogadjaji() {
       });
   }, []);
   return (
-    <div className="app-root">
+    <div className="app-root dogadjaji-app">
       <HederLogovan />
       <div className="sadrzaj">
         <div id="search-bar">

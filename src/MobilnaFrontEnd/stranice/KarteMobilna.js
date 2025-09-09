@@ -1034,18 +1034,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch',
     justifyContent: 'space-between', marginTop: 14,
   },
-  actionsLeft: { flexDirection: 'row', flex: 1, marginRight: 10 },
+  actionsLeft: { flexDirection: 'row', flex: 1.25, justifyContent: 'space-between', marginRight: 10 },
 
   actionBtn: {
     height: 44,
-    borderRadius: 12,
-    paddingHorizontal: 14,
+    borderRadius: 20,
+    paddingHorizontal: 15,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     flex: 1,
     marginRight: 10,
     borderWidth: 1,
+    width: '31.5%',
   },
   actionSolid: {
     backgroundColor: C.primary,
@@ -1063,7 +1064,7 @@ const styles = StyleSheet.create({
   actionTextSolid: { color: '#fff' },
 
   shareIconBtn: {
-    width: 44, height: 44, borderRadius: 22,
+    width: 40, height: 40, borderRadius: 22,
     backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center',
     shadowColor: C.primary, shadowOpacity: 0.18, shadowRadius: 8, elevation: 3,
   },

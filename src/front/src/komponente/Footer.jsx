@@ -7,7 +7,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer-top">
         <div className="footer-info">
-          <p><strong>Email:</strong> <a href="mailto:imievent2025@gmail.com"><b>imievent@gmail.com</b></a></p>
+          <p><strong>Email:</strong> <a href="mailto:imievent2025@gmail.com"><b>imievent2025@gmail.com</b></a></p>
           <p><strong>Telefon:</strong> <a href="tel:+381601234567"><b>+381 60 123 4567</b></a></p>
         </div>
 

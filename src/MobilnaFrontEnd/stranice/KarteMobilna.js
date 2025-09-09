@@ -770,7 +770,7 @@ export default function MojeKarte({ navigation }) {
                     >
                       <Icon name="qr-code-outline" size={18} color="#fff" />
                       <Text style={[styles.actionText, styles.actionTextSolid]}>
-                        {showQR ? 'Sakrij QR' : 'QR'}
+                        {showQR ? 'QR' : 'QR'}
                       </Text>
                     </TouchableOpacity>
 

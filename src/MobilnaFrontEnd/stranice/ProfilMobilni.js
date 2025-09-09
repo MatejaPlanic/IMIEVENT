@@ -54,7 +54,7 @@ const ProfilMobilni = ({ navigation }) => {
     profilnaSlikaBase64: null,
   });
 
-  // “O meni” kao odvojen state (stabilno auto-širenje)
+  // “O meni”
   const [oMeniText, setOMeniText] = useState('');
   const [oMeniHeight, setOMeniHeight] = useState(64);
 
@@ -133,7 +133,6 @@ const ProfilMobilni = ({ navigation }) => {
   }, [credentials.novaLozinka, credentials.ponovljenaLozinka]);
   useEffect(() => setCredsMsg(""), [credentials.username, credentials.staraLozinka, credentials.novaLozinka, credentials.ponovljenaLozinka]);
 
-  // Promene profila (osim oMeni koji ide u oMeniText)
   const handleChange = (field, value) => setProfil(prev => ({ ...prev, [field]: value }));
 
   // Slika
@@ -254,7 +253,6 @@ const ProfilMobilni = ({ navigation }) => {
 
   return (
     <SafeAreaWrapper style={styles.safe}>
-      {/* Tap bilo gde zatvara tastaturu – kao na RegisterStrana */}
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <KeyboardAwareScrollView
           ref={kasvRef}
@@ -263,7 +261,6 @@ const ProfilMobilni = ({ navigation }) => {
           showsVerticalScrollIndicator={false}
           enableOnAndroid
           enableAutomaticScroll
-          // Veći offseti da poslednja polja i dugme sigurno izađu iznad tastature
           extraScrollHeight={Platform.OS === 'android' ? 180 : 140}
           extraHeight={Platform.OS === 'android' ? 180 : 140}
           keyboardOpeningTime={0}
@@ -290,7 +287,7 @@ const ProfilMobilni = ({ navigation }) => {
             </TouchableOpacity>
           </View>
 
-          {/* Toggle kredencijala – poravnato sa formom */}
+          {/* Toggle kredencijala (širina kao forma) */}
           <View style={styles.contentWidth}>
             <TouchableOpacity
               style={styles.toggleCredsBtn}
@@ -377,18 +374,18 @@ const ProfilMobilni = ({ navigation }) => {
                     }, 20);
                   }
                 }}
-                blurOnSubmit
-                returnKeyType="done"
-                onSubmitEditing={Keyboard.dismiss}
+                // ENTER pravi novi red (ne zatvara):
+                blurOnSubmit={false}
+                returnKeyType="default"
               />
 
               <AnimatedSaveButton onPress={handleSave} busy={saving} done={saved} text="Sačuvaj" />
             </View>
           )}
 
-          {/* Forma: kredencijali */}
+          {/* Forma: kredencijali — SUŽENA širina */}
           {showCredsForm && (
-            <View style={[styles.credsCard, styles.contentWidth]}>
+            <View style={[styles.credsCard, styles.credsWidth]}>
               {!!credsMsg && <Text style={styles.credsError}>{credsMsg}</Text>}
 
               <Text style={styles.labelCard}>Username</Text>
@@ -514,7 +511,7 @@ const ProfilMobilni = ({ navigation }) => {
             </Modal>
           )}
 
-          {/* Spacer – sprečava da poslednje polje/dugme upadne ispod tastature */}
+          {/* Spacer */}
           <View style={{ height: Math.max(80, insets.bottom + 24) }} />
         </KeyboardAwareScrollView>
       </TouchableWithoutFeedback>
@@ -530,8 +527,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFF',
     paddingTop: Platform.OS === 'ios' ? 20 : 10,
   },
-  // širina/poravnanje kao forma (koristimo i za toggle dugme)
+  // širina forme/toggle-a
   contentWidth: { width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 20 },
+  // UŽA širina za "Promeni kredencijale"
+  credsWidth: { width: '90%', maxWidth: 420, alignSelf: 'center', paddingHorizontal: 20 },
 
   maxWidth: { width: '100%', alignSelf: 'center' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
@@ -539,7 +538,6 @@ const styles = StyleSheet.create({
   img: { width: 118, height: 118, borderRadius: 59, borderWidth: 2, borderColor: '#DEE5EF', backgroundColor: '#fff' },
   promeniSliku: { color: '#4A628A', fontSize: 15, marginTop: 7, fontWeight: '500', textAlign: 'center' },
 
-  // toggle kredencijala – full width red, bez lebdenja
   toggleCredsBtn: {
     width: '100%',
     flexDirection: 'row',
@@ -569,7 +567,7 @@ const styles = StyleSheet.create({
   modalPicker: { backgroundColor: "#fff", borderRadius: 16, padding: 18, alignItems: "center", width: 340, maxWidth: '100%' },
   pickerBtn: { flex: 1, paddingVertical: 10, marginHorizontal: 10, alignItems: "center" },
 
-  // kredencijali
+  // kredencijali (kartica)
   credsCard: { backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: '#e5e7eb', padding: 14, marginTop: 6, width: '100%' },
   credsError: { color: '#b91c1c', backgroundColor: '#fee2e2', borderColor: '#fecaca', borderWidth: 1, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, marginBottom: 10 },
   labelCard: { color: '#22324D', fontWeight: '800', marginTop: 10, marginBottom: 6, fontSize: 18, alignSelf: 'flex-start' },

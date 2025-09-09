@@ -11,7 +11,11 @@ function App() {
   <StepProvider>
     <Router>
       <useDogadjaj>
-          <AppRoutes />
+          <div className="app-shell" style={{display:'flex', flexDirection:'column', minHeight:'100dvh'}}>
+            <div style={{flex:'1 0 auto'}}>
+              <AppRoutes />
+            </div>
+          </div>
       </useDogadjaj>
     </Router>
    </StepProvider>

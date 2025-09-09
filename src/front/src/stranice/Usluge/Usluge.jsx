@@ -55,7 +55,7 @@ const gradovi = [
 ];
 
 function Usluge() {
-  const { currentStep, uslugaPodaci, setUslugaPodaci } = useStep();
+  const { setCurrentStep,currentStep, uslugaPodaci, setUslugaPodaci } = useStep();
   const navigate = useNavigate();
   const [izabraneKategorije, setIzabraneKategorije] = useState(uslugaPodaci.Kategorije || []);
   const [popupOtvoren, setPopupOtvoren] = useState(false);
@@ -122,124 +122,114 @@ function Usluge() {
   };
 
   useEffect(() => {
-    for (let i = 1; i <= 4; i++) {
-      const step = document.getElementById(`step-${i}`);
-      const label = document.getElementById(`label-${i}`);
-      const bullet = document.getElementById(`bullet-${i}`);
-      if (step && label && bullet) {
-        if (i <= currentStep) step.classList.add("active");
-        else step.classList.remove("active");
-      }
-    }
-
-    const progress = document.getElementById("progress-line");
-    if (progress) {
-      const percent = ((currentStep) / 4) * 100;
-      progress.style.width = `${percent}%`;
-    }
-  }, [currentStep]);
+          if (currentStep !== 1) {
+              setCurrentStep(1);
+          }
+      }, [currentStep, setCurrentStep]);
 
   return (
-    <>
+    <div className="page-shell">
       <HederLogovan />
-      <div id="gornji-deo">
-        <div id="kreiraj-dogadjaj">
-          <img src={Strelica} id="strelica" onClick={() => navigate(-1)} alt="Strelica za nazad" />
-          <p id="tekst-dogadjaj">Kreiraj svoju uslugu</p>
-        </div>
-        <Traka />
-      </div>
-
-      <div id="forma-usluge">
-        <h2 className="sekcija-naslov">Opis usluge</h2>
-        <div className="forma-red">
-          <label className="label-levo">Naziv Usluge <span className="zvezdica-usluga">*</span></label>
-          <input
-            className="input-siroki"
-            type="text"
-            name="naziv"
-            placeholder="Unesite naziv vaše usluge"
-            value={uslugaPodaci.naziv}
-            onChange={handleChange}
-          />
-          {nazivError && (
-            <div className="error-message">{nazivError}</div>
-          )}
+      <main className="page-content">
+        <div id="gornji-deo">
+          <div id="kreiraj-dogadjaj">
+            <img src={Strelica} id="strelica" onClick={() => navigate("/pocetna")} alt="Strelica za nazad" />
+            <p id="tekst-dogadjaj">Kreiraj svoju uslugu</p>
+          </div>
+          <Traka />
         </div>
 
-        <div className="forma-red">
-          <label className="label-levo">Kategorije <span className="zvezdica-usluga">*</span></label>
-          <input
-            className="input-siroki"
-            type="text"
-            readOnly
-            value={izabraneKategorije.join(", ")}
-            placeholder="Izaberite kategorije"
-            onClick={() => {
-              setPopupOtvoren(true);
+        <div id="forma-usluge">
+          <h2 className="sekcija-naslov">Opis usluge</h2>
+          <div className="forma-red">
+            <label className="label-levo">Naziv Usluge <span className="zvezdica-usluga">*</span></label>
+            <input
+              className="input-siroki"
+              type="text"
+              name="naziv"
+              placeholder="Unesite naziv vaše usluge"
+              value={uslugaPodaci.naziv}
+              onChange={handleChange}
+            />
+            {nazivError && (
+              <div className="error-message">{nazivError}</div>
+            )}
+          </div>
+
+          <div className="forma-red">
+            <label className="label-levo">Kategorije <span className="zvezdica-usluga">*</span></label>
+            <input
+              className="input-siroki"
+              type="text"
+              readOnly
+              value={izabraneKategorije.join(", ")}
+              placeholder="Izaberite kategorije"
+              onClick={() => {
+                setPopupOtvoren(true);
+                setKategorijaError("");
+              }}
+            />
+            {kategorijaError && (
+              <div className="error-message">{kategorijaError}</div>
+            )}
+          </div>
+
+          <h2 className="sekcija-naslov">Lokacija</h2>
+          <div className="forma-red">
+            <label className="label-levo">Gde se nalazi vaša usluga <span className="zvezdica-usluga">*</span></label>
+            <select
+              className="input-siroki"
+              name="lokacija"
+              value={uslugaPodaci.lokacija}
+              onChange={handleChange}
+            >
+              <option value="" disabled>Izaberite lokaciju</option>
+              {gradovi.map((grad) => (
+                <option value={grad} key={grad}>{grad}</option>
+              ))}
+            </select>
+            {lokacijaError && (
+              <div className="error-message">{lokacijaError}</div>
+            )}
+          </div>
+
+          <h2 className="sekcija-naslov">Dodatne Informacije</h2>
+          <div className="forma-red">
+            <label className="label-levo">Opis Usluge <span className="zvezdica-usluga">*</span></label>
+            <textarea
+              className="textarea-siroka"
+              placeholder="Ovde ostavljamo detaljan opis usluge"
+              name="opis"
+              value={uslugaPodaci.opis}
+              onChange={handleChange}
+            ></textarea>
+            {opisError && (
+              <div className="error-message">{opisError}</div>
+            )}
+          </div>
+
+          <div id="dugme-nastavi">
+            <button onClick={handleNext} className="NextButton">
+              Sačuvaj i nastavi
+            </button>
+          </div>
+        </div>
+        <IzborKategorijaPopup
+          otvoren={popupOtvoren}
+          onZatvori={() => setPopupOtvoren(false)}
+          kategorije={kategorije}
+          izabrane={izabraneKategorije}
+          setIzabrane={setIzabraneKategorije}
+          onSacuvaj={() => {
+            setPopupOtvoren(false);
+            if (izabraneKategorije.length > 0) {
               setKategorijaError("");
-            }}
-          />
-          {kategorijaError && (
-            <div className="error-message">{kategorijaError}</div>
-          )}
-        </div>
-
-        <h2 className="sekcija-naslov">Lokacija</h2>
-        <div className="forma-red">
-          <label className="label-levo">Gde se nalazi vaša usluga <span className="zvezdica-usluga">*</span></label>
-          <select
-            className="input-siroki"
-            name="lokacija"
-            value={uslugaPodaci.lokacija}
-            onChange={handleChange}
-          >
-            <option value="" disabled>Izaberite lokaciju</option>
-            {gradovi.map((grad) => (
-              <option value={grad} key={grad}>{grad}</option>
-            ))}
-          </select>
-          {lokacijaError && (
-            <div className="error-message">{lokacijaError}</div>
-          )}
-        </div>
-
-        <h2 className="sekcija-naslov">Dodatne Informacije</h2>
-        <div className="forma-red">
-          <label className="label-levo">Opis Usluge <span className="zvezdica-usluga">*</span></label>
-          <textarea
-            className="textarea-siroka"
-            placeholder="Ovde ostavljamo detaljan opis usluge"
-            name="opis"
-            value={uslugaPodaci.opis}
-            onChange={handleChange}
-          ></textarea>
-          {opisError && (
-            <div className="error-message">{opisError}</div>
-          )}
-        </div>
-
-        <div id="dugme-nastavi">
-          <button onClick={handleNext} className="NextButton">
-            Sačuvaj i nastavi
-          </button>
-        </div>
-      </div>
-      <IzborKategorijaPopup
-        otvoren={popupOtvoren}
-        onZatvori={() => setPopupOtvoren(false)}
-        kategorije={kategorije}
-        izabrane={izabraneKategorije}
-        setIzabrane={setIzabraneKategorije}
-        onSacuvaj={() => {
-          setPopupOtvoren(false);
-          if (izabraneKategorije.length > 0) {
-            setKategorijaError("");
-          }
-        }}
-      />
+            }
+          }}
+        />
+      </main>
       <Footer />
-    </>
+    </div>
   );
 }
 

@@ -229,6 +229,51 @@ flex-direction: column;
   .qr-img { width: clamp(120px, 40vw, 200px); }
 }
 
+/* Compact tweaks for tablets/phones */
+@media (max-width: 520px) {
+  .event-pass { width: 92vw; }
+  .event-pass-info { padding: 14px 14px; }
+  .event-pass-title { font-size: 20px; margin-bottom: 10px; }
+  .event-pass-details { gap: 10px 16px; }
+  .label { font-size: 13px; }
+  .value { font-size: 15px; }
+  .Ispod { gap: 16px; }
+}
+
+@media (max-width: 480px) {
+  .event-pass-info { padding: 12px 12px; }
+  .event-pass-title { font-size: 18px; }
+  .event-pass-details { gap: 8px 14px; }
+  .label { font-size: 12px; }
+  .value { font-size: 14px; }
+  .back-left { padding: 8px 10px; }
+  .back-right { padding: 6px 0; }
+  .qr-img { width: clamp(110px, 44vw, 160px); }
+  .back-bottom { gap: 8px; }
+  .back-bottom button { padding: 8px 12px; border-radius: 12px; }
+}
+
+@media (max-width: 360px) {
+  .event-pass-info { padding: 10px 10px; }
+  .event-pass-title { font-size: 17px; }
+  .label { font-size: 11.5px; }
+  .value { font-size: 13.5px; }
+  .qr-img { width: clamp(100px, 46vw, 150px); }
+  .Ispod { gap: 12px; }
+}
+
+@media (max-width: 320px) {
+  .event-pass { width: 96vw; }
+  .event-pass-info { padding: 9px 9px; }
+  .event-pass-title { font-size: 16px; margin-bottom: 8px; }
+  .event-pass-details { gap: 6px 10px; }
+  .label { font-size: 11px; }
+  .value { font-size: 13px; }
+  .qr-img { width: clamp(92px, 50vw, 140px); }
+  .back-bottom { gap: 6px; }
+  .back-bottom button { padding: 7px 10px; font-size: 12px; }
+}
+
 .back-bottom {
   grid-column: 1 / span 2; /* dugme preko cele širine */
   display: flex;

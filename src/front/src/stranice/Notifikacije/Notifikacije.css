@@ -187,3 +187,57 @@
     from { opacity: 0; }
     to { opacity: 1; }
 }
+
+/* Responsive: small laptops/tablets */
+@media (max-width: 768px) {
+    .Noti_glavni_sadrzaj { margin: 16px auto; padding: 16px; }
+    .Noti_naslov { font-size: 1.8em; }
+}
+
+/* Phones */
+@media (max-width: 480px) {
+    .Noti_kontejner { padding-top: 56px; padding-bottom: 56px; }
+    .Noti_glavni_sadrzaj { margin: 12px auto; padding: 14px; border-radius: 10px; }
+    .Noti_baner { padding: 10px; margin-bottom: 14px; border-left-width: 4px; }
+    .Noti_baner_ikona { font-size: 1.6em; margin-right: 10px; }
+    .Noti_baner_tekst { font-size: 1rem; }
+
+    .Noti_naslov_red { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .Noti_naslov { font-size: 1.6em; margin: 0; }
+    .Noti_oznaka_cip { padding: 4px 10px; font-size: .9em; }
+    .Noti_oznaka_cip i { font-size: 1.1em; }
+
+    .Noti_lista { gap: 12px; }
+    .Noti_kartica { padding: 12px 14px; }
+    .Noti_kartica_zaglavlje { gap: 8px; }
+    .Noti_poruka { font-size: 1rem; }
+    .Noti_kartica.Noti_nova .Noti_poruka { font-size: 1rem; }
+    .Noti_oznaka_novo { font-size: .72em; padding: 3px 6px; }
+    .Noti_datum { font-size: .85em; }
+
+    .Noti_prazan_omotač { padding: 36px 0; }
+    .Noti_prazna_ikona { font-size: 3em; }
+    .Noti_prazan_tekst { font-size: 1.05em; }
+}
+
+/* Very small phones */
+@media (max-width: 360px) {
+    .Noti_glavni_sadrzaj { padding: 12px; }
+    .Noti_baner { padding: 8px; }
+    .Noti_naslov { font-size: 1.45em; }
+    .Noti_oznaka_cip { font-size: .86em; padding: 4px 8px; }
+    .Noti_poruka { font-size: .95rem; }
+}
+
+/* Ultra small width (<= 320px) */
+@media (max-width: 320px) {
+    .Noti_kontejner { padding-top: 48px; padding-bottom: 48px; }
+    .Noti_glavni_sadrzaj { margin: 10px auto; padding: 10px; }
+    .Noti_baner { margin-bottom: 10px; }
+    .Noti_naslov { font-size: 1.35em; }
+    .Noti_oznaka_cip { font-size: .8em; }
+    .Noti_kartica { padding: 10px 12px; }
+    .Noti_poruka { font-size: .9rem; }
+    .Noti_datum { font-size: .8em; }
+    .Noti_oznaka_novo { font-size: .68em; padding: 2px 6px; }
+}

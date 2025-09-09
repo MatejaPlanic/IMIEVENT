@@ -1,3 +1,11 @@
+/* Reserve space for footer on this page under 1024px */
+.dogadjaji-app .sadrzaj{ padding-bottom: 0; }
+@media (max-width: 1024px){
+  .dogadjaji-app .sadrzaj{ padding-bottom: 100px; }
+}
+@media (max-width: 640px){
+  .dogadjaji-app .sadrzaj{ padding-bottom: 120px; }
+}
 .dogadjaji-layout {
   display: flex;
   gap: 30px;
@@ -190,11 +198,21 @@
 @media (max-width: 1024px){
   .dogadjaji-grid{ justify-content: space-between; }
   .event-card{ width: calc(50% - 10px); }
+  /* Add breathing room above the footer so cards never sit under it */
+  .dogadjaji-desno{ padding-bottom: 80px; }
+  .dogadjaji-layout{ margin-bottom: 90px; }
+  .dogadjaji-grid{ padding-bottom: 30px; }
+  /* Ensure flex container can scroll fully */
+  .app-root .sadrzaj{ min-height: 0; }
 }
 
 @media (max-width: 640px){
   .dogadjaji-grid{ gap:12px; }
   .event-card{ width: 100%; }
+  /* A bit more space on very small screens */
+  .dogadjaji-desno{ padding-bottom: 20px; }
+  .dogadjaji-layout{ margin-bottom: 30px; }
+  .dogadjaji-grid{ padding-bottom: 40px; }
 }
 
 /* Spacing between filter titles */

@@ -125,11 +125,23 @@
     color: #6282b9;
     
 }
+.ProfilOrganizator{
+    margin: 5px;
+    margin-bottom: 10px;
+}
 .nevidisePromena{
-    display: hidden;
+    display: none;
 }
 .vidisePromena{
     color: green;
+}
+footer{
+    position: relative;
+    bottom: 1px;
+    
+}
+.footer{ /* ensure footer doesn't shrink */
+  flex-shrink: 0;
 }
 .profil-app-root .profil-interesovanja-section.profil-interesovanja-right {
     margin-top: 7px;
@@ -228,28 +240,7 @@
     margin-top: 0;
 }
 
-@media (max-width: 900px) {
-    .profil-app-root .profil-card-row {
-        flex-direction: column;
-        gap: 18px;
-        padding: 22px 6px;
-    }
-    .profil-app-root .profil-image-col {
-        min-width: 100px;
-        margin-top: 8px;
-    }
-    .profil-app-root .profil-interesovanja-section.profil-interesovanja-right {
-        margin-top: 12px;
-    }
-    .profil-app-root .profil-stats-row {
-        flex-direction: column;
-        gap: 15px;
-    }
-    .profil-app-root .profil-stat-card {
-        max-width: 100%;
-        min-width: 160px;
-    }
-}
+
 
 .profil-app-root .profil-save-btn {
     margin: 35px auto 0 auto;
@@ -487,4 +478,191 @@
   outline: none;
   box-shadow: 0 0 0 4px rgba(255,193,94,.22);
   border-color: rgba(255,193,94,.65);
+}
+
+/* ===================== */
+/*     Responsive CSS     */
+/* ===================== */
+
+/* Phones ≤ 480px */
+@media (max-width: 480px) {
+    .profil-app-root .profil-main {
+        padding: 20px 10px 28px 10px;
+    }
+
+    .profil-app-root .profil-header-row {
+        align-items: flex-start;
+        gap: 8px;
+    }
+    .profil-app-root .profil-back-arrow {
+        width: 28px;
+        height: 28px;
+        margin-right: 10px;
+    }
+    .profil-app-root .profil-title {
+        font-size: 1.6rem;
+    }
+    .profil-app-root .profil-desc {
+        font-size: 0.95rem;
+    }
+
+    .profil-app-root .profil-card-row {
+        padding: 16px 12px;
+        gap: 14px;
+    }
+    .profil-app-root .profil-form-col {
+        max-width: 100%;
+        min-width: 100%;
+    }
+    .profil-app-root .profil-label {
+        font-size: 15px;
+    }
+    .profil-app-root .profil-input {
+        padding: 9px 12px;
+        font-size: 15px;
+    }
+
+    .profil-app-root .profil-input-wrap .profil-input {
+        padding-right: 40px;
+    }
+    .pwd-toggle {
+        right: 8px;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+    }
+
+    .profil-app-root .profil-image-col {
+        max-width: 100%;
+    }
+    .profil-app-root .profil-image-wrapper {
+        width: 120px;
+        height: 120px;
+    }
+    .profil-app-root .profil-image {
+        width: 120px;
+        height: 120px;
+    }
+    .profil-app-root .profil-image-text {
+        font-size: 0.95rem;
+    }
+
+    .profil-buttons {
+        gap: 8px;
+        margin-top: 28px;
+    }
+    .profil-action-btn {
+        padding: 9px 12px;
+        font-size: 0.98rem;
+    }
+    .profil-btn-icon { font-size: 16px; }
+
+    .profil-app-root .profil-interesovanja-section.profil-interesovanja-right {
+        padding: 12px 8px;
+    }
+    .profil-app-root .profil-interesovanja-title {
+        font-size: 1rem;
+    }
+    .profil-app-root .profil-interesovanja-kat {
+        font-size: 0.95rem;
+    }
+    .profil-app-root .profil-interesovanje-tag {
+        font-size: 0.75rem;
+        padding: 4px 10px;
+    }
+
+    .profil-app-root .profil-stats-row {
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+    .profil-app-root .profil-stat-card {
+        min-width: 140px;
+        max-width: 100%;
+        padding: 16px 10px 14px 10px;
+        min-height: unset;
+    }
+    .profil-app-root .profil-stat-label {
+        font-size: 1rem;
+        margin-bottom: 6px;
+    }
+    .profil-app-root .profil-stat-value {
+        font-size: 1.7rem;
+    }
+
+    .profil-app-root .profil-save-btn {
+        width: 100%;
+        padding: 12px 20px;
+        font-size: 1.05rem;
+        border-radius: 14px;
+    }
+
+    .profil-poruka {
+        font-size: 1rem;
+        padding: 0 8px;
+    }
+}
+
+/* Extra compact ≤ 360px */
+@media (max-width: 360px) {
+    .profil-app-root .profil-title {
+        font-size: 1.45rem;
+    }
+    .profil-app-root .profil-desc {
+        font-size: 0.9rem;
+    }
+    .profil-app-root .profil-back-arrow {
+        width: 26px; height: 26px;
+    }
+
+    .profil-app-root .profil-card-row { padding: 14px 10px; }
+
+    .profil-app-root .profil-input { font-size: 14px; padding: 8px 11px; }
+    .profil-app-root .profil-label { font-size: 14px; }
+    .pwd-toggle { width: 26px; height: 26px; right: 6px; }
+
+    .profil-app-root .profil-image-wrapper { width: 104px; height: 104px; }
+    .profil-app-root .profil-image { width: 104px; height: 104px; }
+    .profil-app-root .profil-image-text { font-size: 0.9rem; }
+
+    .profil-action-btn { font-size: 0.95rem; padding: 8px 11px; }
+
+    .profil-app-root .profil-interesovanje-tag {
+        font-size: 0.72rem; padding: 3px 8px;
+    }
+
+    .profil-app-root .profil-stat-card { padding: 14px 10px; }
+    .profil-app-root .profil-stat-label { font-size: 0.95rem; }
+    .profil-app-root .profil-stat-value { font-size: 1.55rem; }
+
+    .profil-app-root .profil-save-btn { font-size: 1rem; padding: 11px 18px; }
+}
+
+/* Super compact ≤ 320px */
+@media (max-width: 320px) {
+    .profil-app-root .profil-title { font-size: 1.3rem; }
+    .profil-app-root .profil-desc { font-size: 0.86rem; }
+    .profil-app-root .profil-back-arrow { width: 24px; height: 24px; margin-right: 8px; }
+
+    .profil-app-root .profil-card-row { padding: 12px 8px; }
+    .profil-app-root .profil-input { font-size: 13.5px; padding: 8px 10px; }
+    .profil-app-root .profil-label { font-size: 13.5px; }
+    .pwd-toggle { width: 24px; height: 24px; right: 6px; }
+
+    .profil-app-root .profil-image-wrapper { width: 96px; height: 96px; }
+    .profil-app-root .profil-image { width: 96px; height: 96px; }
+    .profil-app-root .profil-image-text { font-size: 0.86rem; }
+
+    .profil-action-btn { font-size: 0.92rem; padding: 8px 10px; }
+    .profil-btn-icon { font-size: 15px; }
+
+    .profil-app-root .profil-interesovanja-title { font-size: 0.95rem; }
+    .profil-app-root .profil-interesovanja-kat { font-size: 0.9rem; }
+    .profil-app-root .profil-interesovanje-tag { font-size: 0.7rem; padding: 3px 7px; }
+
+    .profil-app-root .profil-stats-row { gap: 10px; }
+    .profil-app-root .profil-stat-card { padding: 12px 8px; }
+    .profil-app-root .profil-stat-label { font-size: 0.9rem; }
+    .profil-app-root .profil-stat-value { font-size: 1.45rem; }
+
+    .profil-app-root .profil-save-btn { font-size: 0.98rem; padding: 10px 16px; border-radius: 12px; }
 }

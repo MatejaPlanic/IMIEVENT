@@ -49,3 +49,35 @@
     height: auto;
   }
 }
+
+/* Tweak columns progressively for smaller widths */
+@media (max-width: 1020px) {
+  .karte {
+    grid-template-columns: repeat(auto-fit, minmax(520px, 1fr));
+    gap: 24px;
+  }
+}
+
+@media (max-width: 860px) {
+  .naslov-karte { font-size: 28px; margin: 22px 18px; }
+  .karte {
+    grid-template-columns: 1fr; /* single column */
+    gap: 20px;
+    padding: 0 12px; /* keep inside viewport */
+  }
+}
+
+@media (max-width: 480px) {
+  .naslov-karte { font-size: 22px; margin: 18px 12px; }
+  .karte { gap: 16px; padding: 0 10px; }
+}
+
+@media (max-width: 360px) {
+  .naslov-karte { font-size: 20px; margin: 16px 10px; }
+  .karte { gap: 14px; padding: 0 8px; }
+}
+
+@media (max-width: 320px) {
+  .naslov-karte { font-size: 18px; margin: 14px 8px; }
+  .karte { gap: 12px; padding: 0 6px; }
+}

@@ -3,11 +3,15 @@ import { useNavigate } from "react-router-dom";
 import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
 import config from "../../config";
-
+import "./PocetnaNova.css";
 export default function PravaPocetna() {
   const navigate = useNavigate();
   const [hovered, setHovered] = useState(null);
   const [isOrganizator, setIsOrganizator] = useState(false);
+  const [isSmall, setIsSmall] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia && window.matchMedia('(max-width: 480px)').matches;
+  });
 
   useEffect(() => {
     // Parse JWT to determine if user is an organizer
@@ -42,22 +46,40 @@ export default function PravaPocetna() {
     }
   }, []);
 
+  // Responsive: track <= 480px to simplify cards on tiny screens
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(max-width: 480px)');
+    const handler = (e) => setIsSmall(e.matches);
+    // add listener (with fallback for older browsers)
+    try { mql.addEventListener('change', handler); } catch { mql.addListener(handler); }
+    setIsSmall(mql.matches);
+    return () => { try { mql.removeEventListener('change', handler); } catch { mql.removeListener(handler); } };
+  }, []);
+
 
   return (
     <div id="pocetna-prava" style={styles.page}>
       <HederLogovan />
 
-      <main style={styles.main}>
+      <main style={{
+        ...styles.main,
+        ...(isSmall ? { padding: '24px 14px' } : {}),
+      }}>
         <section style={styles.hero}>
-          <h1 style={styles.title}>Dobrodošli 👋</h1>
-          <p style={styles.subtitle}>Brz pristup najčešćim akcijama</p>
+          <h1 style={{...styles.title, ...(isSmall ? { fontSize: 28 } : {})}}>Dobrodošli 👋</h1>
+          <p style={{...styles.subtitle, ...(isSmall ? { fontSize: 14, marginTop: 6 } : {})}}>Brz pristup najčešćim akcijama</p>
         </section>
 
-        <section style={styles.grid}>
+        <section style={{
+          ...styles.grid,
+          ...(isSmall ? { gridTemplateColumns: '1fr', gap: 12 } : {}),
+        }}>
           {isOrganizator && (
             <button
               style={{
                 ...styles.card,
+                ...(isSmall ? { padding: '18px 16px', fontSize: 17, minHeight: 'unset' } : {}),
                 ...(hovered === "kreiraj" ? styles.cardHover : {}),
                 ...styles.card1,
               }}
@@ -67,11 +89,11 @@ export default function PravaPocetna() {
               onBlur={() => setHovered(null)}
               onClick={() => navigate("/kreiraj-dogadjaj")}
             >
-              <div style={styles.cardHead}>
-                <span style={styles.emoji}>🎉</span>
-                <h3 style={styles.cardTitle}>Kreiraj događaj</h3>
+              <div style={{...styles.cardHead, ...(isSmall ? { marginBottom: 4 } : {})}}>
+                <span style={{...styles.emoji, ...(isSmall ? { fontSize: 24 } : {})}}>🎉</span>
+                <h3 style={{...styles.cardTitle, ...(isSmall ? { fontSize: 18 } : {})}}>Kreiraj događaj</h3>
               </div>
-              <p style={styles.cardDesc}>
+              <p style={isSmall ? { display: 'none' } : styles.cardDesc}>
                 Postavi naziv, vreme, lokaciju, zone i cene karata. Objavi kada
                 bude spreman.
               </p>
@@ -79,9 +101,10 @@ export default function PravaPocetna() {
             </button>
           )}
 
-          <button
+      <button
             style={{
               ...styles.card,
+        ...(isSmall ? { padding: '18px 16px', fontSize: 17, minHeight: 'unset' } : {}),
               ...(hovered === "dogadjaji" ? styles.cardHover : {}),
               ...styles.card2,
             }}
@@ -91,19 +114,20 @@ export default function PravaPocetna() {
             onBlur={() => setHovered(null)}
             onClick={() => navigate("/dogadjaji")}
           >
-            <div style={styles.cardHead}>
-              <span style={styles.emoji}>🎟️</span>
-              <h3 style={styles.cardTitle}>Pogledaj događaje</h3>
+            <div style={{...styles.cardHead, ...(isSmall ? { marginBottom: 4 } : {})}}>
+              <span style={{...styles.emoji, ...(isSmall ? { fontSize: 24 } : {})}}>🎟️</span>
+              <h3 style={{...styles.cardTitle, ...(isSmall ? { fontSize: 18 } : {})}}>Pogledaj događaje</h3>
             </div>
-            <p style={styles.cardDesc}>
+            <p style={isSmall ? { display: 'none' } : styles.cardDesc}>
               Pregledaj sve događaje, uređuj detalje, karte i pod-događaje.
             </p>
             <div style={styles.cardHint}>Akcija: otvori listu događaja</div>
           </button>
 
-          <button
+      <button
             style={{
               ...styles.card,
+        ...(isSmall ? { padding: '18px 16px', fontSize: 17, minHeight: 'unset' } : {}),
               ...(hovered === "profil" ? styles.cardHover : {}),
               ...styles.card3,
             }}
@@ -113,11 +137,11 @@ export default function PravaPocetna() {
             onBlur={() => setHovered(null)}
             onClick={() => navigate("/profil")}
           >
-            <div style={styles.cardHead}>
-              <span style={styles.emoji}>👤</span>
-              <h3 style={styles.cardTitle}>Moj profil</h3>
+            <div style={{...styles.cardHead, ...(isSmall ? { marginBottom: 4 } : {})}}>
+              <span style={{...styles.emoji, ...(isSmall ? { fontSize: 24 } : {})}}>👤</span>
+              <h3 style={{...styles.cardTitle, ...(isSmall ? { fontSize: 18 } : {})}}>Moj profil</h3>
             </div>
-            <p style={styles.cardDesc}>
+            <p style={isSmall ? { display: 'none' } : styles.cardDesc}>
               Ažuriraj podatke, lozinku i sliku profila. Pogledaj statistiku
               naloga.
             </p>
@@ -125,9 +149,10 @@ export default function PravaPocetna() {
           </button>
 
           {isOrganizator && (
-            <button
+      <button
               style={{
                 ...styles.card,
+        ...(isSmall ? { padding: '18px 16px', fontSize: 17, minHeight: 'unset' } : {}),
                 ...(hovered === "usluge" ? styles.cardHover : {}),
                 ...styles.card4,
               }}
@@ -137,20 +162,21 @@ export default function PravaPocetna() {
               onBlur={() => setHovered(null)}
               onClick={() => navigate("/usluge")}
             >
-              <div style={styles.cardHead}>
-                <span style={styles.emoji}>🛠️</span>
-                <h3 style={styles.cardTitle}>Kreiraj uslugu</h3>
+              <div style={{...styles.cardHead, ...(isSmall ? { marginBottom: 4 } : {})}}>
+                <span style={{...styles.emoji, ...(isSmall ? { fontSize: 24 } : {})}}>🛠️</span>
+                <h3 style={{...styles.cardTitle, ...(isSmall ? { fontSize: 18 } : {})}}>Kreiraj uslugu</h3>
               </div>
-              <p style={styles.cardDesc}>
+              <p style={isSmall ? { display: 'none' } : styles.cardDesc}>
                 Dodaj novu uslugu sa opisom i cenama koje nudiš organizatorima.
               </p>
               <div style={styles.cardHint}>Akcija: dodaj uslugu</div>
             </button>
           )}
 
-          <button
+      <button
             style={{
               ...styles.card,
+        ...(isSmall ? { padding: '18px 16px', fontSize: 17, minHeight: 'unset' } : {}),
               ...(hovered === "sve-usluge" ? styles.cardHover : {}),
               ...styles.card5,
             }}
@@ -160,20 +186,21 @@ export default function PravaPocetna() {
             onBlur={() => setHovered(null)}
             onClick={() => navigate("/sve-usluge")}
           >
-            <div style={styles.cardHead}>
-              <span style={styles.emoji}>🧾</span>
-              <h3 style={styles.cardTitle}>Pogledaj usluge</h3>
+            <div style={{...styles.cardHead, ...(isSmall ? { marginBottom: 4 } : {})}}>
+              <span style={{...styles.emoji, ...(isSmall ? { fontSize: 24 } : {})}}>🧾</span>
+              <h3 style={{...styles.cardTitle, ...(isSmall ? { fontSize: 18 } : {})}}>Pogledaj usluge</h3>
             </div>
-            <p style={styles.cardDesc}>
+            <p style={isSmall ? { display: 'none' } : styles.cardDesc}>
               Pregled svih usluga koje se mogu unajmiti u kreiranju događaja.
             </p>
             <div style={styles.cardHint}>Akcija: otvori listu usluga </div>
           </button>
 
           {isOrganizator ? (
-            <button
+      <button
               style={{
                 ...styles.card,
+        ...(isSmall ? { padding: '18px 16px', fontSize: 17, minHeight: 'unset' } : {}),
                 ...(hovered === "aktivnost" ? styles.cardHover : {}),
                 ...styles.card6,
               }}
@@ -183,20 +210,21 @@ export default function PravaPocetna() {
               onBlur={() => setHovered(null)}
               onClick={() => navigate("/vasi-dogadjaji")}
             >
-              <div style={styles.cardHead}>
-                <span style={styles.emoji}>📝</span>
-                <h3 style={styles.cardTitle}>Pogledaj svoje resurse</h3>
+              <div style={{...styles.cardHead, ...(isSmall ? { marginBottom: 4 } : {})}}>
+                <span style={{...styles.emoji, ...(isSmall ? { fontSize: 24 } : {})}}>📝</span>
+                <h3 style={{...styles.cardTitle, ...(isSmall ? { fontSize: 18 } : {})}}>Pogledaj svoje resurse</h3>
               </div>
-              <p style={styles.cardDesc}>
+              <p style={isSmall ? { display: 'none' } : styles.cardDesc}>
                 Pogledaj sve događaje, usluge koje si kreirao, kao i aktivnosti i
                 događaje za koje si kupio karte.
               </p>
               <div style={styles.cardHint}>Akcija: pogledaj svoje resurse</div>
             </button>
           ) : (
-            <button
+      <button
               style={{
                 ...styles.card,
+        ...(isSmall ? { padding: '18px 16px', fontSize: 17, minHeight: 'unset' } : {}),
                 ...(hovered === "kalendar" ? styles.cardHover : {}),
                 ...styles.card6,
               }}
@@ -206,11 +234,11 @@ export default function PravaPocetna() {
               onBlur={() => setHovered(null)}
               onClick={() => navigate("/kalendar")}
             >
-              <div style={styles.cardHead}>
-                <span style={styles.emoji}>📅</span>
-                <h3 style={styles.cardTitle}>Kalendar događaja</h3>
+              <div style={{...styles.cardHead, ...(isSmall ? { marginBottom: 4 } : {})}}>
+                <span style={{...styles.emoji, ...(isSmall ? { fontSize: 24 } : {})}}>📅</span>
+                <h3 style={{...styles.cardTitle, ...(isSmall ? { fontSize: 18 } : {})}}>Kalendar događaja</h3>
               </div>
-              <p style={styles.cardDesc}>
+              <p style={isSmall ? { display: 'none' } : styles.cardDesc}>
                 Pregledaj događaje po datumima i pronađi šta te zanima.
               </p>
               <div style={styles.cardHint}>Akcija: otvori kalendar</div>

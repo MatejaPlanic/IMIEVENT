@@ -1,3 +1,7 @@
+.page-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+.page-content { flex: 1 0 auto; display: block; }
+footer, .footer { flex-shrink: 0; }
+
 .dropzone-container {
   width: 100%;
   max-width: 600px;
@@ -71,6 +75,36 @@
 
 #divMediji button:hover {
   background-color: #3a2d6a;
+}
+
+/* Responsiveness */
+@media (max-width: 768px) {
+  .dropzone-container { max-width: 560px; margin-top: 60px; }
+  .dropzone { padding: 36px 16px; }
+  .upload-icon { font-size: 2rem; }
+  .dropzone-text { font-size: 1.4rem; }
+  #divMediji { width: 92%; justify-content: center; margin-top: 60px; }
+}
+
+@media (max-width: 480px) {
+  .dropzone-container { width: 92%; margin-top: 36px; }
+  .dropzone { padding: 28px 14px; }
+  .file-picker-text { font-size: 0.85rem; padding: 6px 10px; }
+  .dropzone-text { font-size: 1.1rem; }
+  #divMediji { width: 94%; margin-bottom: 30px; }
+  #divMediji button { width: 100%; }
+  .image-preview-wrapper { width: 120px; height: 120px; }
+}
+
+@media (max-width: 360px) {
+  .image-previews-container { gap: 10px; padding: 0 12px; }
+  .image-preview-wrapper { width: 100px; height: 100px; }
+  .remove-image-btn { width: 26px; height: 26px; font-size: 16px; }
+}
+
+@media (max-width: 320px) {
+  .dropzone { padding: 22px 12px; }
+  .dropzone-text { font-size: 1rem; }
 }
 
 /* Kontejner za sve sličice */

@@ -1,3 +1,8 @@
+#root, body, html { height: 100%; }
+.page-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+.page-content { flex: 1 0 auto; display: block; }
+footer, .footer { flex-shrink: 0; }
+
 #pregled-container {
   display: flex;
   gap: 40px;
@@ -126,4 +131,34 @@
   display: flex;
   flex-direction: column;
   margin-bottom: 30px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+  #pregled-container { padding: 60px 40px; gap: 24px; }
+  .glavna-slika { width: 70%; }
+}
+
+@media (max-width: 768px) {
+  #pregled-container { padding: 40px 20px; }
+  .glavna-slika { width: 100%; }
+  #dugme-pregled { margin-top: 40px; justify-content: center; width: 100%; }
+}
+
+@media (max-width: 480px) {
+  #pregled-container { padding: 20px 14px; gap: 16px; }
+  #leva-strana, #desna-strana { min-width: 0; flex: 1 1 100%; }
+  .tagovi-pregled { gap: 8px; }
+  .usluga-kartica { gap: 10px; padding: 10px; }
+  .usluga-kartica img { width: 50px; height: 50px; }
+  .info-vreme-lokacija { font-size: 0.9rem; }
+  #dugme-pregled button { width: 100%; }
+}
+
+@media (max-width: 360px) {
+  .karta-red { flex-direction: column; gap: 6px; align-items: flex-start; }
+}
+
+@media (max-width: 320px) {
+  #pregled-container { padding: 16px 12px; }
 }

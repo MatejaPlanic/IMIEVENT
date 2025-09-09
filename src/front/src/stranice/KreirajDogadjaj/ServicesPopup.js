@@ -27,6 +27,8 @@ function ServicesPopup({ usluge, onClose, onSave, initialSelectedServices }) {
 
   return (
     <div className="popup-overlay">
+      {console.log("Usluge u pop-upu:", usluge)}
+      {console.log("aaa")}
       <div className="popup-content">
         <h3>Dodaj usluge za kartu</h3>
         <p className="popup-info">Izaberite usluge koje su uključene u ovu kartu.</p>

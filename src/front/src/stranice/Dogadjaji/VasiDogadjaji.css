@@ -453,3 +453,72 @@
   .lista-sa-navigacijomm { margin: 12px; padding: 12px 8px; gap: 12px; }
   .lista-sa-navigacijomm p { font-size: 1.6rem; padding: 0 0.6rem; }
 }
+
+/* Extra mobile responsiveness and overflow guards */
+@media (max-width: 480px) {
+  /* Prevent page-level horizontal scroll */
+ 
+
+  /* Hero section compaction */
+  .hero-section { padding: 56px 14px; }
+  .hero-section h1 { font-size: 26px; }
+  .hero-section p { font-size: 14px; }
+
+  /* Section spacing */
+  .sekcija { padding: 24px 14px; }
+  .sekcija h2 { font-size: 20px; }
+
+  /* Horizontal menu: smaller, wrap-friendly */
+  .horizontalni-meni { gap: 12px; padding: 10px 12px;  }
+  .horizontalni-meni button { font-size: 13px; padding: 6px 12px; max-width: 100%; }
+  .meni-dugme { white-space: normal; }
+
+  /* Card grids tighter to fit narrow phones */
+  .grid-karticaa { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+
+  /* In-services subsection, let cards breathe */
+  .sekcija[data-id="usluge"] .grid-karticaa { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+  /* Empty-state text can wrap */
+  .nema-dogadjaja { white-space: normal; padding: 24px 0; }
+
+  /* Interests row should wrap */
+  .interesovanja { flex-wrap: wrap; gap: 10px; margin: 20px 12px; }
+  .interesovanja button { padding: 6px 12px; font-size: 13px; }
+
+  /* Activities list: avoid fixed left min-width */
+  .aktivnost-kartica { gap: 12px; padding: 12px 14px; }
+  .aktivnost-levo { min-width: 90px; }
+  .ikona { font-size: 1.5rem; }
+
+  /* List with arrows framing grid */
+  .lista-sa-navigacijom { gap: 8px; padding: 12px 0; }
+  .lista-sa-navigacijom p { font-size: 1.4rem; padding: 0 0.4rem; }
+
+  /* CTA buttons full-width on small screens */
+  .dodaj-dugme { width: 100%; border-radius: 10px; font-size: 14px; padding: 10px 16px; }
+}
+
+@media (max-width: 360px) {
+  /* Grid min width and gaps even tighter */
+  .grid-karticaa { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+
+  /* Activities stack vertically for readability */
+  .aktivnost-kartica { flex-direction: column; align-items: flex-start; }
+  .aktivnost-levo { min-width: auto; flex-direction: row; gap: 8px; align-items: center; }
+  .datum { font-size: 0.85rem; }
+
+  /* Menu buttons slightly smaller */
+  .horizontalni-meni button { font-size: 12.5px; padding: 6px 10px; }
+}
+
+@media (max-width: 320px) {
+  .hero-section h1 { font-size: 20px; }
+  .hero-section p { font-size: 13px; }
+
+  .horizontalni-meni { gap: 10px; }
+  .horizontalni-meni button { font-size: 12px; padding: 6px 8px; }
+
+  .lista-sa-navigacijom p { font-size: 1.2rem; }
+  .dodaj-dugme { font-size: 13.5px; padding: 9px 14px; }
+}

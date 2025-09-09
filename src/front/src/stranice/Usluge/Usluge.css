@@ -1,3 +1,7 @@
+#root, body, html { height: 100%; }
+.page-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+.page-content { flex: 1 0 auto; display: block; }
+footer, .footer { flex-shrink: 0; }
 #gornji-deo{
     display: flex;
     flex-direction: column;
@@ -134,13 +138,41 @@ textarea {
 }
 
 @media (max-width: 768px) {
-  .form-red {
-    flex-direction: column;
-  }
+  /* Stack rows on tablets/phones */
+  .forma-red { flex-direction: column; align-items: stretch; gap: 12px; }
+  .label-levo { width: 100%; }
+  .input-siroki, .textarea-siroka { max-width: 100%; }
+  #forma-usluge { width: 92%; padding: 28px 20px; margin: 6vh auto; }
+  .sekcija-naslov { margin-left: 0; }
+  .prikaz-cena-usluge { margin-left: 0; gap: 12px; }
+}
 
-  #forma-usluge {
-    width: 90%;
-  }
+@media (max-width: 600px) {
+  #kreiraj-dogadjaj { gap: 20px; margin-left: 16px; }
+  #tekst-dogadjaj { font-size: clamp(18px, 5vw, 22px); }
+  #forma-usluge { width: 94%; padding: 22px 16px; }
+  .label-levo { font-size: 0.95rem; }
+  .input-siroki, select.input-siroki, textarea { font-size: 0.95rem; padding: 9px; }
+  #dugme-nastavi { justify-content: center; }
+}
+
+@media (max-width: 480px) {
+  .sekcija-naslov { font-size: 1.1rem; margin-left: 0; }
+  #forma-usluge { width: 96%; gap: 20px; }
+  .mini-blok { min-width: 120px; max-width: 100%; }
+  #dugme-nastavi button { width: 100%; }
+}
+
+@media (max-width: 360px) {
+  #gornji-deo { margin-top: 24px; }
+  #strelica { width: 24px; }
+  .input-siroki, select.input-siroki, textarea { font-size: 0.9rem; padding: 8px; }
+}
+
+@media (max-width: 320px) {
+  #kreiraj-dogadjaj { gap: 12px; }
+  #forma-usluge { padding: 18px 12px; }
+  #dugme-nastavi button { padding: 10px 16px; }
 }
 
 .textarea-siroka {

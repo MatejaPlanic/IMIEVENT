@@ -1,118 +1,45 @@
-/* Global safety */
-html, body { height: 100%; overflow-x: hidden; }
-* { box-sizing: border-box; }
-:root {
-  --header-h: 72px;                   /* desktop header height */
-  --radius-xl: 32px;
-  --radius-lg: 24px;
-}
-@media (max-width: 768px) {
-  :root { --header-h: 64px; }
-}
+/* Page shell */
+.fav-page{ display:flex; flex-direction:column; min-height:100vh; }
+.fav-shell{ flex:1 0 auto; }
 
-/* App root */
-.app-root { min-height: 100vh; background: #f5f7fb; }
+/* Hero */
+.fav-hero{ background: linear-gradient(135deg,#f6fbff,#eef4ff); border-bottom:1px solid #e5e7eb; }
+.fav-hero-inner{ max-width:1100px; margin:0 auto; padding:28px 20px; }
+.fav-hero-inner h1{ margin:0 0 6px; font-size: clamp(22px, 4.8vw, 32px); color:#1e2f4d; }
+.fav-hero-inner p{ margin:0; color:#4b5f85; }
 
-/* ===== HEADER (sticky, ne “otkačinje” se) ===== */
-.site-header{
-  position: sticky;
-  top: env(safe-area-inset-top, 0);
-  z-index: 1000;
-  margin: 0;
-  padding: 0;
-  background: transparent;
-}
+/* Controls */
+.fav-controls{ background:#fff; border-bottom:1px solid #eef1f6; }
+.fav-controls-inner{ max-width:1100px; margin:0 auto; padding:12px 20px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.fav-search input{ width: min(420px, 100%); border:1px solid #d7deea; border-radius:10px; padding:10px 12px; font-size:14px; }
+.fav-sort select{ border:1px solid #d7deea; border-radius:10px; padding:10px 12px; background:#fff; }
+.fav-count{ margin-left:auto; color:#5a6e96; font-size:14px; }
+.sr-only{ position:absolute !important; height:1px; width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px); white-space:nowrap; }
 
-/* stilizuj SAMO HederLogovan kao "karticu" unutar holdera */
-.site-header > *{
-  display: block;
-  width: calc(100% - 28px);   /* mali “gutter” levo/desno */
-  margin: 12px 14px;
-  border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(0,0,0,.08);
-  overflow: hidden;           /* da se gradient lepo iseče */
-}
+/* Grid section */
+.fav-grid-section{ max-width:1100px; margin:0 auto; padding:16px 20px 32px; }
+.fav-grid{ display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:18px; }
+.fav-empty{ display:flex; justify-content:center; }
+.fav-empty-card{ text-align:center; padding:24px; border:1px dashed #cfd8ec; border-radius:12px; max-width:600px; background:#fbfdff; }
+.fav-empty-card .emoji{ font-size:28px; margin-bottom:6px; }
 
-/* ako HederLogovan NEMA svoju pozadinu/gradijent, dodeli mu ovde */
-.site-header > *:not([data-has-bg]){
-  background: linear-gradient(90deg, #6783a6, #86d7e8);
+/* Breakpoints */
+@media (max-width: 1024px){ .fav-grid{ grid-template-columns: 1fr; } .fav-count{ width:100%; margin-left:0; }}
+@media (max-width: 640px){ .fav-grid{ grid-template-columns: 1fr; } .fav-count{ width:100%; margin-left:0; } }
+@media (max-width: 480px){
+    .fav-hero-inner{ padding:20px 16px; }
+    .fav-controls-inner{ padding:10px 16px; gap:10px; }
+    .fav-grid-section{ padding:14px 16px 24px; }
 }
-
-/* telefon / tablet */
-@media (max-width: 768px){
-  .site-header > *{
-    width: calc(100% - 20px);
-    margin: 10px;
-    border-radius: 10px;
-  }
+@media (max-width: 360px){
+    .fav-hero-inner{ padding:16px 12px; }
+    .fav-controls-inner{ padding:8px 12px; gap:8px; }
+    .fav-search input, .fav-sort select{ padding:8px 10px; font-size:13px; }
+    .fav-grid-section{ padding:12px 12px 20px; }
 }
-
-/* Sadržaj ima odstojanje od hedera */
-.page { padding-top: 6px; }
-
-/* ===== WRAPPER & TITLE ===== */
-.CelaStrana {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 4vh 4vw;
-}
-.naslov {
-  font-size: clamp(1.5rem, 2.5vw, 2.5rem);
-  margin: 8px 0 20px;
-  color: #444;
-}
-
-/* ===== GRID ===== */
-.grid {
-  width: 100%;
-  margin: 2vh auto 6vh;
-  padding: 4vh 4vw;
-  border-radius: var(--radius-xl);
-  box-shadow: 15px 10px 25px rgba(194, 194, 194, 0.671);
-  background: #fff;
-  box-sizing: border-box;
-
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px;
-}
-
-/* Ako tvoja kartica ima internu širinu, ovo je “adapter” */
-.grid-item { width: 100%; display: flex; }
-.grid-item > * { width: 100%; }
-
-/* ===== Responsive fine-tuning ===== */
-@media (max-width: 1200px) {
-  .grid { border-radius: 28px; }
-}
-@media (max-width: 1024px) {
-  .grid {
-    padding: 3.5vh 3.5vw;
-    border-radius: 24px;
-  }
-}
-@media (max-width: 768px) {
-  .grid {
-    padding: 3vh 4vw;
-    border-radius: var(--radius-lg);
-    grid-template-columns: 1fr;   /* 1 kolona na fonu */
-    gap: 16px;
-  }
-  .CelaStrana { padding: 3vh 4vw; }
-}
-@media (max-width: 480px) {
-  .grid { padding: 2.5vh 3.5vw; gap: 14px; }
-}
-
-/* ===== Loader u kartonskom boxu da ne “iskače” ===== */
-.grid .centered-loader,
-.grid .CenteredLoader {
-  grid-column: 1 / -1;
-  justify-self: center;
-}
-
-/* ===== Sitni UX detalji ===== */
-@media (prefers-reduced-motion: reduce) {
-  .site-header { transition: none; }
+@media (max-width: 320px){
+    .fav-hero-inner{ padding:14px 10px; }
+    .fav-controls-inner{ padding:8px 10px; gap:6px; }
+    .fav-grid{ gap:12px; }
+    .fav-empty-card{ padding:18px; }
 }

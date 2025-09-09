@@ -5,6 +5,7 @@ import HederLogovan from '../../komponente/HederLogovan';
 import { useFetcher } from 'react-router-dom';
 import config from '../../config';
 import Loader, { CenteredLoader } from '../../komponente/Loader';
+import Footer from '../../komponente/Footer';
 const UslugeStranica = () => {
   const [pretraga, setPretraga] = useState('');
   const [kategorija, setKategorija] = useState('');
@@ -107,7 +108,7 @@ fetchFiltered();
   
 
   return (
-    <>
+    <div className="usluge-page-shell">
     <HederLogovan/>
     <div className="usluge-stranica">
       {/* Leva strana: filteri */}
@@ -158,6 +159,7 @@ fetchFiltered();
   <div className="kartice">
         {loading ? (
           <CenteredLoader text="Učitavanje usluga…" />
+          
         ) : (
           uslugePodaci.map(usluga => (
             <UslugaKartica key={usluga.id} usluga={usluga} />
@@ -166,8 +168,8 @@ fetchFiltered();
       </div>
       
       
-    </div>
-    <div className="pagination-buttons-loading" style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
+  </div>
+  <div className="pagination-buttons-loading" style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
             {strana > 1 && (
               <button onClick={() => setStrana(strana - 1)}>
                 Prethodna strana
@@ -178,8 +180,11 @@ fetchFiltered();
                 Sledeća strana
               </button>
             )}
+
           </div>
-    </>
+      <Footer />
+    </div>
+    
     
   );
 };

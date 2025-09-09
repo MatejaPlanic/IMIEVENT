@@ -506,45 +506,29 @@ private byte[] BuildSinglePagePdf(KupljenaKarta k, string? qrString, BsonDocumen
         // ===== Email bodies (sa preheaderom i logoom) =====
 
         private static string H(string? s) => string.IsNullOrEmpty(s) ? "" : WebUtility.HtmlEncode(s);
-
         private (string text, string html) BuildEmailBodies(KupljenaKarta k, string displayName, BsonDocument? rawDoc)
-        {
-            const string BG      = "#F8FAFF";
-            const string CARD    = "#FFFFFF";
-            const string PRIMARY = "#4A628A";
-            const string SKY     = "#7BA7D7";
-            const string ACCENT  = "#FFC15E";
-            const string BORDER  = "#E4E9F1";
-            const string TEXT    = "#22324D";
-            const string SUBTEXT = "#49558A";
-            const string CHIP    = "#EEF3FF";
-            const string SOFT    = "#EFF2F8";
+{
+    const string BG="#F8FAFF", CARD="#FFFFFF", PRIMARY="#4A628A", SKY="#7BA7D7",
+                 ACCENT="#FFC15E", BORDER="#E4E9F1", TEXT="#22324D", SUBTEXT="#49558A",
+                 CHIP="#EEF3FF", SOFT="#EFF2F8";
 
-            var s = k.sesije?.FirstOrDefault();
+    var s = k.sesije?.FirstOrDefault();
+    string startDateStr = s?.datumPocetka ?? GetRawSesijaString(rawDoc, "datumPocetka");
+    string endDateStr   = s?.datumKraja    ?? GetRawSesijaString(rawDoc, "datumKraja");
+    string startTimeStr = s?.vremePocetka  ?? GetRawSesijaString(rawDoc, "vremePocetka");
+    string endTimeStr   = s?.vremeKraja    ?? GetRawSesijaString(rawDoc, "vremeKraja");
 
-            string startDateStr = s?.datumPocetka ?? GetRawSesijaString(rawDoc, "datumPocetka");
-            string endDateStr   = s?.datumKraja    ?? GetRawSesijaString(rawDoc, "datumKraja");
-            string startTimeStr = s?.vremePocetka  ?? GetRawSesijaString(rawDoc, "vremePocetka");
-            string endTimeStr   = s?.vremeKraja    ?? GetRawSesijaString(rawDoc, "vremeKraja");
+    var (startDateLabel, startTimeLabel) = MakeDateTimeLabels(startDateStr, startTimeStr);
+    var (endDateLabel,   endTimeLabel)   = MakeDateTimeLabels(endDateStr,   endTimeStr);
 
-            var (startDateLabel, startTimeLabel) = MakeDateTimeLabels(startDateStr, startTimeStr);
-            var (endDateLabel,   endTimeLabel)   = MakeDateTimeLabels(endDateStr,   endTimeStr);
+    string ND(string x) => string.IsNullOrWhiteSpace(x) ? "-" : x;
+    var preheader = $"E-ulaznica: {k.nazivDogadjaja ?? "Događaj"} • {ND(startDateLabel)} {ND(startTimeLabel)}";
 
-            string ND(string x) => string.IsNullOrWhiteSpace(x) ? "-" : x;
+    // da li imamo logo -> ako da, stavljamo <img src="cid:imi-logo">
+    var logo = LoadLogoBytes();
+    bool hasLogo = logo != null && logo.Length > 0;
 
-            var preheader = $"E-ulaznica: {k.nazivDogadjaja ?? "Događaj"} • {ND(startDateLabel)} {ND(startTimeLabel)}";
-
-            // Logo za email (inline base64 slika ako postoji)
-            var logo = LoadLogoBytes();
-            if (logo != null && logo.Length > 0 && !string.IsNullOrWhiteSpace(builder.HtmlBody))
-            {
-                var img = builder.LinkedResources.Add("imi-logo.png", logo, new ContentType("image", "png"));
-                img.ContentId = "imi-logo";
-                img.ContentDisposition = new ContentDisposition(ContentDisposition.Inline);
-                // ne moraš da podešavaš ContentTransferEncoding (izbegava CS1061 grešku)
-            }
-
-            var text =
+    var text =
 $@"Pozdrav {displayName},
 
 U prilogu je PDF vaše ulaznice.
@@ -561,28 +545,27 @@ Narudžbenica: {(string.IsNullOrWhiteSpace(k.narudzbenica) ? "-" : "#" + k.narud
 Hvala na kupovini i vidimo se na događaju!
 IMI Event";
 
-            var html =
+    string LogoHtmlOrChip = hasLogo
+        ? @"<img src=""cid:imi-logo"" alt=""IMI EVENT"" style=""height:36px;display:block""/>"
+        : $@"<div style='display:inline-block;padding:8px 12px;border-radius:10px;background:{CHIP};
+                    border:1px solid {BORDER};color:{PRIMARY};font-weight:800;letter-spacing:.3px'>IMI EVENT</div>";
+
+    var html =
 $@"<!doctype html>
 <html>
 <head>
   <meta charset=""utf-8"">
   <meta name=""viewport"" content=""width=device-width,initial-scale=1"">
   <title>Vaša ulaznica</title>
-  <!-- Preheader (snippet u inboxu) -->
-  <style> .preheader {{ display:none!important; visibility:hidden; opacity:0; color:transparent; height:0; width:0; overflow:hidden; }} </style>
+  <style>.preheader{{display:none!important;visibility:hidden;opacity:0;color:transparent;height:0;width:0;overflow:hidden;}}</style>
 </head>
 <body style=""background:{BG};margin:0;padding:0;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:{TEXT};"">
-  <div class=""preheader"">{H(preheader)}</div>
+  <div class=""preheader"">{WebUtility.HtmlEncode(preheader)}</div>
 
   <div style=""max-width:720px;margin:0 auto;padding:24px"">
-    <!-- Header sa logoom -->
     <table role=""presentation"" cellpadding=""0"" cellspacing=""0"" width=""100%"" style=""margin-bottom:12px"">
       <tr>
-        <td style=""text-align:left;vertical-align:middle"">
-          {(logoDataUri is null
-              ? $@"<div style='display:inline-block;padding:8px 12px;border-radius:10px;background:{CHIP};border:1px solid {BORDER};color:{PRIMARY};font-weight:800;letter-spacing:.3px'>IMI EVENT</div>"
-              : $@"<img src=""cid:imi-logo"" alt=""IMI EVENT"" style=""height:36px;display:block""/>")}
-        </td>
+        <td style=""text-align:left;vertical-align:middle"">{LogoHtmlOrChip}</td>
         <td style=""text-align:right;vertical-align:middle"">
           <div style=""display:inline-block;background:{CHIP};border:1px solid {BORDER};color:{PRIMARY};
                       padding:8px 12px;border-radius:12px;font-weight:700;letter-spacing:.3px"">
@@ -592,19 +575,18 @@ $@"<!doctype html>
       </tr>
     </table>
 
-    <!-- Card -->
     <div style=""background:{CARD};border:1px solid {BORDER};border-radius:16px;box-shadow:0 6px 22px rgba(34,50,77,.07);overflow:hidden"">
       <div style=""height:6px;background:linear-gradient(90deg,{PRIMARY}, {SKY})""></div>
 
       <div style=""padding:22px 20px 12px 20px"">
-        <h1 style=""margin:0 0 6px;font-size:22px;line-height:1.25;color:{TEXT}"">Pozdrav {H(displayName)} 👋</h1>
+        <h1 style=""margin:0 0 6px;font-size:22px;line-height:1.25;color:{TEXT}"">Pozdrav {WebUtility.HtmlEncode(displayName)} 👋</h1>
         <p style=""margin:0;color:{SUBTEXT}"">Hvala na kupovini! U prilogu je PDF ulaznice. Ispod su detalji:</p>
 
         {(string.IsNullOrWhiteSpace(k.nazivKarte) ? "" : $@"
         <div style='margin:14px 0 18px'>
           <span style=""display:inline-block;background:{PRIMARY};color:#fff;border-radius:999px;padding:7px 14px;
                          font-weight:800;font-size:12.5px;letter-spacing:.35px"">
-            TIP KARTE: {H(k.nazivKarte)}
+            TIP KARTE: {WebUtility.HtmlEncode(k.nazivKarte)}
           </span>
         </div>")}
 
@@ -612,31 +594,31 @@ $@"<!doctype html>
           <tbody>
             <tr>
               <td style=""width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}"">Događaj</td>
-              <td style=""padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}"">{(string.IsNullOrWhiteSpace(k.nazivDogadjaja) ? "Događaj" : H(k.nazivDogadjaja))}</td>
+              <td style=""padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}"">{(string.IsNullOrWhiteSpace(k.nazivDogadjaja) ? "Događaj" : WebUtility.HtmlEncode(k.nazivDogadjaja))}</td>
             </tr>
             {(string.IsNullOrWhiteSpace(k.lokacijaDogadjaja) ? "" : $@"<tr>
               <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Lokacija</td>
-              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(k.lokacijaDogadjaja)}</td>
+              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{WebUtility.HtmlEncode(k.lokacijaDogadjaja)}</td>
             </tr>")}
             <tr>
               <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Datum početka</td>
-              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(ND(startDateLabel))}</td>
+              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{WebUtility.HtmlEncode(ND(startDateLabel))}</td>
             </tr>
             <tr>
               <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Vreme početka</td>
-              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(ND(startTimeLabel))}</td>
+              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{WebUtility.HtmlEncode(ND(startTimeLabel))}</td>
             </tr>
             <tr>
               <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Datum kraja</td>
-              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(ND(endDateLabel))}</td>
+              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{WebUtility.HtmlEncode(ND(endDateLabel))}</td>
             </tr>
             <tr>
               <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700;border-bottom:1px solid {SOFT}'>Vreme kraja</td>
-              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{H(ND(endTimeLabel))}</td>
+              <td style='padding:10px 8px;color:{TEXT};border-bottom:1px solid {SOFT}'>{WebUtility.HtmlEncode(ND(endTimeLabel))}</td>
             </tr>
             {(string.IsNullOrWhiteSpace(k.narudzbenica) ? "" : $@"<tr>
               <td style='width:34%;padding:10px 8px;color:{SUBTEXT};font-weight:700'>Narudžbenica</td>
-              <td style='padding:10px 8px;color:{TEXT}'>#{H(k.narudzbenica)}</td>
+              <td style='padding:10px 8px;color:{TEXT}'>#{WebUtility.HtmlEncode(k.narudzbenica)}</td>
             </tr>")}
           </tbody>
         </table>
@@ -659,8 +641,8 @@ $@"<!doctype html>
 </body>
 </html>";
 
-            return (text, html);
-        }
+    return (text, html);
+}
 
         // ===== SMTP =====
 
@@ -705,44 +687,44 @@ $@"<!doctype html>
         }
 
         // ===== Helpers (JWT / DB / QR decode / DateTime formatting / Logo) =====
-
         private byte[]? LoadLogoBytes()
+{
+    try
+    {
+        // 1) base64 u configu (Brand:LogoBase64)
+        var b64 = _config["Brand:LogoBase64"];
+        if (!string.IsNullOrWhiteSpace(b64) &&
+            TryDecodeImageDataUrlOrBase64(b64, out var bytesFromB64) &&
+            bytesFromB64.Length > 0)
+            return bytesFromB64;
+
+        // 2) putanja u configu (Brand:LogoPath), npr. "branding/imi-logo.png"
+        var cfgPath = _config["Brand:LogoPath"];
+        if (!string.IsNullOrWhiteSpace(cfgPath))
         {
-            try
-            {
-                // 1) ako je u configu base64 (Brand:LogoBase64)
-                var b64 = _config["Brand:LogoBase64"];
-                if (!string.IsNullOrWhiteSpace(b64) &&
-                    TryDecodeImageDataUrlOrBase64(b64, out var bytesFromB64) &&
-                    bytesFromB64.Length > 0)
-                    return bytesFromB64;
+            string full = Path.IsPathRooted(cfgPath)
+                ? cfgPath
+                : Path.Combine(_env.WebRootPath ?? Directory.GetCurrentDirectory(), cfgPath);
 
-                // 2) ako je u configu putanja (Brand:LogoPath)
-                var cfgPath = _config["Brand:LogoPath"];
-                if (!string.IsNullOrWhiteSpace(cfgPath))
-                {
-                    // dozvoli kratku putanju relativnu na wwwroot (npr. "branding/logo.png")
-                    string full =
-                        Path.IsPathRooted(cfgPath)
-                            ? cfgPath
-                            : Path.Combine(_env.WebRootPath ?? Directory.GetCurrentDirectory(), cfgPath);
-
-                    if (System.IO.File.Exists(full))
-                        return System.IO.File.ReadAllBytes(full);
-                }
-
-                // 3) podrazumevani fallback: wwwroot/branding/logo.png
-                var fallback = Path.Combine(_env.WebRootPath ?? Directory.GetCurrentDirectory(),
-                                            "branding", "logo.png");
-                if (System.IO.File.Exists(fallback))
-                    return System.IO.File.ReadAllBytes(fallback);
-            }
-            catch
-            {
-                // ignore
-            }
-            return null;
+            if (System.IO.File.Exists(full))
+                return System.IO.File.ReadAllBytes(full);
         }
+
+        // 3) podrazumevani fallback u wwwroot/branding
+        var root = _env.WebRootPath ?? Directory.GetCurrentDirectory();
+        var prefer = Path.Combine(root, "branding", "imi-logo.png");
+        if (System.IO.File.Exists(prefer))
+            return System.IO.File.ReadAllBytes(prefer);
+
+        var alt = Path.Combine(root, "branding", "logo.png");
+        if (System.IO.File.Exists(alt))
+            return System.IO.File.ReadAllBytes(alt);
+    }
+    catch { /* ignore */ }
+
+    return null;
+}
+
 
         private string? GetUserEmail()
         {

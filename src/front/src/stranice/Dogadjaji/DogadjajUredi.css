@@ -204,9 +204,7 @@ h5 p {
   margin: 0;
 }
 
-.zvezdica {
-  color: var(--error-color);
-}
+
 #opis,
 #smele,
 #naziv,
@@ -2320,6 +2318,19 @@ label {
   }
   .DetaljiUnajmljeneUsluge_popup_content h3 {
     font-size: 1.5rem;
+  }
+  .DogadjajPrepravka .DogadjajPrepravka-btn.DogadjajPrepravka-plavo {
+    font-size: small;
+    padding: 8px 12px;
+  }
+
+  .DogadjajPrepravka .DogadjajPrepravka-btn.DogadjajPrepravka-zeleno {
+    font-size: small;
+    padding: 8px 12px;
+  }
+  .DogadjajPrepravka .DogadjajPrepravka-btn.DogadjajPrepravka-crveno {
+    font-size: small;
+    padding: 8px 12px;
   }
 }
 

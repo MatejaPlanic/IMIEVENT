@@ -39,15 +39,6 @@ function Heder({ interceptNav = false, onNavIntercept }){
                 <li><Link to="/kalendar" onClick={(e) => handleNav(e, '/kalendar')}><b>Kalendar</b></Link></li>
                 <li><Link to="/dogadjaji" onClick={(e) => handleNav(e, '/dogadjaji')}><b>Događaji</b></Link></li>
                 <li><Link to="/sve-usluge" onClick={(e) => handleNav(e, '/sve-usluge')}><b>Usluge</b></Link></li>
-                {/* Auth actions inside nav list (hidden on desktop, shown on very small screens) */}
-                <li className="auth-item auth-login">
-                    <Link to="/login" className='loginHeder' onClick={(e) => handleNav(e, '/login')}><b>Log in</b></Link>
-                </li>
-                <li className="auth-item auth-signup">
-                    <button type="button" className='hederRegisterBtn' onClick={(e)=>{ /* let Link handle nav */ }}>
-                        <Link to="/signup" onClick={(e) => handleNav(e, '/signup')}><b>Sign up</b></Link>
-                    </button>
-                </li>
             </ul>
 
                         <div className="desno">

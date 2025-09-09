@@ -455,6 +455,8 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
   const [dodato, setDodato] = useState({});
   // Modal sa potvrdom uspešne kupovine
   const [kupovinaUspesna, setKupovinaUspesna] = useState(null); // { nazivKarte, kolicina, ukupno }
+  // Modal za poruke/greške umesto alert()
+  const [porukaModal, setPorukaModal] = useState(null); // { title, text }
   if (!karte?.length || (minCenaKarta(karte) === 0 && karte.length === 1)) {
     return <div className="karte-besplatno">Ovaj događaj je <b>besplatan</b>.</div>;
   }
@@ -472,7 +474,7 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
   const token = localStorage.getItem("token");
     const kolicina = kolicine[karta.naziv] || 0;
     if (kolicina <= 0) {
-      alert("Molimo odaberite količinu veću od nule.");
+  setPorukaModal({ title: "Greška", text: "Molimo odaberite količinu veću od nule." });
       return;
     }
     
@@ -526,11 +528,11 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
             ukupno: ukupnaCena,
           });
         } else {
-          // U slučaju greške zadržavamo alert kako biste odmah videli poruku greške
-          alert(data.poruka);
+      // Prikaži grešku kroz modal
+      setPorukaModal({ title: "Greška", text: data.poruka });
         }
       })
-      .catch(() => alert("Došlo je do greške prilikom kupovine. Pokušajte ponovo."));
+    .catch(() => setPorukaModal({ title: "Greška", text: "Došlo je do greške prilikom kupovine. Pokušajte ponovo." }));
 
   };
 
@@ -683,6 +685,22 @@ const [izabraneUsluge, setIzabraneUsluge] = useState([]);
             </div>
             <div className="kupovina-footer">
               <button className="btn btn-primary" onClick={() => setKupovinaUspesna(null)}>Zatvori</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {porukaModal && (
+        <div className="kupovina-overlay" onClick={() => setPorukaModal(null)}>
+          <div className="kupovina-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="kupovina-header">
+              <div className="kupovina-icon" style={{ background: '#d73a49' }}>❗</div>
+              <div>
+                <h3 className="kupovina-title">{porukaModal.title || 'Obaveštenje'}</h3>
+                <p className="kupovina-subtitle">{porukaModal.text}</p>
+              </div>
+            </div>
+            <div className="kupovina-footer">
+              <button className="btn btn-primary" onClick={() => setPorukaModal(null)}>Zatvori</button>
             </div>
           </div>
         </div>

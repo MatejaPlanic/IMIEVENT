@@ -9,6 +9,7 @@ import config from "../../config";
 function Novcanik() {
   const navigate = useNavigate();
   const [popupOpen, setPopupOpen] = useState(false);
+  const [porukaModal, setPorukaModal] = useState(null); // { title, text }
   const [korisnik, setKorisnik] = useState({
     id: "",
     username: "",
@@ -47,7 +48,7 @@ function Novcanik() {
       datum: new Date().toISOString(),
     };
     if (!korisnik?.id) {
-      alert("Korisnik nije učitan.");
+  setPorukaModal({ title: "Greška", text: "Korisnik nije učitan." });
       return;
     }
     fetch(`${config.baseURL}/api/DodajTransakciju?korisnikId=${korisnik.id}`, {
@@ -75,7 +76,7 @@ function Novcanik() {
       })
       .catch((err) => {
         console.error(err);
-        alert("Greška prilikom slanja transakcije.");
+  setPorukaModal({ title: "Greška", text: "Greška prilikom slanja transakcije." });
       });
   }
 
@@ -175,6 +176,22 @@ function Novcanik() {
         </div>
       </div>
       <Footer />
+      {porukaModal && (
+        <div className="kupovina-overlay" onClick={() => setPorukaModal(null)}>
+          <div className="kupovina-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="kupovina-header">
+              <div className="kupovina-icon" style={{ background: '#d73a49' }}>❗</div>
+              <div>
+                <h3 className="kupovina-title">{porukaModal.title || 'Obaveštenje'}</h3>
+                <p className="kupovina-subtitle">{porukaModal.text}</p>
+              </div>
+            </div>
+            <div className="kupovina-footer">
+              <button className="btn btn-primary" onClick={() => setPorukaModal(null)}>Zatvori</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

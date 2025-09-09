@@ -261,30 +261,30 @@ const KupljenaKarta = ({
         />
       </div>
       <div className="event-pass-info">
-        <h2 className="event-pass-title">EVENT PASS</h2>
+        <h2 className="event-pass-title">Karta</h2>
         <div className="event-pass-details">
           <div>
-            <p className="label">{truncate ? truncateText('Event') : 'Event'}</p>
+            <p className="label">{truncate ? truncateText('Događaj') : 'Događaj'}</p>
             <p className="value">{truncate ? truncateText(nazivDogadjaja) : (nazivDogadjaja ?? '')}</p>
           </div>
           <div>
-            <p className="label">{truncate ? truncateText('Location') : 'Location'}</p>
+            <p className="label">{truncate ? truncateText('Lokacija') : 'Lokacija'}</p>
             <p className="value">{truncate ? truncateText(lokacijaDogadjaja) : (lokacijaDogadjaja ?? '')}</p>
           </div>
           <div>
-            <p className="label">{truncate ? truncateText('Start Date') : 'Start Date'}</p>
+            <p className="label">{truncate ? truncateText('Početak') : 'Početak'}</p>
             <p className="value">{truncate ? truncateText(sesije?.[0]?.datumPocetka) : (sesije?.[0]?.datumPocetka ?? '')}</p>
           </div>
           <div>
-            <p className="label">{truncate ? truncateText('End Date') : 'End Date'}</p>
+            <p className="label">{truncate ? truncateText('Kraj') : 'Kraj'}</p>
             <p className="value">{truncate ? truncateText(sesije?.[0]?.datumKraja) : (sesije?.[0]?.datumKraja ?? '')}</p>
           </div>
           <div>
-            <p className="label">{truncate ? truncateText('Name') : 'Name'}</p>
+            <p className="label">{truncate ? truncateText('Naziv karte') : 'Naziv karte'}</p>
             <p className="value">{truncate ? truncateText(nazivKarte) : (nazivKarte ?? '')}</p>
           </div>
           <div>
-            <p className="label">{truncate ? truncateText('Order #') : 'Order #'}</p>
+            <p className="label">{truncate ? truncateText('Id #') : 'Id #'}</p>
             <p className="value">{truncate ? truncateText(narudzbenica) : (narudzbenica ?? '')}</p>
           </div>
         </div>

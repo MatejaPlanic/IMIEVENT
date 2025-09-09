@@ -212,7 +212,7 @@ export default function NovcanikScreen() {
             <TextInput
               style={styles.input}
               keyboardType="numeric"
-              placeholder="Unesite iznos (10–100000)"
+              placeholder="Unesite iznos"
               value={iznos}
               onChangeText={setIznos}
               autoFocus

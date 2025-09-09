@@ -546,7 +546,7 @@ Hvala na kupovini i vidimo se na događaju!
 IMI Event";
 
     string LogoHtmlOrChip = hasLogo
-        ? @"<img src=""cid:imi-logo"" alt=""IMI EVENT"" style=""height:36px;display:block""/>"
+        ? @"<div style='display:inline-block;padding:8px 12px;border-radius:10px;background:#EEF3FF;border:1px solid #E4E9F1;color:#4A628A;font-weight:800;letter-spacing:.3px'>IMI EVENT &nbsp;&copy;&nbsp;2025</div>"
         : $@"<div style='display:inline-block;padding:8px 12px;border-radius:10px;background:{CHIP};
                     border:1px solid {BORDER};color:{PRIMARY};font-weight:800;letter-spacing:.3px'>IMI EVENT</div>";
 

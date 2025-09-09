@@ -125,11 +125,23 @@
     color: #6282b9;
     
 }
+.ProfilOrganizator{
+    margin: 5px;
+    margin-bottom: 10px;
+}
 .nevidisePromena{
     display: hidden;
 }
 .vidisePromena{
     color: green;
+}
+footer{
+    position: relative;
+    bottom: 1;
+    
+}
+.footer{ /* ensure footer doesn't shrink */
+  flex-shrink: 0;
 }
 .profil-app-root .profil-interesovanja-section.profil-interesovanja-right {
     margin-top: 7px;

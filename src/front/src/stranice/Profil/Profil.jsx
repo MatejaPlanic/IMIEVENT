@@ -132,6 +132,7 @@ export default function Profil() {
     brojPosecenihDogadjaja: "",
     profilnaSlika: profilSlike,
     profilnaSlikaBase64: null,
+    Organizator:false,
   });
   const [interesovanja, setInteresovanja] = useState([]);
   const [poruka, setPoruka] = useState("");
@@ -283,6 +284,7 @@ export default function Profil() {
               ? `data:image/jpeg;base64,${k.slikaBase64}`
               : profilSlike,
           profilnaSlikaBase64: null,
+          Organizator:k?.organizator || false,
         }));
 
         setCredentials((c) => ({ ...c, username: k.username || "" }));
@@ -430,14 +432,14 @@ const handleChange = (e) => {
 
   if (loading)
     return (
-      <>
+      
+        <div className="DogadjajPrepravka page-shell">
         <HederLogovan />
-        <div className="profil-loading">
-          <CenteredLoader text="Učitavanje profila…" minHeight={400} />
+        <div className="DogadjajPrepravka dogadjaj-uredi">
+          <CenteredLoader text="Učitavanje uređivanja…" minHeight={320} />
         </div>
-
         <Footer />
-      </>
+      </div>
     );
 
   async function fetchPraceni() {
@@ -588,6 +590,9 @@ const handleChange = (e) => {
                   style={{ display: "none" }}
                 />
               </div>
+              <p className="ProfilOrganizator" >
+               {profil.organizator ? "Organizator" : "Korisnik"}
+              </p>
               <p className="profil-image-text" onClick={handleImageClick}>
                 Promenite profilnu sliku
               </p>
@@ -981,7 +986,9 @@ const handleChange = (e) => {
         </div>
       )}
       </div>
+      <footer>
       <Footer />
+      </footer>
     </div>
   );
 }

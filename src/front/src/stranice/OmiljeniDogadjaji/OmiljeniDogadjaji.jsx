@@ -6,6 +6,7 @@ import "./OmiljeniDogadjaji.css"
 import KarticaSaDogadjajem from "../PocetnaStrana/KarticaSaDogadjajem";
 import HederLogovan from "../../komponente/HederLogovan";
 import Loader, { CenteredLoader } from "../../komponente/Loader";
+import Footer from "../../komponente/Footer";
 import config from "../../config";
 export default function OmiljeniDogadjaji(){
     const navigate = useNavigate();
@@ -84,6 +85,7 @@ export default function OmiljeniDogadjaji(){
                 })}
             </div>
         </div>
+        <Footer></Footer>
     </div>
     )
 

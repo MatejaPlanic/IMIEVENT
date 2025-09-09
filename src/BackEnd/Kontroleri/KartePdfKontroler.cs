@@ -32,6 +32,7 @@ using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
 using System.Net; // HtmlEncode
+using Microsoft.AspNetCore.Hosting;
 
 namespace BackEnd.Kontroleri
 {
@@ -40,16 +41,18 @@ namespace BackEnd.Kontroleri
     [Authorize]
     public class KupljenaKartaPdfKontroler : ControllerBase
     {
+        private readonly IWebHostEnvironment _env;
         private readonly IMongoDatabase _db;
         private readonly IMongoCollection<KupljenaKarta> _kupljene;
         private readonly IMongoCollection<BsonDocument> _raw;
         private readonly IConfiguration _config;
         private readonly ILogger<KupljenaKartaPdfKontroler> _logger;
 
-        public KupljenaKartaPdfKontroler(IConfiguration config, ILogger<KupljenaKartaPdfKontroler> logger)
+        public KupljenaKartaPdfKontroler(IConfiguration config, ILogger<KupljenaKartaPdfKontroler> logger,IWebHostEnvironment env)
         {
             _config = config;
             _logger = logger;
+            _env    = env; 
 
             var mongoConn = _config.GetConnectionString("Mongo") ?? "mongodb://imievent:imievent@softeng.pmf.kg.ac.rs:27017/imievent?authSource=admin";
             var mongoDb   = _config["MongoDatabase"] ?? "Organizacija";
@@ -533,9 +536,13 @@ private byte[] BuildSinglePagePdf(KupljenaKarta k, string? qrString, BsonDocumen
 
             // Logo za email (inline base64 slika ako postoji)
             var logo = LoadLogoBytes();
-            string? logoDataUri = null;
-            if (logo != null && logo.Length > 0)
-                logoDataUri = "data:image/png;base64," + Convert.ToBase64String(logo);
+            if (logo != null && logo.Length > 0 && !string.IsNullOrWhiteSpace(builder.HtmlBody))
+            {
+                var img = builder.LinkedResources.Add("imi-logo.png", logo, new ContentType("image", "png"));
+                img.ContentId = "imi-logo";
+                img.ContentDisposition = new ContentDisposition(ContentDisposition.Inline);
+                // ne moraš da podešavaš ContentTransferEncoding (izbegava CS1061 grešku)
+            }
 
             var text =
 $@"Pozdrav {displayName},
@@ -574,7 +581,7 @@ $@"<!doctype html>
         <td style=""text-align:left;vertical-align:middle"">
           {(logoDataUri is null
               ? $@"<div style='display:inline-block;padding:8px 12px;border-radius:10px;background:{CHIP};border:1px solid {BORDER};color:{PRIMARY};font-weight:800;letter-spacing:.3px'>IMI EVENT</div>"
-              : $@"<img src=""{logoDataUri}"" alt=""IMI EVENT"" style=""height:36px;display:block""/>")}
+              : $@"<img src=""cid:imi-logo"" alt=""IMI EVENT"" style=""height:36px;display:block""/>")}
         </td>
         <td style=""text-align:right;vertical-align:middle"">
           <div style=""display:inline-block;background:{CHIP};border:1px solid {BORDER};color:{PRIMARY};
@@ -703,20 +710,37 @@ $@"<!doctype html>
         {
             try
             {
+                // 1) ako je u configu base64 (Brand:LogoBase64)
                 var b64 = _config["Brand:LogoBase64"];
-                if (!string.IsNullOrWhiteSpace(b64) && TryDecodeImageDataUrlOrBase64(b64, out var bytesFromB64) && bytesFromB64.Length > 0)
+                if (!string.IsNullOrWhiteSpace(b64) &&
+                    TryDecodeImageDataUrlOrBase64(b64, out var bytesFromB64) &&
+                    bytesFromB64.Length > 0)
                     return bytesFromB64;
 
-                var path = _config["Brand:LogoPath"];
-                if (!string.IsNullOrWhiteSpace(path))
+                // 2) ako je u configu putanja (Brand:LogoPath)
+                var cfgPath = _config["Brand:LogoPath"];
+                if (!string.IsNullOrWhiteSpace(cfgPath))
                 {
-                    var full = Path.GetFullPath(path);
+                    // dozvoli kratku putanju relativnu na wwwroot (npr. "branding/logo.png")
+                    string full =
+                        Path.IsPathRooted(cfgPath)
+                            ? cfgPath
+                            : Path.Combine(_env.WebRootPath ?? Directory.GetCurrentDirectory(), cfgPath);
+
                     if (System.IO.File.Exists(full))
                         return System.IO.File.ReadAllBytes(full);
                 }
-            }
-            catch { /* ignore */ }
 
+                // 3) podrazumevani fallback: wwwroot/branding/logo.png
+                var fallback = Path.Combine(_env.WebRootPath ?? Directory.GetCurrentDirectory(),
+                                            "branding", "logo.png");
+                if (System.IO.File.Exists(fallback))
+                    return System.IO.File.ReadAllBytes(fallback);
+            }
+            catch
+            {
+                // ignore
+            }
             return null;
         }
 

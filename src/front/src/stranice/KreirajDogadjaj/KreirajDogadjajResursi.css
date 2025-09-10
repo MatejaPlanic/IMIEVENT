@@ -769,7 +769,7 @@ position: fixed;
 /* Helpers */
 .sub-row { display:flex; align-items:center; gap:10px; }
 .sub-row.space-between { justify-content: space-between; }
-.sub-row.end { justify-content: flex-end; }
+.sub-row.end { justify-content: flex-end; margin-top: 10px;}
 .sub-error {
   color: #c3362d;
   font-weight: 700;

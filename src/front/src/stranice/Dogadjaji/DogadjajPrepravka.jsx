@@ -977,89 +977,6 @@ const getDogadjajCoverSrc = (d) => {
     useState([]);
   const [dostupnaVremenaKrajKarte, setDostupnaVremenaKrajKarte] = useState([]);
   useEffect(() => {
-    const generisiVremena = (startSati, startMinuti, endSati, endMinuti) => {
-      let vremena = [];
-      let currentTime = new Date();
-      currentTime.setHours(startSati, startMinuti, 0, 0);
-
-      const endTime = new Date();
-      endTime.setHours(endSati, endMinuti, 0, 0);
-
-      if (
-        startSati > endSati ||
-        (startSati === endSati && startMinuti > endMinuti)
-      ) {
-        return [];
-      }
-
-      while (currentTime <= endTime) {
-        vremena.push(
-          currentTime.toLocaleTimeString("sr-RS", {
-            hour: "2-digit",
-            minute: "2-digit",
-          })
-        );
-        currentTime.setMinutes(currentTime.getMinutes() + 15);
-      }
-      return vremena;
-    };
-
-    const getSesijaZaDatum = (datum) => {
-      return dogadjaj?.sesije?.find((s) => {
-        const pocetak = new Date(s.datumPocetka);
-        const kraj = new Date(s.datumKraja);
-        const izabrani = new Date(datum);
-        return izabrani >= pocetak && izabrani <= kraj;
-      });
-    };
-
-    // Logika za pod-događaj (novaSesijapod)
-    if (novaSesijapod.pocetanDatum) {
-      let sesijaPocetka = getSesijaZaDatum(novaSesijapod.pocetanDatum);
-      let startVremePocetak = "00:00";
-      if (sesijaPocetka) {
-        startVremePocetak = sesijaPocetka.vremePocetka.substring(0, 5);
-      }
-      const [startSati, startMinuti] = startVremePocetak.split(":").map(Number);
-      setDostupnaVremenaPocetak(
-        generisiVremena(startSati, startMinuti, 23, 59)
-      );
-    } else {
-      setDostupnaVremenaPocetak([]);
-    }
-
-    if (novaSesijapod.krajnjiDatum && novaSesijapod.pocetnoVreme) {
-      let sesijaKraja = getSesijaZaDatum(novaSesijapod.krajnjiDatum);
-      let startVremeKraj = "00:00";
-      let endVremeKraj = "23:59";
-
-      if (novaSesijapod.pocetanDatum === novaSesijapod.krajnjiDatum) {
-        startVremeKraj = novaSesijapod.pocetnoVreme;
-        if (sesijaKraja) {
-          endVremeKraj = sesijaKraja.vremeKraja.substring(0, 5);
-        }
-      } else {
-        if (sesijaKraja) {
-          endVremeKraj = sesijaKraja.vremeKraja.substring(0, 5);
-        }
-      }
-
-      const [startSati, startMinuti] = startVremeKraj?.split(":").map(Number);
-      const [endSati, endMinuti] = endVremeKraj?.split(":").map(Number);
-      setDostupnaVremenaKraj(
-        generisiVremena(startSati, startMinuti, endSati, endMinuti)
-      );
-    } else {
-      setDostupnaVremenaKraj([]);
-    }
-  }, [
-    novaSesijapod?.pocetanDatum,
-    novaSesijapod?.krajnjiDatum,
-    novaSesijapod?.pocetnoVreme,
-    dogadjaj?.sesije,
-  ]);
-
-  useEffect(() => {
     fetchFiltered();
   }, [pretragaFilter, kategorijeFilter, lokacijaFilter, strana]);
   const handleChange = (e) => {
@@ -1511,21 +1428,35 @@ const getDogadjajCoverSrc = (d) => {
   };
 
   const handleAddSesijapod = () => {
-    if (
+    setSesijaErr("");
+  
+    const svaPopunjena = Boolean(
       novaSesijapod.pocetanDatum &&
       novaSesijapod.pocetnoVreme &&
       novaSesijapod.krajnjiDatum &&
       novaSesijapod.krajnjeVreme
-    ) {
-      setSesijePodDogadjaja((prev) => [...prev, novaSesijapod]);
-      setNovaSesijapod({
-        pocetanDatum: "",
-        pocetnoVreme: "",
-        krajnjiDatum: "",
-        krajnjeVreme: "",
-      });
+    );
+    if (!svaPopunjena) {
+      setSesijaErr("Popunite sva polja za sesiju (početni datum/vreme i krajnji datum/vreme).");
+      return;
     }
+  
+    const start = new Date(`${novaSesijapod.pocetanDatum}T${novaSesijapod.pocetnoVreme}:00`);
+    const end   = new Date(`${novaSesijapod.krajnjiDatum}T${novaSesijapod.krajnjeVreme}:00`);
+    if (end < start) {
+      setSesijaErr("Krajnje vreme ne može biti pre početnog vremena.");
+      return;
+    }
+  
+    setSesijePodDogadjaja(prev => [...prev, novaSesijapod]);
+    setNovaSesijapod({
+      pocetanDatum: "",
+      pocetnoVreme: "",
+      krajnjiDatum: "",
+      krajnjeVreme: "",
+    });
   };
+  
   const posaljiDogadjaj = async () => {
     if (nemaKarata) dogadjaj.karte = null;
 

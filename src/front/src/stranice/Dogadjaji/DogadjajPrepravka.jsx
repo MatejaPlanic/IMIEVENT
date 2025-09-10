@@ -433,13 +433,13 @@ export default function DogadjajUredi() {
         krajnjeVremeStart = novaSesijapod.pocetnoVreme;
         krajnjeVremeEnd =
           novaSesijapod.pocetanDatum === krajnjiDatumGlavnog
-            ? poslednjiDatumGlavnogObj.VremeKraja.substring(0, 5)
+            ? poslednjiDatumGlavnogObj.vremeKraja.substring(0, 5)
             : "23:59";
       } else {
         krajnjeVremeStart = "00:00";
         krajnjeVremeEnd =
           novaSesijapod.krajnjiDatum === krajnjiDatumGlavnog
-            ? poslednjiDatumGlavnogObj.VremeKraja.substring(0, 5)
+            ? poslednjiDatumGlavnogObj.vremeKraja.substring(0, 5)
             : "23:59";
       }
 

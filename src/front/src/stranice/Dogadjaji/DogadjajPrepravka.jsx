@@ -3451,73 +3451,66 @@ const getDogadjajCoverSrc = (d) => {
         </div>
       )}
       {prikazProvereCuvanja && (
-        <div
-          className="DogadjajPrepravka ProveraCuvanja_popup_overlay"
-          onClick={() => setPrikazProvereCuvanja(false)}
-        >
-          <div
-            className="DogadjajPrepravka ProveraCuvanja_popup_content"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3>Potvrda čuvanja</h3>
-            <p>Da li ste sigurni da želite da sačuvate izmene?</p>
-            <div className="DogadjajPrepravka ProveraCuvanja_poruka">
-              <p>Ova akcija se ne može poništiti.</p>
+        <div className="kupovina-overlay" onClick={() => setPrikazProvereCuvanja(false)}>
+          <div className="kupovina-modal" onClick={(e)=>e.stopPropagation()}>
+            <div className="kupovina-header">
+              <div className="kupovina-icon" style={{ background:'#2563eb' }}>💾</div>
+              <div>
+                <h3 className="kupovina-title">Potvrda čuvanja</h3>
+                <p className="kupovina-subtitle">Da li ste sigurni da želite da sačuvate izmene?</p>
+              </div>
             </div>
-            <div className="DogadjajPrepravka ProveraCuvanja_dugmad">
-              <button
-                className="DogadjajPrepravka-btn-da"
-                onClick={() => {
-                  posaljiDogadjaj();
-                  setPrikazProvereCuvanja(false);
-                }}
-              >
-                Da
-              </button>
-              <button
-                className="DogadjajPrepravka-btn-ne"
-                onClick={() => setPrikazProvereCuvanja(false)}
-              >
-                Ne
-              </button>
+            <div style={{ padding:'18px 20px', fontSize:'0.95rem', color:'#374357' }}>
+              Ova akcija se ne može poništiti.
+            </div>
+            <div className="kupovina-footer" style={{ display:'flex', justifyContent:'flex-end', gap:12, padding:'16px 20px', borderTop:'1px solid #eef2f9' }}>
+              <button className="btn btn-secondary" onClick={() => setPrikazProvereCuvanja(false)}>Ne</button>
+              <button className="btn btn-primary" onClick={() => { posaljiDogadjaj(); setPrikazProvereCuvanja(false); }}>Da, sačuvaj</button>
             </div>
           </div>
         </div>
       )}
-      {/* Popup za potvrdu brisanja događaja */}
+      {/* Popup za potvrdu brisanja događaja (u istom stilu kao čuvanje) */}
       {prikazPotvrdeBrisanja && !uspesnoObrisan && (
-        <div className="DogadjajPrepravka popup-overlay" onClick={() => setPrikazPotvrdeBrisanja(false)}>
-          <div className="DogadjajPrepravka popup-content" onClick={e => e.stopPropagation()}>
-            <h3>Potvrda brisanja</h3>
-            <p>Da li ste sigurni da želite da obrišete ovaj događaj?</p>
-            <div className="DogadjajPrepravka popup-buttons">
-              <button
-                className="DogadjajPrepravka-btn-da"
-                onClick={() => {
-                  setUspesnoObrisan(true);
-                  setTimeout(() => {
-                    setPrikazPotvrdeBrisanja(false);
-                    setUspesnoObrisan(false);
-                    obrisiDogadjaj(dogadjaj.id);
-                  }, 1200);
-                }}
-              >
-                Da, obriši
-              </button>
-              <button
-                className="DogadjajPrepravka-btn-ne"
-                onClick={() => setPrikazPotvrdeBrisanja(false)}
-              >
-                Otkaži
-              </button>
+        <div className="kupovina-overlay" onClick={() => setPrikazPotvrdeBrisanja(false)}>
+          <div className="kupovina-modal" onClick={(e)=>e.stopPropagation()}>
+            <div className="kupovina-header">
+              <div className="kupovina-icon" style={{ background:'#dc2626' }}>🗑️</div>
+              <div>
+                <h3 className="kupovina-title">Potvrda brisanja</h3>
+                <p className="kupovina-subtitle">Da li ste sigurni da želite da obrišete ovaj događaj?</p>
+              </div>
+            </div>
+            <div style={{ padding:'18px 20px', fontSize:'0.95rem', color:'#374357' }}>
+              Ova radnja se ne može poništiti i trajno uklanja događaj.
+            </div>
+            <div className="kupovina-footer" style={{ display:'flex', justifyContent:'flex-end', gap:12, padding:'16px 20px', borderTop:'1px solid #eef2f9' }}>
+              <button className="btn btn-secondary" onClick={() => setPrikazPotvrdeBrisanja(false)}>Otkaži</button>
+              <button className="btn btn-primary" style={{ background:'#dc2626' }} onClick={() => {
+                setUspesnoObrisan(true);
+                setTimeout(() => {
+                  setPrikazPotvrdeBrisanja(false);
+                  setUspesnoObrisan(false);
+                  obrisiDogadjaj(dogadjaj.id);
+                }, 800);
+              }}>Da, obriši</button>
             </div>
           </div>
         </div>
       )}
       {prikazPotvrdeBrisanja && uspesnoObrisan && (
-        <div className="DogadjajPrepravka popup-overlay">
-          <div className="DogadjajPrepravka popup-content">
-            <h3>Uspešno izbrisan događaj</h3>
+        <div className="kupovina-overlay">
+          <div className="kupovina-modal">
+            <div className="kupovina-header">
+              <div className="kupovina-icon" style={{ background:'#16a34a' }}>✅</div>
+              <div>
+                <h3 className="kupovina-title" style={{ marginBottom:4 }}>Događaj obrisan</h3>
+                <p className="kupovina-subtitle">Uspešno ste obrisali događaj.</p>
+              </div>
+            </div>
+            <div style={{ padding:'18px 20px', textAlign:'right', borderTop:'1px solid #eef2f9' }}>
+              <button className="btn btn-primary" onClick={() => setPrikazPotvrdeBrisanja(false)}>Zatvori</button>
+            </div>
           </div>
         </div>
       )}

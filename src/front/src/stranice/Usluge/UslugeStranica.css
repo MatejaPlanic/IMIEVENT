@@ -1,6 +1,7 @@
 /* Sticky footer shell for the page */
-.usluge-page-shell{
-  min-height: 100dvh;
+.usluge-page-shell {
+  min-height: 100vh;
+  background: #f2f5fb;
   display: flex;
   flex-direction: column;
 }
@@ -8,9 +9,10 @@
 .footer{ flex-shrink: 0; }
 
 .usluge-stranica {
-  display: flex;
-  gap: 16px;
-  padding: 20px;
+  display: grid;
+  grid-template-columns: 280px 1fr; /* levo filteri, desno kartice */
+  gap: 24px;
+  padding: 20px 24px 0;
 }
 
 /* Filteri levo */
@@ -69,11 +71,11 @@
 
 /* Kartice desno */
 .kartice {
-  flex: 1; 
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-} 
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); /* responsiv kolone */
+  gap: 18px;
+  align-items: start; /* kartice ne istežu kolonu */
+}
 
 
 /* Stil za pojedinačnu karticu */
@@ -131,4 +133,23 @@
   border-color: #4A628A;
   transform: translateY(-1px);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+@media (min-width: 1400px) {
+  .kartice { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+}
+
+/* Tablet: filteri iznad */
+@media (max-width: 992px) {
+  .usluge-stranica {
+    grid-template-columns: 1fr;
+  }
+  .filteri {
+    position: static;
+    order: -1;
+  }
+}
+
+/* Telefon: jedna kolona kartica preko cele širine */
+@media (max-width: 480px) {
+  .kartice { grid-template-columns: 1fr; }
 }

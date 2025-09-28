@@ -149,7 +149,20 @@
   }
 }
 
-/* Telefon: jedna kolona kartica preko cele širine */
 @media (max-width: 480px) {
   .kartice { grid-template-columns: 1fr; }
+}
+
+.usluge-stranica {
+  display: grid;
+  grid-template-columns: 260px 1fr; 
+  gap: 24px;
+  align-items: start;
+}
+
+.kartice {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  align-items: stretch;           
 }

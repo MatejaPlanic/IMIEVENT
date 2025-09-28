@@ -6,7 +6,7 @@
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import {
   View, Text, Image, StyleSheet, ScrollView, TouchableOpacity,
-  FlatList, Dimensions, Modal, Animated, Easing, Alert
+  FlatList, Dimensions, Modal, Animated, Easing
 } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
@@ -71,7 +71,7 @@ const parseJsonSafe = async (res) => {
   }
 };
 
-// Normalize YYYY-MM-DD key from "pocetanDatum" that can be "YYYY-MM-DD" or "YYYY-MM-DDTHH:mm:ss" or "DD.MM.YYYY"
+// Normalize YYYY-MM-DD key from "pocetanDatum"
 const dayKeyFromString = (s) => {
   if (!s) return '';
   const t = String(s);
@@ -89,7 +89,7 @@ const timeToSortVal = (hhmm) => {
   return h * 60 + (isNaN(m) ? 0 : m);
 };
 
-/* --- helpers za sesije (karata ostaje “light” kao pre) --- */
+/* --- helpers za sesije (karata ostaje “light”) --- */
 const lightSesija = (s) => ({
   id: s?.id ?? s?.Id ?? undefined,
   datumPocetka: s?.datumPocetka ?? s?.pocetanDatum ?? undefined,
@@ -118,6 +118,7 @@ function TicketModal({
   resursi,
   odabraneUsluge,
   setOdabraneUsluge,
+  openInfo, // <<< za poruke umesto Alert.alert
 }) {
   const scale = useRef(new Animated.Value(0.94)).current;
   const fade  = useRef(new Animated.Value(0)).current;
@@ -151,7 +152,7 @@ function TicketModal({
     );
     const current = Number(qty) || 1;
     if (current >= maxDozvoljeno) {
-      Alert.alert('Ograničenje', 'Maksimalno 4 karte možete kupiti po transakciji.');
+      openInfo?.('Ograničenje', 'Maksimalno 4 karte možete kupiti po transakciji.');
       return;
     }
     setQty(Math.min(maxDozvoljeno, current + 1));
@@ -166,7 +167,6 @@ function TicketModal({
   const imaResurse = Array.isArray(resursi) && resursi.length > 0;
 
   const toggleUsluga = (usluga) => {
-    // Čuvamo CELOM objekt (sa slikom i detaljima)
     setOdabraneUsluge((prev) => {
       const exists = prev?.some((u) => (u?.id ?? u?.Id) === (usluga?.id ?? usluga?.Id) || u?.naziv === usluga?.naziv);
       if (exists) return prev.filter((u) => ((u?.id ?? u?.Id) !== (usluga?.id ?? usluga?.Id)) && (u?.naziv !== usluga?.naziv));
@@ -619,7 +619,6 @@ function AgendaModal({ visible, onClose, podDogadjaji }) {
 }
 
 /* ---------- Leaflet HTML builder (WebView) ---------- */
-/* DODATO: postMessage signalizacija RN-u da ugasi/uključi scroll dok korisnik interaguje sa mapom */
 function buildLeafletHtml(payload) {
   const safeJson = JSON.stringify(payload).replace(/<\/(script)/gi, '<\\/$1'); // safety
   return `<!DOCTYPE html>
@@ -701,7 +700,7 @@ function buildLeafletHtml(payload) {
 
   L.control.zoom({ position: 'topright' }).addTo(map);
 
-  // === Dodati slušači za interakciju: šalju poruke RN-u ===
+  // interakcija → RN
   var mapEl = document.getElementById('map');
   if (mapEl) {
     ['touchstart','pointerdown','mousedown'].forEach(ev => mapEl.addEventListener(ev, function(){ send('MAP_TOUCH_START'); }, {passive:true}));
@@ -754,6 +753,32 @@ export default function StranicaDogadjaj() {
   // AGENDA modal
   const [agendaOpen, setAgendaOpen] = useState(false);
 
+  // ⚠️ Nedovoljno sredstava popup
+  const [insufficientOpen, setInsufficientOpen] = useState(false);
+
+  // ℹ️ Info modal state (univerzalni)
+  const [info, setInfo] = useState({
+    open: false,
+    title: '',
+    message: '',
+    primary: 'U redu',
+    secondary: null,
+    onPrimary: null,
+    onSecondary: null,
+  });
+  const openInfo = (title, message, opts = {}) => {
+    setInfo({
+      open: true,
+      title,
+      message,
+      primary: opts.primary ?? 'U redu',
+      secondary: opts.secondary ?? null,
+      onPrimary: opts.onPrimary ?? null,
+      onSecondary: opts.onSecondary ?? null,
+    });
+  };
+  const closeInfo = () => setInfo(i => ({ ...i, open: false }));
+
   const setQtyClamped = (val) => {
     let v = Number(val);
     if (!Number.isFinite(v)) v = 1;
@@ -779,8 +804,8 @@ export default function StranicaDogadjaj() {
           const res = await fetch(`${API_URL}/api/OmiljeniDogadjaji/VratiOmiljene`, {
             headers: { Authorization: `Bearer ${token}` }
           });
-            const ids = await res.json();
-            setOmiljen(ids.includes(id));
+          const ids = await res.json();
+          setOmiljen(ids.includes(id));
         } catch {}
       };
       fetchOmiljen();
@@ -940,7 +965,7 @@ export default function StranicaDogadjaj() {
       if (!token) {
         setBusy(false);
         setRezultat('greska');
-        Alert.alert('Kupovina nije uspela', 'Niste prijavljeni.');
+        openInfo('Kupovina nije uspela', 'Niste prijavljeni.');
         return;
       }
 
@@ -951,14 +976,10 @@ export default function StranicaDogadjaj() {
       if (modalKarta.dostupneKarte != null) {
         kolicina = Math.min(kolicina, modalKarta.dostupneKarte);
       }
-      kolicina = Math.min(kolicina, 4); // ⬅️ poslednja linija odbrane: max 4
+      kolicina = Math.min(kolicina, 4); // ⬅️ max 4
 
-      // >>> CELE usluge bez mapiranja/kratjenja <<<
       const uslugeFull = odabraneUsluge || [];
-
       const kartaId  = modalKarta?.id ?? modalKarta?.Id ?? modalKarta?._id ?? modalKarta?.kartaId ?? modalKarta?.KartaId ?? null;
-
-      // ukupnoPara: cenaKarte * kolicina (backend doda usluge ako treba)
       const ukupnoPara = (Number(modalKarta?.cena) || 0) * (Number(kolicina) || 1);
 
       const kartaPayload = {
@@ -968,7 +989,7 @@ export default function StranicaDogadjaj() {
         lokacijadogadjaja: dogadjaj?.lokacija ?? '',
         kartaId: kartaId ?? undefined,
         sesije: sesijeLight,
-        rezervisaneUsluge: uslugeFull, // <<< ceo objekat usluge
+        rezervisaneUsluge: uslugeFull,
       };
 
       const payload = {
@@ -976,12 +997,11 @@ export default function StranicaDogadjaj() {
         kolicina,
         karta: kartaPayload,
         dostupno: modalKarta?.dostupneKarte ?? -1,
+        // kompat kopije
+        UkupnoPara: ukupnoPara,
+        Kolicina: kolicina,
+        Karta: kartaPayload,
       };
-
-      // (opciono) kopije top-level ključeva — kompatibilnost
-      payload.UkupnoPara = payload.ukupnoPara;
-      payload.Kolicina   = payload.kolicina;
-      payload.Karta      = kartaPayload;
 
       const res = await fetch(`${API_URL}/api/KupiKarte`, {
         method: 'POST',
@@ -992,17 +1012,20 @@ export default function StranicaDogadjaj() {
       if (res.status === 413) {
         setBusy(false);
         setRezultat('greska');
-        Alert.alert('Kupovina nije uspela', 'HTTP 413 (payload prevelik). Payload sada sadrži cele usluge sa slikama.');
+        openInfo('Kupovina nije uspela', 'HTTP 413 (payload prevelik). Payload sada sadrži cele usluge sa slikama.');
         return;
       }
 
       const data = await parseJsonSafe(res);
       const poruka = (data?.poruka || data?.message || '').toString();
       const txtLower = poruka.normalize('NFKD').toLowerCase();
-      const imaGreskuTxt = txtLower.includes('greš') || txtLower.includes('gres') || txtLower.includes('nedovoljno');
 
-      if (res.ok && !imaGreskuTxt) {
-        // success – umanji dostupne karte lokalno
+      // backend poruka signalizuje grešku iako je HTTP 200
+      const izBackGreska =
+        txtLower.includes('greš') || txtLower.includes('gres') || txtLower.includes('nedovoljno');
+
+      if (res.ok && !izBackGreska) {
+        // ✅ SUCCESS
         if (Array.isArray(dogadjaj?.karte)) {
           const azurirane = dogadjaj.karte.map(k =>
             k.naziv === modalKarta.naziv
@@ -1011,22 +1034,31 @@ export default function StranicaDogadjaj() {
           );
           setDogadjaj(prev => ({ ...prev, karte: azurirane }));
         }
-
         setBusy(false);
         setModalOpen(false);
         setSuccessOpen(true);
         setOdabraneUsluge([]);
       } else {
-        setRezultat(txtLower.includes('nedovoljno') ? 'nedovoljno' : 'greska');
+        // ❌ ERROR – bilo pravi HTTP error ili "200 + poruka o grešci"
+        const isNedovoljno = txtLower.includes('nedovoljno') || res.status === 402;
+
+        setRezultat(isNedovoljno ? 'nedovoljno' : 'greska');
         setBusy(false);
-        const statusTxt = `HTTP ${res.status}`;
-        const msg = poruka ? `${statusTxt}\n${poruka}` : statusTxt;
-        Alert.alert('Kupovina nije uspela', msg);
+
+        if (isNedovoljno) {
+          // otvori modal sa dugmetom ka novčaniku
+          setInsufficientOpen(true);
+        } else {
+          // ako je 200 ali je greska u poruci → NEMOJ da prikazuješ "HTTP 200"
+          const statusTxt = res.ok ? '' : `HTTP ${res.status}\n`;
+          const bodyTxt = poruka || 'Došlo je do greške. Pokušajte ponovo.';
+          openInfo('Kupovina nije uspela', `${statusTxt}${bodyTxt}`);
+        }
       }
-    } catch (e) {
+    } catch {
       setBusy(false);
       setRezultat('greska');
-      Alert.alert('Greška', 'Došlo je do greške prilikom kupovine.');
+      openInfo('Greška', 'Došlo je do greške prilikom kupovine.');
     }
   };
 
@@ -1112,6 +1144,74 @@ export default function StranicaDogadjaj() {
     );
   };
 
+  // ⚠️ Insufficient funds modal
+  const InsufficientFundsModal = ({ visible, onClose, onAddFunds }) => {
+    if (!visible) return null;
+    return (
+      <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+        <View style={successStyles.overlay}>
+          <View style={[successStyles.card, { alignItems: 'stretch' }]}>
+            <View style={{ alignItems: 'center' }}>
+              <View style={[successStyles.iconWrap, { marginBottom: 4 }]}>
+                <Ionicons name="alert-circle" size={56} color="#f59e0b" />
+              </View>
+              <Text style={[successStyles.title, { color: '#111827' }]}>Nedovoljno sredstava</Text>
+              <Text style={[successStyles.text, { color: '#374151' }]}>
+                Na vašem novčaniku nema dovoljno sredstava za ovu kupovinu.
+              </Text>
+            </View>
+
+            <View style={{ flexDirection:'row', justifyContent:'flex-end', marginTop: 14 }}>
+              <TouchableOpacity onPress={onClose} style={[successStyles.btn, { backgroundColor:'#e5e7eb', marginRight:8 }]}>
+                <Text style={[successStyles.btnTxt, { color:'#111827' }]}>U redu</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={onAddFunds} style={[successStyles.btn, { backgroundColor:'#4A628A' }]}>
+                <Text style={successStyles.btnTxt}>Dodaj sredstva</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    );
+  };
+
+  // ℹ️ Reusable info modal (umesto Alert.alert)
+  const InfoModal = ({ visible, title, message, primary, secondary, onPrimary, onSecondary, onClose }) => {
+    if (!visible) return null;
+    return (
+      <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+        <View style={successStyles.overlay}>
+          <View style={[successStyles.card, { alignItems: 'stretch' }]}>
+            <View style={{ alignItems:'center' }}>
+              <View style={[successStyles.iconWrap, { marginBottom: 4 }]}>
+                <Ionicons name="information-circle" size={56} color="#4A628A" />
+              </View>
+              <Text style={[successStyles.title, { color:'#111827', textAlign:'center' }]}>{title}</Text>
+              <Text style={[successStyles.text, { color:'#374151', marginTop: 4, textAlign:'center' }]}>{message}</Text>
+            </View>
+
+            <View style={{ flexDirection:'row', justifyContent:'flex-end', marginTop: 14 }}>
+              {secondary && (
+                <TouchableOpacity
+                  onPress={onSecondary || onClose}
+                  style={[successStyles.btn, { backgroundColor:'#e5e7eb', marginRight:8 }]}
+                >
+                  <Text style={[successStyles.btnTxt, { color:'#111827' }]}>{secondary}</Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity
+                onPress={onPrimary || onClose}
+                style={[successStyles.btn, { backgroundColor:'#4A628A' }]}
+              >
+                <Text style={successStyles.btnTxt}>{primary || 'U redu'}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    );
+  };
+
   return (
     <SafeAreaWrapper style={styles.safe}>
       <ScrollView contentContainerStyle={{ paddingBottom: 30 }} scrollEnabled={pageScrollEnabled}>
@@ -1135,12 +1235,18 @@ export default function StranicaDogadjaj() {
 
         {/* Info */}
         <View style={styles.infoCard}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text style={styles.title}>
-              {dogadjaj.naziv}
-              <Text style={styles.trajanje}>  • {brojDana(dogadjaj.sesije)} {brojDana(dogadjaj.sesije) === 1 ? "dan" : "dana"}</Text>
-            </Text>
-            <TouchableOpacity onPress={handleToggleOmiljeni} style={{ padding: 6 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <View style={{ flex: 1, paddingRight: 8 }}>
+              <Text
+                style={styles.title}
+                numberOfLines={2}
+                ellipsizeMode="tail"
+              >
+                {dogadjaj.naziv}
+                <Text style={styles.trajanje}>  • {brojDana(dogadjaj.sesije)} {brojDana(dogadjaj.sesije) === 1 ? "dan" : "dana"}</Text>
+              </Text>
+            </View>
+            <TouchableOpacity onPress={handleToggleOmiljeni} style={styles.starBtn}>
               <Ionicons name={omiljen ? "star" : "star-outline"} size={26} color={omiljen ? "#FFD93A" : "#A0AEC0"} />
             </TouchableOpacity>
           </View>
@@ -1238,7 +1344,7 @@ export default function StranicaDogadjaj() {
           </View>
         </View>
 
-        {/* Karte (CELO POLJE KLIKABINO) */}
+        {/* Karte */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Karte</Text>
           <View style={styles.sectionBox}>
@@ -1277,8 +1383,6 @@ export default function StranicaDogadjaj() {
                       )}
                       {karta.dostupneKarte != null ? <Text style={[styles.kartaDatumBeautiful, { marginTop: 4 }]}>Dostupno: {karta.dostupneKarte}</Text> : null}
                     </View>
-
-                    {/* Ikonica sada samo vizuelno */}
                     <View style={styles.kartaIconBtn}>
                       <Ionicons name="cash-outline" size={26} color="#4A628A" />
                     </View>
@@ -1357,6 +1461,7 @@ export default function StranicaDogadjaj() {
         resursi={modalKarta?.usluge || []}
         odabraneUsluge={odabraneUsluge}
         setOdabraneUsluge={setOdabraneUsluge}
+        openInfo={openInfo}
       />
 
       {/* AGENDA modal */}
@@ -1370,6 +1475,28 @@ export default function StranicaDogadjaj() {
       <SuccessModal
         visible={successOpen}
         onClose={() => setSuccessOpen(false)}
+      />
+
+      {/* ⚠️ Nedovoljno sredstava popup */}
+      <InsufficientFundsModal
+        visible={insufficientOpen}
+        onClose={() => setInsufficientOpen(false)}
+        onAddFunds={() => {
+          setInsufficientOpen(false);
+          navigation.navigate('Novcanik'); // ← zameni imenom tvoje rute ako je drugačije
+        }}
+      />
+
+      {/* ℹ️ Info modal (umesto Alert.alert) */}
+      <InfoModal
+        visible={info.open}
+        title={info.title}
+        message={info.message}
+        primary={info.primary}
+        secondary={info.secondary}
+        onPrimary={() => { info.onPrimary?.(); closeInfo(); }}
+        onSecondary={() => { info.onSecondary?.(); closeInfo(); }}
+        onClose={closeInfo}
       />
     </SafeAreaWrapper>
   );
@@ -1387,6 +1514,7 @@ const styles = StyleSheet.create({
   infoCard: { backgroundColor: '#fff', padding: 18, marginHorizontal: 16, borderRadius: 17, marginTop: -35, elevation: 4 },
   title: { fontSize: 23, fontWeight: 'bold', color: '#22324D', marginBottom: 3 },
   trajanje: { fontSize: 14, color: '#7BA7D7', fontWeight: '700' },
+  starBtn: { padding: 6, alignSelf: 'flex-start' }, // drži zvezdicu u okviru i kad je naslov višeredni
   kat: { fontSize: 14, color: '#566795', backgroundColor: '#EEF3FF', borderRadius: 7, paddingHorizontal: 9, paddingVertical: 2, marginRight: 4, marginTop: 2 },
   infoRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
   infoText: { marginLeft: 9, color: '#45517a', fontSize: 16 },
@@ -1413,11 +1541,11 @@ const styles = StyleSheet.create({
   kartaDatumBeautiful: { color: '#49558a', fontSize: 13, marginTop: 1 },
   kartaIconBtn: { padding: 9, borderRadius: 100, backgroundColor: '#eaf0ff', alignItems: 'center', justifyContent: 'center' },
   sectionHeader: {
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  marginBottom: 10, // ⬅️ razmak između dugmeta i box-a sa terminima
-},
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
   // Organizator
   orgCard: { backgroundColor: '#f7faff', borderRadius: 12, alignItems: 'center', padding: 12, marginTop: 4, flexDirection: 'row', justifyContent: 'space-between' },
   orgTapArea: { flexDirection: 'row', alignItems: 'center', gap: 13, flex: 1, paddingRight: 12 },

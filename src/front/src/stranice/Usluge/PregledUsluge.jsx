@@ -19,8 +19,6 @@ useEffect(() => {
         if (currentStep !== 3) {
             setCurrentStep(3);
         }
-        if(uslugaPodaci.naziv === "")
-          navigate("/usluge");
     }, [currentStep, setCurrentStep]);
    const handleSubmit = async () =>{
         try {

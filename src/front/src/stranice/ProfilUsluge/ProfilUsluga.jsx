@@ -4,8 +4,8 @@ import HederLogovan from "../../komponente/HederLogovan";
 import Footer from "../../komponente/Footer";
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
-import koncert from "./concert.jpg"
-import nalog from "./nalog.png"
+import koncert from "./concert.jpg";
+import nalog from "./nalog.png";
 import config from "../../config";
 export default function ProfilUsluge() {
   const { id } = useParams();
@@ -27,21 +27,24 @@ export default function ProfilUsluge() {
   useEffect(() => {
     const UzmiUsluguIKorisnika = async () => {
       try {
-        const resUsluga = await fetch(`${config.baseURL}/api/VratiUslugu?id=${id}`);
+        const resUsluga = await fetch(
+          `${config.baseURL}/api/VratiUslugu?id=${id}`
+        );
         const dataUsluga = await resUsluga.json();
         setUsluga(dataUsluga);
 
-        const resKorisnik = await fetch(`${config.baseURL}/api/VratiKorisnikaUsluga?idKorisnika=${dataUsluga.korisnikId}`);
+        const resKorisnik = await fetch(
+          `${config.baseURL}/api/VratiKorisnikaUsluga?idKorisnika=${dataUsluga.korisnikId}`
+        );
         const dataKorisnik = await resKorisnik.json();
         setKorisnik(dataKorisnik);
-
         const opis = dataKorisnik.omeni || "";
         setRecenice(izvuciTriRecenice(opis));
       } catch (err) {
         console.error("Greška prilikom fetchovanja:", err);
       }
     };
-
+    
     UzmiUsluguIKorisnika();
   }, [id]);
 
@@ -49,12 +52,16 @@ export default function ProfilUsluge() {
     <>
       <HederLogovan />
 
-  <div className="ProfilUsluge ProfilUsluge--blue">
+      <div className="ProfilUsluge ProfilUsluge--blue">
         <div className="Uslugaa">
           <div className="Usluga">
             <div className="Slikaklasa">
               <img
-                src={usluga?.slike?.[0] ? `data:image/jpeg;base64,${usluga.slike[0]}` :koncert}
+                src={
+                  usluga?.slike?.[0]
+                    ? `data:image/jpeg;base64,${usluga.slike[0]}`
+                    : koncert
+                }
                 alt="Glavna slika"
                 className="Slika"
               />
@@ -84,7 +91,9 @@ export default function ProfilUsluge() {
                 />
                 <div className="opiscene">
                   <h6>{cena?.nazivUsluge}</h6>
-                  <p>{cena?.cenaUsluge} - {cena?.nacinNaplacivanja}</p>
+                  <p>
+                    {cena?.cenaUsluge} - {cena?.nacinNaplacivanja}
+                  </p>
                 </div>
               </div>
             ))}
@@ -94,14 +103,22 @@ export default function ProfilUsluge() {
             <div className="BoxLevaStrana">
               <div id="slika">
                 <img
-                  src={korisnik?.slikaBase64 != null ? `data:image/jpeg;base64,${korisnik.slika}` : nalog}
+                  src={
+                    korisnik?.slika != null
+                      ? `data:image/jpeg;base64,${korisnik.slika}`
+                      : nalog
+                  }
                   alt="Profil korisnika"
                   className="aa"
-                  onClick={() => { if (korisnik?.id) navigate(`/profilJavni/${korisnik.id}`); }}
+                  onClick={() => {
+                    if (korisnik?.id) navigate(`/profilJavni/${korisnik.id}`);
+                  }}
                 />
               </div>
               <div className="manjestvari">
-                <h3>{korisnik?.id ? korisnik?.username : "Korisnik ne postoji"}</h3>
+                <h3>
+                  {korisnik?.id ? korisnik?.username : "Korisnik ne postoji"}
+                </h3>
                 <p>{korisnik?.zanimanje}</p>
               </div>
             </div>
@@ -110,7 +127,11 @@ export default function ProfilUsluge() {
               {recenice.length === 0 ? (
                 <p>Opis nije dostupan</p>
               ) : (
-                recenice.map((r, i) => <div key={i} className="Opis">{r}.</div>)
+                recenice.map((r, i) => (
+                  <div key={i} className="Opis">
+                    {r}.
+                  </div>
+                ))
               )}
             </div>
           </div>
@@ -121,7 +142,11 @@ export default function ProfilUsluge() {
               <div className="slike">
                 <div className="VelikaSlika">
                   <img
-                    src={usluga?.slike?.[0] ? `data:image/jpeg;base64,${usluga.slike[0]}` : koncert}
+                    src={
+                      usluga?.slike?.[0]
+                        ? `data:image/jpeg;base64,${usluga.slike[0]}`
+                        : koncert
+                    }
                     alt="Galerija velika"
                     className="VelikaSlika1"
                   />
@@ -133,7 +158,10 @@ export default function ProfilUsluge() {
                       src={
                         usluga?.slike?.[i]
                           ? `data:image/jpeg;base64,${usluga.slike[i]}`
-                          : `data:image/jpeg;base64,${usluga?.slike?.[usluga.slike.length - 1] || koncert}`
+                          : `data:image/jpeg;base64,${
+                              usluga?.slike?.[usluga.slike.length - 1] ||
+                              koncert
+                            }`
                       }
                       alt={`Galerija ${i}`}
                       className="malaslika"
@@ -148,7 +176,9 @@ export default function ProfilUsluge() {
                 <h3>Kategorije</h3>
                 <div className="tg">
                   {usluga?.kategorije?.map((kategorija, i) => (
-                    <span key={i} id="tag">{kategorija}</span>
+                    <span key={i} id="tag">
+                      {kategorija}
+                    </span>
                   ))}
                 </div>
               </div>
